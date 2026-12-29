@@ -94,9 +94,11 @@ here, an AI session included.
     here makes the Jenkins build run that branch's `Jenkinsfile`, and a merge to `main` deploys the site.
 25. **Before copying, confirm the change does not touch** `Jenkinsfile`, `ci/`, `.github/`, `scripts/`,
     `.claude/`, `AGENTS.md`, `.gitleaks.toml`, `.gitleaksignore`, `vite.config.ts`,
-    `vite.old-address.config.ts`, `wrangler.jsonc`, `package.json` or `package-lock.json`. A change to any of
-    them is made here, not copied. If a new dependency was agreed, add it here and rebuild the lock file
-    instead of taking theirs.
+    `vite.old-address.config.ts`, `src/navigationDenylist.ts` (the build runs it), `wrangler.jsonc`,
+    `package.json` or `package-lock.json`, **and adds no file outside `src/`**. A new `.npmrc`, or a settings
+    file for one of the scan tools, changes what gets installed or checked without touching a file on that
+    list. A change to any of them is made here, not copied. If a new dependency was agreed, add it here and
+    rebuild the lock file instead of taking theirs.
 26. **Confirm that the contributor ticked the Apache 2.0 box in the pull request template, signed off every
     commit, and used a GitHub no-reply address on every commit.** Without the box, GitHub's terms treat the
     work as made under this repository's license, no-selling condition included, and the project cannot take

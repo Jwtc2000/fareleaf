@@ -4,10 +4,10 @@
 
 | System | Owns |
 |---|---|
-| GitHub Actions (`.github/workflows/deploy.yml`) | commit-identity check on pull requests, typecheck, tests, `npm audit` (blocking at `high`), deploy of the page on GitHub Pages that sends people to fareleaf.com |
+| GitHub Actions (`.github/workflows/deploy.yml`) | commit-identity check on pull requests, sign-off check on pull requests from forks, typecheck, tests, `npm audit` (blocking at `high`), deploy of the page on GitHub Pages that sends people to fareleaf.com |
 | Jenkins (`Jenkinsfile`) | commit-identity check, secrets scanning (working tree and history), SAST, workflow auditing, Dockerfile linting, supply-chain scanning, and (main-branch-only) SBOM generation |
 
-The two overlap in two places, on purpose. `npm audit` in GitHub Actions and osv-scanner in Jenkins both check the lockfile for known vulnerabilities, against different databases. Both also check commit identity on a pull request, by the same rule: Jenkins never builds a pull request from a fork, so the copy in GitHub Actions is the one an outside contributor sees. GitHub Actions also runs `test` once a day on a schedule, so a new advisory against a dependency already on `main` is noticed without a push.
+The two overlap in two places, on purpose. `npm audit` in GitHub Actions and osv-scanner in Jenkins both check the lockfile for known vulnerabilities, against different databases. Both also check commit identity on a pull request, by the same rule: Jenkins never builds a pull request from a fork, so the copy in GitHub Actions is the one an outside contributor sees. For the same reason the sign-off check exists only in GitHub Actions: on a pull request from a fork, every commit except a merge commit must end with a `Signed-off-by` line, as `CONTRIBUTING.md` asks. `src/contributing.test.ts` runs both checks against made-up commits. GitHub Actions also runs `test` once a day on a schedule, so a new advisory against a dependency already on `main` is noticed without a push.
 
 ## Pipeline stages
 
