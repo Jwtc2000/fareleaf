@@ -27,6 +27,19 @@
      menu that is closing never seems to hang about. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  /* The strips down the sides that the phone draws over: the clock and battery
+     on an iPhone Duo, the camera on other iPhones held sideways. Backgrounds
+     run under them. Anything to read or tap stays clear, all the way down,
+     because a page isn't told how far down the clock reaches. */
+  --inset-left: env(safe-area-inset-left, 0px);
+  --inset-right: env(safe-area-inset-right, 0px);
+  /* The middle of what is left between them. */
+  --clear-middle: calc(50% + (var(--inset-left) - var(--inset-right)) / 2);
+  /* Space beside the page's contents. Where the app's column is already some
+     way in from the edge (50vw - 50%), that much of the strip is cleared. */
+  --gutter-left: max(16px, var(--inset-left) - (50vw - 50%));
+  --gutter-right: max(16px, var(--inset-right) - (50vw - 50%));
+  --clear-width: calc(100vw - var(--inset-left) - var(--inset-right));
 }
 
 * {
@@ -57,8 +70,9 @@
 
 /* The page's canvas, behind the body, takes the header's colour. iPhone Duo
    keeps its status bar in a column down the side of the screen in landscape
-   and when folded, and the web page stops short of that column; Safari
-   fills it with this colour. When it was the page's cream, the header looked
+   and when folded. Where the web page stops short of that column, Safari
+   fills it with this colour (the installed app runs under it since December
+   2026; see --inset-right). When it was the page's cream, the header looked
    cut off before the edge of the screen and the clock sat on an empty strip.
    The same colour shows when the page is pulled past its top. The body
    carries the cream itself and is at least as tall as the window, so the
@@ -119,7 +133,8 @@ body {
   .app .search-bar,
   .app .report-summary-bar {
     margin-inline: calc(50% - 50vw);
-    padding-inline: calc(50vw - 50% + 16px);
+    padding-left: max(calc(50vw - 50% + 16px), var(--inset-left));
+    padding-right: max(calc(50vw - 50% + 16px), var(--inset-right));
   }
 }
 
@@ -137,8 +152,8 @@ body {
      At 12px the report screen's controls no longer fitted beside the title
      on a 420px phone and the menu button dropped to a second row. */
   gap: 4px;
-  padding: calc(env(safe-area-inset-top, 0px) + 10px) max(12px, env(safe-area-inset-right, 0px)) 10px
-    max(12px, env(safe-area-inset-left, 0px));
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) max(12px, var(--inset-right)) 10px
+    max(12px, var(--inset-left));
   background: var(--green-dark);
   color: #fff;
   /* White on the green is 9:1. The shadow is for the holiday snow, which falls
@@ -407,7 +422,7 @@ body {
 .fab {
   position: fixed;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
-  left: 50%;
+  left: var(--clear-middle);
   /* The centring lives in `translate` rather than `transform`, so the press
      and lift below can use `transform` without undoing it. */
   translate: -50% 0;
@@ -434,7 +449,7 @@ body {
 .fab-pair {
   position: fixed;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
-  left: 50%;
+  left: var(--clear-middle);
   translate: -50% 0;
   display: flex;
   /* With large text the two don't fit side by side, and both ran off the
@@ -442,7 +457,7 @@ body {
   flex-wrap: wrap;
   justify-content: center;
   width: max-content;
-  max-width: calc(100vw - 16px);
+  max-width: calc(var(--clear-width) - 16px);
   gap: 10px;
 }
 
@@ -491,7 +506,7 @@ body {
 .content {
   flex: 1;
   /* Room to scroll the last card clear of the floating buttons, stacked too. */
-  padding: 18px 16px max(110px, 6rem);
+  padding: 18px var(--gutter-right) max(110px, 6rem) var(--gutter-left);
 }
 
 .muted {
@@ -666,7 +681,9 @@ body {
   max-width: 640px;
   background: var(--card);
   border-top: 1px solid var(--border);
-  padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  /* On a wide screen the sheet stops before the edges, by the 50vw - 320px. */
+  padding: 16px max(16px, var(--inset-right) - max(0px, 50vw - 320px))
+    calc(env(safe-area-inset-bottom, 0px) + 16px) max(16px, var(--inset-left) - max(0px, 50vw - 320px));
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -706,7 +723,7 @@ body {
 }
 
 .drawer {
-  width: min(320px, 85vw);
+  width: min(320px + var(--inset-right), 85vw);
   height: 100%;
   background: var(--card);
   display: flex;
@@ -715,6 +732,7 @@ body {
   border-radius: 20px 0 0 20px;
   overflow: hidden;
   padding-top: env(safe-area-inset-top, 0px);
+  padding-right: var(--inset-right);
 }
 
 /* The drawer comes in from the edge of the screen and settles; its sections
@@ -1000,8 +1018,8 @@ body {
 
 /* The green stops partway down the sample report, which lies across the edge. */
 .welcome-hero {
-  padding: calc(env(safe-area-inset-top, 0px) + 20px) max(20px, env(safe-area-inset-right, 0px)) 0
-    max(20px, env(safe-area-inset-left, 0px));
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) max(20px, var(--inset-right)) 0
+    max(20px, var(--inset-left));
   background: linear-gradient(var(--green-dark) 0 0) no-repeat 0 0 / 100% calc(100% - 150px);
   color: #fff;
 }
@@ -1132,7 +1150,7 @@ body {
   list-style: none;
   max-width: 1080px;
   margin: 0 auto;
-  padding: 40px 20px;
+  padding: 40px max(20px, var(--inset-right)) 40px max(20px, var(--inset-left));
   display: grid;
   gap: 24px;
 }
@@ -1153,7 +1171,8 @@ body {
   flex-wrap: wrap;
   justify-content: center;
   gap: 4px 20px;
-  padding: 12px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  padding: 12px max(20px, var(--inset-right)) calc(env(safe-area-inset-bottom, 0px) + 20px)
+    max(20px, var(--inset-left));
   border-top: 1px solid var(--border);
   font-size: 0.88rem;
 }
@@ -1200,7 +1219,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 20px max(20px, var(--inset-right)) 20px max(20px, var(--inset-left));
 }
 
 .first-run {
@@ -1354,7 +1373,7 @@ body {
 
 .export-check {
   width: 250px;
-  max-width: calc(100vw - 48px);
+  max-width: calc(var(--clear-width) - 48px);
   padding: 8px 10px 10px;
   margin-bottom: 4px;
   border-bottom: 1px solid var(--border);
@@ -1441,7 +1460,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 10px var(--gutter-right) 10px var(--gutter-left);
   background: var(--card);
   border-bottom: 1px solid var(--border);
   color: var(--muted);
@@ -1481,7 +1500,7 @@ body {
   justify-content: space-between;
   gap: 0 12px;
   align-items: baseline;
-  padding: 12px 16px;
+  padding: 12px var(--gutter-right) 12px var(--gutter-left);
   background: var(--green-light);
   color: var(--green-dark);
   font-size: 0.9rem;
@@ -1520,7 +1539,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 8px var(--gutter-right) 8px var(--gutter-left);
   background: var(--card);
   border-bottom: 1px solid var(--border);
   color: var(--text);
@@ -1530,7 +1549,7 @@ body {
 /* ---- Report heading: the name in full, and what the trip is ---- */
 
 .report-heading {
-  padding: 14px 16px 10px;
+  padding: 14px var(--gutter-right) 10px var(--gutter-left);
 }
 
 .report-heading .rename-form input {
@@ -2093,12 +2112,12 @@ body {
 
 .update-banner {
   position: fixed;
-  left: 50%;
+  left: var(--clear-middle);
   /* Clear of the floating "+ New Report" / "+ Add Expense" button, which
      sits at the bottom centre. At 16px the banner covered it completely on
      a phone, with Refresh directly over the button's centre. */
   bottom: calc(92px + env(safe-area-inset-bottom, 0px));
-  max-width: calc(100vw - 24px);
+  max-width: calc(var(--clear-width) - 24px);
   transform: translateX(-50%);
   z-index: 50;
   display: flex;
@@ -2137,7 +2156,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px 12px;
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) var(--gutter-right) 12px
+    var(--gutter-left);
   background: var(--green-light);
   border-bottom: 1px solid var(--border);
   color: var(--text);
@@ -2171,7 +2191,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 10px var(--gutter-right) 10px var(--gutter-left);
   background: var(--accent-light);
   color: var(--accent-text);
   font-size: 0.85rem;
@@ -2185,14 +2205,14 @@ body {
 
 .error-toast {
   position: fixed;
-  left: 50%;
+  left: var(--clear-middle);
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 60;
   display: flex;
   align-items: center;
   gap: 12px;
-  max-width: min(92vw, 420px);
+  max-width: min(var(--clear-width) * 0.92, 420px);
   padding: 12px 16px;
   border-radius: var(--radius);
   background: var(--card);
@@ -2240,7 +2260,7 @@ body {
 .crash {
   max-width: 32rem;
   margin: 15vh auto 0;
-  padding: 24px 16px;
+  padding: 24px var(--gutter-right) 24px var(--gutter-left);
 }
 
 .crash h1 {
@@ -2738,7 +2758,7 @@ body {
 @media (min-width: 560px) and (min-height: 540px) {
   .editor-receipt {
     position: sticky;
-    top: 84px;
+    top: calc(env(safe-area-inset-top, 0px) + 84px);
   }
 
   .editor-receipt .receipt-preview-main img {
@@ -2838,7 +2858,8 @@ body {
   flex: 1;
   overflow: auto;
   touch-action: pan-x pan-y pinch-zoom;
-  padding: calc(env(safe-area-inset-top, 0px) + 56px) 12px 24px;
+  padding: calc(env(safe-area-inset-top, 0px) + 56px) max(12px, var(--inset-right)) 24px
+    max(12px, var(--inset-left));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2855,7 +2876,7 @@ body {
 .receipt-zoom-close {
   position: absolute;
   top: calc(env(safe-area-inset-top, 0px) + 8px);
-  right: 8px;
+  right: max(8px, var(--inset-right));
   z-index: 1;
   color: #fff;
   background: rgba(15, 23, 42, 0.6);
@@ -2923,7 +2944,7 @@ body {
 
 .undo-toast {
   position: fixed;
-  left: 50%;
+  left: var(--clear-middle);
   bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 55;
@@ -2931,7 +2952,7 @@ body {
   align-items: center;
   gap: 8px;
   width: max-content;
-  max-width: min(92vw, 460px);
+  max-width: min(var(--clear-width) * 0.92, 460px);
   padding: 8px 8px 8px 16px;
   border-radius: var(--radius);
   background: var(--text);
@@ -2988,16 +3009,19 @@ body {
   overflow-y: auto;
   border-radius: var(--radius) var(--radius) 0 0;
   box-shadow: 0 -8px 32px rgba(15, 23, 42, 0.25);
-  padding: 22px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  /* It fills the width up to 480px. */
+  padding: 22px max(20px, var(--inset-right) - max(0px, 50vw - 240px))
+    calc(env(safe-area-inset-bottom, 0px) + 20px) max(20px, var(--inset-left) - max(0px, 50vw - 240px));
 }
 
 @media (min-width: 600px) {
   .restore-backdrop {
     align-items: center;
-    padding: 20px;
+    padding: 20px max(20px, var(--inset-right)) 20px max(20px, var(--inset-left));
   }
 
   .restore-sheet {
+    padding-inline: 20px;
     border-radius: var(--radius);
   }
 }
