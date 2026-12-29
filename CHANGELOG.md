@@ -10,8 +10,6 @@ merge to `main` that changes app behavior gets a version bump and a tag.
 
 ## [1.46.6] - 2026-12-28
 
-## [1.46.3] - 2026-12-24
-
 ### Fixed
 - In the app installed on an iPhone Duo, the Add Expense and Add many buttons
   could slide up over the receipts and stay there, and the green header could
