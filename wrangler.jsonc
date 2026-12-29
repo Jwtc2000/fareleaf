@@ -1,6 +1,6 @@
 // Cloudflare hosting for https://fareleaf.com: the built app as static files,
 // with no server code. Cloudflare runs `npm run build` and `npx wrangler deploy`
-// on each push to main. The first address, on GitHub Pages, only sends
+// on each push to main. A page on GitHub Pages, where the app began, only sends
 // people here (.github/workflows/deploy.yml, src/oldAddress.ts).
 {
   "name": "fareleaf",

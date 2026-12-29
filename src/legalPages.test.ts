@@ -145,7 +145,7 @@ describe('legal pages', () => {
   // policy has to describe.
   it.each(LEGAL_PAGES)('%s points at the GitHub issues contact, and at no address but the feedback one', (page) => {
     const html = read(page)
-    expect(html).toContain('https://github.com/Jwtc2000/Receipts-Express/issues')
+    expect(html).toContain('https://github.com/Jwtc2000/fareleaf/issues')
     const addresses = new Set(html.match(/[\w.]+@[\w.]+\.\w+/g) ?? [])
     expect([...addresses]).toEqual(page === 'privacy.html' ? ['feedback@fareleaf.com'] : [])
   })

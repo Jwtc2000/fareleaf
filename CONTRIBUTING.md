@@ -28,7 +28,7 @@ Everything on GitHub is public, and copies can outlast a deletion.
 
 I delete issues that show real personal details. I can't delete a pull request, only hide it, so never
 put real data in one. Report security problems
-[privately](https://github.com/Jwtc2000/Receipts-Express/security/advisories/new), not in an issue.
+[privately](https://github.com/Jwtc2000/fareleaf/security/advisories/new), not in an issue.
 
 ## What helps
 

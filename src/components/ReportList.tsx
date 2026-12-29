@@ -741,7 +741,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                   Free, with no ads. The code is public, so anyone can check what the app does.{' '}
                   <a
                     className="drawer-link"
-                    href="https://github.com/Jwtc2000/Receipts-Express"
+                    href="https://github.com/Jwtc2000/fareleaf"
                     target="_blank"
                     rel="noopener noreferrer"
                   >

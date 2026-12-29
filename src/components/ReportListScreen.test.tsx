@@ -569,7 +569,7 @@ describe('the home menu', () => {
     const menu = screen.getByRole('dialog', { name: 'Menu' })
     expect(within(menu).getByRole('link', { name: 'View the source code' })).toHaveAttribute(
       'href',
-      'https://github.com/Jwtc2000/Receipts-Express',
+      'https://github.com/Jwtc2000/fareleaf',
     )
     expect(menu).not.toHaveTextContent(/employer|affiliation/i)
     // Still said where it belongs.
