@@ -96,7 +96,7 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci --ignore-scripts
-      # Not the app: the page that sends people from its first address to
+      # Not the app: the page on GitHub Pages that sends people to
       # fareleaf.com, which Cloudflare builds and serves (wrangler.jsonc).
       - run: npm run build:old-address
         env:

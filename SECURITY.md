@@ -68,9 +68,10 @@ fails the build if `RTCPeerConnection` or `WebTransport` appears in it (added
 in #84), so the protection is the test, not the browser.
 
 **The first address.** The app used to be served from GitHub Pages, at
-jwtc2000.github.io/Receipts-Express. That address now has only a page that
-sends people to fareleaf.com. Reports someone saved there stay in their
-browser, and the page offers to back them up. Browser storage belongs to the
+jwtc2000.github.io/Receipts-Express. That address stopped working when the
+repository was renamed on 2026-12-28. A page at jwtc2000.github.io/fareleaf
+sends people to fareleaf.com. Reports someone saved at the first address stay
+in their browser, and that page can read them and offers to back them up. Browser storage belongs to the
 origin, not the path, so any other GitHub Pages site of this account could
 read them. fareleaf.com serves only this app, so it does not have this problem.
 
@@ -111,6 +112,6 @@ defense regardless.
 ## Reporting a vulnerability
 
 If you find a security issue, please report it privately via
-[GitHub Security Advisories](https://github.com/Jwtc2000/Receipts-Express/security/advisories/new)
+[GitHub Security Advisories](https://github.com/Jwtc2000/fareleaf/security/advisories/new)
 for this repository rather than opening a public issue. I'll acknowledge
 reports as promptly as I can and credit you in the fix, if you'd like.

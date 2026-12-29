@@ -8,6 +8,17 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.46.7] - 2026-12-28
+
+### Changed
+- The links to the code, in the app and on the policy pages, use the
+  repository's new name.
+- The privacy policy says that the app's original address,
+  jwtc2000.github.io/Receipts-Express, no longer opens, and that
+  jwtc2000.github.io/fareleaf can still back up reports left there. Nothing
+  about your rights or how your data is handled changes, so it is not asked
+  for again.
+
 ## [1.46.6] - 2026-12-28
 
 ### Fixed

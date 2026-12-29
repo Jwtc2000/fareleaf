@@ -3,7 +3,7 @@ import { dayLabel, dayNumbersByDate, formatMoney, formatShortDate, formatTotal, 
 import { foodBalanceForDate, formatFoodBalance } from '../mealAllowance'
 import { LogoTitle } from './LogoTitle'
 
-const SOURCE_URL = 'https://github.com/Jwtc2000/Receipts-Express'
+const SOURCE_URL = 'https://github.com/Jwtc2000/fareleaf'
 
 // An invented trip. Its totals and meal balances come from the same functions
 // as a real report's, so the sample cannot show a figure the app would not.

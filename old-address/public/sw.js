@@ -1,6 +1,6 @@
 // Replaces the app's service worker at the address the app has left. Installed
-// copies look for a new version at this exact URL, so this file has to stay
-// here: it is how they find out about the move. It answers no requests, so
+// copies look for a new version at the exact URL they came from. The first one,
+// /Receipts-Express/sw.js, ended when the repository was renamed on 2026-12-28. It answers no requests, so
 // once it takes over the next page comes from the network, and that page
 // (src/oldAddress.ts) unregisters it.
 //
