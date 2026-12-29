@@ -53,12 +53,20 @@ describe('the app installed on an iPhone', () => {
 })
 
 describe('everywhere else', () => {
-  it.each([undefined, false])('leaves the scrolling to the page (standalone: %s)', (standalone) => {
+  it.each([undefined, false])('scrolls the page, and still opens and comes back to the right place (standalone: %s)', (standalone) => {
     install(standalone)
     expect(document.documentElement).not.toHaveClass('scrolls-in-root')
     expect(scrollLockTarget()).toBe(document.body)
-    root.scrollTop = 50
-    restoreScroll('#/', false)
-    expect(root.scrollTop).toBe(50)
+    // Left to the browser, Back ended at the top of a list still being read.
+    expect(window.history.scrollRestoration).toBe('manual')
+    const page = document.scrollingElement ?? document.documentElement
+    page.scrollTop = 1400
+    rememberScroll('#/')
+    restoreScroll('#/report/a', false)
+    expect(page.scrollTop).toBe(0)
+    restoreScroll('#/', true)
+    expect(page.scrollTop).toBe(1400)
+    scrollToTop()
+    expect(page.scrollTop).toBe(0)
   })
 })

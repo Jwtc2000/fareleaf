@@ -10,6 +10,10 @@
 const CLASS = 'scrolls-in-root'
 
 export function setUpScroller(): void {
+  // The app puts each screen where it belongs itself (restoreScroll). The
+  // browser tried as Back was pressed, before the list it was going back to
+  // had been read, and ended at the top.
+  window.history.scrollRestoration = 'manual'
   // Only iPhones and iPads have navigator.standalone.
   if ((navigator as Navigator & { standalone?: boolean }).standalone === true) {
     document.documentElement.classList.add(CLASS)
@@ -21,13 +25,15 @@ function rootScroller(): HTMLElement | null {
   return document.documentElement.classList.contains(CLASS) ? document.getElementById('root') : null
 }
 
+/** The element that scrolls. */
+const scroller = (): Element => rootScroller() ?? document.scrollingElement ?? document.documentElement
+
 /** The element whose `overflow` stops the page behind a menu from scrolling. */
 export const scrollLockTarget = (): HTMLElement => rootScroller() ?? document.body
 
 export function scrollToTop(): void {
-  const root = rootScroller()
-  if (root) root.scrollTop = 0
-  else window.scrollTo(0, 0)
+  stopRestoring?.()
+  scroller().scrollTop = 0
 }
 
 const saved = new Map<string, number>()
@@ -35,38 +41,36 @@ let stopRestoring: (() => void) | null = null
 
 /** Remember how far down the screen being left was. */
 export function rememberScroll(screen: string): void {
-  const root = rootScroller()
-  if (root) saved.set(screen, root.scrollTop)
+  saved.set(screen, scroller().scrollTop)
 }
 
 /**
  * Put the screen now showing where it was, when coming back to it, or at its
- * top. The browser does this by itself only when it is the page that scrolls.
+ * top. A new screen otherwise keeps the scroll position of the one before it.
  */
 export function restoreScroll(screen: string, comingBack: boolean): void {
-  const root = rootScroller()
-  if (!root) return
+  const el = scroller()
   stopRestoring?.()
   const top = comingBack ? (saved.get(screen) ?? 0) : 0
-  root.scrollTop = top
-  if (Math.abs(root.scrollTop - top) <= 1) return
+  el.scrollTop = top
+  if (Math.abs(el.scrollTop - top) <= 1) return
   // Its list is still being read, so the screen is too short yet. Try again as
   // it grows, for a moment, unless the person starts to scroll.
   const until = performance.now() + 1500
   let frame = 0
   const stop = () => {
     cancelAnimationFrame(frame)
-    root.removeEventListener('touchstart', stop)
-    root.removeEventListener('wheel', stop)
+    el.removeEventListener('touchstart', stop)
+    el.removeEventListener('wheel', stop)
     stopRestoring = null
   }
   const again = () => {
-    root.scrollTop = top
-    if (Math.abs(root.scrollTop - top) <= 1 || performance.now() > until) stop()
+    el.scrollTop = top
+    if (Math.abs(el.scrollTop - top) <= 1 || performance.now() > until) stop()
     else frame = requestAnimationFrame(again)
   }
-  root.addEventListener('touchstart', stop, { passive: true })
-  root.addEventListener('wheel', stop, { passive: true })
+  el.addEventListener('touchstart', stop, { passive: true })
+  el.addEventListener('wheel', stop, { passive: true })
   stopRestoring = stop
   frame = requestAnimationFrame(again)
 }

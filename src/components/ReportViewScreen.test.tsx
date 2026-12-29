@@ -343,6 +343,59 @@ describe('the report menu', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report Menu' })).toBeNull())
   })
 
+  // A field that can't read what is in it gives its value as blank, which used
+  // to be saved as no date, no allowance and no rate.
+  it.each(['Trip start', 'Trip end', 'Daily meal allowance', '1 GBP ='])(
+    '%s: keeps what was saved when it cannot be read, and asks before closing over it',
+    async (label) => {
+      const { db } = await renderReport({
+        reports: [{ ...SAMPLE_REPORT, dailyMealAllowance: 60, exchangeRates: { GBP: 1.3 } }],
+      })
+      const before = await stored(db)
+      const menu = await openMenu()
+      const field = within(menu).getByLabelText(label)
+      fireEvent.change(field, { target: { value: '' } })
+      Object.defineProperty(field, 'validity', { value: { badInput: true } })
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+      field.focus()
+      fireEvent.click(within(menu).getByRole('button', { name: 'Close menu' }))
+      expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/can't be read/))
+      expect(field).toHaveFocus()
+      // A later save goes through, and has not taken the unread field with it.
+      fireEvent.click(within(menu).getByLabelText('Filed'))
+      await waitFor(async () => expect((await stored(db)).filedAt).toBeDefined())
+      expect(await stored(db)).toMatchObject(before)
+    },
+  )
+
+  it('asks before closing over an allowance currency that is not a code', async () => {
+    await renderReport()
+    const menu = await openMenu()
+    const currency = within(menu).getByLabelText('Allowance currency')
+    fireEvent.change(currency, { target: { value: 'eu' } })
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    fireEvent.click(within(menu).getByRole('button', { name: 'Close menu' }))
+    expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/three-letter currency code/))
+    expect(currency).toHaveFocus()
+    expect(within(menu).getByRole('alert')).toBeInTheDocument()
+  })
+
+  it("shows the rate already saved for a new allowance currency, and doesn't delete it", async () => {
+    const { db } = await renderReport({
+      reports: [{ ...SAMPLE_REPORT, dailyMealAllowance: 60, exchangeRates: { ...SAMPLE_REPORT.exchangeRates, CHF: 1.12 } }],
+    })
+    const menu = await openMenu()
+    const currency = within(menu).getByLabelText('Allowance currency')
+    fireEvent.change(currency, { target: { value: 'CHF' } })
+    fireEvent.blur(currency)
+    const rate = await within(menu).findByLabelText('1 CHF =')
+    expect(rate).toHaveValue(1.12)
+    fireEvent.blur(rate)
+    fireEvent.click(within(menu).getByLabelText('Filed'))
+    await waitFor(async () => expect((await stored(db)).filedAt).toBeDefined())
+    expect((await stored(db)).exchangeRates?.CHF).toBe(1.12)
+  })
+
   it('charges the report to a saved project', async () => {
     localStorage.setItem('br.profile', JSON.stringify({ projects: ['PRJ-SAMPLE-9', 'PRJ-EXAMPLE-2'], projectNumber: 'PRJ-SAMPLE-9' }))
     try {

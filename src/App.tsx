@@ -10,7 +10,7 @@ import { closeTopLayer, onLayerOpened, openLayers } from './layers'
 import { useBatch } from './hooks/useBatch'
 import { deleteExpense, deleteReport, listExpenses, restoreSnapshot, snapshotExpense, snapshotReport, type Snapshot } from './db'
 import { DEPTH, hashForView, parentView, sameView, viewFromHash, type View } from './navigation'
-import { rememberScroll, restoreScroll } from './scroller'
+import { rememberScroll, restoreScroll, scrollToTop } from './scroller'
 import { confirmDiscard, hasUnsavedWork, isDiscardConfirmed } from './unsavedWork'
 
 export type { View } from './navigation'
@@ -349,7 +349,11 @@ export default function App() {
   /** The saved expense gives way to a new one, for the next receipt. */
   const nextReceipt = (reportId: string | undefined, savedTo: SavedTo) => {
     const key = editorKey + 1
-    replace({ name: 'expense', reportId: reportId ? savedTo.id : undefined }, () => setEditorKey(key))
+    replace({ name: 'expense', reportId: reportId ? savedTo.id : undefined }, () => {
+      setEditorKey(key)
+      // Often the same address, so nothing else brings the new photo into view.
+      scrollToTop()
+    })
     notify({ message: `Saved to ${savedTo.name}. Ready for the next receipt.` })
   }
   // A receipt taken with "Save and scan next" while the save itself failed. It

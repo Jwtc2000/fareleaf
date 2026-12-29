@@ -46,6 +46,11 @@ interface Props {
   onDeleted: (message: string, undo: () => Promise<void>) => void
 }
 
+const HALF_DATE_MESSAGE = 'Finish the trip date, or clear all of it.'
+
+/** A field holding something it can't read, such as a date with no day. Its value is then blank. */
+const halfTyped = (field: { current: HTMLInputElement | null }) => !!field.current?.validity.badInput
+
 export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, onEditExpense, onDeleted }: Props) {
   const [report, setReport] = useState<Report | null>(null)
   // Each save replaces the whole record, so two saves started from the same
@@ -86,18 +91,20 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
   const tripDateErrorId = useId()
   const [allowanceCurrencyBad, setAllowanceCurrencyBad] = useState(false)
   const allowanceCurrencyErrorId = useId()
+  const tripStartInput = useRef<HTMLInputElement>(null)
+  const tripEndInput = useRef<HTMLInputElement>(null)
+  const allowanceInput = useRef<HTMLInputElement>(null)
+  const allowanceCurrencyInput = useRef<HTMLInputElement>(null)
   // As on an expense, a date saved by an earlier version keeps saving while it
   // is left alone, even with a year that could not be typed now; only a date
   // typed here is held to the range. Otherwise an old mistyped start stopped a
   // correction to the end from saving.
   const tripDateOk = (draft: string, stored: string | undefined) => !draft || isEntryDate(draft) || draft === stored
-  const tripStartBad = !!tripDateError && !tripDateOk(tripStartDraft, report?.startDate)
-  const tripEndBad = !!tripDateError && !tripDateOk(tripEndDraft, report?.endDate)
+  const tripStartBad = !!tripDateError && (halfTyped(tripStartInput) || !tripDateOk(tripStartDraft, report?.startDate))
+  const tripEndBad = !!tripDateError && (halfTyped(tripEndInput) || !tripDateOk(tripEndDraft, report?.endDate))
   const [profile, setProfile] = useState<Profile>(() => getProfile())
   const [exchangeRateDrafts, setExchangeRateDrafts] = useState<Record<string, string>>({})
   const thumbsRef = useRef<Map<string, string>>(new Map())
-  const tripStartInput = useRef<HTMLInputElement>(null)
-  const tripEndInput = useRef<HTMLInputElement>(null)
   // Fields in the drawer save when they lose focus. Closing it with Escape,
   // the backdrop or the close button used to remove the field without it
   // ever losing focus, so the edit was dropped. Blur it first.
@@ -116,6 +123,18 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
       if (!close) {
         setTripDateError(ENTRY_YEAR_MESSAGE)
         ;(startOk ? tripEndInput : tripStartInput).current?.focus()
+        return
+      }
+    }
+    // The same for anything else typed here that was not saved.
+    const inputs = Array.from(menuRef.current?.querySelectorAll('input') ?? [])
+    const unread = inputs.find((field) => field.validity.badInput)
+    const typedCurrency = allowanceCurrencyDraft.trim()
+    if (unread || (typedCurrency && !isCurrencyCode(typedCurrency))) {
+      const why = unread ? "One of the fields has something in it that can't be read." : CURRENCY_CODE_MESSAGE
+      if (!window.confirm(`${why} Close the menu and keep what was already saved?`)) {
+        if (!unread) setAllowanceCurrencyBad(true)
+        ;(unread ?? allowanceCurrencyInput.current)?.focus()
         return
       }
     }
@@ -281,8 +300,10 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     setMenuOpen(true)
   }
 
-  const saveExchangeRate = async (currency: string, value: string) => {
-    if (!report) return
+  const saveExchangeRate = async (currency: string, { value, validity }: HTMLInputElement) => {
+    // Something the field can't read arrives as blank. The rate stays; closing
+    // the menu says so.
+    if (!report || validity.badInput) return
     const rate = parseFloat(value)
     await updateReport((latest) => {
       const current = { ...latest.exchangeRates }
@@ -333,7 +354,9 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
 
   const saveTripSettings = async () => {
     if (!report) return
-    const dailyMealAllowance = Math.max(0, parseFloat(mealAllowanceDraft)) || 0
+    // One the field can't read arrives as blank, which would turn it off.
+    const typedAllowance = Math.max(0, parseFloat(mealAllowanceDraft)) || 0
+    const dailyMealAllowance = halfTyped(allowanceInput) ? (report.dailyMealAllowance ?? 0) : typedAllowance
     // Saved only as a code, or left as it was. No allowance, no currency to set.
     const typedCurrency = allowanceCurrencyDraft.trim().toUpperCase()
     const mealAllowanceCurrency = dailyMealAllowance && isCurrencyCode(typedCurrency) ? typedCurrency : undefined
@@ -348,8 +371,10 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
       (mealAllowanceCurrency !== undefined && mealAllowanceCurrency !== latest.mealAllowanceCurrency)
     // A mistyped year is not saved, and the message stays until it is
     // corrected. The allowance beside it still saves.
-    const datesOk = tripDateOk(tripStartDraft, report.startDate) && tripDateOk(tripEndDraft, report.endDate)
-    setTripDateError(datesOk ? null : ENTRY_YEAR_MESSAGE)
+    const unfinished = halfTyped(tripStartInput) || halfTyped(tripEndInput)
+    const datesOk =
+      !unfinished && tripDateOk(tripStartDraft, report.startDate) && tripDateOk(tripEndDraft, report.endDate)
+    setTripDateError(datesOk ? null : unfinished ? HALF_DATE_MESSAGE : ENTRY_YEAR_MESSAGE)
     if (!datesOk) {
       await updateReport((latest) => (allowanceChanged(latest) ? withAllowance(latest) : null))
       return
@@ -506,14 +531,17 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                           step="0.0001"
                           min="0"
                           placeholder="e.g. 1.08"
-                          value={exchangeRateDrafts[currency] ?? ''}
+                          // The stored rate for a currency that joined the list
+                          // since the menu opened: shown blank, it was deleted
+                          // when the field was left.
+                          value={exchangeRateDrafts[currency] ?? String(report.exchangeRates?.[currency] ?? '')}
                           onChange={(e) => {
                             // Read now: React may run the function below after
                             // it has put the field's old value back.
                             const { value } = e.target
                             setExchangeRateDrafts((d) => ({ ...d, [currency]: value }))
                           }}
-                          onBlur={(e) => void saveExchangeRate(currency, e.target.value)}
+                          onBlur={(e) => void saveExchangeRate(currency, e.target)}
                         />
                       </label>
                     ))}
@@ -562,6 +590,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                   <label className="field">
                     <span>Daily meal allowance</span>
                     <input
+                      ref={allowanceInput}
                       type="number"
                       inputMode="decimal"
                       step="0.01"
@@ -575,6 +604,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                   <label className="field">
                     <span>Allowance currency</span>
                     <input
+                      ref={allowanceCurrencyInput}
                       maxLength={3}
                       autoCapitalize="characters"
                       autoCorrect="off"
