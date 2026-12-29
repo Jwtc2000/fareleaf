@@ -21,18 +21,18 @@ PDF, ready for whatever expense system your work uses. It runs in the browser on
   <img src="./assets/readme/demo.webp" width="100%" alt="A recording of the app. A coffee receipt is scanned and its details fill in, six more receipts are added at once, the trip appears sorted by day, and it is exported as a PDF.">
 </picture>
 
-<div align="center"><sub>The real app, recorded with made-up receipts.</sub></div>
+<p align="center"><sub>The real app, recorded with made-up receipts.</sub></p>
 
 ## What it does
 
-<div align="center">
+<p align="center">
 <img src="./assets/readme/tile-read.svg" width="49%" alt="Reads the receipt for you: merchant, date, time and total">
 <img src="./assets/readme/tile-many.svg" width="49%" alt="Adds a whole trip at once">
 <img src="./assets/readme/tile-sort.svg" width="49%" alt="Sorts itself, day by day">
 <img src="./assets/readme/tile-meals.svg" width="49%" alt="Tracks the meal allowance: what is left each day">
 <img src="./assets/readme/tile-languages.svg" width="49%" alt="Reads receipts from abroad">
 <img src="./assets/readme/tile-offline.svg" width="49%" alt="Works with no signal">
-</div>
+</p>
 
 - **Reads the receipt.** Take a photo, or choose a photo or a PDF of one or more pages. The merchant, date, time and
   total are filled in for you to check. A PDF that carries its own text is read from that text, not from a picture of it.
@@ -71,10 +71,8 @@ code is here to read.
 
 ## Put it on your home screen
 
-| | |
-| --- | --- |
-| **iPhone** | Open [fareleaf.com](https://fareleaf.com) in Safari, then **Share** → **Add to Home Screen**. It may be under **View More**. |
-| **Android** | Open [fareleaf.com](https://fareleaf.com) in Chrome, then **⋮** → **Install** or **Add to Home screen**. |
+- **iPhone:** open [fareleaf.com](https://fareleaf.com) in Safari, then **Share** → **Add to Home Screen**. It may be under **View More**.
+- **Android:** open [fareleaf.com](https://fareleaf.com) in Chrome, then **⋮** → **Install** or **Add to Home screen**.
 
 On an iPhone, install it before you add receipts. The installed app and Safari keep separate storage.
 

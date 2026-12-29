@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" width="440" height="250" role="img" aria-labelledby="t">
 <title id="t">Sorts expenses by day and time</title>
 <style>
-.a { animation: 8s infinite both; }
+.a { animation: 8s -4.8s infinite both; }
 @keyframes s0 { 0% { opacity: 0; transform: translate(14px,84px) rotate(2.0deg); } 5%, 22% { opacity: 1; transform: translate(14px,84px) rotate(2.0deg); } 34%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
 @keyframes s1 { 0% { opacity: 0; transform: translate(-12px,-42px) rotate(-1.7deg); } 5%, 29% { opacity: 1; transform: translate(-12px,-42px) rotate(-1.7deg); } 41%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
 @keyframes s2 { 0% { opacity: 0; transform: translate(10px,42px) rotate(1.4deg); } 5%, 36% { opacity: 1; transform: translate(10px,42px) rotate(1.4deg); } 48%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }

@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" width="440" height="250" role="img" aria-labelledby="t">
 <title id="t">Works without a signal</title>
 <style>
-.a { animation: 8s infinite both; }
+.a { animation: 8s -4.8s infinite both; }
 
-.plane { animation: fly 9s linear infinite both; }
+.plane { animation: fly 9s -5s linear infinite both; }
 @keyframes fly { 0% { transform: translate(-330px,34px) rotate(-4deg); } 50% { transform: translate(-60px,0px) rotate(0deg); } 100% { transform: translate(260px,26px) rotate(4deg); } }
 .cl { animation: cloud 18s linear infinite both; }
 @keyframes cloud { from { transform: translateX(60px); } to { transform: translateX(-60px); } }

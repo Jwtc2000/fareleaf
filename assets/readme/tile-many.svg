@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" width="440" height="250" role="img" aria-labelledby="t">
 <title id="t">Adds a whole trip of receipts at once</title>
 <style>
-.a { animation: 8s infinite both; }
+.a { animation: 8s -4.8s infinite both; }
 @keyframes m0 { 0%, 4% { opacity: 0; transform: translate(156px,170px) rotate(18deg); } 12%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }
 @keyframes k0 { 0%, 16% { transform: scale(0); } 19% { transform: scale(1.25); } 21%, 100% { transform: none; } }
 @keyframes m1 { 0%, 12% { opacity: 0; transform: translate(93px,170px) rotate(-18deg); } 20%, 94% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: none; } }

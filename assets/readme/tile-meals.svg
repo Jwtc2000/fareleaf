@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" width="440" height="250" role="img" aria-labelledby="t">
 <title id="t">Tracks what is left of a daily meal allowance</title>
 <style>
-.a { animation: 8s infinite both; }
+.a { animation: 8s -4.8s infinite both; }
 @keyframes v0 { 0%, 14% { opacity: 1; } 14.1%, 100% { opacity: 0; } }
 @keyframes v1 { 0%, 14% { opacity: 0; } 14.1%, 40% { opacity: 1; } 40.1%, 100% { opacity: 0; } }
 @keyframes v2 { 0%, 40% { opacity: 0; } 40.1%, 100% { opacity: 1; } }
