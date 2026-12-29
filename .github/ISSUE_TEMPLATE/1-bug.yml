@@ -37,3 +37,13 @@ body:
       options:
         - label: I checked that this has no real receipts, names, addresses, card digits or backup files.
           required: true
+  # Not required, because most reports send nothing to add. Without it a list
+  # of receipt words sent on this form could not be used: nothing here would
+  # say under which license it came in.
+  - type: checkboxes
+    id: license
+    attributes:
+      label: Sending words or a sample to add to the app?
+      description: Skip this for a plain bug report or an idea.
+      options:
+        - label: What I typed here may be used in the project under the Apache License 2.0.

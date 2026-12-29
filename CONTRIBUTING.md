@@ -48,8 +48,9 @@ don't fit, because they forbid adding a condition like the no-selling one.
   report figures
 - large restyles and rewrites
 - translations of the app's screens, for now: the text isn't set up for it
-- changes to the license, the name, the logo, or the build and deploy files (`.github/`, `ci/`,
-  `Jenkinsfile`)
+- changes to the license, the name, the logo, or the files that build, check and deploy the app
+  (`.github/`, `ci/`, `scripts/`, `Jenkinsfile`, `wrangler.jsonc` and the Vite config files). If one of
+  them needs to change, say so in an issue and I'll make the change myself
 
 ## Pull requests
 
@@ -65,7 +66,8 @@ don't fit, because they forbid adding a condition like the no-selling one.
 
 I can't merge a pull request until the Apache 2.0 box in the template is ticked and every commit is
 signed off. GitHub's own terms otherwise treat a contribution as made under the repository's license,
-and here that includes the no-selling condition.
+and here that includes the no-selling condition. A check on your pull request names any commit that
+lacks the sign-off or the no-reply address.
 
 GitHub's checks may wait for me to start them. Pull requests from forks can't get every required check,
 so once I've reviewed yours I copy it to a branch here, merge it from there, and close yours with a

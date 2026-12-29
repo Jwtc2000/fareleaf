@@ -59,6 +59,27 @@ jobs:
             }
             END { exit bad }
           '
+      # CONTRIBUTING.md asks an outside contributor to sign off every commit,
+      # and nothing of theirs can be merged without it. The address rule above
+      # had a check and this one had none, so a missing sign-off would first
+      # come up in review, weeks after the work was sent. Only for a pull
+      # request from a fork: the maintainer's own commits make no such
+      # statement. A merge commit is skipped, because "Update branch" on
+      # GitHub makes one that nobody can sign. The line itself is not printed.
+      - name: Sign-off
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git log --no-merges --format='%h %(trailers:key=Signed-off-by,valueonly,unfold,separator=%x2C)' "$BASE_SHA..$HEAD_SHA" | awk '
+            NF < 2 {
+              print "::error::Commit " $1 " has no Signed-off-by line at the end of its message. Add one with \"git commit --amend -s\" for the last commit, or \"git rebase --signoff main\" for all of them, then push again. CONTRIBUTING.md says what the line certifies."
+              bad = 1
+            }
+            END { exit bad }
+          '
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: 26
