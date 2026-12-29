@@ -8,6 +8,15 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.46.8] - 2026-12-29
+
+### Fixed
+- The app on an iPhone Duo's home screen now runs under the phone's clock and
+  battery, which covered the menu button, New report and a report's total.
+  Colours still reach the edge of the screen, and everything to read or tap
+  stays clear of the clock.
+- On any iPhone held sideways, nothing sits under the camera.
+
 ## [1.46.7] - 2026-12-28
 
 ### Changed
