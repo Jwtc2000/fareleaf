@@ -8,6 +8,25 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.46.9] - 2026-12-29
+
+### Fixed
+- In a browser tab, and in the app installed on Android or a computer, going
+  back returns to where you were in the list instead of its top, and a report
+  or expense no longer opens partway down. The app installed on an iPhone
+  already did this.
+- "Save and scan next" shows the next receipt from its top.
+- An expense with a half-typed date or time, or a personal amount the app can't
+  read, is no longer saved with that detail missing. The app says which field
+  to finish.
+- The report menu does the same for trip dates, the meal allowance and its
+  currency, and exchange rates: it keeps what was saved, and asks before
+  closing over something it couldn't read.
+- Changing the meal allowance's currency no longer hides, and then deletes, an
+  exchange rate already saved for it.
+- "More details" stays open while you clear a personal amount or note to type
+  it again.
+
 ## [1.46.8] - 2026-12-29
 
 ### Fixed

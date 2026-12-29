@@ -987,6 +987,40 @@ describe('what the card was charged', () => {
   })
 })
 
+describe('A field that cannot read what is in it', () => {
+  // The browser gives such a field's value as blank, and the date, time or
+  // personal amount was then taken off the expense without a word.
+  it.each([
+    ['Date', /finish the date/i],
+    ['Time (optional)', /finish the time/i],
+    ['Personal amount (you repay)', /plain number/i],
+  ])('%s: refuses to save, and says so there', async (label, message) => {
+    getExpense.mockResolvedValue(baseExpense({ time: '10:20', personalAmount: 5 }))
+    render(<ExpenseEditor reportId="r1" expenseId="expense-1" onDone={vi.fn()} />)
+    await screen.findByDisplayValue('Lunch')
+    const field = screen.getByLabelText(label)
+    fireEvent.change(field, { target: { value: '' } })
+    Object.defineProperty(field, 'validity', { value: { badInput: true } })
+    fireEvent.click(screen.getByRole('button', { name: /^save$/i }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    expect(field).toHaveFocus()
+    expect(saveExpenseWithImage).not.toHaveBeenCalled()
+  })
+})
+
+describe('More details', () => {
+  it('stays open while a personal amount is cleared to be retyped', async () => {
+    render(<ExpenseEditor reportId="r1" onDone={vi.fn()} />)
+    const field = screen.getByLabelText('Personal amount (you repay)')
+    const details = field.closest('details')!
+    expect(details.open).toBe(false)
+    fireEvent.change(field, { target: { value: '5' } })
+    await waitFor(() => expect(details.open).toBe(true))
+    fireEvent.change(field, { target: { value: '' } })
+    expect(details.open).toBe(true)
+  })
+})
+
 describe('A receipt swapped for another', () => {
   const scanOf = async (...results: object[]) => {
     const { extractReceipt } = await import('../ocr')

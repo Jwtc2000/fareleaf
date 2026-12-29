@@ -474,6 +474,15 @@ export default function ExpenseEditor({
     return () => setHasUnsavedWork(false)
   }, [])
 
+  // Opened when either field under "More details" gets something in it, so a
+  // saved personal amount or note is never out of sight. Not closed when they
+  // are emptied: that shut the field away while it was being retyped.
+  const [moreOpen, setMoreOpen] = useState(false)
+  const hasMore = !!draft.notes || !!draft.personalAmount
+  useEffect(() => {
+    if (hasMore) setMoreOpen(true)
+  }, [hasMore])
+
   // Send focus to the field that was rejected, after the message it points at
   // has rendered. A fresh object is stored on every rejection, so pressing
   // Save again with the same problem still moves focus back rather than
@@ -822,6 +831,12 @@ export default function ExpenseEditor({
       setInvalid({ field: 'amount', message: `Check the amount: ${currency} has ${decimals} decimal places at most.` })
       return null
     }
+    // A date or time with a part missing arrives as blank, and saving that
+    // took the date off the expense without a word.
+    if (dateInput.current?.validity.badInput) {
+      setInvalid({ field: 'date', message: 'Finish the date, or clear all of it.' })
+      return null
+    }
     // Only a date typed now is held to the year range: as with the currency,
     // one saved by an earlier version keeps saving while it is left alone.
     if (draft.date && !isEntryDate(draft.date) && draft.date !== existing?.date) {
@@ -832,11 +847,20 @@ export default function ExpenseEditor({
     // saved a number the user never typed — an entry of 80 against a $50
     // receipt became 50, and nothing said so. Reject it and let them decide
     // which of the two figures is wrong.
+    if (timeInput.current?.validity.badInput) {
+      setInvalid({ field: 'time', message: 'Finish the time, or clear all of it.' })
+      return null
+    }
     // A time is optional. The field writes "HH:MM" or nothing, so this only
     // catches a browser without a time picker, where it is a text box.
     const time = draft.time.trim()
     if (time && !isTimeOfDay(time)) {
       setInvalid({ field: 'time', message: 'Enter the time as hours and minutes, such as 19:05, or leave it blank.' })
+      return null
+    }
+    // As with the card charge below: blank here can be text it couldn't read.
+    if (personalAmountInput.current?.validity.badInput) {
+      setInvalid({ field: 'personalAmount', message: 'Enter the personal amount as a plain number, such as 1234.56.' })
       return null
     }
     const typedPersonal = draft.personalAmount.trim()
@@ -1053,7 +1077,6 @@ export default function ExpenseEditor({
   const showReportPicker = !givenReportId || (!!existing && reports.length > 1)
   // Not while "USD" is still being typed, so the field doesn't come and go.
   const paidAbroad = !'USD'.startsWith(draft.currency.trim().toUpperCase())
-  const hasMore = !!draft.notes || !!draft.personalAmount
 
   return (
     <>
@@ -1405,9 +1428,12 @@ export default function ExpenseEditor({
               </label>
             </div>
 
-            {/* Open when either field has something in it, so a saved
-                personal amount or note is never out of sight. */}
-            <details className="more-details" ref={moreDetails} open={hasMore || undefined}>
+            <details
+              className="more-details"
+              ref={moreDetails}
+              open={moreOpen}
+              onToggle={(e) => setMoreOpen(e.currentTarget.open)}
+            >
               <summary>More details</summary>
               <div className="field-grid">
                 <label className="field span-2">
