@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { resetFakeIndexedDB } from '../test/idb-reset'
 import { SAMPLE_EXPENSES, SAMPLE_REPORT } from '../test/sampleReport'
 import type { Expense, Report } from '../types'
+import { isoDateOf } from '../types'
 
 // The home screen, rendered whole against a fake IndexedDB. The backup and
 // restore code runs for real, answered through the app's own restore sheet;
@@ -98,6 +99,66 @@ describe('the report list', () => {
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Search all expenses' }), { target: { value: 'nothing like this' } })
     expect(screen.getByText('No matches')).toBeInTheDocument()
+  })
+})
+
+describe("today's meal allowance", () => {
+  const money = (n: number) => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(n)
+  const dayFromNow = (days: number) => {
+    const d = new Date()
+    d.setDate(d.getDate() + days)
+    return isoDateOf(d.getTime())
+  }
+  const trip = (): Report => ({
+    ...OTHER_REPORT,
+    startDate: dayFromNow(-1),
+    endDate: dayFromNow(1),
+    dailyMealAllowance: 60,
+    mealAllowanceCurrency: 'USD',
+  })
+  const lunch = (amount: number): Expense => ({
+    ...SAMPLE_EXPENSES.find((e) => e.id === 's7')!,
+    reportId: OTHER_REPORT.id,
+    date: dayFromNow(0),
+    amount,
+  })
+  const card = () => screen.queryByRole('button', { name: /Meals today/ })
+
+  it('says what is left during a trip, and opens its report', async () => {
+    const { props } = await renderList({ reports: [trip()], expenses: [lunch(36)] })
+    expect(card()).toHaveTextContent(`${money(24)} left`)
+    expect(card()).toHaveTextContent(`${money(36)} of ${money(60)} used`)
+    fireEvent.click(card()!)
+    expect(props.onOpenReport).toHaveBeenCalledWith(OTHER_REPORT.id)
+  })
+
+  it('says how far over the day is', async () => {
+    await renderList({ reports: [trip()], expenses: [lunch(70)] })
+    expect(card()).toHaveTextContent(`${money(10)} over`)
+    expect(card()).toHaveClass('over')
+  })
+
+  it('says what to do when a rate is missing', async () => {
+    await renderList({ reports: [trip()], expenses: [{ ...lunch(20), currency: 'EUR' }] })
+    expect(card()).toHaveTextContent("No EUR rateAdd the exchange rate in the report's menu")
+  })
+
+  it('is not there without a trip under way, or while searching', async () => {
+    await renderList({ reports: [SAMPLE_REPORT, trip()], expenses: SAMPLE_EXPENSES })
+    fireEvent.click(screen.getByRole('button', { name: 'Search expenses' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search all expenses' }), { target: { value: 'Roasters' } })
+    expect(card()).toBeNull()
+    cleanup()
+    resetFakeIndexedDB()
+    await renderList({ reports: [{ ...trip(), startDate: '2020-01-01', endDate: '2020-01-03' }] })
+    expect(card()).toBeNull()
+  })
+
+  it('starts the new day when the app is opened again after midnight', async () => {
+    await renderList({ reports: [trip()], expenses: [lunch(36)] })
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 24 * 60 * 60 * 1000)
+    fireEvent(document, new Event('visibilitychange'))
+    expect(card()).toHaveTextContent(`${money(60)} left`)
   })
 })
 
