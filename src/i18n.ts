@@ -22,16 +22,21 @@ export const LANGUAGES = {
   fr: 'Français',
   it: 'Italiano',
   pt: 'Português (Brasil)',
+  'pt-PT': 'Português (Portugal)',
   hi: 'हिन्दी',
   ja: '日本語',
   ko: '한국어',
   zh: '简体中文',
+  'zh-Hant': '繁體中文',
 } as const
 export type Language = keyof typeof LANGUAGES
 export type { Key }
 
 /** Written from right to left. The page mirrors with it; see the end of styles.css. */
 const RIGHT_TO_LEFT: ReadonlySet<Language> = new Set(['ar'])
+
+/** Languages whose own code doesn't say how they are written. */
+const PAGE_TAG: Partial<Record<Language, string>> = { zh: 'zh-Hans' }
 
 export type Out = 'screen' | 'report'
 export type Params = Record<string, string | number>
@@ -45,10 +50,12 @@ const CATALOGS: Record<Exclude<Language, 'en'>, () => Promise<Record<Key, string
   fr: () => import('./languages/fr').then((m) => m.fr),
   it: () => import('./languages/it').then((m) => m.it),
   pt: () => import('./languages/pt').then((m) => m.pt),
+  'pt-PT': () => import('./languages/pt-PT').then((m) => m.ptPT),
   hi: () => import('./languages/hi').then((m) => m.hi),
   ja: () => import('./languages/ja').then((m) => m.ja),
   ko: () => import('./languages/ko').then((m) => m.ko),
   zh: () => import('./languages/zh').then((m) => m.zh),
+  'zh-Hant': () => import('./languages/zh-Hant').then((m) => m.zhHant),
 }
 
 const LANGUAGE_KEY = 'br.language'
@@ -70,12 +77,19 @@ export function chosenLanguage(): Language | null {
   }
 }
 
+// Where a language comes in two versions, the tags that ask for the second.
+// The rest get the first: Brazil's Portuguese, and simplified Chinese.
+const SECOND_VERSIONS: [RegExp, Language][] = [
+  [/^zh-(hant\b|(tw|hk|mo)\b)/i, 'zh-Hant'],
+  // Portugal, and the countries that write as it does.
+  [/^pt-(pt|ao|cv|gw|mo|mz|st|tl)\b/i, 'pt-PT'],
+]
+
 /** The first of the device's languages that the app has; English with none. */
 export function deviceLanguage(preferred: readonly string[] = navigator.languages ?? [navigator.language]): Language {
   for (const tag of preferred) {
-    // The Chinese here is in simplified characters. A reader of traditional
-    // ones gets the next language on their list, and can still pick it.
-    if (/^zh(-hant|-(tw|hk|mo)\b)/i.test(tag)) continue
+    const second = SECOND_VERSIONS.find(([asksFor]) => asksFor.test(tag))
+    if (second) return second[1]
     const base = tag.toLowerCase().split('-')[0]
     if (isLanguage(base)) return base
   }
@@ -89,16 +103,20 @@ export function deviceLanguage(preferred: readonly string[] = navigator.language
  */
 export function localeFor(lang: Language, chosen: boolean, device: string = navigator.language): string | undefined {
   const base = device.toLowerCase().split('-')[0]
-  if (base === lang && lang !== 'ar') return undefined
+  if (base === lang.split('-')[0] && deviceLanguage([device]) === lang && lang !== 'ar') return undefined
   // A device in a language the app lacks keeps its own dates, as it always has.
   if (lang === 'en' && !chosen) return undefined
   // A phone in Arabic may write 1448 for the year, or ٢٥ for 25. Receipts are
   // dated by the other calendar, and the app's own numbers and form fields
   // use these digits, so both are asked for.
   const asWritten = lang === 'ar' ? '-u-ca-gregory-nu-latn' : ''
+  // Two versions of one language are told apart by a script or by a region.
+  if (lang === 'pt-PT') return lang
+  if (lang === 'pt' && base === 'pt') return 'pt-BR'
+  const written = PAGE_TAG[lang] ?? lang
   try {
     const { region } = new Intl.Locale(device)
-    return (region ? `${lang}-${region}` : lang) + asWritten
+    return (region ? `${written}-${region}` : written) + asWritten
   } catch {
     return lang + asWritten
   }
@@ -140,7 +158,7 @@ async function use(lang: Language, chosen: boolean, fade = false): Promise<boole
     catalog = next
     locale = localeFor(lang, chosen)
     if (typeof document !== 'undefined') {
-      document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang
+      document.documentElement.lang = PAGE_TAG[lang] ?? lang
       document.documentElement.dir = RIGHT_TO_LEFT.has(lang) ? 'rtl' : 'ltr'
     }
     for (const tell of listeners) tell()

@@ -4,7 +4,8 @@ import { LOGO_NAMES } from './logoNames'
 /** The leaf, with the name in the language on screen. The PDF, the app icon and the website keep the English one. */
 export function LogoTitle({ className = 'logo-title-svg' }: { className?: string }) {
   const language = useLanguage()
-  const local = LOGO_NAMES[language]
+  // Portugal's is the name Brazil has. Traditional Chinese keeps the English one, as simplified does.
+  const local = LOGO_NAMES[language === 'pt-PT' ? 'pt' : language]
   const width = local?.width ?? 158
   // Arabic reads from the right, so its leaf is there too, facing the name.
   const mirrored = language === 'ar'

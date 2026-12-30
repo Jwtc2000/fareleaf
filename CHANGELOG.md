@@ -8,6 +8,15 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.53.0] - 2026-12-30
+
+### Added
+- Traditional Chinese, in the words used in Taiwan, and Portuguese as written in
+  Portugal. A phone set to Chinese for Taiwan, Hong Kong or Macau, or to
+  Portuguese for Portugal and the countries that write as it does, now gets its
+  own version; the others keep the one they had. Both can also be picked in the
+  menu.
+
 ## [1.52.0] - 2026-12-30
 
 ### Added

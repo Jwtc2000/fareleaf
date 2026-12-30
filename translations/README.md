@@ -1,8 +1,9 @@
 # Help translate Fareleaf
 
-The app's screens are in eleven languages: English, Arabic, German, Spanish, French, Italian, Brazilian
-Portuguese, Hindi, Japanese, Korean and simplified Chinese. No native speaker has checked the ten translations yet,
-so if you grew up with one of them, an hour of your reading is the most useful help there is.
+The app's screens are in eleven languages: English, Arabic, German, Spanish, French, Italian, Portuguese, Hindi, Japanese,
+Korean and Chinese. Portuguese has a version for Brazil and one for Portugal, and Chinese has simplified and traditional
+characters. No native speaker has checked any of the translations yet, so if you grew up with one of these languages, an
+hour of your reading is the most useful help there is.
 
 I answer in English. If that isn't your language, a machine translation of your message is fine.
 
