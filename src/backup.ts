@@ -4,6 +4,7 @@ import { getProfile, saveProfile, MAX_PROJECTS, normalizeProjects, type Profile 
 import { isTimeOfDay, todayIso } from './types'
 import { blobToDataURL } from './image'
 import { shareOrDownloadFile } from './share'
+import { t } from './i18n'
 
 // The app's name before it became Fareleaf in 1.27.0, kept on purpose: this is
 // what every earlier version checks a backup for, so changing it would stop them
@@ -55,8 +56,10 @@ export const MAX_EXPORT_IMAGE_BYTES = 350 * 1024 * 1024
 export class BackupTooLargeError extends Error {
   constructor(totalBytes: number) {
     super(
-      `Your receipts add up to about ${Math.round(totalBytes / (1024 * 1024))} MB, which is more than one backup file can hold. ` +
-        'Export the reports you no longer need as PDFs, delete them here, and back up again.',
+      t(
+        'Your receipts add up to about {n} MB, which is more than one backup file can hold. Export the reports you no longer need as PDFs, delete them here, and back up again.',
+        { n: Math.round(totalBytes / (1024 * 1024)) },
+      ),
     )
     this.name = 'BackupTooLargeError'
   }
@@ -295,10 +298,10 @@ export function pickProfile(p: Profile): Profile {
 }
 
 /** Throw if two records in one list share an id; a restore would keep only the last. */
-function rejectDuplicateIds(records: { id: string }[], what: string): void {
+function rejectDuplicateIds(records: { id: string }[], what: 'reports' | 'expenses' | 'images'): void {
   const seen = new Set<string>()
   for (const r of records) {
-    if (seen.has(r.id)) throw new Error(`Backup has two ${what} with the same id`)
+    if (seen.has(r.id)) throw new Error(t('Backup has two {records} with the same id', { records: t(what) }))
     seen.add(r.id)
   }
 }
@@ -317,19 +320,19 @@ export function isValidProfile(v: unknown): v is Profile {
 
 export function decodeBackupImage(raw: unknown, index: number): ReceiptImage {
   if (!isPlainObject(raw) || typeof raw.id !== 'string' || !raw.id) {
-    throw new Error(`Backup image #${index} is missing an id`)
+    throw new Error(t('Backup image #{n} is missing an id', { n: index }))
   }
   if (typeof raw.dataUrl !== 'string') {
-    throw new Error(`Backup image "${raw.id}" is missing its image data`)
+    throw new Error(t('Backup image "{id}" is missing its image data', { id: raw.id }))
   }
   const match = DATA_URL_RE.exec(raw.dataUrl)
   if (!match) {
-    throw new Error(`Backup image "${raw.id}" is not an embedded image data URL`)
+    throw new Error(t('Backup image "{id}" is not an embedded image data URL', { id: raw.id }))
   }
   const base64 = match[2]
   const approxBytes = Math.floor((base64.length * 3) / 4)
   if (approxBytes > MAX_IMAGE_BYTES) {
-    throw new Error(`Backup image "${raw.id}" exceeds the per-image size limit`)
+    throw new Error(t('Backup image "{id}" exceeds the per-image size limit', { id: raw.id }))
   }
   const binary = atob(base64)
   const bytes = new Uint8Array(binary.length)
@@ -420,45 +423,45 @@ export async function validateBackup(file: File): Promise<BackupPlan> {
   // used to be reported as "isn't valid JSON", which sent the owner of a
   // perfectly good backup looking for the wrong problem.
   if (file.size > MAX_FILE_BYTES) {
-    throw new Error('That file is larger than any Fareleaf backup can be')
+    throw new Error(t('That file is larger than any Fareleaf backup can be'))
   }
   let text: string
   try {
     text = await file.text()
   } catch {
-    throw new Error('That file is too large for this browser to read, or could not be opened')
+    throw new Error(t('That file is too large for this browser to read, or could not be opened'))
   }
   try {
     parsed = JSON.parse(text)
   } catch {
-    throw new Error("That file isn't valid JSON, so it isn't a Fareleaf backup")
+    throw new Error(t("That file isn't valid JSON, so it isn't a Fareleaf backup"))
   }
-  if (!isPlainObject(parsed)) throw new Error('Not a Fareleaf backup file')
+  if (!isPlainObject(parsed)) throw new Error(t('Not a Fareleaf backup file'))
 
   const app = parsed.app
   const known = typeof app === 'string' && (app === APP_ID || LEGACY_APP_IDS.includes(app))
-  if (!known) throw new Error('Not a Fareleaf backup file')
+  if (!known) throw new Error(t('Not a Fareleaf backup file'))
   if (typeof parsed.version === 'number' && parsed.version > BACKUP_VERSION) {
-    throw new Error('This backup was made by a newer version of Fareleaf — update the app, then restore it')
+    throw new Error(t('This backup was made by a newer version of Fareleaf — update the app, then restore it'))
   }
-  if (!Array.isArray(parsed.reports)) throw new Error('Backup file is missing its reports list')
+  if (!Array.isArray(parsed.reports)) throw new Error(t('Backup file is missing its reports list'))
 
   const rawReports = parsed.reports
   const rawExpenses = parsed.expenses ?? []
   const rawImages = parsed.images ?? []
-  if (!Array.isArray(rawExpenses)) throw new Error('Backup file has a malformed expenses list')
-  if (!Array.isArray(rawImages)) throw new Error('Backup file has a malformed images list')
+  if (!Array.isArray(rawExpenses)) throw new Error(t('Backup file has a malformed expenses list'))
+  if (!Array.isArray(rawImages)) throw new Error(t('Backup file has a malformed images list'))
   if (rawReports.length > MAX_REPORTS) {
-    throw new Error(`Backup file has more than ${MAX_REPORTS} reports`)
+    throw new Error(t('Backup file has more than {most} reports', { most: MAX_REPORTS }))
   }
   if (rawExpenses.length > MAX_EXPENSES) {
-    throw new Error(`Backup file has more than ${MAX_EXPENSES} expenses`)
+    throw new Error(t('Backup file has more than {most} expenses', { most: MAX_EXPENSES }))
   }
-  if (rawImages.length > MAX_IMAGES) throw new Error('Backup file has too many images')
+  if (rawImages.length > MAX_IMAGES) throw new Error(t('Backup file has too many images'))
 
   let clearedAllowances = 0
   const reports = rawReports.map((r, i) => {
-    if (!isValidReport(r)) throw new Error(`Backup report #${i} is malformed`)
+    if (!isValidReport(r)) throw new Error(t('Backup report #{n} is malformed', { n: i }))
     if (r.dailyMealAllowance === null) clearedAllowances++
     return pickReport(r)
   })
@@ -468,12 +471,12 @@ export async function validateBackup(file: File): Promise<BackupPlan> {
   let skippedExpenses = 0
   let unreadableAmounts = 0
   rawExpenses.forEach((e, i) => {
-    if (!isValidExpense(e)) throw new Error(`Backup expense #${i} is malformed`)
+    if (!isValidExpense(e)) throw new Error(t('Backup expense #{n} is malformed', { n: i }))
     // The one unbounded list inside a record. An expense can't hold more
     // receipt pages than the whole file is allowed to carry images, so the
     // count has its own ceiling.
     if ((e.extraImageIds?.length ?? 0) > MAX_IMAGES) {
-      throw new Error(`Backup expense #${i} lists more than ${MAX_IMAGES} receipt pages`)
+      throw new Error(t('Backup expense #{n} lists more than {most} receipt pages', { n: i, most: MAX_IMAGES }))
     }
     // Left out rather than refusing the file: see `skippedExpenses`.
     if (!reportIds.has(e.reportId)) {
@@ -496,7 +499,7 @@ export async function validateBackup(file: File): Promise<BackupPlan> {
     const decoded = decodeBackupImage(img, i)
     totalImageBytes += decoded.blob.size
     if (totalImageBytes > MAX_TOTAL_IMAGE_BYTES) {
-      throw new Error('Backup images exceed the total size limit')
+      throw new Error(t('Backup images exceed the total size limit'))
     }
     return decoded
   })
@@ -519,9 +522,9 @@ export async function validateBackup(file: File): Promise<BackupPlan> {
   // key; that is a valid backup and leaves this device's profile alone.
   let profile: Profile | null = null
   if (parsed.profile !== undefined) {
-    if (!isValidProfile(parsed.profile)) throw new Error('Backup profile is malformed')
+    if (!isValidProfile(parsed.profile)) throw new Error(t('Backup profile is malformed'))
     if (parsed.profile.projects.length > MAX_PROJECTS) {
-      throw new Error(`Backup profile has more than ${MAX_PROJECTS} project numbers`)
+      throw new Error(t('Backup profile has more than {most} project numbers', { most: MAX_PROJECTS }))
     }
     profile = pickProfile(parsed.profile)
   }
@@ -682,7 +685,7 @@ async function buildBackupBlob(): Promise<{ blob: Blob; unreadable: string[] }> 
   }
   const unreadable = expenses
     .filter((e) => [e.imageId, ...(e.extraImageIds ?? [])].some((id) => !!id && lost.has(id)))
-    .map((e) => e.title || e.merchant || 'Untitled expense')
+    .map((e) => e.title || e.merchant || t('Untitled expense'))
   // The profile is part of the backup — a restore that brought back every
   // receipt but dropped the user's name and project numbers would be a
   // restore that quietly lost data. An entirely empty profile is left out
@@ -731,14 +734,15 @@ export async function exportBackup(): Promise<false | { unreadable: string[] }> 
 
 /** What to say once a backup was handed over, and whether all of it is in there. */
 export function backupResult({ unreadable }: { unreadable: string[] }): { text: string; ok: boolean } {
-  if (unreadable.length === 0) return { text: 'Backup file created — check it saved', ok: true }
+  if (unreadable.length === 0) return { text: t('Backup file created — check it saved'), ok: true }
   const shown = unreadable.slice(0, 3).map((t) => `"${t.length > 40 ? `${t.slice(0, 40)}…` : t}"`)
   const more = unreadable.length - shown.length
-  const names = shown.join(', ') + (more > 0 ? ` and ${more} more` : '')
+  const titles = more > 0 ? t('{list} and {n} more', { list: shown.join(', '), n: more }) : shown.join(', ')
   return {
-    text:
-      `Backup file created, but this browser couldn't read the receipt photo for ${names}, so it isn't in the file. ` +
-      'Everything else is. Add the photo again, then back up once more.',
+    text: t(
+      "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.",
+      { titles },
+    ),
     ok: false,
   }
 }

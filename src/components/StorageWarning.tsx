@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { BACKED_UP_EVENT, BackupTooLargeError, backupResult, exportBackup, lastBackupAt } from '../backup'
 import { listAllExpenses } from '../db'
 import { inWebKitTab } from '../welcome'
+import { t } from '../i18n'
 
 const SNOOZE_KEY = 'br.storageWarningDismissedAt'
 // Shorter than the weekly nudge on the home screen (backupNudgeDue in
@@ -100,12 +101,12 @@ export default function StorageWarning() {
   // person is asked to look rather than told it is safe.
   if (done) {
     return (
-      <section className="storage-warning" aria-label="Backup">
+      <section className="storage-warning" aria-label={t('Backup')}>
         <div className="storage-warning-body">
           <p role="status">{done}</p>
         </div>
         <button type="button" className="btn ghost small" onClick={() => setDone(null)}>
-          Done
+          {t('Done')}
         </button>
       </section>
     )
@@ -130,9 +131,9 @@ export default function StorageWarning() {
       const result = handedOver && backupResult(handedOver)
       // With a photo missing from the file, the reminder stays and names it.
       if (result && result.ok) setDone(result.text)
-      else setNote(result ? result.text : 'Backup cancelled')
+      else setNote(result ? result.text : t('Backup cancelled'))
     } catch (err) {
-      setNote(err instanceof BackupTooLargeError ? err.message : 'Backup failed. Try again.')
+      setNote(err instanceof BackupTooLargeError ? err.message : t('Backup failed. Try again.'))
     } finally {
       setBusy(false)
     }
@@ -141,23 +142,21 @@ export default function StorageWarning() {
   return (
     <section className="storage-warning" aria-labelledby="storage-warning-title">
       <div className="storage-warning-body">
-        <strong id="storage-warning-title">Save a copy of your receipts</strong>
+        <strong id="storage-warning-title">{t('Save a copy of your receipts')}</strong>
         {/* The Home Screen app is worth having, but it does not share storage
             with the tab, so sending someone there without the backup step
             would show them an empty app. */}
         <p>
-          This browser can clear Fareleaf's saved data if you don't open it for about a week. A
-          backup file keeps a copy. The Home Screen app isn't cleared that way, but it starts empty,
-          so restore your backup there.
+          {t("This browser can clear Fareleaf's saved data if you don't open it for about a week. A backup file keeps a copy. The Home Screen app isn't cleared that way, but it starts empty, so restore your backup there.")}
         </p>
         <p role="status">{note}</p>
       </div>
       <div className="storage-warning-actions">
         <button type="button" className="btn primary small" onClick={() => void backUp()} disabled={busy}>
-          {busy ? 'Working…' : 'Back up now'}
+          {busy ? t('Working…') : t('Back up now')}
         </button>
         <button type="button" className="btn ghost small" onClick={dismiss}>
-          Not now
+          {t('Not now')}
         </button>
       </div>
     </section>

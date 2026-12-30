@@ -8,7 +8,7 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
-## [1.47.2] - 2026-12-30
+## [1.50.2] - 2026-12-30
 
 ### Fixed
 - Scanning a receipt from abroad gets the total right more often. It no longer
@@ -16,7 +16,7 @@ merge to `main` that changes app behavior gets a version bump and a tag.
   for the total, and it uses the cash and the change to correct a total that
   was misread. Tried on receipts from Portugal, Japan and Malaysia.
 
-## [1.47.1] - 2026-12-30
+## [1.50.1] - 2026-12-30
 
 ### Fixed
 - Scanning a receipt gets the total right more often. It no longer takes the
@@ -34,6 +34,27 @@ merge to `main` that changes app behavior gets a version bump and a tag.
   the store's name.
 - When a photo is read more than once because it is unclear, the total and date
   are checked across the readings.
+
+## [1.49.0] - 2026-12-30
+
+### Added
+- The app's screens can be in Arabic, laid out from right to left: the menu
+  opens from the left, and the back arrow and the slide between screens turn
+  round. Dates keep the calendar and the digits printed on most receipts.
+  Exported PDFs and CSVs stay in English, as in every other language.
+
+## [1.48.0] - 2026-12-30
+
+### Added
+- The app's screens can be in Spanish, French, German, Italian, Portuguese,
+  Hindi, Japanese, Korean or Chinese (simplified) as well as English. The app
+  starts in the first of your device's languages that it has, and Menu →
+  Language, or the foot of the welcome page, changes it. Dates and amounts on
+  screen follow the language.
+- Exported PDFs and CSVs stay in English, with the same figures as before, and
+  nothing stored changes: the language is kept on the device, not in a backup.
+  A report the app names for you is named in your language. The Terms of Use
+  and privacy pages are still only in English, and their links say so.
 
 ## [1.47.0] - 2026-12-30
 

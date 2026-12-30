@@ -30,20 +30,20 @@ export interface ReportTotals {
 export function reportTotals(report: Pick<Report, 'exchangeRates'>, expenses: Expense[]): ReportTotals {
   const currencies = [...new Set(expenses.map((e) => currencyOf(e.currency)))].sort()
   const foreign = currencies.filter((c) => c !== 'USD')
-  const usd = usdTotal(expenses, report.exchangeRates)
+  const usd = usdTotal(expenses, report.exchangeRates, 'report')
   const personalUsd = expenses.reduce((sum, e) => sum + (inUsd(e, personalPortion(e), report.exchangeRates) ?? 0), 0)
   // A currency whose every expense has its own card charge uses no rate.
   const rated = new Set(expenses.filter((e) => cardCharge(e) === null).map((e) => currencyOf(e.currency)))
   // Taken from the two rounded figures, so that the lines on the page add up.
-  const businessUsd = formatMoney(roundMoney(usd.total, 2) - roundMoney(personalUsd, 2), 'USD')
-  const personal = formatPersonalTotal(expenses)
+  const businessUsd = formatMoney(roundMoney(usd.total, 2) - roundMoney(personalUsd, 2), 'USD', 'report')
+  const personal = formatPersonalTotal(expenses, 'report')
   const complete = usd.missingRates.length === 0
   const converted = foreign.length > 0 && complete
   return {
-    spent: formatTotal(expenses),
-    spentUsd: converted ? formatMoney(usd.total, 'USD') : null,
-    personal: personal && converted ? formatMoney(personalUsd, 'USD') : personal,
-    business: complete ? businessUsd : formatTotal(expenses.map((e) => ({ amount: businessAmount(e), currency: e.currency }))),
+    spent: formatTotal(expenses, 'report'),
+    spentUsd: converted ? formatMoney(usd.total, 'USD', 'report') : null,
+    personal: personal && converted ? formatMoney(personalUsd, 'USD', 'report') : personal,
+    business: complete ? businessUsd : formatTotal(expenses.map((e) => ({ amount: businessAmount(e), currency: e.currency })), 'report'),
     partialUsd: !complete && expenses.some((e) => inUsd(e, e.amount, report.exchangeRates) !== null) ? businessUsd : null,
     missingRates: usd.missingRates,
     leftOut: usd.leftOut,
@@ -55,5 +55,5 @@ export function reportTotals(report: Pick<Report, 'exchangeRates'>, expenses: Ex
 /** One expense in US dollars, or null when it has no card charge and its currency no rate. */
 export function expenseUsd(expense: Expense, report: Pick<Report, 'exchangeRates'>): string | null {
   const usd = inUsd(expense, expense.amount, report.exchangeRates)
-  return usd === null ? null : formatMoney(usd, 'USD')
+  return usd === null ? null : formatMoney(usd, 'USD', 'report')
 }

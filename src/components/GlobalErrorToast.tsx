@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../i18n'
 
 /**
  * Last-resort safety net for writes that fail without their own error UI.
@@ -56,11 +57,11 @@ export default function GlobalErrorToast() {
     <div className="error-toast" role="alert">
       <span>
         {kind === 'storage'
-          ? 'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.'
-          : 'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.'}
+          ? t('Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.')
+          : t('Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.')}
       </span>
-      <button type="button" className="btn ghost small" onClick={() => setKind(null)} aria-label="Dismiss">
-        Dismiss
+      <button type="button" className="btn ghost small" onClick={() => setKind(null)} aria-label={t('Dismiss')}>
+        {t('Dismiss')}
       </button>
     </div>
   )

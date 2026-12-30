@@ -53,6 +53,20 @@ years. A change must not lose any of it, refuse to restore it, or quietly change
 12. **Before merging a change to `src/backup.ts`, `src/db.ts` or `src/types.ts`**, restore a backup made by
     the live version into the new build (`/verify`).
 
+## Languages
+
+These have no number, so that the numbers other documents quote stay as they are.
+
+- **Text on screen goes through `t()` or `tn()`** in `src/i18n.ts`. The English is the key, so changing it means
+  changing the key in every file in `src/languages/`; the type check fails until each has it. Use whole
+  sentences, never pieces joined together.
+- **Never store or export translated text the app compares or adds up by.** A category is stored as "Meals"
+  whatever the language. The PDF and the CSV are in English: code they share with a screen passes `'report'`.
+- **Arabic runs from right to left**, and the page mirrors with it. In `styles.css` say `start` and `end`, not
+  `left` and `right`, multiply a sideways slide by `var(--forward)`, and put what has a direction drawn into it
+  in the last section. Where Arabic's words change with the number, its text for `tn()` holds four forms.
+- **A new language** is one file in `src/languages/` and two lines in `src/i18n.ts`.
+
 ## Before merging
 
 Every merge to `main` goes live on fareleaf.com by itself, and nothing reports a problem afterwards.

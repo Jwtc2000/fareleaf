@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { hasSavedReports, mayBeNewVisitor } from '../welcome'
 import { scrollToTop } from '../scroller'
 import Welcome from './Welcome'
+import { useLanguage } from '../i18n'
 
 /**
  * Shows the welcome page to someone who has never used the app, and the app,
@@ -9,6 +10,7 @@ import Welcome from './Welcome'
  * nobody has agreed to anything yet, and there is nothing there to see.
  */
 export default function WelcomeGate({ children }: { children: ReactNode }) {
+  useLanguage()
   const [stage, setStage] = useState<'checking' | 'welcome' | 'app'>(() => (mayBeNewVisitor() ? 'checking' : 'app'))
 
   useEffect(() => {

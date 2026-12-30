@@ -4,6 +4,7 @@ import { compressImage } from './image'
 import { isPdfFile } from './pdfDetect'
 import { extractReceipt, receiptFromText, type ExtractedReceipt } from './ocr'
 import { hasDollarSign } from './receiptLocale'
+import { t } from './i18n'
 
 /**
  * Turning a picked photo or PDF into receipt pages and details. Shared by the
@@ -30,11 +31,11 @@ const BAD_PDF_ERRORS = new Set(['PasswordException', 'InvalidPDFException', 'Mis
 export function captureErrorMessage(err: unknown, isPdf: boolean): string {
   const name = err instanceof Error ? err.name : ''
   if (name === 'PdfTooManyPages' && err instanceof Error) return err.message
-  if (!isPdf) return "Couldn't process that photo — try again, or pick a different image."
+  if (!isPdf) return t("Couldn't process that photo — try again, or pick a different image.")
   if (BAD_PDF_ERRORS.has(name)) {
-    return "Couldn't read that PDF — it may be password-protected or corrupted. Try a different file."
+    return t("Couldn't read that PDF — it may be password-protected or corrupted. Try a different file.")
   }
-  return "Couldn't open the PDF reader. If you're offline, connect once so it can load, then try again. Photos still work."
+  return t("Couldn't open the PDF reader. If you're offline, connect once so it can load, then try again. Photos still work.")
 }
 
 /** A picked file as it will be stored: its pages, and what a PDF says of itself. */

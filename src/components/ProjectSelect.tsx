@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 interface Props {
   /** The report's own project number; empty means "use the profile default". */
   value: string
@@ -19,14 +21,14 @@ export default function ProjectSelect({
   projects,
   defaultProject,
   onChange,
-  label = 'Project number',
+  label = t('Project number'),
 }: Props) {
   const options = value && !projects.includes(value) ? [...projects, value] : projects
   return (
     <label className="field span-2">
       <span>{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{defaultProject ? `Default — ${defaultProject}` : 'No project number'}</option>
+        <option value="">{defaultProject ? t('Default — {project}', { project: defaultProject }) : t('No project number')}</option>
         {options.map((code) => (
           <option key={code} value={code}>
             {code}

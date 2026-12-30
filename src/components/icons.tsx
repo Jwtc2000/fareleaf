@@ -164,6 +164,8 @@ const PATHS: Record<IconName, ReactNode> = {
 export default function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (
     <svg
+      // Points the other way where text runs right to left (styles.css).
+      className={name === 'chevron-left' ? 'icon-back' : undefined}
       width={size}
       height={size}
       viewBox="0 0 24 24"
