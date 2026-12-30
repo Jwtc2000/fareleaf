@@ -1,3 +1,17 @@
+<p align="center">
+<b>English</b> ·
+<a href="./translations/README.ar.md">العربية</a> ·
+<a href="./translations/README.de.md">Deutsch</a> ·
+<a href="./translations/README.es.md">Español</a> ·
+<a href="./translations/README.fr.md">Français</a> ·
+<a href="./translations/README.it.md">Italiano</a> ·
+<a href="./translations/README.pt.md">Português (Brasil)</a> ·
+<a href="./translations/README.hi.md">हिन्दी</a> ·
+<a href="./translations/README.ja.md">日本語</a> ·
+<a href="./translations/README.ko.md">한국어</a> ·
+<a href="./translations/README.zh.md">简体中文</a>
+</p>
+
 <div align="center">
 
 <a href="https://fareleaf.com"><img src="./assets/readme/hero.svg" width="100%" alt="Fareleaf. Trip receipts in, a finished expense report out. Free, no account, nothing uploaded. Paper receipts drift down like leaves and settle into an expense report, one row at a time."></a>
@@ -49,6 +63,7 @@ PDF, ready for whatever expense system your work uses. It runs in the browser on
   page. There is a CSV for spreadsheets too.
 - **Speaks eleven languages.** The app's screens are in English, Spanish, French, German, Italian, Portuguese, Hindi,
   Japanese, Korean, Chinese or Arabic. Exported reports stay in English.
+  [Help improve the translations](./translations/README.md).
 - **Works offline.** The app opens and shows your reports with no connection. Reading photos works offline once the text
   reader has downloaded, which starts by itself a few seconds after you first accept the terms. PDFs work offline after
   the first one you add.
