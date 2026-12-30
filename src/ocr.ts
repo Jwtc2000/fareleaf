@@ -13,6 +13,7 @@ import {
   withoutCardMask,
   type ReceiptLocale,
 } from './receiptLocale'
+import { brandIn } from './merchantBrands'
 
 export interface ExtractedReceipt {
   merchant?: string
@@ -212,7 +213,9 @@ export async function extractReceipt(
   }
   // An unsure page is read again from adjusted copies, in turn, until one
   // reads clearly more: see DOTTED_PRINT_CONFIDENCE. A copy that cannot be
-  // made, or a reading that fails, is skipped: the first reading stands.
+  // made, or a reading that fails, is skipped: the first reading stands. The
+  // readings not used are kept in `spare`.
+  const spare: Reading[] = []
   const readAgain = async (input: Blob, first: Reading): Promise<Reading> => {
     const { joinDots, cleanUp } = await import('./ocrPrep')
     const needed = sureLetters(first.lines) * MORE_READ
@@ -225,6 +228,7 @@ export async function extractReceipt(
           const again = await read(copy)
           const sure = sureLetters(again.lines)
           if (sure > 0 && sure >= needed) return again
+          spare.push(again)
         } catch {
           // Optional: the next copy, or the first reading, instead.
         }
@@ -250,11 +254,12 @@ export async function extractReceipt(
       used.push(chosen)
       firsts.push(first)
       const parse = (rs: Reading[]) => parseReceipt(rs.map((r) => r.text).join('\n'), rs.flatMap((r) => r.lines))
-      const { totalIsLabelled, ...found } = parse(used)
+      const { totalIsLabelled, totalIsConfirmed, ...found } = parse(used)
       parsed = found
       let labelled = totalIsLabelled
+      let confirmed = totalIsConfirmed
       if (used.some((r, i) => r !== firsts[i])) {
-        const { totalIsLabelled: firstLabelled, ...before } = parse(firsts)
+        const { totalIsLabelled: firstLabelled, totalIsConfirmed: firstConfirmed, ...before } = parse(firsts)
         parsed = {
           merchant: found.merchant ?? before.merchant,
           // The two orders of one date go together, from the same reading.
@@ -265,7 +270,23 @@ export async function extractReceipt(
           time: found.time ?? before.time,
           total: found.total ?? before.total,
         }
-        if (found.total === undefined) labelled = firstLabelled
+        if (found.total === undefined) {
+          labelled = firstLabelled
+          confirmed = firstConfirmed
+        }
+        spare.push(first)
+      }
+      if (pages.length === 1 && spare.length) {
+        const others = spare.map((r) => parse([r]))
+        parsed.merchant ??= others.find((o) => o.merchant)?.merchant
+        const dated = parsed.date ? undefined : others.find((o) => o.date)
+        if (dated) parsed = { ...parsed, date: dated.date, otherDate: dated.otherDate }
+        const better = confirmed ? undefined : betterTotal({ total: parsed.total, totalIsLabelled: labelled }, others)
+        if (better) {
+          if (parsed.total === undefined) parsed.currency ??= others.find((o) => o.total === better.total)?.currency
+          parsed.total = better.total
+          labelled = better.totalIsLabelled
+        }
       }
       totalLabelled = labelled
       if (labelled) break
@@ -277,6 +298,19 @@ export async function extractReceipt(
     // the second scan's progress bar frozen.
     if (progressCallback === mine) progressCallback = null
   }
+}
+
+/**
+ * A total from the other readings of a page to take instead of one nothing on
+ * the page bears out: one that is borne out there, or failing that, one two
+ * readings agree on.
+ */
+export function betterTotal(used: PickedTotal, others: PickedTotal[]): PickedTotal | undefined {
+  const confirmed = others.find((o) => o.totalIsConfirmed)
+  if (confirmed) return confirmed
+  const all = [used, ...others].filter((o) => o.total !== undefined)
+  const agreed = all.find((o, i) => all.some((q, j) => j > i && q.total === o.total && (o.totalIsLabelled || q.totalIsLabelled)))
+  return agreed ? { total: agreed.total, totalIsLabelled: true } : used.total === undefined ? all[0] : undefined
 }
 
 /**
@@ -345,7 +379,7 @@ export function receiptFromText(text: string): ExtractedReceipt | null {
   // without a usable map produces.
   const broken = visible.match(/[\u0000-\u001f\u007f-\u009f\ue000-\uf8ff\ufffd]/g)?.length ?? 0
   if (broken > 0) return null
-  const { totalIsLabelled, ...parsed } = parseReceipt(text)
+  const { totalIsLabelled, totalIsConfirmed: _confirmed, ...parsed } = parseReceipt(text)
   if (parsed.total === undefined) return null
   return { ...parsed, ...guessMark(parsed.total, totalIsLabelled), rawText: text }
 }
@@ -379,17 +413,29 @@ function parseMoney(raw: string): number {
   return parseFloat(`${intPart || '0'}.${decPart}`)
 }
 
-const TOTAL_KEYWORDS = ['grand total', 'amount due', 'balance due', 'total due', 'total']
+const TOTAL_KEYWORDS = ['grand total', 'amount due', 'amt due', 'balance due', 'total due', 'total']
 const SKIP_KEYWORDS = ['subtotal', 'sub-total', 'sub total', 'total savings', 'total discount', 'total tax']
 
 // Lines the total is checked against. OCR often reads "SUBTOTAL" with a 0
 // for the O and a 1 for the L.
-const SUBTOTAL_LINE = /\bsu[bp8]\s*-?\s*t[o0]ta[l1i]/i
+const SUBTOTAL_LINE = /\bs(?:u?[bp8i]?|u)\s*[-.]?\s*t[o0]ta[l1i|\])]/i
 // "Tax", "Taxes", "Tax8.25%" as OCR runs it together, but not "Taxable".
 const TAX_LINE = /\btax(?:es)?(?![a-z])/i
-// "TOTAL" as OCR misreads it: T0TAL, TOTAI, TOTA1, TOTAS.
-const TOTAL_MISREAD = /\bt[o0]ta[l1is|]\b/i
-const CARD_LINE = /\b(?:visa|master\s*card|amex|discover|debit|credit|card)\b|\*{3,}/i
+// "TOTAL" as OCR misreads it: T0TAL, TOTAI, TOTA1, TOTAS, "Tota]", "ToTA", and
+// "otal:" with its first letter cut off.
+const TOTAL_MISREAD = /\bt[o0]ta(?:[l1is|]\b|[|\])](?=\W|$)|\b(?=\W+\$?\d))|^\W*otal\b/i
+const TAX_TOTAL = /\bt[o0]ta\S?\s+tax/i
+// The amount sent to the card: "USD$ 26.66", "Payment amount 32.57".
+const CARD_LINE = /\b(?:visa|master\s*card|amex|discover|debit|credit|card|payment amount)\b|\*{3,}|\bus[dp]\s?\$/i
+// A grocery receipt's "BALANCE 32.57" is its total; a gift card's or a
+// loyalty account's balance is not.
+const BALANCE_LINE = /\bbalance\s+\$?\s?\d+[.,]\d{2}\W*$/i
+const OTHER_BALANCE = /\b(?:points?|card|gift|previous|prior|new|account|remaining|available|rewards?|credit|beginning|ending)\b/i
+// Suggested tips, each with what the total would be: "20%: (Tip $2.89 Total $17.34)".
+const TIP_OFFER = /\d\s?%.*\b(?:tip|gratuity)\b|\b(?:tip|gratuity)\b.*\d\s?%/i
+// A heading over what was saved, with a "Total" of its own under it.
+const SAVINGS_HEADING = /^\W*(?:your|total|card|club|member)?\s*savings\W*$/i
+const SAVINGS_LINES = 5
 // Money handed over or handed back, and a tip written in: never the total
 // on their own, so not the fallback either.
 const NOT_TOTAL_LINE = /\b(?:cash|change|tender(?:ed)?|tip|gratuity)\b/i
@@ -429,6 +475,13 @@ function readingsOf(line: string): number[] {
   return out.filter((n) => n >= 0)
 }
 
+export interface PickedTotal {
+  total?: number
+  totalIsLabelled: boolean
+  /** Another line bears it out: subtotal plus tax, or the card payment. */
+  totalIsConfirmed?: true
+}
+
 /**
  * The total, and whether it came from a line labelled as one (a guess
  * otherwise: see extractReceipt, which reads on to the next page of a scan
@@ -440,7 +493,9 @@ function readingsOf(line: string): number[] {
  * plus tax; a total line with its point lost; the largest amount on a line
  * that is not cash, change or a tip.
  */
-function pickTotal(lines: string[], locale: ReceiptLocale): { total?: number; totalIsLabelled: boolean } {
+function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
+  const settled = settledFolio(lines)
+  if (settled !== undefined) return { total: settled, totalIsLabelled: true, totalIsConfirmed: true }
   // Each with the index of its line, to tell a total printed after a tip
   // from the one before it.
   const totals: { value: number; at: number }[] = []
@@ -451,7 +506,10 @@ function pickTotal(lines: string[], locale: ReceiptLocale): { total?: number; to
   const paid: number[] = []
   let fallbackMax = 0
   if (hasNoDecimals(locale.currency)) return pickWholeTotal(lines)
+  let savingsUntil = -1
   lines.forEach((printed, at) => {
+    if (TIP_OFFER.test(printed) && /total/i.test(printed)) return
+    if (SAVINGS_HEADING.test(printed)) savingsUntil = at + SAVINGS_LINES
     const foreignTotal = locale.foreign && isTotalLine(printed)
     const line = locale.foreign ? closeNumbers(printed, foreignTotal) : printed
     if (locale.foreign && !foreignTotal && !SUBTOTAL_LINE.test(line) && !TAX_LINE.test(line) && isNotTotalLine(line)) return
@@ -468,14 +526,15 @@ function pickTotal(lines: string[], locale: ReceiptLocale): { total?: number; to
       if (r.length) subtotals.push(r[0])
       return
     }
-    if (SKIP_KEYWORDS.some((k) => lower.includes(k))) {
-      if (lower.includes('total tax')) {
+    if (SKIP_KEYWORDS.some((k) => lower.includes(k)) || TAX_TOTAL.test(line)) {
+      if (TAX_TOTAL.test(line)) {
         const r = readingsOf(line)
         if (r.length) taxTotal = r[0]
       }
       return
     }
-    const isTotal = foreignTotal || TOTAL_KEYWORDS.some((k) => lower.includes(k)) || TOTAL_MISREAD.test(line)
+    const isTotal = foreignTotal || TOTAL_KEYWORDS.some((k) => lower.includes(k)) || TOTAL_MISREAD.test(line) || (BALANCE_LINE.test(line) && !OTHER_BALANCE.test(line))
+    if (isTotal && at <= savingsUntil && (totals.length || paid.length)) return
     if (!isTotal && TAX_LINE.test(line)) {
       const r = readingsOf(line)
       if (r.length) taxParts.push({ value: r[0], line: line.replace(/\s+/g, ' ').trim().toLowerCase() })
@@ -505,19 +564,28 @@ function pickTotal(lines: string[], locale: ReceiptLocale): { total?: number; to
   // ("State Tax 4.00", "Local Tax 4.00"), are only ever checked together, or
   // subtotal plus one of them could agree with a misread total.
   const tax = taxTotal ?? (taxParts.length ? taxParts.reduce((sum, t) => (cents(sum) + cents(t.value)) / 100, 0) : undefined)
-  const sums = tax === undefined ? [] : subtotals.map((s) => (cents(s) + cents(tax)) / 100)
+  // A "$" read as an 8 makes a tax of $1.18 one of 81.18.
+  const plausible = (t: number, s: number) => {
+    const digits = String(cents(t))
+    return t > s / 2 && digits.length >= 4 && digits[0] === '8' ? Number(digits.slice(1)) / 100 : t
+  }
+  const sums = tax === undefined ? [] : subtotals.map((s) => (cents(s) + cents(plausible(tax, s))) / 100)
   const repeated = taxParts.filter((t, i) => taxParts.findIndex((u) => u.line === t.line) !== i).map((t) => t.value)
   const checks = [...sums, ...subtotals.flatMap((s) => repeated.map((t) => (cents(s) + cents(t)) / 100)), ...paid]
   const agrees = (n: number) => checks.some((c) => near(n, c))
   // A larger total printed after the one that agrees is the total once a tip
   // or a fee was added ("Total 32.40", "Tip 6.00", "Grand Total 38.40").
-  const final = (value: number, at: number) => {
+  const final = (value: number, at: number): PickedTotal => {
     const later = totals.filter((t) => t.at > at && cents(t.value) > cents(value)).map((t) => t.value)
-    return { total: later.length ? Math.max(...later) : value, totalIsLabelled: true }
+    return { total: later.length ? Math.max(...later) : value, totalIsLabelled: true, totalIsConfirmed: true }
   }
 
   for (const t of totals) if (agrees(t.value)) return final(t.value, t.at)
   for (const t of totalReadings) for (const r of t.readings) if (agrees(r)) return final(r, t.at)
+  // Nothing agrees with the total as read, but the card slip gives one amount
+  // twice ("Debit card 26.66", "USD$ 26.66"): the total was misread.
+  const twice = totals.length === 0 ? undefined : paid.find((p, i) => paid.some((q, j) => j > i && cents(q) === cents(p)))
+  if (twice !== undefined) return { total: twice, totalIsLabelled: true, totalIsConfirmed: true }
   if (totals.length) return { total: Math.max(...totals.map((t) => t.value)), totalIsLabelled: true }
   if (paid.length) return { total: Math.max(...paid), totalIsLabelled: false }
   // A total line with its point lost, before subtotal plus tax: the total is
@@ -535,6 +603,24 @@ function pickTotal(lines: string[], locale: ReceiptLocale): { total?: number; to
     return { total: sum, totalIsLabelled: false }
   }
   return { total: fallbackMax > 0 ? fallbackMax : undefined, totalIsLabelled: false }
+}
+
+/**
+ * What was paid on a hotel bill that was settled in full: it ends on a balance
+ * of 0.00 and has no total line, and its payments, in parentheses, add up to
+ * the bill. A long stay is charged more than once.
+ */
+function settledFolio(lines: string[]): number | undefined {
+  if (!lines.some((l) => /\bbalance\b\W*0[.,]00\W*$/i.test(l)) || lines.some((l) => /\btotal\b/i.test(l))) return undefined
+  let sum = 0
+  for (const line of lines) {
+    const m = line.match(/\(\s*(\$?)\s*(\d[\d,]*\.\d{2})\s*\)\s*$/)
+    if (!m) continue
+    // On a page where amounts have a "$", an 8 in its place is one.
+    const misread = !m[1] && m[2].length > 4 && m[2][0] === '8' && lines.filter((l) => /\$\d/.test(l)).length >= 3
+    sum += cents(parseMoney(misread ? m[2].slice(1) : m[2]))
+  }
+  return sum > 0 ? sum / 100 : undefined
 }
 
 /**
@@ -560,6 +646,7 @@ function pickWholeTotal(lines: string[]): { total?: number; totalIsLabelled: boo
 // date from its first three groups, and a reference like "04-12-0033" as
 // 12 April 2033. The left fence is a consumed group rather than a lookbehind,
 // which older Safari cannot parse (see MONEY_SOURCE above).
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 const DATE_PATTERNS: { re: RegExp; parse: (m: RegExpMatchArray, dayFirst?: boolean) => Date | null }[] = [
   {
     // 2026-07-18 or 2026/07/18
@@ -587,10 +674,19 @@ const DATE_PATTERNS: { re: RegExp; parse: (m: RegExpMatchArray, dayFirst?: boole
     // 2041" and "Supermarket 2026" used to read as March of those years.
     re: /(?:^|[^a-z0-9])(?:(\d{1,2})\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-z])\.?,?\s+(?:(\d{1,2})(?:st|nd|rd|th)?)?,?\s*(\d{4})(?!\d)/gi,
     parse: (m) => {
-      const month = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
-        .indexOf(m[2].slice(0, 3).toLowerCase()) + 1
+      const month = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1
       const day = +(m[1] ?? m[3] ?? 1)
       return buildDate(+m[4], month, day)
+    },
+  },
+  {
+    // Mar18'26, 18 Mar'26: a till's short form. The apostrophe also reads as a
+    // degree sign.
+    re: /(?:^|[^a-z0-9])(?:(\d{1,2})[\s-]?)?(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)\.?\s?(\d{1,2})?\s?['’‘`´°]\s?(\d{2})(?!\d)/gi,
+    parse: (m) => {
+      const month = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1
+      const day = m[3] ?? m[1]
+      return day ? buildDate(2000 + +m[4], month, +day) : null
     },
   },
 ]
@@ -619,9 +715,11 @@ function toIsoDate(d: Date): string {
  * apart from the noise a photo's background turns into.
  */
 export function parseReceiptText(text: string, ocrLines?: OcrLine[]): Omit<ExtractedReceipt, 'rawText'> {
-  const { totalIsLabelled: _labelled, ...parsed } = parseReceipt(text, ocrLines)
+  const { totalIsLabelled: _labelled, totalIsConfirmed: _confirmed, ...parsed } = parseReceipt(text, ocrLines)
   return parsed
 }
+
+type Parsed = Omit<ExtractedReceipt, 'rawText'> & Omit<PickedTotal, 'total'>
 
 /**
  * parseReceiptText, also saying whether the total came from a line labelled
@@ -632,7 +730,7 @@ export function parseReceiptText(text: string, ocrLines?: OcrLine[]): Omit<Extra
 function parseReceipt(
   text: string,
   ocrLines?: OcrLine[],
-): Omit<ExtractedReceipt, 'rawText'> & { totalIsLabelled: boolean } {
+): Parsed {
   const lines = text
     .split('\n')
     .map((l) => l.trim())
@@ -640,7 +738,7 @@ function parseReceipt(
 
   // --- Total ---
   const locale = readLocale(lines)
-  const { total, totalIsLabelled } = pickTotal(lines, locale)
+  const { total, totalIsLabelled, totalIsConfirmed } = pickTotal(lines, locale)
 
   // --- Date: the earliest one on the receipt ---
   // A hotel folio or rental invoice prints the day it was printed at the top
@@ -665,6 +763,7 @@ function parseReceipt(
     ...(locale.dollarSign && total !== undefined ? { dollarSign: true as const } : {}),
     ...(locale.foreign || locale.dayFirst ? { isForeign: true as const } : {}),
     totalIsLabelled,
+    ...(totalIsConfirmed ? { totalIsConfirmed } : {}),
   }
 }
 
@@ -772,11 +871,15 @@ const MONTH_GLUED = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[
 // of the header lines: "Here's your receipt for Taco Palace (12 Elm St)",
 // "From: Coastal Air Receipts <...>", "Thank you for choosing Coastal Air."
 const NAMED_FORMS = [
+  // A delivery app's order screen gives the store's address first, and its
+  // name under this line.
+  /\byour\s+order\s+is\s+complete\b[^\p{L}]*(?:enjoy)?\W*(.*)$/iu,
   // "Order for Jane Doe" names the customer, so an order or purchase counts
   // only when it is "from" someone.
   /\b(?:receipt\s+(?:for|from)|(?:order|purchase)\s+from)\s+(?!(?:your|our|the|this|a|confirmation|order|purchase|booking|reservation)\b)(.+)/i,
   /^from:\s*(.+)/i,
-  /\bthank(?:s|\s+you)\s+for\s+(?:choosing|shopping\s+(?:at|with)|dining\s+(?:at|with)|visiting|flying(?:\s+with)?|staying\s+(?:at|with))\s+(.+)/i,
+  /\bthank(?:s|\s+you)\s+for\s+(?:choosing|shopping\s+(?:at|with)|dining\s+(?:at|with)|visiting|flying(?:\s+with)?|staying\s+(?:at|with)|renting(?:\s+(?:from|with))?)\b\s*(?!(?:us|with\s+us|today)\b)(.*)$/i,
+  /^\W*welcome\s+to\s+(.+)/i,
 ]
 // Words a sender's display name ends in that are not part of the name.
 const SENDER_SUFFIX = /\s+(?:receipts?|notifications?|no-?reply|orders?|team|support|info|e?mail)$/i
@@ -788,12 +891,14 @@ const GENERIC_WORDS = new Set(
     'delivery take out dine in to go drive up the and for of with eticket e-ticket statement check table ' +
     'server guest cashier register terminal store ticket details date time paid payment approved sequence ' +
     'contactless chip swipe tap mastercard visa amex discover debit credit card mode issuer entry method ' +
+    'voucher name address number arrival departure visit seat selections complete void purchase pay please ' +
+    'reward points balance dinein cashiers grocery produce unl reg unleaded unl-reg ' +
     'facture recu reçu rechnung quittung kassenbon beleg factura simplificada recibo scontrino ricevuta ' +
     'fattura fatura kassabon').split(' '),
 )
 // A line opening with one of these is a till or ticket field ("Check #25 Pat").
 const FIELD_START =
-  /^(?:check|table|order|guest|server|ticket|receipt|invoice|trans(?:action)?|store|terminal|register|cashier|employee|ref(?:erence)?|auth(?:orization)?|card|acct|account|seq(?:uence)?|pump|gallons|mid|tid|aid)\b/i
+  /^(?:check|table|order|guest|server|ticket|receipt|invoice|trans(?:action)?|tran|store|terminal|register|cashier|employee|ref(?:erence)?|auth(?:orization)?|card|acct|account|seq(?:uence)?|pump|gallons|mid|tid|aid|guests|seat|member|chk|customer|rental agreement|name and address|guest room|arrival|your guest)\b/i
 // Words a field label is made of, dropped from in front of a colon:
 // "ACME CAR RENTAL CORPORATION Rental Agreement No: 1234567".
 const LABEL_WORDS = new Set(
@@ -809,6 +914,16 @@ const STATE_ZIP = /\b[A-Z]{2}\s+(?=(?:[OBSIlZ]*\d){3})[\dOBSIlZ]{5}(?:-\d{4})?\b
 // A city line by its shape alone, for when OCR has mangled the state and
 // ZIP past STATE_ZIP ("Granites Walla, &T 24425"): it ends in a comma, a
 // short code and a token of mostly digits.
+// A state and ZIP whatever case OCR gave them ("Portland oR 97230"), for a
+// line that could be taken for a name. A real state only, so that "Pier 39 in
+// 12345" is the most that is lost.
+const ANY_CASE_STATE_ZIP =
+  /[\s,.](?:AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)[,.]?\s+\d{5}\b/i
+// The end of an address that ran on to a second line: "85004, USA".
+const ADDRESS_END = /^\W*(?:\d{5}(?:-\d{4})?\W*(?:usa|united states)?|usa|united states(?: of america)?)\W*$/i
+// Slogans, surveys and offers printed above or around the name.
+const SLOGAN =
+  /\b(?:how (?:was|did|are)|see back|chance to|for your chance|to win|tell us|we want to|hear (?:from )?you|feedback|survey|save money|live better|your next|off your|all day|open 24|now hiring|follow us|it pays to|save this|keep this|please|points|rewards)\b/i
 const CITY_TAIL = /,\s*\S{1,3}\s+(?=[^\s.,]*\d[^\s.,]*\d[^\s.,]*\d)[^\s.,]{4,7}\s*$/
 // "Millbrook | #4410": the town and store number a chain prints under its
 // name, not the name.
@@ -831,13 +946,21 @@ const NAME_CONFIDENCE = 65
 // short fragments ("Vrn Ka Tt OQX"), while a printed logo name in an
 // unusual typeface is often one word read right but with little confidence.
 const ONE_WORD_CONFIDENCE = 40
+const SURE_NAME = 85
 
 function pickMerchant(lines: string[], ocrLines?: OcrLine[]): string | undefined {
-  for (const line of lines) {
+  // Without word confidences (a PDF's text, or an engine that gave none),
+  // every word counts as certain.
+  const all = ocrLines?.length ? ocrLines : lines.map((l) => ({ text: l, words: l.split(/\s+/).map((w) => ({ text: w, confidence: 100 })) }))
+  for (const [i, line] of all.entries()) {
     for (const form of NAMED_FORMS) {
-      const m = line.match(form)
+      const m = withoutEdgeNoise(line.words).map((w) => w.text).join(' ').match(form)
       if (!m) continue
-      let name = m[1].split(/\s*[(<[@,!|]|\.(?:\s|$)|\s+-\s+/)[0].replace(/["“”]/g, '').trim()
+      // "Thank you for visiting" with the name on the next line.
+      const rest = m[1].trim() || withoutEdgeNoise(all[i + 1]?.words ?? []).map((w) => w.text).join(' ')
+      const chain = brandIn(rest, true)
+      if (chain) return chain
+      let name = rest.replace(/^with\s+/i, '').split(/\s*[(<[@,!|]|\.(?:\s|$)|\s+-\s+/)[0].replace(/["“”]/g, '').trim()
       name = name.replace(SENDER_SUFFIX, '')
       if (isNameLike(name)) return tidyMerchant(name)
     }
@@ -847,19 +970,39 @@ function pickMerchant(lines: string[], ocrLines?: OcrLine[]): string | undefined
   // ("Millbrook" over "Millbrook, ST 12345") is the store's location, not its name.
   const places = new Set<string>()
   for (const line of lines) {
-    const zip = line.match(STATE_ZIP) ?? line.match(CITY_TAIL)
+    const zip = line.match(STATE_ZIP) ?? line.match(CITY_TAIL) ?? line.match(ANY_CASE_STATE_ZIP)
     if (!zip || zip.index === undefined) continue
     for (const w of line.slice(0, zip.index).toLowerCase().split(/[^\p{L}]+/u)) if (w) places.add(w)
   }
 
-  // Without word confidences (a PDF's text, or an engine that gave none),
-  // every word counts as certain.
-  const all = ocrLines?.length ? ocrLines : lines.map((l) => ({ text: l, words: l.split(/\s+/).map((w) => ({ text: w, confidence: 100 })) }))
-  for (const line of all.slice(0, HEADER_LINES)) {
-    if (hasMoney(line.text)) break
+  // The header ends at the first price.
+  const priced = all.slice(0, HEADER_LINES).findIndex((l) => hasMoney(l.text))
+  const header = all.slice(0, priced < 0 ? HEADER_LINES : priced)
+  let printed: string | undefined
+  let sure = false
+  for (const line of header) {
     const name = headerName(line, places)
-    if (name) return name
+    const chain = brandIn(line.text, true)
+    // As printed when it reads right, with whatever else is in the name.
+    if (chain) {
+      if (sure) break
+      return name?.toLowerCase().startsWith(chain.toLowerCase()) ? name : chain
+    }
+    if (name && !printed) {
+      printed = name
+      // A name read well stands over a chain under it: a station of its own
+      // name that sells Chevron.
+      const words = withoutEdgeNoise(line.words)
+      sure = name.length >= 5 && words.every((w) => w.confidence >= SURE_NAME)
+    }
   }
+  if (printed && sure) return printed
+  // A chain names itself again further down: "Rate your Taco Bell visit".
+  for (const line of all) {
+    const chain = brandIn(line.text, false)
+    if (chain) return chain
+  }
+  if (printed) return printed
 
   // No name in the header: an online order or an app screenshot often gives
   // it in the footer, on the line above the street address.
@@ -871,18 +1014,28 @@ function pickMerchant(lines: string[], ocrLines?: OcrLine[]): string | undefined
   return undefined
 }
 
-function headerName(line: OcrLine, places: Set<string>): string | undefined {
-  let words = line.words.filter((w) => w.text.trim())
+/** A line's words without the background read as text at either end of it. */
+function withoutEdgeNoise(line: OcrLine['words']): OcrLine['words'] {
   const noise = (w: { text: string; confidence: number }) =>
     w.confidence < EDGE_NOISE ||
     (w.text.length <= 2 && w.confidence < 60) ||
     !/[\p{L}\p{N}&]/u.test(w.text)
+  let words = line.filter((w) => w.text.trim())
   while (words.length && noise(words[0])) words = words.slice(1)
   while (words.length && noise(words[words.length - 1])) words = words.slice(0, -1)
+  return words
+}
+
+function headerName(line: OcrLine, places: Set<string>): string | undefined {
+  let words = withoutEdgeNoise(line.words)
   if (!words.length) return undefined
   const confidence = words.reduce((sum, w) => sum + w.confidence, 0) / words.length
   const oneWord = words.length === 1 && /^\p{L}{4,}$/u.test(words[0].text)
   if (confidence < (oneWord ? ONE_WORD_CONFIDENCE : NAME_CONFIDENCE)) return undefined
+  // "ur", "wis", "Shes": a scrap of the background. A name this short is
+  // printed large, and reads well when it reads at all.
+  const letters = words.map((w) => w.text).join('').replace(/[^\p{L}\p{N}]/gu, '')
+  if (letters.length <= 4 && (confidence < SURE_NAME || !/^\P{Ll}/u.test(letters))) return undefined
 
   // A lone digit in front of a longer name is a logo or a fold read as text:
   // "4 Lakeside Inn & Suites".
@@ -895,7 +1048,7 @@ function headerName(line: OcrLine, places: Set<string>): string | undefined {
   // take "| #4410" or ", ST 12345" off the end, or the house number off the
   // front of "12 Oak St", as noise.
   for (const text of [s, line.text]) {
-    if (WEB.test(text) || PHONE.test(text) || STATE_ZIP.test(text) || CITY_TAIL.test(text) || PO_BOX.test(text) || STORE_LINE.test(text)) {
+    if (WEB.test(text) || PHONE.test(text) || STATE_ZIP.test(text) || CITY_TAIL.test(text) || PO_BOX.test(text) || STORE_LINE.test(text) || ANY_CASE_STATE_ZIP.test(text) || ADDRESS_END.test(text) || SLOGAN.test(text)) {
       return undefined
     }
     // "100 Main Avenue, Ste A", "25 Elm Court"
