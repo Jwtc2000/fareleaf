@@ -8,6 +8,22 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.53.1] - 2026-12-30
+
+### Fixed
+- Scanning a bill split between cards takes the whole total again. Since 1.50.1
+  it could take one card's share: 25.00 on a bill of 50.00.
+- A fuel receipt from abroad no longer has its litres read as the total, such as
+  45,123 for a total of 85,69. Rupiah printed with ".00" are read again.
+- Searching for an amount as it is shown works in every language. "12,34 €" found
+  nothing in German or French, because the space in it is a special one.
+- "Meals today" no longer stays up for months on a report with no trip dates
+  when one of its receipts has a date in the future.
+- On narrow phones, the amount a card was charged no longer covers the category
+  beside it in Portuguese, French, Italian, Spanish and German.
+- The language list shows the language in use when one picked just before it
+  couldn't be loaded.
+
 ## [1.53.0] - 2026-12-30
 
 ### Added

@@ -1998,6 +1998,10 @@ body {
   font-size: 0.78rem;
   font-weight: 500;
   color: var(--muted);
+  /* On two lines when long, as in Portuguese, or it leaves the title no room. */
+  max-width: 13ch;
+  margin-inline-start: auto;
+  white-space: normal;
 }
 
 /* What an expense is missing, under its category: "No receipt", "No date". */
