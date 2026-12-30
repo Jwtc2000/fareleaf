@@ -18,7 +18,7 @@ it('changes the name in the logo with the language, and back', async () => {
   const english = drawn()
   expect(label()).toBe('Fareleaf')
 
-  for (const lang of (Object.keys(LANGUAGES) as Language[]).filter((l) => l !== 'en' && l !== 'de')) {
+  for (const lang of (Object.keys(LANGUAGES) as Language[]).filter((l) => !['en', 'de', 'zh'].includes(l))) {
     await act(() => setLanguage(lang))
     const { name, path } = LOGO_NAMES[lang]!
     expect(label()).toBe(`Fareleaf, ${name}`)
@@ -27,9 +27,11 @@ it('changes the name in the logo with the language, and back', async () => {
     expect(drawn().slice(0, 3)).toEqual(english.slice(0, 3))
   }
 
-  // German keeps the English name.
-  await act(() => setLanguage('de'))
-  expect(drawn()).toEqual(english)
+  // These keep the English name: their own is someone's mark, or too close to one.
+  for (const lang of ['de', 'zh'] as const) {
+    await act(() => setLanguage(lang))
+    expect(drawn()).toEqual(english)
+  }
 
   await act(() => setLanguage('en'))
   expect(drawn()).toEqual(english)
