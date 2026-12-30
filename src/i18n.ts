@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Key } from './languages/es'
+import { prefersReducedMotion } from './hooks/usePresence'
 
 /**
  * The language of the app's screens.
@@ -106,31 +107,55 @@ export function localeFor(lang: Language, chosen: boolean, device: string = navi
 /** The language on screen now. */
 export const currentLanguage = (): Language => language
 
+/** Clears the page out, and returns what brings it back. */
+async function fadePage(): Promise<() => void> {
+  const page = typeof document === 'undefined' ? undefined : document.body
+  if (typeof page?.animate !== 'function' || prefersReducedMotion()) return () => {}
+  const out = page.animate({ opacity: [1, 0] }, { duration: 130, easing: 'ease-in', fill: 'forwards' })
+  // A page out of sight has its animations stopped, and must change anyway.
+  await Promise.race([out.finished.catch(() => {}), new Promise((done) => setTimeout(done, 400))])
+  return () => {
+    page.animate({ opacity: [0, 1] }, { duration: 220, easing: 'ease-out' })
+    out.cancel()
+  }
+}
+
 let latestLoad = 0
-async function use(lang: Language, chosen: boolean): Promise<void> {
+/** False when another language was picked before this one was shown. */
+async function use(lang: Language, chosen: boolean, fade = false): Promise<boolean> {
   const load = ++latestLoad
   const next = lang === 'en' ? null : await CATALOGS[lang]()
-  // Another language was picked while this one was loading.
-  if (load !== latestLoad) return
-  language = lang
-  catalog = next
-  locale = localeFor(lang, chosen)
-  if (typeof document !== 'undefined') {
-    document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang
-    document.documentElement.dir = RIGHT_TO_LEFT.has(lang) ? 'rtl' : 'ltr'
+  // Another was picked while this one was loading. That one is kept, not this.
+  if (load !== latestLoad) return false
+  // To or from Arabic everything changes sides at once, the open menu too.
+  if (fade && RIGHT_TO_LEFT.has(lang) !== RIGHT_TO_LEFT.has(language)) {
+    const bringBack = await fadePage()
+    if (load === latestLoad) apply()
+    bringBack()
+  } else apply()
+  return load === latestLoad
+
+  function apply() {
+    language = lang
+    catalog = next
+    locale = localeFor(lang, chosen)
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang
+      document.documentElement.dir = RIGHT_TO_LEFT.has(lang) ? 'rtl' : 'ltr'
+    }
+    for (const tell of listeners) tell()
   }
-  for (const tell of listeners) tell()
 }
 
 /** Load the language to start in. Never rejects: without its text the app opens in English. */
 export async function startLanguage(): Promise<void> {
   const chosen = chosenLanguage()
-  await use(chosen ?? deviceLanguage(), chosen !== null).catch(() => {})
+  await use(chosen ?? deviceLanguage(), chosen !== null).catch(() => false)
 }
 
 /** Change language now and remember it on this device; null goes back to the device's own. Not part of a backup. */
 export async function setLanguage(choice: Language | null): Promise<void> {
-  await use(choice ?? deviceLanguage(), choice !== null)
+  if (!(await use(choice ?? deviceLanguage(), choice !== null, true))) return
   try {
     if (choice) localStorage.setItem(LANGUAGE_KEY, choice)
     else localStorage.removeItem(LANGUAGE_KEY)

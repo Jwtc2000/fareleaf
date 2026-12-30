@@ -94,8 +94,8 @@ export const ar: Record<Key, string> = {
   'Enter a title or a merchant before saving.': 'أدخل عنوانًا أو اسم التاجر قبل الحفظ.',
   'Check the amount: {currency} has {n} decimal places at most.':
     'تحقق من المبلغ: أقصى عدد للخانات العشرية في {currency} هو {n}.',
-  'Finish the date, or clear all of it.': 'أكمل التاريخ، أو امسحه كله.',
-  'Finish the time, or clear all of it.': 'أكمل الوقت، أو امسحه كله.',
+  'Finish the date, or clear all of it.': 'أكمل التاريخ، أو اتركه فارغًا.',
+  'Finish the time, or clear all of it.': 'أكمل الوقت، أو اتركه فارغًا.',
   'Enter the time as hours and minutes, such as 19:05, or leave it blank.':
     'أدخل الوقت بالساعات والدقائق، مثل 19:05، أو اتركه فارغًا.',
   'Enter the personal amount as a plain number, such as 1234.56.': 'أدخل المبلغ الشخصي رقمًا بسيطًا، مثل 1234.56.',
@@ -135,7 +135,7 @@ export const ar: Record<Key, string> = {
   'Retake': 'إعادة التصوير',
   'Replace': 'استبدال',
   'Remove': 'إزالة',
-  'Scan with camera': 'المسح بالكاميرا',
+  'Scan with camera': 'التصوير بالكاميرا',
   'Choose photo or PDF': 'اختيار صورة أو PDF',
   'Processing file…': 'جارٍ معالجة الملف…',
   'Getting ready to read receipts. The first time can take a minute…':
@@ -177,7 +177,7 @@ export const ar: Record<Key, string> = {
   'Notes': 'ملاحظات',
   'Optional details for the report': 'تفاصيل اختيارية للتقرير',
   'Save expense': 'حفظ المصروف',
-  'Save and scan next': 'حفظ ومسح التالي',
+  'Save and scan next': 'حفظ وتصوير التالي',
   'Delete expense': 'حذف المصروف',
   'Receipt, full size': 'الإيصال بالحجم الكامل',
   'Close': 'إغلاق',
@@ -189,11 +189,11 @@ export const ar: Record<Key, string> = {
   '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
     '<b>الجديد في الشروط:</b> لا يحق لأحد بيع هذا التطبيق أو نسخة مدفوعة منه. ويبقى استخدامه مجانيًا، في العمل أيضًا.',
   'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
-    'يحتفظ Fareleaf بكل إيصال وتقرير على جهازك أنت. لا حسابات ولا خوادم، ولا يُرسَل أي شيء تمسحه إلى أي أحد.',
+    'يحتفظ Fareleaf بكل إيصال وتقرير على جهازك أنت. لا حسابات ولا خوادم، ولا يُرسَل أي شيء تمسحه ضوئيًا إلى أي أحد.',
   'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
-    'هذا مشروع شخصي مجاني ومستقل، يُقدَّم كما هو، وليس سجلًا رسميًا. قد يمسح المتصفح البيانات المحفوظة، لذلك صدّر تقاريرك واحفظ نسخًا احتياطية أولًا بأول.',
+    'هذا مشروع شخصي مجاني ومستقل، يُقدَّم كما هو، وليس سجلًا رسميًا. قد يحذف المتصفح البيانات المحفوظة، لذلك صدّر تقاريرك واحفظ نسخًا احتياطية أولًا بأول.',
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
-    'بالضغط على <b>أوافق</b>، فإنك توافق على <terms>شروط الاستخدام</terms> و<privacy>سياسة الخصوصية</privacy> (بالإنجليزية). وإذا مسحت إيصالًا من صيدلية أو جهة طبية، فإن <health>سياسة خصوصية البيانات الصحية</health> تشمله.',
+    'بالضغط على <b>أوافق</b>، فإنك توافق على <terms>شروط الاستخدام</terms> و<privacy>سياسة الخصوصية</privacy> (بالإنجليزية). وإذا مسحت ضوئيًا إيصالًا من صيدلية أو جهة طبية، فإن <health>سياسة خصوصية البيانات الصحية</health> تشمله.',
   'I Agree': 'أوافق',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'حدث خطأ أثناء حفظ بياناتك، وربما لم يُحفظ آخر تغيير. السبب المعتاد هو نفاد مساحة المتصفح. أنشئ نسخة احتياطية من إيصالاتك الآن، ووفّر مساحة على جهازك، ثم افتح المصروف من جديد وتأكد من وجود التغيير.',
@@ -283,7 +283,7 @@ export const ar: Record<Key, string> = {
   'Menu': 'القائمة',
   'Search all expenses': 'البحث في كل المصروفات',
   'Search all expenses by title, merchant, or amount…': 'ابحث في كل المصروفات بالعنوان أو التاجر أو المبلغ…',
-  'Clear search': 'مسح البحث',
+  'Clear search': 'محو نص البحث',
   'Close menu': 'إغلاق القائمة',
   'Profile': 'الملف الشخصي',
   "Optional — fill in what applies and it'll appear on the summary page of your PDF exports.":
@@ -314,11 +314,11 @@ export const ar: Record<Key, string> = {
     'يفتح رسالة في تطبيق البريد لديك، وفي موضوعها إصدار التطبيق. لا ترفق إيصالات لا تريد مشاركتها.',
   'About': 'حول التطبيق',
   'Fareleaf scans your receipts with on-device OCR, organizes them into expense reports, and exports polished PDFs.':
-    'يمسح Fareleaf إيصالاتك بالتعرف على النص داخل الجهاز، وينظمها في تقارير مصروفات، ويصدّر ملفات PDF أنيقة.',
+    'يمسح Fareleaf إيصالاتك ضوئيًا بالتعرف على النص داخل الجهاز، وينظمها في تقارير مصروفات، ويصدّر ملفات PDF أنيقة.',
   'Everything stays on your device — receipts and reports are stored locally and are never uploaded anywhere. Use the Backup card on the home screen to keep an off-device copy.':
     'كل شيء يبقى على جهازك: تُحفظ الإيصالات والتقارير محليًا ولا تُرفع إلى أي مكان. استخدم بطاقة النسخة الاحتياطية في الشاشة الرئيسية للاحتفاظ بنسخة خارج الجهاز.',
   "There is no copy on a server, so back up now and then. Clearing this site's data, deleting the app or changing devices can leave you without your receipts. A browser can also clear saved data to free up space or, in a Safari tab, after about a week without a visit.":
-    'لا توجد نسخة على أي خادم، لذلك أنشئ نسخة احتياطية من حين لآخر. قد يؤدي مسح بيانات هذا الموقع أو حذف التطبيق أو تغيير الجهاز إلى فقدان إيصالاتك. وقد يمسح المتصفح أيضًا البيانات المحفوظة لتوفير مساحة، أو بعد نحو أسبوع بلا زيارة في علامة تبويب Safari.',
+    'لا توجد نسخة على أي خادم، لذلك أنشئ نسخة احتياطية من حين لآخر. قد يؤدي حذف بيانات هذا الموقع أو إزالة التطبيق أو تغيير الجهاز إلى فقدان إيصالاتك. وقد يحذف المتصفح أيضًا البيانات المحفوظة لتوفير مساحة، أو بعد نحو أسبوع بلا زيارة في علامة تبويب Safari.',
   'Privacy Policy': 'سياسة الخصوصية (بالإنجليزية)',
   'Terms of Use': 'شروط الاستخدام (بالإنجليزية)',
   'Consumer Health Data Privacy Policy': 'سياسة خصوصية البيانات الصحية (بالإنجليزية)',
@@ -341,13 +341,13 @@ export const ar: Record<Key, string> = {
   'Loading…': 'جارٍ التحميل…',
   'No reports yet': 'لا توجد تقارير بعد',
   'Scan a receipt and it starts a report for you. Already have photos of them? Tap Add many and choose them all at once.':
-    'امسح إيصالًا وسيبدأ التطبيق تقريرًا لك. هل لديك صور بالفعل؟ اضغط على "إضافة عدة" واخترها كلها دفعة واحدة.',
+    'صوّر إيصالًا وسيبدأ التطبيق تقريرًا لك. هل لديك صور بالفعل؟ اضغط على "إضافة عدة" واخترها كلها دفعة واحدة.',
   'Install Fareleaf first': 'ثبّت Fareleaf أولًا',
   "Add Fareleaf to your Home Screen before your first receipt. Receipts you scan in Safari don't move over by themselves.":
-    'أضف Fareleaf إلى الشاشة الرئيسية قبل أول إيصال. الإيصالات التي تمسحها في Safari لا تنتقل من تلقاء نفسها.',
+    'أضف Fareleaf إلى الشاشة الرئيسية قبل أول إيصال. الإيصالات التي تصوّرها في Safari لا تنتقل من تلقاء نفسها.',
   "Open Safari's menu beside the address, then tap Share.": 'افتح قائمة Safari بجوار العنوان، ثم اضغط على "مشاركة".',
   'Tap Add to Home Screen. It may be under View More.':
-    'اضغط على خيار الإضافة إلى الشاشة الرئيسية. قد تجده أسفل القائمة الكاملة.',
+    'اضغط على "إضافة إلى الشاشة الرئيسية". قد تجده أسفل القائمة الكاملة.',
   'Open Fareleaf from its new icon.': 'افتح Fareleaf من أيقونته الجديدة.',
   'Reports': 'التقارير',
   'Filed': 'المقدَّمة',
@@ -372,9 +372,9 @@ export const ar: Record<Key, string> = {
   'Allowance currency': 'عملة البدل',
   'Cancel': 'إلغاء',
   'Create': 'إنشاء',
-  'Scan receipt': 'مسح إيصال',
+  'Scan receipt': 'مسح إيصال ضوئيًا',
   'Add many': 'إضافة عدة',
-  'Finish the trip date, or clear all of it.': 'أكمل تاريخ الرحلة، أو امسحه كله.',
+  'Finish the trip date, or clear all of it.': 'أكمل تاريخ الرحلة، أو اتركه فارغًا.',
   'Close the menu and keep the trip dates already saved?': 'هل تريد إغلاق القائمة والاحتفاظ بتواريخ الرحلة المحفوظة؟',
   "One of the fields has something in it that can't be read.": 'في أحد الحقول ما لا يمكن قراءته.',
   'Close the menu and keep what was already saved?': 'هل تريد إغلاق القائمة والاحتفاظ بما كان محفوظًا؟',
@@ -426,7 +426,7 @@ export const ar: Record<Key, string> = {
   'Personal charges to repay: <b>{amount}</b>': 'مبالغ شخصية يجب إعادتها: <b>{amount}</b>',
   'No expenses yet': 'لا توجد مصروفات بعد',
   'Scan your first receipt, or tap Add many to choose photos you already have.':
-    'امسح أول إيصال، أو اضغط على "إضافة عدة" لاختيار صور لديك بالفعل.',
+    'صوّر أول إيصال، أو اضغط على "إضافة عدة" لاختيار صور لديك بالفعل.',
   'Add a date so it lands on the right day': 'أضف تاريخًا ليظهر في اليوم الصحيح',
   '{amount} charged': 'خُصم {amount}',
   'Add Expense': 'إضافة مصروف',
@@ -504,7 +504,7 @@ export const ar: Record<Key, string> = {
   'Backup failed. Try again.': 'تعذّر إنشاء النسخة الاحتياطية. حاول مرة أخرى.',
   'Save a copy of your receipts': 'احفظ نسخة من إيصالاتك',
   "This browser can clear Fareleaf's saved data if you don't open it for about a week. A backup file keeps a copy. The Home Screen app isn't cleared that way, but it starts empty, so restore your backup there.":
-    'قد يمسح هذا المتصفح بيانات Fareleaf المحفوظة إذا لم تفتحه لنحو أسبوع. يحتفظ ملف النسخة الاحتياطية بنسخة. التطبيق على الشاشة الرئيسية لا يُمسح بهذه الطريقة، لكنه يبدأ فارغًا، فاستعد نسختك الاحتياطية هناك.',
+    'قد يحذف هذا المتصفح بيانات Fareleaf المحفوظة إذا لم تفتحه لنحو أسبوع. يحتفظ ملف النسخة الاحتياطية بنسخة. التطبيق على الشاشة الرئيسية لا يُحذف بهذه الطريقة، لكنه يبدأ فارغًا، فاستعد نسختك الاحتياطية هناك.',
   "Couldn't open — try again.": 'تعذّر الفتح. حاول مرة أخرى.',
   "Couldn't undo — try again.": 'تعذّر التراجع. حاول مرة أخرى.',
   'You have an unsaved expense in progress. Reloading now will discard it. Reload anyway?':
@@ -528,7 +528,7 @@ export const ar: Record<Key, string> = {
     'مجاني وبلا إعلانات، وشفرته متاحة للجميع. تبقى إيصالاتك على جهازك.',
   'Try it': 'جرّبه',
   'No account and nothing to install.': 'بلا حساب وبلا تثبيت.',
-  'Scan each receipt': 'امسح كل إيصال',
+  'Scan each receipt': 'صوّر كل إيصال',
   'Take a photo. Fareleaf reads the merchant, date and amount for you to check.':
     'التقط صورة. يقرأ Fareleaf التاجر والتاريخ والمبلغ لتراجعها.',
   'See the trip day by day': 'شاهد الرحلة يومًا بيوم',
