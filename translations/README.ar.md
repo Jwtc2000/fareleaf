@@ -14,7 +14,7 @@
 
 <div dir="rtl">
 
-# Fareleaf
+# تطبيق Fareleaf
 
 <a href="https://fareleaf.com"><img src="../assets/readme/welcome/ar.webp" width="100%" alt="الصفحة الأولى في Fareleaf بالعربية: أدخل إيصالات الرحلة، واحصل على تقرير مصروفات جاهز."></a>
 
@@ -46,8 +46,8 @@
 
 ## ضعه على شاشتك الرئيسية
 
-- **iPhone:** افتح [fareleaf.com](https://fareleaf.com) في Safari، واضغط على زر **المشاركة**، ثم على خيار الإضافة إلى الشاشة الرئيسية. قد تجده أسفل القائمة الكاملة.
-- **Android:** افتح [fareleaf.com](https://fareleaf.com) في Chrome، واضغط على **⋮**، ثم على خيار تثبيت التطبيق أو إضافته إلى الشاشة الرئيسية.
+- **على iPhone:** افتح [fareleaf.com](https://fareleaf.com) في Safari، واضغط على زر **المشاركة**، ثم على خيار الإضافة إلى الشاشة الرئيسية. قد تجده أسفل القائمة الكاملة.
+- **على Android:** افتح [fareleaf.com](https://fareleaf.com) في Chrome، واضغط على **⋮**، ثم على خيار تثبيت التطبيق أو إضافته إلى الشاشة الرئيسية.
 
 على iPhone، ثبّته قبل إضافة الإيصالات. يحفظ التطبيق المثبَّت و Safari بياناتهما كلٌّ على حدة.
 
@@ -66,6 +66,6 @@
 
 هذا الملخص ترجمة للتسهيل فقط. النصوص الإنجليزية وحدها هي المعتمدة: [الترخيص](../LICENSE)، و[شروط الاستخدام](https://fareleaf.com/docs/terms.html)، و[سياسة الخصوصية](https://fareleaf.com/docs/privacy.html)، و[سياسة خصوصية البيانات الصحية](https://fareleaf.com/docs/consumer-health-data.html).
 
-Fareleaf مشروع شخصي مستقل، ولا علاقة له بأي شركة.
+تطبيق Fareleaf مشروع شخصي مستقل، ولا علاقة له بأي شركة.
 
 </div>
