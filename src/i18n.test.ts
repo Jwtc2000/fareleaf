@@ -46,6 +46,12 @@ describe.each(Object.entries(CATALOGS))('the %s catalog', (code, catalog) => {
     })
     expect(wrong).toEqual([])
   })
+
+  // Agreeing counts only if the sentence names the button that does it.
+  it('calls the button by its own name in the sentence that says what it agrees to', () => {
+    const [, sentence] = Object.entries(catalog).find(([key]) => key.startsWith('By tapping <b>I Agree</b>'))!
+    expect(sentence).toContain(`<b>${catalog['I Agree']}</b>`)
+  })
 })
 
 describe('which language', () => {

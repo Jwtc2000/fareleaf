@@ -258,9 +258,10 @@
   <main>
     <div class="callout">
       <p>
-        <strong>Fareleaf has no accounts and no servers.</strong> Your receipt images,
-        the details read from them, and your expense reports are created and stored entirely
-        on your own device, and are never sent to the author or to anyone else.
+        <strong>Fareleaf has no accounts, and no server that receives your receipts.</strong>
+        Your receipt images, the details read from them, and your expense reports are created
+        and stored entirely on your own device. The app never sends them to the author or to
+        anyone else.
       </p>
       <p class="muted">
         Nobody working on this project can see your receipts or reports, because they never
@@ -401,12 +402,17 @@
     <section>
       <h2><span class="num">4.</span>Selling, sharing, and tracking</h2>
       <p>
-        <strong>The author does not sell, share, rent, trade, or otherwise disclose your
-        personal information — for any purpose, including cross-context behavioral
-        advertising — and never has.</strong> Your receipts and reports are never in the author's possession, so they
-        could not be sold or shared. This is a consequence of how the app is built, not merely
-        a promise: there is no server, and what you put in the app never leaves your device
-        unless you send it somewhere.
+        <strong>The author does not sell, share, rent, or trade your personal information — for
+        any purpose, including cross-context behavioral advertising — and never has.</strong>
+        Your receipts and reports are never in the author's possession, so they could not be
+        sold or shared. This is a consequence of how the app is built, not merely a promise: no
+        server receives what you put in the app, and it never leaves your device unless you
+        send it somewhere.
+      </p>
+      <p>
+        The little the author does hold is the visit information in section 6 and any email you
+        send (section 14). It goes only to the services that handle it for the author, which
+        those sections list, and to a court or an authority if the law requires it.
       </p>
       <p>
         <strong>Do Not Track and Global Privacy Control.</strong> The app does not track you
@@ -434,11 +440,8 @@
         exist only in memory for that scan and are never saved. Both
         engines run inside your browser, and
         both are served from this app's own address — the app does not load code from external
-        CDNs, and your receipts are never uploaded to a cloud recognition service.
-      </p>
-      <p class="muted">
-        This is the single most common place other receipt apps send your data. Here, the
-        image never leaves the page it was opened in.
+        CDNs, and your receipts are never uploaded to a cloud recognition service. The image
+        never leaves the page it was opened in.
       </p>
     </section>
 
@@ -451,10 +454,17 @@
         browser fetches its files from the host of the address you use. While the app is open it
         also asks that host, at most once an hour, whether there is a new version. That host — like
         any web host — necessarily sees the ordinary details of the request: your IP address,
-        your browser's user agent, and the time. That handling is governed by
+        your browser's user agent, and the time.
+      </p>
+      <p>
+        <strong>Who handles those details.</strong> For fareleaf.com, Cloudflare handles them for
+        the author, under its
+        <a href="https://www.cloudflare.com/cloudflare-customer-dpa/" target="_blank" rel="noopener noreferrer">data processing terms</a>,
+        to deliver the site, keep it safe and count visits.
         <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's Privacy Policy</a>
-        or <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub's Privacy Statement</a>,
-        not by this policy, and it is outside this project's control.
+        says what else it does with them. For jwtc2000.github.io/fareleaf, GitHub handles them
+        itself, under
+        <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub's Privacy Statement</a>.
       </p>
       <p>
         <strong>What the author can see of this.</strong> For fareleaf.com, Cloudflare gives the
@@ -463,12 +473,14 @@
         and the IP addresses that made the most requests, for ordinary visits as well as blocked
         attacks. It can be narrowed down to one address. The author uses it only to keep the site
         working and safe and to see roughly how much it is used. It holds no name and nothing you
-        put in the app. Cloudflare decides how long it keeps these records; the dashboard goes
-        back about 30 days. GitHub shows the author none of this for jwtc2000.github.io/fareleaf.
+        put in the app. The author uses an AI assistant to help run the project, and it may read
+        these figures for the author. Cloudflare decides how long it keeps these records; the
+        dashboard goes back about 30 days. GitHub shows the author none of this for
+        jwtc2000.github.io/fareleaf.
       </p>
       <p>
-        <strong>That host is the only third party involved, and it only ever sees a request for the
-        app itself — never your receipts.</strong> Most of the app works offline once it is
+        <strong>That host is the only third party the app contacts, and it only ever sees a request
+        for the app itself — never your receipts.</strong> Most of the app works offline once it is
         installed: the screens, your stored reports, and exporting them. The text recognition and
         PDF engines are the exception. They are too large to store at install, so
         each needs a connection once: text recognition is fetched in the background soon after
@@ -583,7 +595,7 @@
         else. The author holds no receipts, reports, or anything else you put in the app — there
         is no server and no backup of them — so there is no store of them that could be
         breached. What the author can commit to
-        instead: if he ever learns that the hosted app has been modified to transmit your data,
+        instead: if the author ever learns that the hosted app has been modified to transmit your data,
         a prominent notice will go on this page and in the project's public repository as
         promptly as reasonably possible.
       </p>
@@ -603,46 +615,57 @@
       <p>
         Privacy rights such as access, correction, portability, and erasure normally apply to
         an organization that holds data about you. This project holds nothing you put in the app: it never
-        receives your receipts and never stores them. The one thing the author can see is the
-        visit information in section 6.
+        receives your receipts and never stores them. What the author can see is the visit
+        information in section 6 and any email you send.
       </p>
       <p>
         So there are no receipts or reports for the author to look up, hand over, correct, or
         delete on your behalf. The equivalent capabilities are built into the app itself and described in
         section 9 — you exercise them directly, without asking anyone. For a question or a request
-        about the visit information, write to the address in section 14. The author has no name or
-        account to match it to, so may not be able to tell which visits were yours.
+        about the visit information or an email you sent, write to the address in section 14.
+        Visits carry no name or account, so the author may not be able to tell which were yours.
       </p>
       <p>
         That answer is the same wherever you live. State consumer privacy laws place their
-        duties on businesses and controllers that <em>collect</em> personal information; around
-        twenty states now have one, and they are not uniform — some key applicability to
+        duties on businesses and controllers that <em>collect</em> personal information; about
+        two dozen states now have one, and they are not uniform — some key applicability to
         revenue or volume thresholds, others to small-business status. Which test a given state
         uses does not change the answer for your receipts and reports, because it does not rest on
         a threshold: the author never collects or receives them.
       </p>
+      <h3>If you are in the EEA or the United Kingdom</h3>
       <p>
-        <strong>If you are in the EEA or the United Kingdom.</strong> The General Data
-        Protection Regulation and the UK GDPR place their duties on a <em>controller</em> — the
-        party that decides why and how personal data is processed — and on a <em>processor</em>
-        acting on a controller's instructions. For what you put in the app, the author is neither. Your receipts, the text
-        read from them, and everything you type never leave your device and never reach him, so
-        there is nothing there for him to control or process. The visit information described in section 6
-        is separate: the host of the address you
-        use, Cloudflare or GitHub, sees your IP address, your browser, and the time when your
-        browser downloads the app. That handling is governed by that host's own privacy policy
-        rather than by this one. For fareleaf.com, Cloudflare also shows the author the
-        figures and IP addresses listed there, for the purposes given there. This is a description of what
-        happens, not a claim of certification — no regulator has reviewed this app, and if you
-        think this description is wrong, the contact route below is the fastest way to say so.
+        The General Data Protection Regulation and the UK GDPR place their duties on a
+        <em>controller</em> — the party that decides why and how personal data is processed —
+        and on a <em>processor</em> acting on a controller's instructions. For what you put in
+        the app, the author is neither. Your receipts, the text read from them, and everything
+        you type never leave your device and never reach the author.
+      </p>
+      <p>
+        The visit information in section 6 and the emails in section 14 are different, because
+        the author can see them. Those laws may not reach a free app made by one person in the
+        United States, but this is what they would have this page tell you:
+      </p>
+      <ul>
+        <li><strong>You can object</strong> to any of this, at any time, by writing to <a href="mailto:feedback@fareleaf.com">feedback@fareleaf.com</a>.</li>
+        <li><strong>Who is responsible.</strong> The author, at that address. Cloudflare handles the visit information for the author, as a processor. GitHub is itself responsible for jwtc2000.github.io/fareleaf.</li>
+        <li><strong>Why, and on what basis.</strong> To deliver the site, keep it working and safe, see roughly how much it is used, and answer you. The basis is the author's legitimate interest in doing those things, Article 6(1)(f).</li>
+        <li><strong>Who else handles it.</strong> Cloudflare, the author's email provider, and an AI assistant the author uses.</li>
+        <li><strong>Where.</strong> In the United States and wherever Cloudflare has servers. Cloudflare's data processing terms, linked in section 6, cover data that leaves the EEA or the United Kingdom.</li>
+        <li><strong>For how long.</strong> The visit figures go back about 30 days. Emails have no set end date: ask, and the author deletes yours.</li>
+        <li><strong>Your other rights.</strong> You can ask for a copy of what the author has about you, and to have it corrected or erased, or its use limited. You can also complain to the data protection authority where you live.</li>
+      </ul>
+      <p>
+        This is a description of what happens, not a claim of certification — no regulator has
+        reviewed this app.
       </p>
       <p>
         Washington's My Health My Data Act gets a fuller, separate answer on the
         <a href="./consumer-health-data.html">Consumer Health Data Privacy Policy</a> page.
       </p>
       <p class="muted">
-        If you think anything on this page is inaccurate, please say so — open an issue using
-        the contact link below. An error here matters more than a bug in the app.
+        If you think anything on this page is inaccurate, please say so, by either route in
+        section 14. An error here matters more than a bug in the app.
       </p>
     </section>
 
@@ -660,9 +683,10 @@
       <h2><span class="num">13.</span>Changes to this policy</h2>
       <p>
         If the app's data handling ever changes, this page will be updated and the "last
-        updated" date at the top will change with it. Because the whole project is public,
-        every revision is visible in its history — you do not have to take this page's word
-        for what changed.
+        updated" date at the top will change with it. For a change that matters to you, the app
+        asks you to accept the new version the next time you open it. Because the whole project
+        is public, every revision is visible in its history — you do not have to take this
+        page's word for what changed.
       </p>
     </section>
 
@@ -676,8 +700,8 @@
         app with the app's version in the subject; the app itself sends nothing. If you send
         it, the author receives your email address and whatever you wrote or attached. Cloudflare
         forwards it to the author's own mailbox, so Cloudflare and the author's email provider
-        handle it too. The author uses
-        them only to answer you and to fix the app. You can ask for the email to be deleted.
+        handle it too, and an AI assistant the author uses may read it for the author. The
+        author uses it only to answer you and to fix the app. You can ask for it to be deleted.
         Questions can also be raised as an issue, which is public:
       </p>
       <p>

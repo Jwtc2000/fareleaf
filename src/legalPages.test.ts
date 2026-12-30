@@ -142,13 +142,13 @@ describe('legal pages', () => {
   // that nobody reads is worse than no address: it invites a notice, a rights
   // request, or a security report that then goes unanswered, and the pages
   // themselves promise a response. The issues tracker reaches the author, and
-  // so does the feedback address, which the app opens. The health data policy
-  // gives it too: a request about health data should not have to be public.
+  // so does the feedback address, which the app opens. All three pages give
+  // both: a dispute or a request should not have to be made in public.
   it.each(LEGAL_PAGES)('%s points at the GitHub issues contact, and at no address but the feedback one', (page) => {
     const html = read(page)
     expect(html).toContain('https://github.com/Jwtc2000/fareleaf/issues')
     const addresses = new Set(html.match(/[\w.]+@[\w.]+\.\w+/g) ?? [])
-    expect([...addresses]).toEqual(page === 'terms.html' ? [] : ['feedback@fareleaf.com'])
+    expect([...addresses]).toEqual(['feedback@fareleaf.com'])
   })
 
   it('the privacy policy and terms cross-link to each other', () => {
@@ -180,6 +180,15 @@ describe('legal pages', () => {
 
   it.each(APP_KEYS)('the privacy policy documents the %s localStorage key', (key) => {
     expect(read('privacy.html')).toContain(key)
+  })
+
+  // SECURITY.md went on saying six for a while after the seventh was added.
+  it('the privacy policy and SECURITY.md count those keys right', () => {
+    const count = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][APP_KEYS.length]
+    const prose = readProse('privacy.html')
+    expect(prose).toContain(`${count} local storage values`)
+    expect(prose.toLowerCase()).toContain(`<p>${count} small values, and nothing else:</p>`)
+    expect(readRepoProse('SECURITY.md')).toContain(`the Privacy Policy lists all ${count} keys`)
   })
 
   // The words that tell a reader each stored field exists. The types make the
@@ -238,6 +247,18 @@ describe('legal pages', () => {
     const prose = readProse('privacy.html')
     expect(prose).toMatch(/IP addresses that made the most requests, for ordinary visits as well as blocked attacks/)
     expect(prose).not.toMatch(/no log\b|keeps no record/i)
+  })
+
+  // Cloudflare's terms make the owner of a site answer for the visit data that
+  // Cloudflare handles for them. The policy used to say the opposite.
+  it('the privacy policy does not put the visit records off on the host', () => {
+    const prose = readProse('privacy.html')
+    expect(prose).toMatch(/Cloudflare handles them for the author/)
+    expect(prose).not.toMatch(/outside this project's control|not by this policy/i)
+  })
+
+  it.each(LEGAL_PAGES)('%s calls the author "the author", never he or she', (page) => {
+    expect(readProse(page)).not.toMatch(/\b(?:he|him|his|she|her|hers)\b/i)
   })
 
   // The policy must not promise protections the code doesn't implement:
@@ -305,7 +326,7 @@ describe('legal pages', () => {
 
   it('the privacy policy makes the affirmative no-sale and tracking-signal statements', () => {
     const prose = readProse('privacy.html')
-    expect(prose).toMatch(/does not sell, share, rent, trade/i)
+    expect(prose).toMatch(/does not sell, share, rent, or trade/i)
     expect(prose).toMatch(/cross-context behavioral advertising/i)
     expect(prose).toMatch(/Global Privacy Control/i)
   })
