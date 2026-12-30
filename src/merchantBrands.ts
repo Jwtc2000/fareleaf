@@ -87,6 +87,9 @@ function withinOneLetter(a: string, b: string): boolean {
 // A name this long still reads as itself with a letter wrong. A shorter one
 // becomes another word: "Shell" and "Shelf".
 const LONG_NAME = 7
+// Words one letter from a chain's name: "Domingos" is Portuguese for Sundays,
+// and part of many a street and town, not "Domino's".
+const OTHER_WORDS = new Set(['domingos', 'domingo'])
 const MOST_WORDS = 5
 
 /**
@@ -114,6 +117,7 @@ export function brandIn(line: string, header: boolean): string | undefined {
     if (within.has(brand.key)) return brand.name
     if (brand.key.length < LONG_NAME) continue
     for (const run of within) {
+      if (OTHER_WORDS.has(run)) continue
       // The letter missing may be a word of its own: "Circle" is not "Circle K".
       if (run.length < brand.key.length && / \w$/.test(brand.name)) continue
       if (withinOneLetter(run, brand.key)) return brand.name

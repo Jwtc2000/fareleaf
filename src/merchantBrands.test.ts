@@ -28,5 +28,7 @@ describe('brandIn', () => {
     expect(brandIn('Shelf', true)).toBeUndefined()
     expect(brandIn('Lakeside Circle Fresh Mart', true)).toBeUndefined()
     expect(brandIn('Lakeside Tacos', true)).toBeUndefined()
+    expect(brandIn('1234-567 Sao Domingos', true)).toBeUndefined()
+    expect(brandIn('Domlnos', true)).toBe("Domino's")
   })
 })
