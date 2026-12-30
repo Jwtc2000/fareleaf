@@ -17,7 +17,7 @@ export const de: Record<Key, string> = {
   'Added to {report}': 'Zu {report} hinzugefügt',
   'Open': 'Öffnen',
   'Your receipts add up to about {n} MB, which is more than one backup file can hold. Export the reports you no longer need as PDFs, delete them here, and back up again.':
-    'Ihre Belege ergeben zusammen etwa {n} MB, mehr als in eine Sicherungsdatei passt. Exportieren Sie nicht mehr benötigte Berichte als PDF, löschen Sie sie hier und sichern Sie dann erneut.',
+    'Ihre Belege ergeben zusammen etwa {n} MB, mehr als in eine Sicherungsdatei passt. Exportieren Sie nicht mehr benötigte Abrechnungen als PDF, löschen Sie sie hier und sichern Sie dann erneut.',
   'Backup has two {records} with the same id': 'In der Sicherung haben zwei {records} dieselbe ID',
   'Backup image #{n} is missing an id': 'Bild {n} in der Sicherung hat keine ID',
   'Backup image "{id}" is missing its image data': 'Beim Bild "{id}" in der Sicherung fehlen die Bilddaten',
@@ -34,13 +34,13 @@ export const de: Record<Key, string> = {
   'Not a Fareleaf backup file': 'Keine Fareleaf-Sicherungsdatei',
   'This backup was made by a newer version of Fareleaf — update the app, then restore it':
     'Diese Sicherung stammt aus einer neueren Version von Fareleaf. Aktualisieren Sie die App und stellen Sie sie dann wieder her',
-  'Backup file is missing its reports list': 'In der Sicherungsdatei fehlt die Liste der Berichte',
+  'Backup file is missing its reports list': 'In der Sicherungsdatei fehlt die Liste der Abrechnungen',
   'Backup file has a malformed expenses list': 'Die Liste der Ausgaben in der Sicherungsdatei ist fehlerhaft',
   'Backup file has a malformed images list': 'Die Liste der Bilder in der Sicherungsdatei ist fehlerhaft',
-  'Backup file has more than {most} reports': 'Die Sicherungsdatei enthält mehr als {most} Berichte',
+  'Backup file has more than {most} reports': 'Die Sicherungsdatei enthält mehr als {most} Abrechnungen',
   'Backup file has more than {most} expenses': 'Die Sicherungsdatei enthält mehr als {most} Ausgaben',
   'Backup file has too many images': 'Die Sicherungsdatei enthält zu viele Bilder',
-  'Backup report #{n} is malformed': 'Bericht {n} in der Sicherung ist fehlerhaft',
+  'Backup report #{n} is malformed': 'Abrechnung {n} in der Sicherung ist fehlerhaft',
   'Backup expense #{n} is malformed': 'Ausgabe {n} in der Sicherung ist fehlerhaft',
   'Backup expense #{n} lists more than {most} receipt pages':
     'Ausgabe {n} in der Sicherung hat mehr als {most} Belegseiten',
@@ -84,7 +84,7 @@ export const de: Record<Key, string> = {
   'Backup failed': 'Sicherung fehlgeschlagen',
   'Something went wrong': 'Etwas ist schiefgegangen',
   'This screen hit an error and could not be shown. Your reports and receipts are still stored on this device. Reloading usually fixes it. If it keeps happening, back up your data first.':
-    'Dieser Bildschirm konnte wegen eines Fehlers nicht angezeigt werden. Ihre Berichte und Belege sind weiterhin auf diesem Gerät gespeichert. Neu laden hilft meistens. Falls es öfter passiert, sichern Sie zuerst Ihre Daten.',
+    'Dieser Bildschirm konnte wegen eines Fehlers nicht angezeigt werden. Ihre Abrechnungen und Belege sind weiterhin auf diesem Gerät gespeichert. Neu laden hilft meistens. Falls es öfter passiert, sichern Sie zuerst Ihre Daten.',
   'Reload': 'Neu laden',
   'Back up now': 'Jetzt sichern',
   '<mail>Tell us what happened</mail> by email, so it can be fixed.':
@@ -103,7 +103,7 @@ export const de: Record<Key, string> = {
   'Enter the personal amount as a plain number, such as 1234.56.':
     'Geben Sie den privaten Betrag als einfache Zahl ein, zum Beispiel 1234.56.',
   'For this refund, the personal amount has to be between {amount} and 0.00.':
-    'Bei dieser Erstattung muss der private Betrag zwischen {amount} und 0.00 liegen.',
+    'Bei dieser Rückerstattung muss der private Betrag zwischen {amount} und 0.00 liegen.',
   'The personal amount has to be a number, and not less than zero.':
     'Der private Betrag muss eine Zahl sein und darf nicht unter null liegen.',
   "The personal amount can't be more than the expense total of {amount}.":
@@ -158,8 +158,8 @@ export const de: Record<Key, string> = {
   "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
     'Der Teil der App, der Belege liest, ist noch nicht heruntergeladen. Stellen Sie eine Internetverbindung her und versuchen Sie es erneut, oder geben Sie die Angaben unten ein.',
   'Try again': 'Erneut versuchen',
-  'Report': 'Bericht',
-  'New report': 'Neuer Bericht',
+  'Report': 'Abrechnung',
+  'New report': 'Neue Abrechnung',
   'Amount': 'Betrag',
   'Currency': 'Währung',
   'Recent currencies': 'Zuletzt verwendete Währungen',
@@ -168,7 +168,7 @@ export const de: Record<Key, string> = {
   'Card charge in USD (optional)': 'Kartenabbuchung in USD (optional)',
   'From your card statement': 'Laut Kartenabrechnung',
   "Used for this expense instead of the report's exchange rate.":
-    'Gilt für diese Ausgabe anstelle des Wechselkurses im Bericht.',
+    'Gilt für diese Ausgabe anstelle des Wechselkurses in der Abrechnung.',
   'Date': 'Datum',
   'Time (optional)': 'Uhrzeit (optional)',
   'The day and month could be either way round. Which is it?':
@@ -181,7 +181,7 @@ export const de: Record<Key, string> = {
   'More details': 'Weitere Angaben',
   'Personal amount (you repay)': 'Privater Betrag (zahlen Sie zurück)',
   'Notes': 'Notizen',
-  'Optional details for the report': 'Optionale Angaben für den Bericht',
+  'Optional details for the report': 'Optionale Angaben für die Abrechnung',
   'Save expense': 'Ausgabe speichern',
   'Save and scan next': 'Speichern und weiter scannen',
   'Delete expense': 'Ausgabe löschen',
@@ -192,15 +192,15 @@ export const de: Record<Key, string> = {
   'The privacy policy has changed': 'Die Datenschutzerklärung hat sich geändert',
   'Before you start': 'Bevor Sie beginnen',
   'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
-    'Ihre Berichte und Belege sind alle noch da. Ein altes Symbol auf Ihrem Home-Bildschirm funktioniert weiterhin, Sie müssen es also nicht ersetzen. Falls Sie es doch tun, sichern Sie zuerst: Beim Löschen des Symbols können die Belege darin gelöscht werden.',
+    'Ihre Abrechnungen und Belege sind alle noch da. Ein altes Symbol auf Ihrem Home-Bildschirm funktioniert weiterhin, Sie müssen es also nicht ersetzen. Falls Sie es doch tun, sichern Sie zuerst: Beim Löschen des Symbols können die Belege darin gelöscht werden.',
   '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
     '<b>Neu in den Bedingungen:</b> Niemand darf diese App oder eine kostenpflichtige Kopie davon verkaufen. Die Nutzung bleibt kostenlos, auch bei der Arbeit.',
   "<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts.":
     '<b>Neu in der Datenschutzerklärung:</b> Sie sagt jetzt, dass die Person hinter der App beim Webhoster Zahlen zu den Besuchen sehen kann, einschließlich IP-Adressen. Ihre Belege sind nie dabei.',
   'Fareleaf keeps every receipt and report on your own device. There are no accounts, and nothing you scan is sent to anyone.':
-    'Fareleaf speichert alle Belege und Berichte auf Ihrem eigenen Gerät. Es gibt keine Konten, und nichts, was Sie scannen, wird an jemanden gesendet.',
+    'Fareleaf speichert alle Belege und Abrechnungen auf Ihrem eigenen Gerät. Es gibt keine Konten, und nichts, was Sie scannen, wird an jemanden gesendet.',
   'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
-    'Es ist ein kostenloses, unabhängiges privates Projekt und wird ohne Gewähr bereitgestellt. Es ist kein offizielles Archiv. Ein Browser kann gespeicherte Daten löschen, also exportieren Sie Berichte und legen Sie regelmäßig Sicherungen an.',
+    'Es ist ein kostenloses, unabhängiges privates Projekt und wird ohne Gewähr bereitgestellt. Es ist kein offizielles Archiv. Ein Browser kann gespeicherte Daten löschen, also exportieren Sie Abrechnungen und legen Sie regelmäßig Sicherungen an.',
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     'Mit <b>Ich stimme zu</b> akzeptieren Sie die <terms>Nutzungsbedingungen</terms> und die <privacy>Datenschutzerklärung</privacy> (auf Englisch). Wenn Sie einen Beleg einer Apotheke oder Arztpraxis scannen, gilt dafür die <health>Datenschutzerklärung für Gesundheitsdaten</health>.',
   'I Agree': 'Ich stimme zu',
@@ -214,7 +214,7 @@ export const de: Record<Key, string> = {
   'Receipts read': 'Belege gelesen',
   "Keep the app open. Receipts are read on this device, and each one is saved as soon as it's read.":
     'Lassen Sie die App geöffnet. Belege werden auf diesem Gerät gelesen, und jeder wird gespeichert, sobald er gelesen ist.',
-  'Stop': 'Anhalten',
+  'Stop': 'Stoppen',
   '{n} receipt added': '{n} Beleg hinzugefügt',
   '{n} receipts added': '{n} Belege hinzugefügt',
   'No receipts added': 'Keine Belege hinzugefügt',
@@ -245,9 +245,9 @@ export const de: Record<Key, string> = {
   'Not exported · ended yesterday': 'Nicht exportiert · gestern beendet',
   'Not exported · ended {n} days ago': 'Nicht exportiert · vor {n} Tagen beendet',
   'Brought back {n} expense, in a new report called "{report}".':
-    '{n} Ausgabe zurückgeholt, in einem neuen Bericht namens "{report}".',
+    '{n} Ausgabe zurückgeholt, in einer neuen Abrechnung namens "{report}".',
   'Brought back {n} expenses, in a new report called "{report}".':
-    '{n} Ausgaben zurückgeholt, in einem neuen Bericht namens "{report}".',
+    '{n} Ausgaben zurückgeholt, in einer neuen Abrechnung namens "{report}".',
   'It has lost a receipt photo that is no longer on this device: {titles}. Photograph that receipt again if you can.':
     'Ein Belegfoto dazu ist nicht mehr auf diesem Gerät: {titles}. Fotografieren Sie diesen Beleg nach Möglichkeit noch einmal.',
   '{n} of them has lost a receipt photo that is no longer on this device: {titles}. Photograph that receipt again if you can.':
@@ -264,8 +264,8 @@ export const de: Record<Key, string> = {
     'Diese Datei konnte nicht gelesen werden. Ist es eine Fareleaf-Sicherung?',
   'Restore cancelled — nothing was changed': 'Wiederherstellen abgebrochen. Es wurde nichts geändert',
   'Restored {reports}, {expenses}': 'Wiederhergestellt: {reports}, {expenses}',
-  '{n} report': '{n} Bericht',
-  '{n} reports': '{n} Berichte',
+  '{n} report': '{n} Abrechnung',
+  '{n} reports': '{n} Abrechnungen',
   '{n} expense': '{n} Ausgabe',
   '{n} expenses': '{n} Ausgaben',
   '{restored} from a damaged file.': '{restored} aus einer beschädigten Datei.',
@@ -286,7 +286,7 @@ export const de: Record<Key, string> = {
   'A backup file keeps a copy if you lose or change this device.':
     'Mit einer Sicherungsdatei haben Sie eine Kopie, falls Sie dieses Gerät verlieren oder wechseln.',
   'Last backup {date}': 'Letzte Sicherung am {date}',
-  'Backs up all reports and receipt photos to a file': 'Sichert alle Berichte und Belegfotos in einer Datei',
+  'Backs up all reports and receipt photos to a file': 'Sichert alle Abrechnungen und Belegfotos in einer Datei',
   'Not now': 'Nicht jetzt',
   'Restore': 'Wiederherstellen',
   'Close search': 'Suche schließen',
@@ -304,14 +304,14 @@ export const de: Record<Key, string> = {
   'Cost Center': 'Kostenstelle',
   'Project Numbers': 'Projektnummern',
   "Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.":
-    'Speichern Sie die Projekte, auf die Sie abrechnen, und wählen Sie pro Bericht eines aus. Die PDF jedes Berichts zeigt dessen eigene Projektnummer.',
+    'Speichern Sie die Projekte, auf die Sie abrechnen, und wählen Sie pro Abrechnung eines aus. Die PDF jeder Abrechnung zeigt deren eigene Projektnummer.',
   'Default': 'Standard',
   'Make default': 'Als Standard',
   'Remove project {project}': 'Projekt {project} entfernen',
   'Project number to add': 'Neue Projektnummer',
   'Add': 'Hinzufügen',
   "New reports start on the default and can be switched from the report's own menu.":
-    'Neue Berichte beginnen mit dem Standard. Sie können das im Menü des jeweiligen Berichts ändern.',
+    'Neue Abrechnungen beginnen mit dem Standard. Sie können das im Menü der jeweiligen Abrechnung ändern.',
   "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
     'Ändert die Bildschirme der App. Exportierte PDFs und CSVs bleiben auf Englisch, und Belege werden wie bisher gelesen.',
   'Appearance': 'Darstellung',
@@ -325,9 +325,9 @@ export const de: Record<Key, string> = {
     'Öffnet eine E-Mail in Ihrer Mail-App mit der App-Version im Betreff. Fügen Sie keine Belege bei, die Sie nicht teilen möchten.',
   'About': 'Über die App',
   'Fareleaf scans your receipts with on-device OCR, organizes them into expense reports, and exports polished PDFs.':
-    'Fareleaf scannt Ihre Belege per Texterkennung auf dem Gerät, ordnet sie in Spesenberichte und exportiert ansprechende PDFs.',
+    'Fareleaf scannt Ihre Belege per Texterkennung auf dem Gerät, ordnet sie in Spesenabrechnungen und exportiert ansprechende PDFs.',
   'Everything stays on your device — receipts and reports are stored locally and are never uploaded anywhere. Use the Backup card on the home screen to keep an off-device copy.':
-    'Alles bleibt auf Ihrem Gerät: Belege und Berichte werden lokal gespeichert und nie hochgeladen. Mit der Karte „Sicherung“ auf dem Startbildschirm legen Sie eine Kopie außerhalb des Geräts an.',
+    'Alles bleibt auf Ihrem Gerät: Belege und Abrechnungen werden lokal gespeichert und nie hochgeladen. Mit der Karte „Sicherung“ auf dem Startbildschirm legen Sie eine Kopie außerhalb des Geräts an.',
   "There is no copy on a server, so back up now and then. Clearing this site's data, deleting the app or changing devices can leave you without your receipts. A browser can also clear saved data to free up space or, in a Safari tab, after about a week without a visit.":
     'Es gibt keine Kopie auf einem Server, sichern Sie also ab und zu. Wenn Sie die Daten dieser Website löschen, die App löschen oder das Gerät wechseln, können Ihre Belege weg sein. Auch der Browser kann gespeicherte Daten löschen, um Platz zu schaffen, oder in einem Safari-Tab nach etwa einer Woche ohne Besuch.',
   'Privacy Policy': 'Datenschutzerklärung (auf Englisch)',
@@ -347,11 +347,11 @@ export const de: Record<Key, string> = {
   'Discard': 'Verwerfen',
   'No matches': 'Keine Treffer',
   'Try a different title, merchant, or amount.': 'Versuchen Sie einen anderen Titel, Händler oder Betrag.',
-  'Unknown report': 'Unbekannter Bericht',
+  'Unknown report': 'Unbekannte Abrechnung',
   'Loading…': 'Wird geladen…',
-  'No reports yet': 'Noch keine Berichte',
+  'No reports yet': 'Noch keine Abrechnungen',
   'Scan a receipt and it starts a report for you. Already have photos of them? Tap Add many and choose them all at once.':
-    'Scannen Sie einen Beleg, und die App legt einen Bericht dafür an. Sie haben schon Fotos? Tippen Sie auf „Mehrere“ und wählen Sie alle auf einmal aus.',
+    'Scannen Sie einen Beleg, und die App legt eine Abrechnung dafür an. Sie haben schon Fotos? Tippen Sie auf „Mehrere“ und wählen Sie alle auf einmal aus.',
   'Install Fareleaf first': 'Fareleaf zuerst installieren',
   "Add Fareleaf to your Home Screen before your first receipt. Receipts you scan in Safari don't move over by themselves.":
     'Legen Sie Fareleaf vor dem ersten Beleg auf Ihren Home-Bildschirm. Belege, die Sie in Safari scannen, ziehen nicht von selbst um.',
@@ -360,20 +360,20 @@ export const de: Record<Key, string> = {
   'Tap Add to Home Screen. It may be under View More.':
     'Tippen Sie auf „Zu Home-Bildschirm hinzufügen“. Die Option steht vielleicht weiter unten in der vollständigen Liste.',
   'Open Fareleaf from its new icon.': 'Öffnen Sie Fareleaf über das neue Symbol.',
-  'Reports': 'Berichte',
+  'Reports': 'Abrechnungen',
   'Filed': 'Eingereicht',
   '{n} hidden expense found': '{n} verborgene Ausgabe gefunden',
   '{n} hidden expenses found': '{n} verborgene Ausgaben gefunden',
   'Hidden expenses': 'Verborgene Ausgaben',
   "It was saved into a report that had been deleted in another tab, so the app couldn't show it. Bring it back in a new report, then keep or delete it there.":
-    'Sie wurde in einem Bericht gespeichert, der in einem anderen Tab gelöscht worden war, daher konnte die App sie nicht anzeigen. Holen Sie sie in einem neuen Bericht zurück und behalten oder löschen Sie sie dort.',
+    'Sie wurde in einer Abrechnung gespeichert, die in einem anderen Tab gelöscht worden war, daher konnte die App sie nicht anzeigen. Holen Sie sie in einer neuen Abrechnung zurück und behalten oder löschen Sie sie dort.',
   "They were saved into a report that had been deleted in another tab, so the app couldn't show them. Bring them back in a new report, then keep or delete them there.":
-    'Sie wurden in einem Bericht gespeichert, der in einem anderen Tab gelöscht worden war, daher konnte die App sie nicht anzeigen. Holen Sie sie in einem neuen Bericht zurück und behalten oder löschen Sie sie dort.',
+    'Sie wurden in einer Abrechnung gespeichert, die in einem anderen Tab gelöscht worden war, daher konnte die App sie nicht anzeigen. Holen Sie sie in einer neuen Abrechnung zurück und behalten oder löschen Sie sie dort.',
   'Bring it back': 'Zurückholen',
   'Bring them back': 'Zurückholen',
   'OK': 'OK',
-  'Report name': 'Name des Berichts',
-  'Report name — e.g. NYC Trip July': 'Name des Berichts, z. B. Berlin im Juli',
+  'Report name': 'Name der Abrechnung',
+  'Report name — e.g. NYC Trip July': 'Name der Abrechnung, z. B. Berlin im Juli',
   'Trip dates and meal allowance are optional. With no dates, the report uses the dates on its receipts.':
     'Reisedaten und Verpflegungspauschale sind optional. Ohne Reisedaten gelten die Daten auf den Belegen.',
   'Trip start': 'Reisebeginn',
@@ -393,7 +393,7 @@ export const de: Record<Key, string> = {
   "Couldn't create the {file} — please try again.":
     'Die {file}-Datei konnte nicht erstellt werden. Bitte versuchen Sie es erneut.',
   'Meals {amount}/day': 'Verpflegung {amount}/Tag',
-  'Back to reports': 'Zurück zu den Berichten',
+  'Back to reports': 'Zurück zu den Abrechnungen',
   'Exporting PDF…': 'PDF wird exportiert…',
   'Exporting CSV…': 'CSV wird exportiert…',
   'Export': 'Exportieren',
@@ -401,8 +401,8 @@ export const de: Record<Key, string> = {
   'Every expense has a date, an amount and a receipt.': 'Jede Ausgabe hat ein Datum, einen Betrag und einen Beleg.',
   'Export as PDF': 'Als PDF exportieren',
   'Export as CSV': 'Als CSV exportieren',
-  'Report menu': 'Berichtsmenü',
-  'Report Menu': 'Berichtsmenü',
+  'Report menu': 'Abrechnungsmenü',
+  'Report Menu': 'Abrechnungsmenü',
   'Exchange rates': 'Wechselkurse',
   "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
     '1 Einheit jeder Währung in US-Dollar. Diese App greift nicht auf das Internet zu, daher gibt es keinen aktuellen Kurs. Gilt für die US-Dollar-Beträge hier sowie in PDF und CSV, außer bei Ausgaben, für die Sie die Kartenabbuchung eingegeben haben.',
@@ -410,26 +410,26 @@ export const de: Record<Key, string> = {
   'e.g. 1.08': 'z. B. 1.08',
   'Trip Dates': 'Reisedaten',
   "Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.":
-    'Legt Tag 1 für den Verlauf und die PDF dieses Berichts fest. Ohne Angabe gelten die Daten auf den Belegen.',
+    'Legt Tag 1 für den Verlauf und die PDF dieser Abrechnung fest. Ohne Angabe gelten die Daten auf den Belegen.',
   'Not set': 'Nicht festgelegt',
   'Project Number': 'Projektnummer',
   "Which project this report is charged to — it's printed on the PDF summary page.":
-    'Das Projekt, auf das dieser Bericht abgerechnet wird. Es steht auf der Übersichtsseite der PDF.',
+    'Das Projekt, dem diese Abrechnung zugeordnet wird. Es steht auf der Übersichtsseite der PDF.',
   'Save project numbers in the home screen menu to charge reports to different projects.':
-    'Speichern Sie Projektnummern im Menü des Startbildschirms, um Berichte auf verschiedene Projekte abzurechnen.',
-  'Charge to': 'Abrechnen auf',
+    'Speichern Sie Projektnummern im Menü des Startbildschirms, um Abrechnungen verschiedenen Projekten zuzuordnen.',
+  'Charge to': 'Zuordnen zu',
   'Status': 'Status',
   'Last exported {when}.': 'Zuletzt exportiert: {when}.',
   'The report has changed since, so export it again to include that.':
-    'Der Bericht wurde seitdem geändert. Exportieren Sie ihn erneut, damit die Änderungen enthalten sind.',
+    'Die Abrechnung wurde seitdem geändert. Exportieren Sie sie erneut, damit die Änderungen enthalten sind.',
   'Not exported yet.': 'Noch nicht exportiert.',
   "Mark the report filed once it's in your expense system. Filed reports move to the bottom of the home screen.":
-    'Markieren Sie den Bericht als eingereicht, sobald er in Ihrem Spesensystem ist. Eingereichte Berichte stehen unten auf dem Startbildschirm.',
+    'Markieren Sie die Abrechnung als eingereicht, sobald sie in Ihrem Spesensystem ist. Eingereichte Abrechnungen stehen unten auf dem Startbildschirm.',
   'Delete': 'Löschen',
   "Removes this report with all its expenses and receipts. You can undo it for a few seconds afterwards; after that it's gone unless you have a backup.":
-    'Entfernt diesen Bericht mit allen Ausgaben und Belegen. Sie können das danach einige Sekunden lang rückgängig machen. Dann ist er weg, außer Sie haben eine Sicherung.',
-  'Delete report': 'Bericht löschen',
-  'Search expenses in this report': 'Ausgaben in diesem Bericht suchen',
+    'Entfernt diese Abrechnung mit allen Ausgaben und Belegen. Sie können das danach einige Sekunden lang rückgängig machen. Dann ist sie weg, außer Sie haben eine Sicherung.',
+  'Delete report': 'Abrechnung löschen',
+  'Search expenses in this report': 'Ausgaben in dieser Abrechnung suchen',
   'Search title, merchant, or amount…': 'Titel, Händler oder Betrag suchen…',
   '(rename)': '(umbenennen)',
   '{shown} of {n} match': '{shown} von {n} Treffer',
@@ -453,7 +453,7 @@ export const de: Record<Key, string> = {
   "{n} records already on this device will be replaced by the copy in the backup, even where this device's copy is newer. That can't be undone.":
     '{n} Einträge auf diesem Gerät werden durch die Kopie aus der Sicherung ersetzt, auch wenn der Eintrag auf diesem Gerät neuer ist. Das lässt sich nicht rückgängig machen.',
   'No report or expense already on this device will be replaced.':
-    'Kein Bericht und keine Ausgabe auf diesem Gerät wird ersetzt.',
+    'Keine Abrechnung und keine Ausgabe auf diesem Gerät wird ersetzt.',
   "{n} receipt page the expenses refer to is not in this file, or can't be read, so it will be missing after the restore.":
     '{n} Belegseite, auf die Ausgaben verweisen, fehlt in dieser Datei oder ist nicht lesbar. Sie fehlt nach dem Wiederherstellen.',
   "{n} receipt pages the expenses refer to are not in this file, or can't be read, so they will be missing after the restore.":
@@ -463,25 +463,25 @@ export const de: Record<Key, string> = {
   '{n} receipt pages the expenses refer to are not in this file, so they will be missing after the restore.':
     '{n} Belegseiten, auf die Ausgaben verweisen, fehlen in dieser Datei. Sie fehlen nach dem Wiederherstellen.',
   "{n} expense in this file belongs to a report the file doesn't have, so it will be left out. The app had no way to show it.":
-    '{n} Ausgabe in dieser Datei gehört zu einem Bericht, der nicht in der Datei ist, und wird daher ausgelassen. Die App konnte sie nicht anzeigen.',
+    '{n} Ausgabe in dieser Datei gehört zu einer Abrechnung, die nicht in der Datei ist, und wird daher ausgelassen. Die App konnte sie nicht anzeigen.',
   "{n} expenses in this file belong to a report the file doesn't have, so they will be left out. The app had no way to show them.":
-    '{n} Ausgaben in dieser Datei gehören zu einem Bericht, der nicht in der Datei ist, und werden daher ausgelassen. Die App konnte sie nicht anzeigen.',
+    '{n} Ausgaben in dieser Datei gehören zu einer Abrechnung, die nicht in der Datei ist, und werden daher ausgelassen. Die App konnte sie nicht anzeigen.',
   "{n} expense has an amount this file couldn't hold, so it will be restored as 0. Check it after the restore.":
     '{n} Ausgabe hat einen Betrag, den diese Datei nicht speichern konnte, und wird daher mit 0 wiederhergestellt. Prüfen Sie sie danach.',
   "{n} expenses have amounts this file couldn't hold, so they will be restored as 0. Check them after the restore.":
     '{n} Ausgaben haben Beträge, die diese Datei nicht speichern konnte, und werden daher mit 0 wiederhergestellt. Prüfen Sie sie danach.',
   "{n} report has a daily meal allowance this file couldn't hold, so it will be restored with none. Set it again in the report menu.":
-    '{n} Bericht hat eine Verpflegungspauschale, die diese Datei nicht speichern konnte, und wird daher ohne wiederhergestellt. Legen Sie sie im Berichtsmenü neu fest.',
+    '{n} Abrechnung hat eine Verpflegungspauschale, die diese Datei nicht speichern konnte, und wird daher ohne wiederhergestellt. Legen Sie sie im Abrechnungsmenü neu fest.',
   "{n} reports have daily meal allowances this file couldn't hold, so they will be restored with none. Set them again in the report menu.":
-    '{n} Berichte haben Verpflegungspauschalen, die diese Datei nicht speichern konnte, und werden daher ohne wiederhergestellt. Legen Sie sie im Berichtsmenü neu fest.',
+    '{n} Abrechnungen haben Verpflegungspauschalen, die diese Datei nicht speichern konnte, und werden daher ohne wiederhergestellt. Legen Sie sie im Abrechnungsmenü neu fest.',
   'The name, employee ID, cost center and project numbers saved on this device will be replaced by the ones in the backup.':
     'Name, Personalnummer, Kostenstelle und Projektnummern auf diesem Gerät werden durch die Angaben aus der Sicherung ersetzt.',
   'The file stops partway through its reports, so any other reports, and expenses and photos, are lost.':
-    'Die Datei bricht mitten in den Berichten ab. Weitere Berichte sowie Ausgaben und Fotos sind verloren.',
+    'Die Datei bricht mitten in den Abrechnungen ab. Weitere Abrechnungen sowie Ausgaben und Fotos sind verloren.',
   'The file stops partway through its expenses. Any after that point are lost, and there is no way to tell how many. So are the photos, which come after them.':
     'Die Datei bricht mitten in den Ausgaben ab. Alle danach sind verloren, und es lässt sich nicht sagen, wie viele. Auch die Fotos, die danach kommen, sind verloren.',
   'The file stops partway through its photos. The reports and expenses come before the photos, so the cut lost none of those.':
-    'Die Datei bricht mitten in den Fotos ab. Berichte und Ausgaben stehen vor den Fotos, davon ging also nichts verloren.',
+    'Die Datei bricht mitten in den Fotos ab. Abrechnungen und Ausgaben stehen vor den Fotos, davon ging also nichts verloren.',
   "At least {records} in the file can't be read and will be left out.":
     'Mindestens {records} in der Datei sind nicht lesbar und werden ausgelassen.',
   '{n} record has the same id as an earlier one in the file. Only the first of each is used.':
@@ -495,9 +495,9 @@ export const de: Record<Key, string> = {
   "If the file held your name, employee ID, cost center and project numbers, they can't be read. The ones on this device stay as they are.":
     'Falls die Datei Ihren Namen, Ihre Personalnummer, Kostenstelle und Projektnummern enthielt, sind sie nicht lesbar. Die Angaben auf diesem Gerät bleiben unverändert.',
   '{n} expense whose report can\'t be read will go into a new report called "Recovered expenses".':
-    '{n} Ausgabe, deren Bericht nicht lesbar ist, kommt in einen neuen Bericht namens "Wiederhergestellte Ausgaben".',
+    '{n} Ausgabe, deren Abrechnung nicht lesbar ist, kommt in eine neue Abrechnung namens "Wiederhergestellte Ausgaben".',
   '{n} expenses whose report can\'t be read will go into a new report called "Recovered expenses".':
-    '{n} Ausgaben, deren Bericht nicht lesbar ist, kommen in einen neuen Bericht namens "Wiederhergestellte Ausgaben".',
+    '{n} Ausgaben, deren Abrechnung nicht lesbar ist, kommen in eine neue Abrechnung namens "Wiederhergestellte Ausgaben".',
   '{n} expense already on this device will stay as it is, because the file has lost its photo.':
     '{n} Ausgabe auf diesem Gerät bleibt, wie sie ist, weil ihr Foto in der Datei verloren ist.',
   '{n} expenses already on this device will stay as they are, because the file has lost their photos.':
@@ -536,7 +536,7 @@ export const de: Record<Key, string> = {
   'Hotel': 'Hotel',
   'Breakfast': 'Frühstück',
   'Taxi to the airport': 'Taxi zum Flughafen',
-  'Sample report': 'Beispielbericht',
+  'Sample report': 'Beispielabrechnung',
   'Denver site visit': 'Standortbesuch in Denver',
   'Trip receipts in.': 'Reisebelege rein.',
   'A finished expense report out.': 'Fertige Spesenabrechnung raus.',
@@ -552,7 +552,7 @@ export const de: Record<Key, string> = {
     'Jeder Beleg steht unter seinem Datum, und Ihre tägliche Verpflegungspauschale wird berechnet.',
   'Send one PDF': 'Eine einzige PDF senden',
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
-    'Exportieren Sie einen Bericht mit allen Belegen oder eine CSV für die Tabellenkalkulation.',
+    'Exportieren Sie eine Abrechnung mit allen Belegen oder eine CSV für die Tabellenkalkulation.',
   'Source code': 'Quellcode',
   'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
     'Gelesen werden Belege auf Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch und Niederländisch. Bei anderen Sprachen geben Sie das meiste selbst ein.',
@@ -571,8 +571,8 @@ export const de: Record<Key, string> = {
   'Mixed currencies': 'Mehrere Währungen',
   'No {currencies} rate': 'Kein Kurs für {currencies}',
   'Meals today': 'Verpflegung heute',
-  "Set the allowance's currency in the report's menu": 'Legen Sie die Währung der Pauschale im Berichtsmenü fest',
-  "Add the exchange rate in the report's menu": 'Tragen Sie den Wechselkurs im Berichtsmenü ein',
+  "Set the allowance's currency in the report's menu": 'Legen Sie die Währung der Pauschale im Abrechnungsmenü fest',
+  "Add the exchange rate in the report's menu": 'Tragen Sie den Wechselkurs im Abrechnungsmenü ein',
   '{used} of {allowance} used': '{used} von {allowance} verbraucht',
   '{amount} over': '{amount} zu viel',
   '{amount} left': '{amount} übrig',
@@ -595,12 +595,12 @@ export const de: Record<Key, string> = {
   '{currencies} have no exchange rate, so the USD total leaves them out':
     'Für {currencies} gibt es keinen Wechselkurs. Diese Währungen fehlen daher in der Summe in USD',
   'The meal allowance has no currency set. Add one in the report menu':
-    'Für die Verpflegungspauschale ist keine Währung festgelegt. Ergänzen Sie sie im Berichtsmenü',
+    'Für die Verpflegungspauschale ist keine Währung festgelegt. Ergänzen Sie sie im Abrechnungsmenü',
   'Meals': 'Verpflegung',
   'Travel': 'Reise',
   'Lodging': 'Unterkunft',
-  'Transport': 'Transport',
-  'Supplies': 'Material',
+  'Transport': 'Fahrtkosten',
+  'Supplies': 'Büromaterial',
   'Entertainment': 'Bewirtung',
   'Other': 'Sonstiges',
   'Enter the three-letter currency code, such as USD, EUR or GBP.':
@@ -611,7 +611,7 @@ export const de: Record<Key, string> = {
     'Prüfen Sie das Jahr im Datum: Es muss zwischen 1900 und 2099 liegen.',
   'Day {n}': 'Tag {n}',
   'Pre-trip': 'Vor der Reise',
-  'reports': 'Berichte',
+  'reports': 'Abrechnungen',
   'expenses': 'Ausgaben',
   'images': 'Bilder',
 }

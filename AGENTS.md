@@ -65,8 +65,13 @@ These have no number, so that the numbers other documents quote stay as they are
 - **Arabic runs from right to left**, and the page mirrors with it. In `styles.css` say `start` and `end`, not
   `left` and `right`, multiply a sideways slide by `var(--forward)`, and put what has a direction drawn into it
   in the last section. Where Arabic's words change with the number, its text for `tn()` holds four forms.
-- **A new language** is one file in `src/languages/`, two lines in `src/i18n.ts`, and its name for the logo in
-  `src/components/logoNames.ts`, drawn as outlines. Without one it keeps the English logo.
+- **A new language** is one file in `src/languages/`, two lines in `src/i18n.ts`, its name for the logo in
+  `src/components/logoNames.ts`, drawn as outlines (without one it keeps the English logo), a
+  `translations/README.<code>.md` with its picture, and a line in the language menu of every README.
+  `src/readmes.test.ts` checks the last two. A second version of a language (`pt-PT`, `zh-Hant`) also goes in
+  `SECOND_VERSIONS`, which says whose devices ask for it.
+- **The translated READMEs are summaries.** When a change makes one of their statements untrue in `README.md`,
+  correct it in all of them. The license and the policies are official in English only.
 
 ## Before merging
 

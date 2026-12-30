@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Key } from './languages/es'
+import { prefersReducedMotion } from './hooks/usePresence'
 
 /**
  * The language of the app's screens.
@@ -21,16 +22,21 @@ export const LANGUAGES = {
   fr: 'Français',
   it: 'Italiano',
   pt: 'Português (Brasil)',
+  'pt-PT': 'Português (Portugal)',
   hi: 'हिन्दी',
   ja: '日本語',
   ko: '한국어',
   zh: '简体中文',
+  'zh-Hant': '繁體中文',
 } as const
 export type Language = keyof typeof LANGUAGES
 export type { Key }
 
 /** Written from right to left. The page mirrors with it; see the end of styles.css. */
 const RIGHT_TO_LEFT: ReadonlySet<Language> = new Set(['ar'])
+
+/** Languages whose own code doesn't say how they are written. */
+const PAGE_TAG: Partial<Record<Language, string>> = { zh: 'zh-Hans' }
 
 export type Out = 'screen' | 'report'
 export type Params = Record<string, string | number>
@@ -44,10 +50,12 @@ const CATALOGS: Record<Exclude<Language, 'en'>, () => Promise<Record<Key, string
   fr: () => import('./languages/fr').then((m) => m.fr),
   it: () => import('./languages/it').then((m) => m.it),
   pt: () => import('./languages/pt').then((m) => m.pt),
+  'pt-PT': () => import('./languages/pt-PT').then((m) => m.ptPT),
   hi: () => import('./languages/hi').then((m) => m.hi),
   ja: () => import('./languages/ja').then((m) => m.ja),
   ko: () => import('./languages/ko').then((m) => m.ko),
   zh: () => import('./languages/zh').then((m) => m.zh),
+  'zh-Hant': () => import('./languages/zh-Hant').then((m) => m.zhHant),
 }
 
 const LANGUAGE_KEY = 'br.language'
@@ -69,12 +77,19 @@ export function chosenLanguage(): Language | null {
   }
 }
 
+// Where a language comes in two versions, the tags that ask for the second.
+// The rest get the first: Brazil's Portuguese, and simplified Chinese.
+const SECOND_VERSIONS: [RegExp, Language][] = [
+  [/^zh-(hant\b|(tw|hk|mo)\b)/i, 'zh-Hant'],
+  // Portugal, and the countries that write as it does.
+  [/^pt-(pt|ao|cv|gw|mo|mz|st|tl)\b/i, 'pt-PT'],
+]
+
 /** The first of the device's languages that the app has; English with none. */
 export function deviceLanguage(preferred: readonly string[] = navigator.languages ?? [navigator.language]): Language {
   for (const tag of preferred) {
-    // The Chinese here is in simplified characters. A reader of traditional
-    // ones gets the next language on their list, and can still pick it.
-    if (/^zh(-hant|-(tw|hk|mo)\b)/i.test(tag)) continue
+    const second = SECOND_VERSIONS.find(([asksFor]) => asksFor.test(tag))
+    if (second) return second[1]
     const base = tag.toLowerCase().split('-')[0]
     if (isLanguage(base)) return base
   }
@@ -88,16 +103,20 @@ export function deviceLanguage(preferred: readonly string[] = navigator.language
  */
 export function localeFor(lang: Language, chosen: boolean, device: string = navigator.language): string | undefined {
   const base = device.toLowerCase().split('-')[0]
-  if (base === lang && lang !== 'ar') return undefined
+  if (base === lang.split('-')[0] && deviceLanguage([device]) === lang && lang !== 'ar') return undefined
   // A device in a language the app lacks keeps its own dates, as it always has.
   if (lang === 'en' && !chosen) return undefined
   // A phone in Arabic may write 1448 for the year, or ٢٥ for 25. Receipts are
   // dated by the other calendar, and the app's own numbers and form fields
   // use these digits, so both are asked for.
   const asWritten = lang === 'ar' ? '-u-ca-gregory-nu-latn' : ''
+  // Two versions of one language are told apart by a script or by a region.
+  if (lang === 'pt-PT') return lang
+  if (lang === 'pt' && base === 'pt') return 'pt-BR'
+  const written = PAGE_TAG[lang] ?? lang
   try {
     const { region } = new Intl.Locale(device)
-    return (region ? `${lang}-${region}` : lang) + asWritten
+    return (region ? `${written}-${region}` : written) + asWritten
   } catch {
     return lang + asWritten
   }
@@ -106,31 +125,55 @@ export function localeFor(lang: Language, chosen: boolean, device: string = navi
 /** The language on screen now. */
 export const currentLanguage = (): Language => language
 
+/** Clears the page out, and returns what brings it back. */
+async function fadePage(): Promise<() => void> {
+  const page = typeof document === 'undefined' ? undefined : document.body
+  if (typeof page?.animate !== 'function' || prefersReducedMotion()) return () => {}
+  const out = page.animate({ opacity: [1, 0] }, { duration: 130, easing: 'ease-in', fill: 'forwards' })
+  // A page out of sight has its animations stopped, and must change anyway.
+  await Promise.race([out.finished.catch(() => {}), new Promise((done) => setTimeout(done, 400))])
+  return () => {
+    page.animate({ opacity: [0, 1] }, { duration: 220, easing: 'ease-out' })
+    out.cancel()
+  }
+}
+
 let latestLoad = 0
-async function use(lang: Language, chosen: boolean): Promise<void> {
+/** False when another language was picked before this one was shown. */
+async function use(lang: Language, chosen: boolean, fade = false): Promise<boolean> {
   const load = ++latestLoad
   const next = lang === 'en' ? null : await CATALOGS[lang]()
-  // Another language was picked while this one was loading.
-  if (load !== latestLoad) return
-  language = lang
-  catalog = next
-  locale = localeFor(lang, chosen)
-  if (typeof document !== 'undefined') {
-    document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang
-    document.documentElement.dir = RIGHT_TO_LEFT.has(lang) ? 'rtl' : 'ltr'
+  // Another was picked while this one was loading. That one is kept, not this.
+  if (load !== latestLoad) return false
+  // To or from Arabic everything changes sides at once, the open menu too.
+  if (fade && RIGHT_TO_LEFT.has(lang) !== RIGHT_TO_LEFT.has(language)) {
+    const bringBack = await fadePage()
+    if (load === latestLoad) apply()
+    bringBack()
+  } else apply()
+  return load === latestLoad
+
+  function apply() {
+    language = lang
+    catalog = next
+    locale = localeFor(lang, chosen)
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = PAGE_TAG[lang] ?? lang
+      document.documentElement.dir = RIGHT_TO_LEFT.has(lang) ? 'rtl' : 'ltr'
+    }
+    for (const tell of listeners) tell()
   }
-  for (const tell of listeners) tell()
 }
 
 /** Load the language to start in. Never rejects: without its text the app opens in English. */
 export async function startLanguage(): Promise<void> {
   const chosen = chosenLanguage()
-  await use(chosen ?? deviceLanguage(), chosen !== null).catch(() => {})
+  await use(chosen ?? deviceLanguage(), chosen !== null).catch(() => false)
 }
 
 /** Change language now and remember it on this device; null goes back to the device's own. Not part of a backup. */
 export async function setLanguage(choice: Language | null): Promise<void> {
-  await use(choice ?? deviceLanguage(), choice !== null)
+  if (!(await use(choice ?? deviceLanguage(), choice !== null, true))) return
   try {
     if (choice) localStorage.setItem(LANGUAGE_KEY, choice)
     else localStorage.removeItem(LANGUAGE_KEY)

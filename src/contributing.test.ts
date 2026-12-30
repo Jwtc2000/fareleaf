@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -359,6 +359,7 @@ describe('the contributing guide', () => {
       'CONTRIBUTING.md',
       'README.md',
       'SECURITY.md',
+      ...readdirSync(join(root, 'translations')).map((file) => `translations/${file}`),
       '.github/pull_request_template.md',
       '.github/ISSUE_TEMPLATE/1-bug.yml',
       '.github/ISSUE_TEMPLATE/2-receipt.yml',

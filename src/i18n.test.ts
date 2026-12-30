@@ -9,7 +9,9 @@ import { it as italian } from './languages/it'
 import { ja } from './languages/ja'
 import { ko } from './languages/ko'
 import { pt } from './languages/pt'
+import { ptPT } from './languages/pt-PT'
 import { zh } from './languages/zh'
+import { zhHant } from './languages/zh-Hant'
 import { CATEGORIES, dayLabel, formatDate, formatMoney, formatTotal, formatTripRange, usdTotal } from './types'
 import { reportTotals } from './reportTotals'
 import { contentFingerprint } from './exportState'
@@ -27,7 +29,7 @@ afterEach(async () => {
 
 const marks = (text: string) => [...text.matchAll(/\{\w+\}|<\/?\w+>/g)].map((m) => m[0]).sort()
 
-const CATALOGS = { ar, de, es, fr, hi, it: italian, ja, ko, pt, zh }
+const CATALOGS = { ar, de, es, fr, hi, it: italian, ja, ko, pt, 'pt-PT': ptPT, zh, 'zh-Hant': zhHant }
 
 it('every language in the menu is tested here', () => {
   expect(['en', ...Object.keys(CATALOGS)].sort()).toEqual(Object.keys(LANGUAGES).sort())
@@ -62,9 +64,14 @@ describe('which language', () => {
     expect(deviceLanguage([])).toBe('en')
   })
 
-  it('gives simplified Chinese only to a device that uses it', () => {
-    for (const tag of ['zh', 'zh-CN', 'zh-SG', 'zh-Hans-HK']) expect(deviceLanguage([tag])).toBe('zh')
-    for (const tag of ['zh-TW', 'zh-HK', 'zh-Hant', 'zh-Hant-US']) expect(deviceLanguage([tag, 'fr'])).toBe('fr')
+  it('gives each reader the characters they use, and Portugal its own Portuguese', () => {
+    const expected = {
+      zh: ['zh', 'zh-CN', 'zh-SG', 'zh-Hans-HK', 'zh-Hans-TW'],
+      'zh-Hant': ['zh-TW', 'zh-HK', 'zh-MO', 'zh-Hant', 'zh-Hant-US', 'zh-hant-tw'],
+      pt: ['pt', 'pt-BR', 'pt-US'],
+      'pt-PT': ['pt-PT', 'pt-pt', 'pt-AO', 'pt-MZ'],
+    }
+    for (const [lang, tags] of Object.entries(expected)) for (const tag of tags) expect([tag, deviceLanguage([tag, 'fr'])]).toEqual([tag, lang])
   })
 
   it('a choice wins over the device, and is forgotten when given up', async () => {
@@ -90,6 +97,10 @@ describe('which language', () => {
   it('keeps the last one picked when two load at once', async () => {
     await Promise.all([setLanguage('es'), setLanguage('fr')])
     expect(t('Save')).toBe(fr.Save)
+    // English has nothing to load, so it is done first.
+    await Promise.all([setLanguage('es'), setLanguage('en')])
+    expect(chosenLanguage()).toBe('en')
+    expect(t('Save')).toBe('Save')
   })
 })
 
@@ -100,6 +111,17 @@ describe('dates and amounts', () => {
     expect(localeFor('es', true, 'en-US')).toBe('es-US')
     expect(localeFor('en', true, 'fr-FR')).toBe('en-FR')
     expect(localeFor('fr', true, 'en')).toBe('fr')
+  })
+
+  it('follow the version of a language that is on screen', () => {
+    for (const [lang, device] of [['zh', 'zh-CN'], ['zh-Hant', 'zh-TW'], ['pt', 'pt-BR'], ['pt-PT', 'pt-PT']] as const) {
+      expect(localeFor(lang, true, device)).toBeUndefined()
+    }
+    expect(localeFor('zh', true, 'zh-TW')).toBe('zh-Hans-TW')
+    expect(localeFor('zh-Hant', true, 'en-US')).toBe('zh-Hant-US')
+    expect(localeFor('pt', true, 'pt-PT')).toBe('pt-BR')
+    expect(localeFor('pt-PT', true, 'pt-BR')).toBe('pt-PT')
+    expect(localeFor('pt-PT', true, 'en-US')).toBe('pt-PT')
   })
 })
 

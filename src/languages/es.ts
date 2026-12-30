@@ -603,8 +603,8 @@ export const es = {
   'Travel': 'Viajes',
   'Lodging': 'Alojamiento',
   'Transport': 'Transporte',
-  'Supplies': 'Suministros',
-  'Entertainment': 'Entretenimiento',
+  'Supplies': 'Material de oficina',
+  'Entertainment': 'Representación',
   'Other': 'Otros',
   'Enter the three-letter currency code, such as USD, EUR or GBP.':
     'Escribe el código de moneda de tres letras, como USD, EUR o GBP.',

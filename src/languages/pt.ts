@@ -312,9 +312,9 @@ export const pt: Record<Key, string> = {
   'Holiday decorations': 'Decoração de fim de ano',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     'Luzes, neve e uma saudação nas telas do app de 15 de novembro a 6 de janeiro. Os PDFs exportados nunca mostram isso.',
-  'Feedback': 'Opinião',
+  'Feedback': 'Feedback',
   'Something not working, or missing?': 'Algo não funciona ou está faltando?',
-  'Send feedback': 'Enviar opinião',
+  'Send feedback': 'Enviar feedback',
   "Opens an email in your mail app, with the app's version in the subject. Leave out receipts you don't want to share.":
     'Abre um e-mail no seu app de e-mail, com a versão do app no assunto. Não inclua recibos que você não quer compartilhar.',
   'About': 'Sobre',
@@ -370,11 +370,11 @@ export const pt: Record<Key, string> = {
   'Report name': 'Nome do relatório',
   'Report name — e.g. NYC Trip July': 'Nome do relatório, ex.: Recife em julho',
   'Trip dates and meal allowance are optional. With no dates, the report uses the dates on its receipts.':
-    'As datas da viagem e a verba de refeição são opcionais. Sem datas, o relatório usa as dos recibos.',
+    'As datas da viagem e a diária de alimentação são opcionais. Sem datas, o relatório usa as dos recibos.',
   'Trip start': 'Início da viagem',
   'Trip end': 'Fim da viagem',
-  'Daily meal allowance': 'Verba diária de refeição',
-  'Allowance currency': 'Moeda da verba',
+  'Daily meal allowance': 'Diária de alimentação',
+  'Allowance currency': 'Moeda da diária',
   'Cancel': 'Cancelar',
   'Create': 'Criar',
   'Scan receipt': 'Escanear recibo',
@@ -463,9 +463,9 @@ export const pt: Record<Key, string> = {
   "{n} expenses have amounts this file couldn't hold, so they will be restored as 0. Check them after the restore.":
     '{n} despesas têm valores que este arquivo não conseguiu guardar, então serão restauradas com 0. Confira depois da restauração.',
   "{n} report has a daily meal allowance this file couldn't hold, so it will be restored with none. Set it again in the report menu.":
-    '{n} relatório tem uma verba de refeição que este arquivo não conseguiu guardar, então será restaurado sem ela. Defina-a de novo no menu do relatório.',
+    '{n} relatório tem uma diária de alimentação que este arquivo não conseguiu guardar, então será restaurado sem ela. Defina-a de novo no menu do relatório.',
   "{n} reports have daily meal allowances this file couldn't hold, so they will be restored with none. Set them again in the report menu.":
-    '{n} relatórios têm verbas de refeição que este arquivo não conseguiu guardar, então serão restaurados sem elas. Defina-as de novo no menu de cada relatório.',
+    '{n} relatórios têm diárias de alimentação que este arquivo não conseguiu guardar, então serão restaurados sem elas. Defina-as de novo no menu de cada relatório.',
   'The name, employee ID, cost center and project numbers saved on this device will be replaced by the ones in the backup.':
     'O nome, a matrícula, o centro de custo e os números de projeto salvos neste aparelho serão substituídos pelos do backup.',
   'The file stops partway through its reports, so any other reports, and expenses and photos, are lost.':
@@ -540,7 +540,7 @@ export const pt: Record<Key, string> = {
     'Tire uma foto. O Fareleaf lê o estabelecimento, a data e o valor para você conferir.',
   'See the trip day by day': 'Veja a viagem dia a dia',
   'Each receipt goes under its date, with your daily meal allowance worked out.':
-    'Cada recibo fica na sua data, com a verba diária de refeição já calculada.',
+    'Cada recibo fica na sua data, com a diária de alimentação já calculada.',
   'Send one PDF': 'Envie um só PDF',
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'Exporte um relatório com todos os recibos anexados, ou um CSV para uma planilha.',
@@ -562,7 +562,7 @@ export const pt: Record<Key, string> = {
   'Mixed currencies': 'Moedas diferentes',
   'No {currencies} rate': 'Sem taxa para {currencies}',
   'Meals today': 'Refeições de hoje',
-  "Set the allowance's currency in the report's menu": 'Defina a moeda da verba no menu do relatório',
+  "Set the allowance's currency in the report's menu": 'Defina a moeda da diária no menu do relatório',
   "Add the exchange rate in the report's menu": 'Adicione a taxa de câmbio no menu do relatório',
   '{used} of {allowance} used': '{used} usados de {allowance}',
   '{amount} over': '{amount} a mais',
@@ -586,13 +586,13 @@ export const pt: Record<Key, string> = {
   '{currencies} have no exchange rate, so the USD total leaves them out':
     '{currencies} estão sem taxa de câmbio, então ficam fora do total em USD',
   'The meal allowance has no currency set. Add one in the report menu':
-    'A verba de refeição está sem moeda. Defina uma no menu do relatório',
+    'A diária de alimentação está sem moeda. Defina uma no menu do relatório',
   'Meals': 'Refeições',
   'Travel': 'Viagem',
   'Lodging': 'Hospedagem',
   'Transport': 'Transporte',
-  'Supplies': 'Materiais',
-  'Entertainment': 'Entretenimento',
+  'Supplies': 'Material de escritório',
+  'Entertainment': 'Representação',
   'Other': 'Outros',
   'Enter the three-letter currency code, such as USD, EUR or GBP.':
     'Digite o código de três letras da moeda, como USD, EUR ou GBP.',
