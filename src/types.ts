@@ -1,3 +1,5 @@
+import { currentLanguage, localeOf, t, tn, type Key, type Out } from './i18n'
+
 export interface Report {
   id: string
   name: string
@@ -138,11 +140,11 @@ export function roundMoney(amount: number, decimals: number): number {
   return (Math.sign(amount) * Math.round(withoutNoise(Math.abs(amount) * scale))) / scale || 0
 }
 
-export function formatMoney(amount: number, currency: string): string {
+export function formatMoney(amount: number, currency: string, out?: Out): string {
   const code = currencyOf(currency)
   const rounded = roundMoney(amount, displayDecimals(code))
   try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: code }).format(rounded)
+    return new Intl.NumberFormat(localeOf(out), { style: 'currency', currency: code }).format(rounded)
   } catch {
     return `${code} ${rounded.toFixed(2)}`
   }
@@ -153,8 +155,8 @@ export function formatMoney(amount: number, currency: string): string {
  * report aren't necessarily all in the same currency and naively adding
  * raw numbers across currencies would produce a meaningless total.
  */
-export function formatTotal(expenses: { amount: number; currency: string }[]): string {
-  if (expenses.length === 0) return formatMoney(0, 'USD')
+export function formatTotal(expenses: { amount: number; currency: string }[], out?: Out): string {
+  if (expenses.length === 0) return formatMoney(0, 'USD', out)
   const totals = new Map<string, number>()
   for (const e of expenses) {
     // Normalize case so "USD" and "usd" (e.g. from an older backup) merge
@@ -162,7 +164,7 @@ export function formatTotal(expenses: { amount: number; currency: string }[]): s
     const currency = currencyOf(e.currency)
     totals.set(currency, (totals.get(currency) ?? 0) + e.amount)
   }
-  return [...totals].map(([currency, amount]) => formatMoney(amount, currency)).join(' + ')
+  return [...totals].map(([currency, amount]) => formatMoney(amount, currency, out)).join(' + ')
 }
 
 const CURRENCY_CODE_RE = /^[A-Z]{3}$/
@@ -172,7 +174,7 @@ export function isCurrencyCode(v: string): boolean {
   return CURRENCY_CODE_RE.test(v)
 }
 
-export const CURRENCY_CODE_MESSAGE = 'Enter the three-letter currency code, such as USD, EUR or GBP.'
+export const CURRENCY_CODE_MESSAGE = 'Enter the three-letter currency code, such as USD, EUR or GBP.' satisfies Key
 
 /** The parts of an expense that decide what it is in US dollars. */
 export type Convertible = Pick<Expense, 'amount' | 'currency' | 'chargedUsd'>
@@ -226,7 +228,11 @@ export interface UsdTotal {
  * Each expense is rounded to the cent before it is added, because the PDF
  * prints each one: someone adding up its "In USD" column gets this total.
  */
-export function usdTotal(expenses: Convertible[], exchangeRates: Record<string, number> | undefined): UsdTotal {
+export function usdTotal(
+  expenses: Convertible[],
+  exchangeRates: Record<string, number> | undefined,
+  out?: Out,
+): UsdTotal {
   let total = 0
   const missing = new Map<string, number>()
   for (const e of expenses) {
@@ -237,7 +243,7 @@ export function usdTotal(expenses: Convertible[], exchangeRates: Record<string, 
   const missingRates = [...missing.keys()].sort()
   const charged = new Set(expenses.filter((e) => cardCharge(e) !== null).map((e) => currencyOf(e.currency)))
   const leftOut = missingRates.map((c) =>
-    charged.has(c) ? `${missing.get(c)} ${c} expense${missing.get(c) === 1 ? '' : 's'}` : c,
+    charged.has(c) ? tn(missing.get(c)!, '{n} {currency} expense', '{n} {currency} expenses', { currency: c }, out) : c,
   )
   return { total, missingRates, leftOut }
 }
@@ -301,7 +307,7 @@ export function formatTime(v: string | undefined): string {
   const minutes = timeMinutes(v)
   if (minutes === null) return ''
   const d = new Date(2000, 0, 1, Math.floor(minutes / 60), minutes % 60)
-  return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+  return d.toLocaleTimeString(localeOf(), { hour: 'numeric', minute: '2-digit' })
 }
 
 /**
@@ -325,7 +331,8 @@ export function compareIsoDates(a: string, b: string): number {
  */
 export const FIRST_ENTRY_YEAR = 1900
 export const LAST_ENTRY_YEAR = 2099
-export const ENTRY_YEAR_MESSAGE = `Check the year in the date: it has to be between ${FIRST_ENTRY_YEAR} and ${LAST_ENTRY_YEAR}.`
+export const ENTRY_YEAR_MESSAGE = 
+  'Check the year in the date: it has to be between 1900 and 2099.' satisfies Key
 
 /** True for a yyyy-mm-dd date with a year the app takes when one is typed. */
 export function isEntryDate(iso: string): boolean {
@@ -344,13 +351,13 @@ function parseIsoDate(iso: string): Date {
   return date
 }
 
-export function formatDate(iso: string): string {
+export function formatDate(iso: string, out?: Out): string {
   if (!iso) return '—'
   // A mistyped year from an earlier version (0026, 20266) is shown as it is
   // stored. Formatted, 0026 reads "Jul 22, 26", which passes for this year and
   // hides the mistake from the one person who can correct it.
   if (!isEntryDate(iso)) return iso
-  return parseIsoDate(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+  return parseIsoDate(iso).toLocaleDateString(localeOf(out), { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 /** A date without its year when it is in the current year ("Dec 14"); with it otherwise. */
@@ -358,7 +365,7 @@ export function formatShortDate(iso: string, now: Date = new Date()): string {
   if (!iso) return ''
   if (!isEntryDate(iso)) return iso
   const d = parseIsoDate(iso)
-  return d.toLocaleDateString(undefined, {
+  return d.toLocaleDateString(localeOf(), {
     month: 'short',
     day: 'numeric',
     ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
@@ -388,9 +395,14 @@ export function formatTripRange(start: string, end: string, now: Date = new Date
   if (!end || end === start) return formatShortDate(start, now)
   const a = parseIsoDate(start)
   const b = parseIsoDate(end)
+  // "24 dic – 27" is not how other languages write it: "24–27 dic" in Spanish.
+  if (currentLanguage() !== 'en') {
+    const year = a.getFullYear() === now.getFullYear() && b.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' as const }
+    return new Intl.DateTimeFormat(localeOf(), { month: 'short', day: 'numeric', ...year }).formatRange(a, b)
+  }
   const sameYear = a.getFullYear() === b.getFullYear()
   const thisYear = sameYear && a.getFullYear() === now.getFullYear()
-  const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => d.toLocaleDateString(undefined, opts)
+  const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => d.toLocaleDateString(localeOf(), opts)
   const first = fmt(a, { month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) })
   const second =
     sameYear && a.getMonth() === b.getMonth()
@@ -420,8 +432,8 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000
  * Those are labelled as before the trip instead; the number is kept for
  * ordering and colour.
  */
-export function dayLabel(dayNumber: number): string {
-  return dayNumber >= 1 ? `Day ${dayNumber}` : 'Pre-trip'
+export function dayLabel(dayNumber: number, out?: Out): string {
+  return dayNumber >= 1 ? t('Day {n}', { n: dayNumber }, out) : t('Pre-trip', undefined, out)
 }
 
 export function dayNumbersByDate(expenses: { date: string }[], tripStartDate?: string): Map<string, number> {

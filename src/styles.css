@@ -95,6 +95,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Korean breaks a line between words, not inside one. */
+:lang(ko) {
+  word-break: keep-all;
+}
+
+/* Japanese has no spaces to break at. Where the browser can tell phrases
+   apart, a line ends after one; elsewhere it may end inside a word. */
+:lang(ja) {
+  word-break: auto-phrase;
+}
+
+/* Hindi letters hang from one line, which spacing them out would cut. */
+:lang(hi) {
+  letter-spacing: normal !important;
+}
+
 .app {
   max-width: 640px;
   margin: 0 auto;
@@ -1175,6 +1191,18 @@ body {
     max(20px, var(--inset-left));
   border-top: 1px solid var(--border);
   font-size: 0.88rem;
+}
+
+.welcome-language {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  /* Below 16px, an iPhone zooms the page in when the field is tapped. */
+  font: inherit;
+  font-size: 1rem;
 }
 
 .welcome-footer a {

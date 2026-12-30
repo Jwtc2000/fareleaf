@@ -56,7 +56,7 @@ function fitLine(doc: jsPDF, text: string, width: number): string {
 
 /** A date in the person's own style, or yyyy-mm-dd when the font lacks a letter of it ("2026年12月14日"). */
 function formatDate(iso: string): string {
-  const local = formatLocalDate(iso)
+  const local = formatLocalDate(iso, 'report')
   return pdfCanDraw(local) ? local : iso
 }
 
@@ -114,7 +114,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     doc.setTextColor(...color)
   }
   const readable = currenciesAsCodes(['USD', ...[report.mealAllowanceCurrency, ...expenses.map((e) => e.currency)].map((c) => currencyOf(c ?? ''))])
-  const formatMoney = (amount: number, currency: string) => readable(formatLocalMoney(amount, currency))
+  const formatMoney = (amount: number, currency: string) => readable(formatLocalMoney(amount, currency, 'report'))
   const usdOf = (e: Expense) => {
     const usd = expenseUsd(e, report)
     return usd && readable(usd)
@@ -259,12 +259,12 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
       if (dayNumber === undefined) {
         doc.text('NO DATE', cols.number, y)
       } else {
-        doc.text(dayLabel(dayNumber).toUpperCase(), cols.number, y)
+        doc.text(dayLabel(dayNumber, 'report').toUpperCase(), cols.number, y)
         doc.text(formatDate(e.date), cols.title, y)
         const food = reportFoodBalance(report, expenses, e.date)
         if (food) {
           setType(food.over ? 'bold' : 'normal', 8, onBand)
-          doc.text(readable(formatFoodBalance(food)), RIGHT - 8, y, { align: 'right' })
+          doc.text(readable(formatFoodBalance(food, 'report')), RIGHT - 8, y, { align: 'right' })
         }
       }
       y += 24
@@ -385,7 +385,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
       doc.rect(0, 0, PAGE_W, 28, 'F')
       setType('bold', 9, contrastText(band))
       doc.text(
-        dayNumber === undefined ? 'NO DATE' : `${dayLabel(dayNumber).toUpperCase()}  ·  ${formatDate(expense.date)}`,
+        dayNumber === undefined ? 'NO DATE' : `${dayLabel(dayNumber, 'report').toUpperCase()}  ·  ${formatDate(expense.date)}`,
         MARGIN,
         18,
       )

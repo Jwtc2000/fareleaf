@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { registerSW } from 'virtual:pwa-register'
 import { confirmDiscard, hasUnsavedWork, isDiscardConfirmed } from '../unsavedWork'
+import { t } from '../i18n'
 
 // How often a long-running session asks whether a new version exists. The
 // browser only checks on its own at a cold start or once a day, so a window
@@ -88,7 +89,7 @@ export default function UpdateBanner() {
   // agreed to lose, which includes anything typed after an earlier "yes".
   const reloadAfterAsking = () => {
     if (hasUnsavedWork() && !isDiscardConfirmed()) {
-      if (!window.confirm('You have an unsaved expense in progress. Reloading now will discard it. Reload anyway?')) {
+      if (!window.confirm(t('You have an unsaved expense in progress. Reloading now will discard it. Reload anyway?'))) {
         setReloading(false)
         return
       }
@@ -99,12 +100,12 @@ export default function UpdateBanner() {
 
   const confirmLosingWork = () =>
     !hasUnsavedWork() ||
-    window.confirm('You have an unsaved expense in progress. Reloading now will discard it. Reload anyway?')
+    window.confirm(t('You have an unsaved expense in progress. Reloading now will discard it. Reload anyway?'))
 
   if (reloadWhenReady) {
     return (
       <div className="update-banner" role="alert">
-        <span>A new version is running. Reload when you have saved.</span>
+        <span>{t('A new version is running. Reload when you have saved.')}</span>
         <button
           type="button"
           className="btn primary small"
@@ -114,7 +115,7 @@ export default function UpdateBanner() {
             window.location.reload()
           }}
         >
-          Reload
+          {t('Reload')}
         </button>
       </div>
     )
@@ -146,12 +147,12 @@ export default function UpdateBanner() {
     // role="alert", not "status": a status region that mounts together with
     // its text is often not announced at all.
     <div className="update-banner" role="alert">
-      <span>A new version is ready.</span>
+      <span>{t('A new version is ready.')}</span>
       <button type="button" className="btn primary small" disabled={reloading} onClick={onRefresh}>
-        {reloading ? 'Updating…' : 'Refresh'}
+        {reloading ? t('Updating…') : t('Refresh')}
       </button>
       <button type="button" className="btn ghost small" disabled={reloading} onClick={() => setLater(true)}>
-        Later
+        {t('Later')}
       </button>
     </div>
   )

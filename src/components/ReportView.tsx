@@ -35,6 +35,8 @@ import DrawerSection from './DrawerSection'
 import ProjectSelect from './ProjectSelect'
 import { HeaderPlanes } from './decorative'
 import { contrastText, dayColor, rgbToCss } from '../colors'
+import { localeOf, t, tMaybe, tn, type Key } from '../i18n'
+import Rich from './Rich'
 
 interface Props {
   reportId: string
@@ -47,7 +49,7 @@ interface Props {
   onDeleted: (message: string, undo: () => Promise<void>) => void
 }
 
-const HALF_DATE_MESSAGE = 'Finish the trip date, or clear all of it.'
+const HALF_DATE_MESSAGE = 'Finish the trip date, or clear all of it.' satisfies Key
 
 /** A field holding something it can't read, such as a date with no day. Its value is then blank. */
 const halfTyped = (field: { current: HTMLInputElement | null }) => !!field.current?.validity.badInput
@@ -119,10 +121,10 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     const startOk = tripDateOk(tripStartDraft, report?.startDate)
     if (!startOk || !tripDateOk(tripEndDraft, report?.endDate)) {
       const close = window.confirm(
-        `${ENTRY_YEAR_MESSAGE} Close the menu and keep the trip dates already saved?`,
+        `${t(ENTRY_YEAR_MESSAGE)} ${t('Close the menu and keep the trip dates already saved?')}`,
       )
       if (!close) {
-        setTripDateError(ENTRY_YEAR_MESSAGE)
+        setTripDateError(t(ENTRY_YEAR_MESSAGE))
         ;(startOk ? tripEndInput : tripStartInput).current?.focus()
         return
       }
@@ -132,8 +134,8 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     const unread = inputs.find((field) => field.validity.badInput)
     const typedCurrency = allowanceCurrencyDraft.trim()
     if (unread || (typedCurrency && !isCurrencyCode(typedCurrency))) {
-      const why = unread ? "One of the fields has something in it that can't be read." : CURRENCY_CODE_MESSAGE
-      if (!window.confirm(`${why} Close the menu and keep what was already saved?`)) {
+      const why = unread ? t("One of the fields has something in it that can't be read.") : t(CURRENCY_CODE_MESSAGE)
+      if (!window.confirm(`${why} ${t('Close the menu and keep what was already saved?')}`)) {
         if (!unread) setAllowanceCurrencyBad(true)
         ;(unread ?? allowanceCurrencyInput.current)?.focus()
         return
@@ -244,7 +246,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     } catch {
       // A swallowed export error looks identical to success; surface it so the
       // user doesn't walk away believing they have a file they don't.
-      setExportError(`Couldn't create the ${kind.toUpperCase()} — please try again.`)
+      setExportError(t("Couldn't create the {file} — please try again.", { file: kind.toUpperCase() }))
     } finally {
       setExporting(null)
     }
@@ -349,7 +351,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
       const snapshot = await snapshotReport(report.id)
       await deleteReport(report.id)
       setMenuOpen(false)
-      onDeleted(`Deleted "${report.name}"`, () => restoreSnapshot(snapshot))
+      onDeleted(t('Deleted "{name}"', { name: report.name }), () => restoreSnapshot(snapshot))
     } catch (err) {
       deletingRef.current = false
       throw err
@@ -378,7 +380,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     const unfinished = halfTyped(tripStartInput) || halfTyped(tripEndInput)
     const datesOk =
       !unfinished && tripDateOk(tripStartDraft, report.startDate) && tripDateOk(tripEndDraft, report.endDate)
-    setTripDateError(datesOk ? null : unfinished ? HALF_DATE_MESSAGE : ENTRY_YEAR_MESSAGE)
+    setTripDateError(datesOk ? null : t(unfinished ? HALF_DATE_MESSAGE : ENTRY_YEAR_MESSAGE))
     if (!datesOk) {
       await updateReport((latest) => (allowanceChanged(latest) ? withAllowance(latest) : null))
       return
@@ -399,7 +401,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     )
   }
 
-  if (!report) return <p className="muted center">Loading…</p>
+  if (!report) return <p className="muted center">{t('Loading…')}</p>
 
   const range = tripRange(report, expenses)
   const issueLines = reportIssueLines(report, expenses)
@@ -408,27 +410,27 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     // An allowance from before 1.31.0 has no currency (see mealAllowance.ts),
     // so it is shown as the plain number that was typed.
     report.dailyMealAllowance
-      ? `Meals ${
-          report.mealAllowanceCurrency
+      ? t('Meals {amount}/day', {
+          amount: report.mealAllowanceCurrency
             ? formatMoney(report.dailyMealAllowance, report.mealAllowanceCurrency)
-            : report.dailyMealAllowance.toLocaleString()
-        }/day`
+            : report.dailyMealAllowance.toLocaleString(localeOf()),
+        })
       : '',
     report.projectNumber ?? '',
   ].filter(Boolean)
   const changed = changedSinceExport(report, expenses)
   const status = report.filedAt
-    ? `Filed ${formatShortDate(isoDateOf(report.filedAt))}`
+    ? t('Filed {date}', { date: formatShortDate(isoDateOf(report.filedAt)) })
     : changed
-      ? 'Changed since export'
+      ? t('Changed since export')
       : report.exportedAt
-        ? `Exported ${formatShortDate(isoDateOf(report.exportedAt))}`
+        ? t('Exported {date}', { date: formatShortDate(isoDateOf(report.exportedAt)) })
         : ''
 
   return (
     <>
       <header className="topbar">
-        <button className="icon-btn" onClick={onBack} aria-label="Back to reports">
+        <button className="icon-btn" onClick={onBack} aria-label={t('Back to reports')}>
           <Icon name="chevron-left" size={22} />
         </button>
         {/* The report's name is the page heading below the bar, where it has
@@ -438,7 +440,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
         {expenses.length > 0 && (
           <button
             className="icon-btn"
-            aria-label={searchOpen ? 'Close search' : 'Search expenses'}
+            aria-label={searchOpen ? t('Close search') : t('Search expenses')}
             onClick={toggleSearch}
           >
             <Icon name={searchOpen ? 'close' : 'search'} size={20} />
@@ -455,7 +457,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
             onClick={() => setExportMenuOpen((v) => !v)}
             disabled={exporting !== null || expenses.length === 0}
           >
-            {exporting === 'pdf' ? 'Exporting PDF…' : exporting === 'csv' ? 'Exporting CSV…' : 'Export'}
+            {exporting === 'pdf' ? t('Exporting PDF…') : exporting === 'csv' ? t('Exporting CSV…') : t('Export')}
           </button>
           {exportMenuShown && (
             <>
@@ -468,7 +470,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                 {issueLines.length > 0 ? (
                   <div className="export-check">
                     <p className="export-check-title">
-                      <Icon name="warning" size={14} /> Before you export
+                      <Icon name="warning" size={14} /> {t('Before you export')}
                     </p>
                     <ul>
                       {issueLines.map((line) => (
@@ -477,19 +479,19 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                     </ul>
                   </div>
                 ) : (
-                  <p className="export-check ok">Every expense has a date, an amount and a receipt.</p>
+                  <p className="export-check ok">{t('Every expense has a date, an amount and a receipt.')}</p>
                 )}
                 <button className="btn ghost small" onClick={() => void doExport('pdf')}>
-                  Export as PDF
+                  {t('Export as PDF')}
                 </button>
                 <button className="btn ghost small" onClick={() => void doExport('csv')}>
-                  Export as CSV
+                  {t('Export as CSV')}
                 </button>
               </div>
             </>
           )}
         </div>
-        <button className="icon-btn" aria-label="Report menu" onClick={openMenu}>
+        <button className="icon-btn" aria-label={t('Report menu')} onClick={openMenu}>
           <Icon name="menu" size={20} />
         </button>
       </header>
@@ -506,25 +508,23 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
             onClick={(e) => e.stopPropagation()}
           >
             <div className="drawer-header">
-              <h2 id="report-menu-title">Report Menu</h2>
-              <button className="icon-btn" aria-label="Close menu" onClick={closeMenu}>
+              <h2 id="report-menu-title">{t('Report Menu')}</h2>
+              <button className="icon-btn" aria-label={t('Close menu')} onClick={closeMenu}>
                 <Icon name="close" />
               </button>
             </div>
 
             <div className="drawer-section">
               {rateCurrencies.length > 0 && (
-                <DrawerSection title="Exchange rates">
+                <DrawerSection title={t('Exchange rates')}>
                   <p className="muted">
-                    1 unit of each currency in US dollars. This app makes no network calls, so there's no
-                    live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on
-                    an expense where you entered what your card was charged.
+                    {t("1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.")}
                   </p>
                   <div className="usd-total-display">
                     <strong>{formatMoney(usdConversion.total, 'USD')}</strong>
                     {usdConversion.missingRates.length > 0 && (
                       <span className="usd-total-note">
-                        excludes {usdConversion.leftOut.join(', ')} — no rate set
+                        {t('excludes {currencies} — no rate set', { currencies: usdConversion.leftOut.join(', ') })}
                       </span>
                     )}
                   </div>
@@ -537,7 +537,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                           inputMode="decimal"
                           step="0.0001"
                           min="0"
-                          placeholder="e.g. 1.08"
+                          placeholder={t('e.g. 1.08')}
                           // The stored rate for a currency that joined the list
                           // since the menu opened: shown blank, it was deleted
                           // when the field was left.
@@ -555,14 +555,13 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                   </div>
                 </DrawerSection>
               )}
-              <DrawerSection title="Trip Dates">
+              <DrawerSection title={t('Trip Dates')}>
                 <p className="muted">
-                  Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on
-                  its receipts.
+                  {t("Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.")}
                 </p>
                 <div className="field-grid">
                   <label className="field">
-                    <span>Trip start</span>
+                    <span>{t('Trip start')}</span>
                     <input
                       ref={tripStartInput}
                       type="date"
@@ -582,7 +581,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                     />
                   </label>
                   <label className="field">
-                    <span>Trip end</span>
+                    <span>{t('Trip end')}</span>
                     <input
                       ref={tripEndInput}
                       type="date"
@@ -595,7 +594,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                     />
                   </label>
                   <label className="field">
-                    <span>Daily meal allowance</span>
+                    <span>{t('Daily meal allowance')}</span>
                     <input
                       ref={allowanceInput}
                       type="number"
@@ -609,13 +608,13 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                     />
                   </label>
                   <label className="field">
-                    <span>Allowance currency</span>
+                    <span>{t('Allowance currency')}</span>
                     <input
                       ref={allowanceCurrencyInput}
                       maxLength={3}
                       autoCapitalize="characters"
                       autoCorrect="off"
-                      placeholder="Not set"
+                      placeholder={t('Not set')}
                       aria-invalid={allowanceCurrencyBad || undefined}
                       aria-describedby={allowanceCurrencyBad ? allowanceCurrencyErrorId : undefined}
                       value={allowanceCurrencyDraft}
@@ -626,7 +625,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                 </div>
                 {allowanceCurrencyBad && (
                   <div className="scan-banner warn" role="alert" id={allowanceCurrencyErrorId}>
-                    {CURRENCY_CODE_MESSAGE}
+                    {t(CURRENCY_CODE_MESSAGE)}
                   </div>
                 )}
                 {tripDateError && (
@@ -636,11 +635,11 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                 )}
               </DrawerSection>
 
-              <DrawerSection title="Project Number">
+              <DrawerSection title={t('Project Number')}>
                 <p className="muted">
                   {profile.projects.length > 0
-                    ? "Which project this report is charged to — it's printed on the PDF summary page."
-                    : 'Save project numbers in the home screen menu to charge reports to different projects.'}
+                    ? t("Which project this report is charged to — it's printed on the PDF summary page.")
+                    : t('Save project numbers in the home screen menu to charge reports to different projects.')}
                 </p>
                 {/* Also when the list is empty but this report still has a
                     number, so it can be changed or cleared. */}
@@ -655,33 +654,38 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                       }
                       defaultProject={profile.projectNumber}
                       onChange={(value) => void saveProjectNumber(value)}
-                      label="Charge to"
+                      label={t('Charge to')}
                     />
                   </div>
                 )}
               </DrawerSection>
 
-              <DrawerSection title="Status">
+              <DrawerSection title={t('Status')}>
                 <p className="muted">
                   {report.exportedAt
-                    ? `Last exported ${new Date(report.exportedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}.${changed ? ' The report has changed since, so export it again to include that.' : ''}`
-                    : 'Not exported yet.'}{' '}
-                  Mark the report filed once it's in your expense system. Filed reports move to the bottom
-                  of the home screen.
+                    ? [
+                        t('Last exported {when}.', {
+                          when: new Date(report.exportedAt).toLocaleString(localeOf(), { dateStyle: 'medium', timeStyle: 'short' }),
+                        }),
+                        changed && t('The report has changed since, so export it again to include that.'),
+                      ]
+                        .filter(Boolean)
+                        .join(' ')
+                    : t('Not exported yet.')}{' '}
+                  {t("Mark the report filed once it's in your expense system. Filed reports move to the bottom of the home screen.")}
                 </p>
                 <label className="toggle-row">
                   <input type="checkbox" checked={!!report.filedAt} onChange={(e) => void setFiled(e.target.checked)} />
-                  <span>Filed</span>
+                  <span>{t('Filed')}</span>
                 </label>
               </DrawerSection>
 
-              <DrawerSection title="Delete">
+              <DrawerSection title={t('Delete')}>
                 <p className="muted">
-                  Removes this report with all its expenses and receipts. You can undo it for a few
-                  seconds afterwards; after that it's gone unless you have a backup.
+                  {t("Removes this report with all its expenses and receipts. You can undo it for a few seconds afterwards; after that it's gone unless you have a backup.")}
                 </p>
                 <button type="button" className="btn ghost small danger-btn" onClick={() => void removeReport()}>
-                  <Icon name="trash" size={16} /> Delete report
+                  <Icon name="trash" size={16} /> {t('Delete report')}
                 </button>
               </DrawerSection>
             </div>
@@ -696,13 +700,13 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
             autoFocus
             type="text"
             inputMode="search"
-            aria-label="Search expenses in this report"
-            placeholder="Search title, merchant, or amount…"
+            aria-label={t('Search expenses in this report')}
+            placeholder={t('Search title, merchant, or amount…')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           {searchQuery && (
-            <button className="icon-btn" aria-label="Clear search" onClick={() => setSearchQuery('')}>
+            <button className="icon-btn" aria-label={t('Clear search')} onClick={() => setSearchQuery('')}>
               <Icon name="close" size={14} />
             </button>
           )}
@@ -723,7 +727,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                 what a restore accepts. */}
             <input
               autoFocus
-              aria-label="Report name"
+              aria-label={t('Report name')}
               maxLength={MAX_STRING_LENGTH}
               value={nameDraft}
               onChange={(e) => setNameDraft(e.target.value)}
@@ -742,7 +746,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
               <span className="report-title-edit" aria-hidden="true">
                 <Icon name="edit" size={16} />
               </span>
-              <span className="sr-only"> (rename)</span>
+              <span className="sr-only"> {t('(rename)')}</span>
             </button>
           </h1>
         )}
@@ -757,8 +761,8 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
       <div className="report-summary-bar">
         <span>
           {searching
-            ? `${visible.length} of ${expenses.length} match${expenses.length === 1 ? '' : 'es'}`
-            : `${expenses.length} expense${expenses.length === 1 ? '' : 's'}`}
+            ? tn(expenses.length, '{shown} of {n} match', '{shown} of {n} matches', { shown: visible.length })
+            : tn(expenses.length, '{n} expense', '{n} expenses')}
         </span>
         <span className="report-summary-totals">
           <strong>{totalDisplay}</strong>
@@ -768,8 +772,8 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
           {foreignCurrencies.length > 0 && (
             <button type="button" className="usd-line" onClick={openMenu}>
               {usdConversion.missingRates.length > 0
-                ? `USD total needs a rate for ${usdConversion.missingRates.join(', ')}`
-                : `${formatMoney(usdConversion.total, 'USD')} in USD`}
+                ? t('USD total needs a rate for {currencies}', { currencies: usdConversion.missingRates.join(', ') })
+                : t('{amount} in USD', { amount: formatMoney(usdConversion.total, 'USD') })}
             </button>
           )}
         </span>
@@ -778,7 +782,11 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
       {personalTotal && (
         <div className="report-payback-bar">
           <span>
-            Personal charges to repay: <strong>{personalTotal}</strong>
+            <Rich
+              text="Personal charges to repay: <b>{amount}</b>"
+              params={{ amount: personalTotal }}
+              tags={{ b: (words) => <strong>{words}</strong> }}
+            />
           </span>
         </div>
       )}
@@ -787,7 +795,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
         <div className="report-export-error" role="alert">
           <Icon name="warning" size={14} />
           <span>{exportError}</span>
-          <button className="icon-btn" aria-label="Dismiss" onClick={() => setExportError(null)}>
+          <button className="icon-btn" aria-label={t('Dismiss')} onClick={() => setExportError(null)}>
             <Icon name="close" size={14} />
           </button>
         </div>
@@ -799,16 +807,16 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
             <div className="empty-icon">
               <Icon name="camera" size={52} />
             </div>
-            <h2>No expenses yet</h2>
-            <p className="muted">Scan your first receipt, or tap Add many to choose photos you already have.</p>
+            <h2>{t('No expenses yet')}</h2>
+            <p className="muted">{t('Scan your first receipt, or tap Add many to choose photos you already have.')}</p>
           </div>
         ) : searching && visible.length === 0 ? (
           <div className="empty-state">
             <div className="empty-icon">
               <Icon name="search" size={52} />
             </div>
-            <h2>No matches</h2>
-            <p className="muted">Try a different title, merchant, or amount.</p>
+            <h2>{t('No matches')}</h2>
+            <p className="muted">{t('Try a different title, merchant, or amount.')}</p>
           </div>
         ) : (
           <ol className="timeline">
@@ -856,8 +864,8 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                   {opensUndated && (
                     <li className="day-divider undated">
                       <div className="day-divider-top">
-                        <span className="day-divider-label">No date</span>
-                        <span className="day-divider-date">Add a date so it lands on the right day</span>
+                        <span className="day-divider-label">{t('No date')}</span>
+                        <span className="day-divider-date">{t('Add a date so it lands on the right day')}</span>
                       </div>
                     </li>
                   )}
@@ -887,16 +895,16 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                           <h3>
                             <button type="button" className="expense-open" onClick={() => onEditExpense(expense.id)}>
                               <span className="expense-open-label">
-                                {expense.title || expense.merchant || 'Untitled expense'}
+                                {expense.title || expense.merchant || t('Untitled expense')}
                               </span>
                             </button>
                           </h3>
-                          <p className="muted">{[time, expense.category].filter(Boolean).join(' · ')}</p>
+                          <p className="muted">{[time, tMaybe(expense.category)].filter(Boolean).join(' · ')}</p>
                           {issues.length > 0 && (
                             <p className="expense-flags">
                               {issues.map((issue) => (
                                 <span key={issue} className="flag">
-                                  {ISSUE_LABEL[issue]}
+                                  {t(ISSUE_LABEL[issue])}
                                 </span>
                               ))}
                             </p>
@@ -905,7 +913,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                         <span className="expense-amount">
                           {formatMoney(expense.amount, expense.currency)}
                           {charged !== null && (
-                            <span className="expense-charged">{formatMoney(charged, 'USD')} charged</span>
+                            <span className="expense-charged">{t('{amount} charged', { amount: formatMoney(charged, 'USD') })}</span>
                           )}
                         </span>
                       </div>
@@ -920,11 +928,11 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
         <div className="fab-pair">
           <button className="fab" onClick={onAddExpense}>
             <Icon name="plus" size={20} />
-            Add Expense
+            {t('Add Expense')}
           </button>
           <button className="fab second" onClick={() => onAddMany?.()}>
             <Icon name="image" size={20} />
-            Add many
+            {t('Add many')}
           </button>
         </div>
       </main>
