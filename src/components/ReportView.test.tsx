@@ -104,6 +104,54 @@ describe('the report screen', () => {
     expect(await screen.findByText(/^Exported /)).toBeInTheDocument()
   })
 
+  it('never says an unchanged report has changed while it opens', async () => {
+    const { db } = await renderReport()
+    fireEvent.click(await screen.findByRole('button', { name: 'Export' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Export as CSV' }))
+    await screen.findByText(/^Exported /)
+    cleanup()
+
+    let seen = false
+    const watcher = new MutationObserver(() => {
+      seen ||= !!document.querySelector('.status-chip.due')
+    })
+    watcher.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true })
+    const listExpenses = db.listExpenses
+    const slow = vi.spyOn(db, 'listExpenses').mockImplementation(async (id) => {
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      return listExpenses(id)
+    })
+    const { default: ReportView } = await import('./ReportView')
+    render(<ReportView reportId={SAMPLE_REPORT.id} onBack={vi.fn()} onAddExpense={vi.fn()} onEditExpense={vi.fn()} onDeleted={vi.fn()} />)
+    await screen.findByText(/^Exported /)
+    watcher.disconnect()
+    slow.mockRestore()
+    expect(seen).toBe(false)
+  })
+
+  it('says when the report has changed since its export, until it is exported again', async () => {
+    const { db } = await renderReport()
+    const exportCsv = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Export' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Export as CSV' }))
+    }
+    exportCsv()
+    await screen.findByText(/^Exported /)
+    cleanup()
+
+    await db.saveExpense({ ...SAMPLE_EXPENSES[0], amount: SAMPLE_EXPENSES[0].amount + 1 })
+    const { default: ReportList } = await import('./ReportList')
+    render(<ReportList onOpenReport={vi.fn()} onEditExpense={vi.fn()} />)
+    expect(await screen.findByText('Changed since export')).toHaveClass('due')
+    cleanup()
+
+    const { default: ReportView } = await import('./ReportView')
+    render(<ReportView reportId={SAMPLE_REPORT.id} onBack={vi.fn()} onAddExpense={vi.fn()} onEditExpense={vi.fn()} onDeleted={vi.fn()} />)
+    expect(await screen.findByText('Changed since export')).toHaveClass('due')
+    exportCsv()
+    expect(await screen.findByText(/^Exported /)).not.toHaveClass('due')
+  })
+
   it('does not record an export the person cancelled', async () => {
     shareOrDownloadFile.mockResolvedValue(false)
     const { db } = await renderReport()
