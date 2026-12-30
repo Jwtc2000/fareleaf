@@ -8,6 +8,25 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.50.1] - 2026-12-30
+
+### Fixed
+- Scanning a receipt gets the total right more often. It no longer takes the
+  amount saved, a suggested tip's total or a misread total over the amount the
+  card was charged, and it adds up the payments on a hotel bill settled in
+  full.
+- The store's name is right more often, and left empty more often instead of
+  filled in with part of the address, a slogan or background noise. Common US
+  chains are recognized even when their logo can't be read.
+- Short dates such as "Mar18'26" are read.
+- Totals printed without cents are read, as in Indonesia ("Total 28,000"), and
+  so are Indonesian and Malaysian currency signs. On Malaysian receipts, the
+  total after rounding is the one used.
+- "Keep receipt for returns" at the foot of a receipt is no longer taken for
+  the store's name.
+- When a photo is read more than once because it is unclear, the total and date
+  are checked across the readings.
+
 ## [1.50.0] - 2026-12-30
 
 ### Added
