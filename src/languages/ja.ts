@@ -503,6 +503,8 @@ export const ja: Record<Key, string> = {
   'Send one PDF': 'PDF 1つで提出',
   'Export a report with every receipt attached, or a CSV for a spreadsheet.': 'すべての領収書を付けたレポートか、表計算用のCSVを書き出せます。',
   'Source code': 'ソースコード',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    '読み取れるのは、英語、フランス語、スペイン語、ドイツ語、イタリア語、ポルトガル語、オランダ語の領収書です。日本語など、ほかの言語の領収書は、ほとんどの項目を手で入力する必要があります。',
   'Happy Thanksgiving, and safe travels this holiday.': 'よい感謝祭を。どうぞよいご旅行を。',
   'Happy holidays, and safe travels into the new year.': 'よいお年を。新年もよいご旅行を。',
   "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":

@@ -28,6 +28,9 @@ merge to `main` that changes app behavior gets a version bump and a tag.
   say that their English text is the one that applies.
 - The first screen no longer says that there are no servers, because the app is
   loaded from one. No server receives your receipts.
+- The welcome page says which languages the app reads receipts in, and that most
+  of a receipt in any other language has to be typed in. It greets people in
+  Japanese, Korean, Chinese, Hindi and Arabic, and did not say so.
 - Because this changes what the privacy policy says about you, the app asks
   everyone to accept it once more, and says why, in the app's language.
 

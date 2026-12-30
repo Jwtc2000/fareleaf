@@ -506,6 +506,8 @@ export const ko: Record<Key, string> = {
   'Send one PDF': 'PDF 하나로 보내세요',
   'Export a report with every receipt attached, or a CSV for a spreadsheet.': '모든 영수증을 첨부한 보고서나 스프레드시트용 CSV를 내보내세요.',
   'Source code': '소스 코드',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    '영어, 프랑스어, 스페인어, 독일어, 이탈리아어, 포르투갈어, 네덜란드어로 된 영수증을 읽습니다. 한국어를 비롯한 다른 언어의 영수증은 대부분의 내용을 직접 입력해야 합니다.',
   'Happy Thanksgiving, and safe travels this holiday.': '행복한 추수감사절 보내시고 안전하게 여행하세요.',
   'Happy holidays, and safe travels into the new year.': '즐거운 연말 보내시고 새해에도 안전하게 여행하세요.',
   "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":

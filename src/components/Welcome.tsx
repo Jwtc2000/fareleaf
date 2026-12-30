@@ -94,6 +94,9 @@ export default function Welcome({ onStart }: { onStart: () => void }) {
           <li>
             <h2>{t('Scan each receipt')}</h2>
             <p>{t('Take a photo. Fareleaf reads the merchant, date and amount for you to check.')}</p>
+            <p>
+              {t('It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.')}
+            </p>
           </li>
           <li>
             <h2>{t('See the trip day by day')}</h2>

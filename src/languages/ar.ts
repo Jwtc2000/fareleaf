@@ -541,6 +541,8 @@ export const ar: Record<Key, string> = {
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'صدّر تقريرًا مرفقًا به كل إيصال، أو ملف CSV لجدول البيانات.',
   'Source code': 'الشفرة المصدرية',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    'يقرأ الإيصالات بالإنجليزية والفرنسية والإسبانية والألمانية والإيطالية والبرتغالية والهولندية. أما الإيصالات بلغات أخرى، ومنها العربية، فستُدخل معظم بياناتها بنفسك.',
   'Happy Thanksgiving, and safe travels this holiday.': 'عيد شكر سعيد، ورحلة آمنة.',
   'Happy holidays, and safe travels into the new year.': 'أعياد سعيدة، ورحلات آمنة في العام الجديد.',
   "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":

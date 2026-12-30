@@ -1266,6 +1266,10 @@ body {
   color: var(--muted);
 }
 
+.welcome-steps p + p {
+  margin-top: 8px;
+}
+
 .welcome-footer {
   display: flex;
   flex-wrap: wrap;

@@ -539,6 +539,8 @@ export const hi: Record<Key, string> = {
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'सभी रसीदों के साथ रिपोर्ट एक्सपोर्ट करें, या स्प्रेडशीट के लिए CSV।',
   'Source code': 'सोर्स कोड',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    'यह अंग्रेज़ी, फ़्रेंच, स्पैनिश, जर्मन, इतालवी, पुर्तगाली और डच में छपी रसीदें पढ़ता है। हिन्दी और दूसरी भाषाओं की रसीदों की ज़्यादातर जानकारी आपको खुद भरनी होगी।',
   'Happy Thanksgiving, and safe travels this holiday.': 'थैंक्सगिविंग की शुभकामनाएँ, आपकी यात्रा सुरक्षित हो।',
   'Happy holidays, and safe travels into the new year.':
     'त्योहारों की शुभकामनाएँ, नए साल में आपकी यात्राएँ सुरक्षित हों।',

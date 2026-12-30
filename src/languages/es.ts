@@ -555,6 +555,8 @@ export const es = {
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'Exporta un informe con todos los recibos adjuntos, o un CSV para una hoja de cálculo.',
   'Source code': 'Código fuente',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    'Lee recibos en español, inglés, francés, alemán, italiano, portugués y neerlandés. En otros idiomas tendrás que escribir casi todo a mano.',
   'Happy Thanksgiving, and safe travels this holiday.':
     'Feliz Día de Acción de Gracias y buen viaje en estas fiestas.',
   'Happy holidays, and safe travels into the new year.': 'Felices fiestas y buenos viajes en el año nuevo.',

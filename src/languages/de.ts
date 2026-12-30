@@ -554,6 +554,8 @@ export const de: Record<Key, string> = {
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'Exportieren Sie einen Bericht mit allen Belegen oder eine CSV für die Tabellenkalkulation.',
   'Source code': 'Quellcode',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    'Gelesen werden Belege auf Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch und Niederländisch. Bei anderen Sprachen geben Sie das meiste selbst ein.',
   'Happy Thanksgiving, and safe travels this holiday.': 'Schönes Thanksgiving und gute Reise.',
   'Happy holidays, and safe travels into the new year.': 'Schöne Feiertage und gute Reise ins neue Jahr.',
   "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":
