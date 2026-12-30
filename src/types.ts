@@ -144,7 +144,13 @@ export function formatMoney(amount: number, currency: string, out?: Out): string
   const code = currencyOf(currency)
   const rounded = roundMoney(amount, displayDecimals(code))
   try {
-    return new Intl.NumberFormat(localeOf(out), { style: 'currency', currency: code }).format(rounded)
+    const format = new Intl.NumberFormat(localeOf(out), { style: 'currency', currency: code })
+    if (out === 'report' || currentLanguage() !== 'ar') return format.format(rounded)
+    // Among Arabic, "US$" set out from right to left reads "$US".
+    return format
+      .formatToParts(rounded)
+      .map((part) => (part.type === 'currency' ? `\u2068${part.value}\u2069` : part.value))
+      .join('')
   } catch {
     return `${code} ${rounded.toFixed(2)}`
   }

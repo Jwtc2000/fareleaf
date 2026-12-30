@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chosenLanguage, deviceLanguage, LANGUAGES, localeFor, setLanguage, startLanguage, t, tMaybe, tn } from './i18n'
+import { ar } from './languages/ar'
 import { de } from './languages/de'
 import { es } from './languages/es'
 import { fr } from './languages/fr'
@@ -26,17 +27,23 @@ afterEach(async () => {
 
 const marks = (text: string) => [...text.matchAll(/\{\w+\}|<\/?\w+>/g)].map((m) => m[0]).sort()
 
-const CATALOGS = { de, es, fr, hi, it: italian, ja, ko, pt, zh }
+const CATALOGS = { ar, de, es, fr, hi, it: italian, ja, ko, pt, zh }
 
 it('every language in the menu is tested here', () => {
   expect(['en', ...Object.keys(CATALOGS)].sort()).toEqual(Object.keys(LANGUAGES).sort())
 })
 
-describe.each(Object.entries(CATALOGS))('the %s catalog', (_code, catalog) => {
+describe.each(Object.entries(CATALOGS))('the %s catalog', (code, catalog) => {
   it('keeps every {name} and <mark> of the English, and leaves nothing blank', () => {
-    const wrong = Object.entries(catalog).filter(
-      ([key, text]) => !text.trim() || marks(key).join() !== marks(text).join(),
-    )
+    const wrong = Object.entries(catalog).filter(([key, text]) => {
+      if (!text.trim()) return true
+      if (code !== 'ar') return marks(key).join() !== marks(text).join()
+      // One text, or four with {n} in all but the first. 1 and 2 are words.
+      const forms = text.split(' | ')
+      const others = (s: string) => marks(s).filter((m) => m !== '{n}').join()
+      if (forms.some((form) => others(form) !== others(key))) return true
+      return forms.length !== 1 && (forms.length !== 4 || forms.slice(1).some((form) => !marks(form).includes('{n}')))
+    })
     expect(wrong).toEqual([])
   })
 })
@@ -87,6 +94,62 @@ describe('dates and amounts', () => {
     expect(localeFor('es', true, 'en-US')).toBe('es-US')
     expect(localeFor('en', true, 'fr-FR')).toBe('en-FR')
     expect(localeFor('fr', true, 'en')).toBe('fr')
+  })
+})
+
+describe('Arabic', () => {
+  beforeEach(() => setLanguage('ar'))
+  const bare = (text: string) => text.replace(/[\u200e\u200f\u061c\u2066-\u2069]/g, '')
+
+  it('turns the page around, and any other language turns it back', async () => {
+    const page = { dir: '', lang: '' }
+    vi.stubGlobal('document', { documentElement: page })
+    await setLanguage('ar')
+    expect(page).toEqual({ dir: 'rtl', lang: 'ar' })
+    await setLanguage('en')
+    expect(page).toEqual({ dir: 'ltr', lang: 'en' })
+  })
+
+  it('has a form for each kind of number', () => {
+    const count = (n: number) => tn(n, '{n} expense', '{n} expenses')
+    expect([1, 2, 3, 10, 11, 99, 100, 0].map(count)).toEqual([
+      'مصروف واحد', 'مصروفان', '3 مصروفات', '10 مصروفات', '11 مصروفًا', '99 مصروفًا', '100 مصروف', '0 مصروف',
+    ])
+    expect(tn(3, '{n} expense', '{n} expenses', undefined, 'report')).toBe('3 expenses')
+  })
+
+  it('has such texts only where tn picks one by the number', () => {
+    const files = import.meta.glob<string>('./**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true })
+    const source = Object.values(files).join('\n').replace(/\(\s+/g, '(')
+    const counted = Object.entries(ar).filter(
+      ([key, text]) => text.includes(' | ') || (marks(key).includes('{n}') && !marks(text).includes('{n}')),
+    )
+    expect(counted.length).toBeGreaterThan(20)
+    for (const [key] of counted) {
+      expect(source).not.toContain(`t('${key}'`)
+      expect(source).not.toContain(`t("${key}"`)
+    }
+  })
+
+  it('dates by the calendar on receipts, in the digits the form fields use', () => {
+    for (const device of ['ar-SA', 'ar-EG', 'ar-SA-u-ca-islamic-nu-arab', 'en-US', 'ar', '!']) {
+      const locale = localeFor('ar', true, device)
+      expect(new Date(2026, 11, 14).toLocaleDateString(locale)).toMatch(/2026/)
+      expect((1234.5).toLocaleString(locale)).toBe('1,234.5')
+    }
+    expect(localeFor('en', true, 'ar-SA')).toBe('en-SA')
+    expect(bare(formatDate('2026-12-14'))).toMatch(/14.*ديسمبر.*2026/)
+  })
+
+  it('keeps "US$" in one piece, on screen only', () => {
+    expect(bare(formatMoney(1234.5, 'USD'))).toMatch(/^1,234\.50\sUS\$$/)
+    expect(formatMoney(1234.5, 'USD')).toContain('\u2068US$\u2069')
+    expect(formatMoney(1234.5, 'USD', 'report')).toBe('$1,234.50')
+  })
+
+  it('sets a value apart from the words around it, but not in a name that is kept', () => {
+    expect(t('Open {report}', { report: 'Lisbon 2026' })).toBe('فتح \u2068Lisbon 2026\u2069')
+    expect(makeReportFor('2026-12-14').name).not.toMatch(/[\u2066-\u2069]/)
   })
 })
 

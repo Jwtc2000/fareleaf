@@ -62,6 +62,9 @@ These have no number, so that the numbers other documents quote stay as they are
   sentences, never pieces joined together.
 - **Never store or export translated text the app compares or adds up by.** A category is stored as "Meals"
   whatever the language. The PDF and the CSV are in English: code they share with a screen passes `'report'`.
+- **Arabic runs from right to left**, and the page mirrors with it. In `styles.css` say `start` and `end`, not
+  `left` and `right`, multiply a sideways slide by `var(--forward)`, and put what has a direction drawn into it
+  in the last section. Where Arabic's words change with the number, its text for `tn()` holds four forms.
 - **A new language** is one file in `src/languages/` and two lines in `src/i18n.ts`.
 
 ## Before merging
