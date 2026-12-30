@@ -66,7 +66,7 @@ These have no number, so that the numbers other documents quote stay as they are
   `left` and `right`, multiply a sideways slide by `var(--forward)`, and put what has a direction drawn into it
   in the last section. Where Arabic's words change with the number, its text for `tn()` holds four forms.
 - **A new language** is one file in `src/languages/`, two lines in `src/i18n.ts`, and its name for the logo in
-  `src/components/logoNames.ts`, drawn as outlines.
+  `src/components/logoNames.ts`, drawn as outlines. Without one it keeps the English logo.
 
 ## Before merging
 

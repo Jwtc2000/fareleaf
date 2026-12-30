@@ -13,7 +13,8 @@ merge to `main` that changes app behavior gets a version bump and a tag.
 ### Added
 - The logo changes with the app's language: the same leaf, with the name
   written in that language, on the home screen and the welcome page. In Arabic
-  the leaf is on the right. The app icon and exported PDFs keep "fareleaf".
+  the leaf is on the right. The app icon and exported PDFs keep
+  "fareleaf", and so does German.
 
 ## [1.50.1] - 2026-12-30
 
