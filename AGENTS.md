@@ -65,7 +65,8 @@ These have no number, so that the numbers other documents quote stay as they are
 - **Arabic runs from right to left**, and the page mirrors with it. In `styles.css` say `start` and `end`, not
   `left` and `right`, multiply a sideways slide by `var(--forward)`, and put what has a direction drawn into it
   in the last section. Where Arabic's words change with the number, its text for `tn()` holds four forms.
-- **A new language** is one file in `src/languages/` and two lines in `src/i18n.ts`.
+- **A new language** is one file in `src/languages/`, two lines in `src/i18n.ts`, and its name for the logo in
+  `src/components/logoNames.ts`, drawn as outlines.
 
 ## Before merging
 

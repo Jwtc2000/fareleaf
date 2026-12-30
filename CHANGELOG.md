@@ -8,6 +8,13 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.51.0] - 2026-12-30
+
+### Added
+- The logo changes with the app's language: the same leaf, with the name
+  written in that language, on the home screen and the welcome page. In Arabic
+  the leaf is on the right. The app icon and exported PDFs keep "fareleaf".
+
 ## [1.50.1] - 2026-12-30
 
 ### Fixed
