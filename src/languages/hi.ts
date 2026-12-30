@@ -551,6 +551,10 @@ export const hi: Record<Key, string> = {
   'Food {used} used · {rest} left': 'भोजन पर {used} खर्च · {rest} बाकी',
   'Mixed currencies': 'अलग-अलग मुद्राएँ',
   'No {currencies} rate': '{currencies} की दर नहीं है',
+  'Meals today': 'आज का भोजन',
+  "Set the allowance's currency in the report's menu": 'रिपोर्ट मेन्यू में भत्ते की मुद्रा दर्ज करें',
+  "Add the exchange rate in the report's menu": 'रिपोर्ट मेन्यू में विनिमय दर जोड़ें',
+  '{used} of {allowance} used': '{allowance} में से {used} खर्च',
   '{amount} over': '{amount} ज़्यादा',
   '{amount} left': '{amount} बाकी',
   'This PDF has {n} pages — receipts are limited to {most} pages per file. Try a shorter document.':

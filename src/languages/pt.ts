@@ -556,6 +556,10 @@ export const pt: Record<Key, string> = {
   'Food {used} used · {rest} left': 'Refeições: {used} usados · restam {rest}',
   'Mixed currencies': 'Moedas diferentes',
   'No {currencies} rate': 'Sem taxa para {currencies}',
+  'Meals today': 'Refeições de hoje',
+  "Set the allowance's currency in the report's menu": 'Defina a moeda da verba no menu do relatório',
+  "Add the exchange rate in the report's menu": 'Adicione a taxa de câmbio no menu do relatório',
+  '{used} of {allowance} used': '{used} usados de {allowance}',
   '{amount} over': '{amount} a mais',
   '{amount} left': 'restam {amount}',
   'This PDF has {n} pages — receipts are limited to {most} pages per file. Try a shorter document.':

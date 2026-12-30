@@ -8,6 +8,14 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.50.0] - 2026-12-30
+
+### Added
+- During a trip with a daily meal allowance, the home screen opens with "Meals
+  today": what is left, or how far over you are, and how much is used. Tap it
+  to open the trip's report. It goes away when the trip ends, or when the
+  report is marked as filed.
+
 ## [1.49.0] - 2026-12-30
 
 ### Added

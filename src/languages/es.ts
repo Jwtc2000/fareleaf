@@ -568,6 +568,10 @@ export const es = {
   'Food {used} used · {rest} left': 'Comida: {used} usados · quedan {rest}',
   'Mixed currencies': 'Varias monedas',
   'No {currencies} rate': 'Sin tipo de cambio de {currencies}',
+  'Meals today': 'Comidas de hoy',
+  "Set the allowance's currency in the report's menu": 'Indica la moneda de la asignación en el menú del informe',
+  "Add the exchange rate in the report's menu": 'Añade el tipo de cambio en el menú del informe',
+  '{used} of {allowance} used': '{used} usados de {allowance}',
   '{amount} over': '{amount} de más',
   '{amount} left': 'quedan {amount}',
   'This PDF has {n} pages — receipts are limited to {most} pages per file. Try a shorter document.':
