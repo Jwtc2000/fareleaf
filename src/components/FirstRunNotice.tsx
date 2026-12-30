@@ -223,8 +223,11 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
           {t('I Agree')}
         </button>
         {/* Below "I Agree", so that nothing comes between the notice and the
-            button it is about. Not disabled while it works: that would drop
-            the keyboard's place in the dialog. */}
+            button it is about. The notice names that button, and has to: a
+            court threw out terms whose notice left open which of several
+            buttons meant yes (Morrison v. Yippee, 9th Cir. 2026, unpublished).
+            Not disabled while it works: that would drop the keyboard's place
+            in the dialog. */}
         {offerBackup && (
           <>
             <button type="button" className="btn ghost" aria-disabled={busy} onClick={() => void backUp()}>
