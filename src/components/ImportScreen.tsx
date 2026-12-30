@@ -5,6 +5,7 @@ import { listAllExpenses, listReports } from '../db'
 import { itemDoubts, type BatchItem, type BatchState } from '../batch'
 import Icon from './icons'
 import { HeaderPlanes } from './decorative'
+import { t, tn } from '../i18n'
 
 interface Props {
   batch: BatchState
@@ -23,8 +24,6 @@ interface Row {
   expense: Expense
   doubts: string[]
 }
-
-const plural = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`
 
 /** Many receipts being added together: progress while they are read, then what was added and what to check. */
 export default function ImportScreen({ batch, onBack, onStop, onResume, onOpenReport, onOpenExpense, onUndo }: Props) {
@@ -76,7 +75,7 @@ export default function ImportScreen({ batch, onBack, onStop, onResume, onOpenRe
         onClick={() => onOpenExpense(expense.reportId, expense.id)}
       >
         <span className="report-card-text">
-          <h3>{expense.title || expense.merchant || 'Untitled expense'}</h3>
+          <h3>{expense.title || expense.merchant || t('Untitled expense')}</h3>
           <p className="muted">
             {[
               expense.date && formatShortDate(expense.date),
@@ -119,10 +118,10 @@ export default function ImportScreen({ batch, onBack, onStop, onResume, onOpenRe
   return (
     <>
       <header className="topbar">
-        <button className="icon-btn" onClick={onBack} aria-label="Back">
+        <button className="icon-btn" onClick={onBack} aria-label={t('Back')}>
           <Icon name="chevron-left" size={22} />
         </button>
-        <h1>Add receipts</h1>
+        <h1>{t('Add receipts')}</h1>
         <HeaderPlanes />
       </header>
 
@@ -130,24 +129,24 @@ export default function ImportScreen({ batch, onBack, onStop, onResume, onOpenRe
         {running ? (
           <section className="import-progress">
             <p className="import-count" role="status">
-              Reading receipt {at} of {items.length}…
+              {t('Reading receipt {at} of {total}…', { at, total: items.length })}
             </p>
             <progress
-              aria-label="Receipts read"
+              aria-label={t('Receipts read')}
               max={items.length}
               value={Math.min(items.length, settled + batch.pct / 100)}
             />
             <p className="muted">
-              Keep the app open. Receipts are read on this device, and each one is saved as soon as it's read.
+              {t("Keep the app open. Receipts are read on this device, and each one is saved as soon as it's read.")}
             </p>
             <button type="button" className="btn ghost small" onClick={onStop}>
-              Stop
+              {t('Stop')}
             </button>
           </section>
         ) : (
           <section className="import-done">
             <h2 role="status">
-              {added.length > 0 ? `${plural(added.length, 'receipt')} added` : 'No receipts added'}
+              {added.length > 0 ? tn(added.length, '{n} receipt added', '{n} receipts added') : t('No receipts added')}
             </h2>
             {batch.problem && (
               <div className="scan-banner warn" role="alert">
@@ -156,8 +155,10 @@ export default function ImportScreen({ batch, onBack, onStop, onResume, onOpenRe
             )}
             {added.length > 0 && (
               <p className="muted">
-                Filed by the date on each receipt. Amounts are in {currencies.join(' and ')}. Check them against the
-                receipts before you export.
+                {t(
+                  'Filed by the date on each receipt. Amounts are in {currencies}. Check them against the receipts before you export.',
+                  { currencies: currencies.reduce((a, b) => t('{a} and {b}', { a, b })) },
+                )}
               </p>
             )}
             {addedTo.map((report) => (
@@ -167,42 +168,42 @@ export default function ImportScreen({ batch, onBack, onStop, onResume, onOpenRe
                 className="btn primary import-open"
                 onClick={() => onOpenReport(report.id)}
               >
-                Open {report.name}
+                {t('Open {report}', { report: report.name })}
               </button>
             ))}
             {waiting > 0 && (
               <button type="button" className="btn ghost" onClick={onResume}>
-                {added.length > 0 ? `Add the other ${waiting}` : `Try again (${plural(waiting, 'receipt')})`}
+                {added.length > 0 ? t('Add the other {n}', { n: waiting }) : tn(waiting, 'Try again ({n} receipt)', 'Try again ({n} receipts)')}
               </button>
             )}
           </section>
         )}
 
-        {section('To check', toCheck, 'Tap one to compare it with its photo.')}
+        {section(t('To check'), toCheck, t('Tap one to compare it with its photo.'))}
         {failed.length > 0 && (
           <section className="import-section">
             <div className="list-heading">
               <h2>
-                Not added <span className="muted">({failed.length})</span>
+                {t('Not added')} <span className="muted">({failed.length})</span>
               </h2>
             </div>
             <ul className="report-list">
               {failed.map((it) => (
                 <li key={it.key} className="report-card import-failed">
-                  <h3>{it.fileName || `File ${it.key + 1}`}</h3>
+                  <h3>{it.fileName || t('File {n}', { n: it.key + 1 })}</h3>
                   <p className="muted">{it.message}</p>
                 </li>
               ))}
             </ul>
           </section>
         )}
-        {section('Skipped, already in the app', already, 'These are the same pictures as receipts you already have.')}
-        {section(toCheck.length > 0 ? 'Everything else' : 'Added', fine)}
+        {section(t('Skipped, already in the app'), already, t('These are the same pictures as receipts you already have.'))}
+        {section(toCheck.length > 0 ? t('Everything else') : t('Added'), fine)}
 
         {!running && added.length > 0 && (
           <p className="center">
             <button type="button" className="btn ghost small" onClick={() => onUndo(added.map((r) => r.expense.id))}>
-              Remove {added.length === 1 ? 'it' : `all ${added.length}`} again
+              {tn(added.length, 'Remove it again', 'Remove all {n} again')}
             </button>
           </p>
         )}

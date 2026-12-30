@@ -1,4 +1,5 @@
 import Icon from './icons'
+import { t, type Key } from '../i18n'
 import { currentSeason, type Season } from '../season'
 
 // A rightward-arrow section divider, built from the app's own express-arrow
@@ -211,7 +212,7 @@ export function HeaderPlanes({ season = currentSeason() }: { season?: Season }) 
   )
 }
 
-const GREETINGS: Record<NonNullable<Season>, { glyph: GlyphName; text: string }> = {
+const GREETINGS: Record<NonNullable<Season>, { glyph: GlyphName; text: Key }> = {
   harvest: { glyph: 'leaf', text: 'Happy Thanksgiving, and safe travels this holiday.' },
   winter: { glyph: 'star', text: 'Happy holidays, and safe travels into the new year.' },
 }
@@ -226,7 +227,7 @@ export function SeasonGreeting({ season = currentSeason() }: { season?: Season }
       <span className="season-greeting-glyph" aria-hidden="true">
         <Glyph name={glyph} />
       </span>
-      {text}
+      {t(text)}
     </p>
   )
 }
