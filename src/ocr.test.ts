@@ -692,6 +692,14 @@ describe('patterns found on real receipts', () => {
     expect(total('TOTAL $38.14', 'Debit Card $28.14', 'USD$ 28.14')).toBe(28.14)
   })
 
+  it('keeps the total of a bill split between cards', () => {
+    expect(total('Burger 25.00', 'Steak 25.00', 'TOTAL 50.00', 'VISA 25.00', 'VISA 25.00')).toBe(50)
+    expect(total('TOTAL $60.00', 'Visa ****1111 $20.00', 'Visa ****2222 $20.00', 'Mastercard $20.00')).toBe(60)
+    // The odd cent, and a third share paid in cash.
+    expect(total('TOTAL $50.00', 'Visa $16.67', 'Visa $16.67', 'Amex $16.66')).toBe(50)
+    expect(total('TOTAL $60.00', 'Visa $20.00', 'Visa $20.00', 'Cash $20.00')).toBe(60)
+  })
+
   it('adds up the payments on a hotel bill settled in full', () => {
     const bill = ['GUEST ROOM $100.00', 'STATE TAX $9.00', 'Credit: ****1111 ($109.00)', 'GUEST ROOM $100.00', 'STATE TAX $9.00']
     expect(total(...bill, 'Credit: ****1111 ($109.00)', '** BALANCE ** $0.00')).toBe(218)
@@ -774,6 +782,15 @@ describe('patterns found on receipts from Indonesia, Malaysia and the UK', () =>
     expect(read('Nasi 12,000', 'Teh 8,000', 'TOTAL 20,000', 'CASH 50,000', 'CHANGE 30,000').total).toBe(20000)
     expect(read('Nasi 12.000', 'Teh 8.000', 'TOTAL (Qty=2.00) 20.000', 'CASH 50.000').total).toBe(20000)
     expect(read('Total Rp. 118.000', 'Kembali Rp 0')).toMatchObject({ total: 118000, currency: 'IDR' })
+    expect(read('Subtotal: Rp 165000.00', 'Total: Rp 165000.00', 'Paid Cash: Rp 200,000.00')).toMatchObject({ total: 165000, currency: 'IDR' })
+  })
+
+  it('does not take litres and prices a litre for amounts in thousands', () => {
+    expect(read('ARAL Tankstelle', 'MwSt 19%', 'Super E10 45,123 l', '1,899 EUR/l', '1,899', 'Gesamtbetrag 85,69 EUR')).toMatchObject({
+      total: 85.69,
+      currency: 'EUR',
+    })
+    expect(read('Diesel 45.123 L', '1.899', '1.899', 'Total 85.69').total).toBe(85.69)
   })
 
   it('leaves a US fuel receipt with three-decimal figures alone', () => {

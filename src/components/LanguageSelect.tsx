@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { chosenLanguage, LANGUAGES, setLanguage, t, type Language } from '../i18n'
 import Icon from './icons'
 
@@ -6,14 +6,17 @@ import Icon from './icons'
 export default function LanguageSelect({ className }: { className?: string }) {
   const [failed, setFailed] = useState(false)
   const [choice, setChoice] = useState<Language | ''>(() => chosenLanguage() ?? '')
+  const latest = useRef(0)
   const pick = async (next: Language | '') => {
-    const before = choice
+    const mine = ++latest.current
     setChoice(next)
     setFailed(false)
     try {
       await setLanguage(next || null)
     } catch {
-      setChoice(before)
+      // Another was picked while this one was failing: that one stands.
+      if (mine !== latest.current) return
+      setChoice(chosenLanguage() ?? '')
       setFailed(true)
     }
   }

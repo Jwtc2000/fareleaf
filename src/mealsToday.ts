@@ -44,7 +44,9 @@ export function mealsToday(reports: Report[], expenses: Expense[], today: string
   for (const report of reports) {
     if (report.filedAt || !report.dailyMealAllowance) continue
     const own = expenses.filter((e) => e.reportId === report.id)
-    const { start, end } = tripRange(report, own)
+    // A date still to come is a misread one, or a ticket for later. It would
+    // keep a trip with no end date under way until then.
+    const { start, end } = tripRange(report, own.filter((e) => compareIsoDates(e.date, today) <= 0))
     if (!underWay(report, start, end, today)) continue
     if (!best || compareIsoDates(start, best.start) > 0) best = { report, own, start }
   }

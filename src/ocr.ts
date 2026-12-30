@@ -599,7 +599,9 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
   const repeated = taxParts.filter((t, i) => taxParts.findIndex((u) => u.line === t.line) !== i).map((t) => t.value)
   // Cash less change is the total, whatever a misread total line says.
   const settled = over !== undefined && back !== undefined && over > back ? (cents(over) - cents(back)) / 100 : undefined
-  const checks = [...(settled === undefined ? [] : [settled]), ...sums, ...subtotals.flatMap((s) => repeated.map((t) => (cents(s) + cents(t)) / 100)), ...paid]
+  // Paid with several cards: the shares add up to the total.
+  const shares = paid.length > 1 ? [paid.reduce((sum, p) => sum + cents(p), 0) / 100] : []
+  const checks = [...(settled === undefined ? [] : [settled]), ...shares, ...sums, ...subtotals.flatMap((s) => repeated.map((t) => (cents(s) + cents(t)) / 100)), ...paid]
   const agrees = (n: number) => checks.some((c) => near(n, c))
   if (rounded !== undefined && totals.some((t) => t.value !== rounded && Math.abs(t.value - rounded!) < 0.06)) {
     return { total: rounded, totalIsLabelled: true, totalIsConfirmed: true }
@@ -618,8 +620,17 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
   }
   if (toPay !== undefined) return { total: toPay, totalIsLabelled: true }
   // Nothing agrees with the total as read, but the card slip gives one amount
-  // twice ("Debit card 26.66", "USD$ 26.66"): the total was misread.
-  const twice = totals.length === 0 ? undefined : paid.find((p, i) => paid.some((q, j) => j > i && cents(q) === cents(p)))
+  // twice ("Debit card 26.66", "USD$ 26.66"): the total was misread. Not when
+  // the total is that amount several times over, give or take the odd cent: a
+  // bill split evenly prints each share.
+  const isShareOf = (p: number, n: number) => {
+    const people = Math.round(n / p)
+    return people > 1 && Math.abs(cents(n) - people * cents(p)) <= people
+  }
+  const twice =
+    totals.length === 0
+      ? undefined
+      : paid.find((p, i) => paid.some((q, j) => j > i && cents(q) === cents(p)) && !totals.some((t) => isShareOf(p, t.value)))
   if (twice !== undefined) return { total: twice, totalIsLabelled: true, totalIsConfirmed: true }
   if (totals.length) return { total: Math.max(...totals.map((t) => t.value)), totalIsLabelled: true }
   if (paid.length) return { total: Math.max(...paid), totalIsLabelled: false }

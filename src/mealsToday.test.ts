@@ -64,6 +64,12 @@ describe('mealsToday', () => {
     expect(shown(trip({ endDate: '' }))).toBe(true)
   })
 
+  it('is not kept going by a receipt with a date still to come', () => {
+    const open = trip({ startDate: '', endDate: '' })
+    expect(shown(open, [meal('2026-10-01', 10), meal('2027-08-01', 10)])).toBe(false)
+    expect(shown(open, [meal('2026-12-14', 10), meal('2027-08-01', 10)])).toBe(true)
+  })
+
   it('leaves out a filed report and one with no allowance', () => {
     expect(shown(trip({ filedAt: 5 }))).toBe(false)
     expect(shown(trip({ dailyMealAllowance: 0 }))).toBe(false)

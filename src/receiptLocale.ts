@@ -110,15 +110,19 @@ export function withoutCardMask(line: string): string {
 
 // "28,000" or "28.000".
 const GROUPED = /(?:^|[^\d.,])\d{1,3}(?:[.,]\d{3})+(?!\d|[.,]\d)/g
+const WITH_CENTS = /\d[.,]\d{2}(?![\d%]|[.,]\d|\s*%)/
 /**
  * Whether the amounts are printed in thousands and without cents, as in
  * Indonesia, where many receipts name no currency: at least three of them, and
  * more than twice as many as have two decimals (a quantity of "2.00", a
  * misread "30,00"). Dollars and cents rule it out: a fuel receipt has gallons
- * and prices to three decimals.
+ * and prices to three decimals. So does a total with cents, when no total is
+ * in thousands: litres and euros a litre have three decimals as well.
  */
 export function printsWholeThousands(lines: string[]): boolean {
   const text = lines.join('\n')
+  const totals = lines.filter(isTotalLine).join('\n')
+  if (WITH_CENTS.test(totals) && !totals.match(GROUPED)) return false
   const grouped = text.match(GROUPED)?.length ?? 0
   const withCents = text.match(/\d[.,]\d{2}(?![\d%]|[.,]\d|\s*%)/g)?.length ?? 0
   return grouped >= 3 && grouped > withCents * 2 && !/\$\s?\d[\d,]*\.\d{2}(?!\d)/.test(text)
@@ -262,7 +266,8 @@ export function closeNumbers(line: string, isTotal: boolean): string {
 
 /** The amounts on a line of a receipt in a currency with no decimals: "¥1,980", "12 500 Ft". */
 export function wholeAmounts(line: string): number[] {
-  const s = line.replace(/\d+(?:[.,]\d+)?\s*%/g, ' ')
+  // Some tills print the cents all the same: "Rp 165000.00".
+  const s = line.replace(/\d+(?:[.,]\d+)?\s*%/g, ' ').replace(/(\d)[.,]00(?!\d|[.,]\d)/g, '$1')
   return [...s.matchAll(/(?:^|[^\d.,])(\d{1,3}(?:[., ]\s?\d{3})+|\d+)(?![\d]|[.,]\d)/g)].map((m) =>
     Number(m[1].replace(/\D/g, '')),
   )
