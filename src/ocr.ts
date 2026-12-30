@@ -4,7 +4,9 @@ import {
   closeNumbers,
   fold,
   hasNoDecimals,
+  cashSide,
   isNotTotalLine,
+  isToPayLine,
   isTotalLine,
   NAMED_DATE,
   namedDateParts,
@@ -499,8 +501,8 @@ export interface PickedTotal {
  * that is not cash, change or a tip.
  */
 function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
-  const settled = settledFolio(lines)
-  if (settled !== undefined) return { total: settled, totalIsLabelled: true, totalIsConfirmed: true }
+  const folio = settledFolio(lines)
+  if (folio !== undefined) return { total: folio, totalIsLabelled: true, totalIsConfirmed: true }
   // Each with the index of its line, to tell a total printed after a tip
   // from the one before it.
   const totals: { value: number; at: number }[] = []
@@ -513,12 +515,28 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
   if (hasNoDecimals(locale.currency) || (!locale.us && printsWholeThousands(lines))) return pickWholeTotal(lines)
   let savingsUntil = -1
   let rounded: number | undefined
+  // On a foreign receipt: what was handed over, the change, the totals marked
+  // as left to pay, and every other amount.
+  let over: number | undefined
+  let back: number | undefined
+  let givesChange = false
+  let toPay: number | undefined
+  const printedAmounts: number[] = []
   lines.forEach((printed, at) => {
     if (TIP_OFFER.test(printed) && /total/i.test(printed)) return
     if (COUNT_TOTAL.test(printed)) return
     if (SAVINGS_HEADING.test(printed)) savingsUntil = at + SAVINGS_LINES
     const foreignTotal = locale.foreign && isTotalLine(printed)
     const line = locale.foreign ? closeNumbers(printed, foreignTotal) : printed
+    if (locale.foreign) {
+      const read = amountsOf(line)
+      const side = foreignTotal ? undefined : cashSide(line)
+      if (side === 'back') givesChange = true
+      if (side === 'over' && read.length) over ??= read[read.length - 1]
+      else if (side === 'back' && read.length) back ??= read[read.length - 1]
+      else printedAmounts.push(...read)
+      if (foreignTotal && isToPayLine(line)) toPay = read.filter((x) => x > 0).pop() ?? toPay
+    }
     if (locale.foreign && !foreignTotal && !SUBTOTAL_LINE.test(line) && !TAX_LINE.test(line) && isNotTotalLine(line)) return
     const lower = line.toLowerCase()
     const amounts = amountsOf(line)
@@ -579,7 +597,9 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
   }
   const sums = tax === undefined ? [] : subtotals.map((s) => (cents(s) + cents(plausible(tax, s))) / 100)
   const repeated = taxParts.filter((t, i) => taxParts.findIndex((u) => u.line === t.line) !== i).map((t) => t.value)
-  const checks = [...sums, ...subtotals.flatMap((s) => repeated.map((t) => (cents(s) + cents(t)) / 100)), ...paid]
+  // Cash less change is the total, whatever a misread total line says.
+  const settled = over !== undefined && back !== undefined && over > back ? (cents(over) - cents(back)) / 100 : undefined
+  const checks = [...(settled === undefined ? [] : [settled]), ...sums, ...subtotals.flatMap((s) => repeated.map((t) => (cents(s) + cents(t)) / 100)), ...paid]
   const agrees = (n: number) => checks.some((c) => near(n, c))
   if (rounded !== undefined && totals.some((t) => t.value !== rounded && Math.abs(t.value - rounded!) < 0.06)) {
     return { total: rounded, totalIsLabelled: true, totalIsConfirmed: true }
@@ -593,12 +613,17 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
 
   for (const t of totals) if (agrees(t.value)) return final(t.value, t.at)
   for (const t of totalReadings) for (const r of t.readings) if (agrees(r)) return final(r, t.at)
+  if (settled !== undefined && printedAmounts.some((a) => near(a, settled))) {
+    return { total: settled, totalIsLabelled: true, totalIsConfirmed: true }
+  }
+  if (toPay !== undefined) return { total: toPay, totalIsLabelled: true }
   // Nothing agrees with the total as read, but the card slip gives one amount
   // twice ("Debit card 26.66", "USD$ 26.66"): the total was misread.
   const twice = totals.length === 0 ? undefined : paid.find((p, i) => paid.some((q, j) => j > i && cents(q) === cents(p)))
   if (twice !== undefined) return { total: twice, totalIsLabelled: true, totalIsConfirmed: true }
   if (totals.length) return { total: Math.max(...totals.map((t) => t.value)), totalIsLabelled: true }
   if (paid.length) return { total: Math.max(...paid), totalIsLabelled: false }
+  if (settled !== undefined) return { total: settled, totalIsLabelled: false }
   // A total line with its point lost, before subtotal plus tax: the total is
   // usually printed bolder than the lines above it, and reads better.
   // Only one of four digits or more ("TOTAL 7825"): three are as often the
@@ -613,6 +638,8 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
     if (fallbackMax >= sum && fallbackMax <= sum * 1.25) return { total: fallbackMax, totalIsLabelled: false }
     return { total: sum, totalIsLabelled: false }
   }
+  // Paid in cash with no change: the exact amount.
+  if (over !== undefined && !givesChange) return { total: Math.max(over, fallbackMax), totalIsLabelled: false }
   return { total: fallbackMax > 0 ? fallbackMax : undefined, totalIsLabelled: false }
 }
 
@@ -634,6 +661,43 @@ function settledFolio(lines: string[]): number | undefined {
   return sum > 0 ? sum / 100 : undefined
 }
 
+const timesIn = (amounts: number[], n: number) => amounts.filter((x) => x === n).length
+
+/**
+ * The total among unlabelled amounts that end in a payment in cash, going by
+ * the sum alone: total, cash, change ("¥2,320", "¥10,500", "¥8,180"). The
+ * Japanese words beside them are not read. Subtotal, total and tax add up the
+ * same way, so a last amount that is 8 to 10% of the first is not change.
+ */
+function beforeCash(amounts: number[]): number | undefined {
+  const cash = Math.max(0, ...amounts)
+  const at = amounts.indexOf(cash)
+  let total: number | undefined
+  for (const a of amounts.slice(0, Math.max(at, 0))) {
+    const change = cash - a
+    // Cash is printed no more often than the total. An amount printed more
+    // often is itself the total, of the parts taxed at each rate.
+    if (timesIn(amounts, cash) > timesIn(amounts, a)) continue
+    if (change <= 0 || a <= 0 || (change > a * 0.07 && change < a * 0.105)) continue
+    if (amounts.indexOf(change, at + 1) > 0 && a > (total ?? 0)) total = a
+  }
+  return total
+}
+
+/**
+ * The total when the largest amount is what is left on a prepaid card: printed
+ * once, and more than all the amounts before it add up to. The total is then
+ * the largest one printed twice.
+ */
+function beforeBalance(amounts: number[]): number | undefined {
+  const most = Math.max(0, ...amounts)
+  if (timesIn(amounts, most) !== 1) return undefined
+  const before = amounts.slice(0, amounts.indexOf(most))
+  if (before.reduce((sum, a) => sum + a, 0) >= most) return undefined
+  const twice = Math.max(0, ...before.filter((a, i) => before.indexOf(a) !== i))
+  return twice > 0 ? twice : undefined
+}
+
 /**
  * The total of a receipt in a currency with no decimals, such as the yen. The
  * rules above restore decimal points OCR lost, which here would turn ¥1980
@@ -645,9 +709,15 @@ function pickWholeTotal(lines: string[]): { total?: number; totalIsLabelled: boo
   if (labelled > 0) return { total: labelled, totalIsLabelled: true }
   // Only amounts with the currency beside them: without decimals, a phone
   // number or a year looks like any other amount.
-  const marked = largest(
-    lines.filter((l) => !isNotTotalLine(l)).flatMap((l) => withoutCardMask(l).match(/[¥￥₩₫]\s?\d[\d.,]*|\bRp\.?\s?\d[\d.,]*|\d[\d., ]*\s?(?:Ft|円|원)/gi) ?? []),
-  )
+  const printed = lines
+    .filter((l) => !isNotTotalLine(l))
+    // OCR puts a gap after the comma: "¥2, 285".
+    .map((l) => withoutCardMask(l).replace(/(\d[.,])\s(?=\d{3}(?!\d))/g, '$1'))
+    .flatMap((l) => l.match(/[¥￥₩₫]\s?\d[\d.,]*|\bRp\.?\s?\d[\d.,]*|\d[\d., ]*\s?(?:Ft|円|원)/gi) ?? [])
+  const amounts = printed.flatMap(wholeAmounts)
+  const guess = beforeCash(amounts) ?? beforeBalance(amounts)
+  if (guess !== undefined) return { total: guess, totalIsLabelled: false }
+  const marked = largest(printed)
   if (marked > 0) return { total: marked, totalIsLabelled: false }
   const grouped = largest(lines.filter((l) => !isNotTotalLine(l)).flatMap((l) => l.match(/\d{1,3}(?:[.,]\d{3})+(?!\d|[.,]\d)/g) ?? []))
   return { total: grouped > 0 ? grouped : undefined, totalIsLabelled: false }
