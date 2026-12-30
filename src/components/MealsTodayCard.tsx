@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import type { Expense, Report } from '../types'
 import { formatMoney, todayIso } from '../types'
 import { foodUsedShare, formatFoodShort, type FoodBalance } from '../mealAllowance'
@@ -23,7 +23,8 @@ export default function MealsTodayCard({ reports, expenses, onOpenReport }: Prop
   // Read again on coming back to the app: an installed app stays open in the
   // background overnight, and would show yesterday's figure at breakfast.
   const [today, setToday] = useState(todayIso)
-  useEffect(() => {
+  // A layout effect, so that it is listening as soon as the card is on screen.
+  useLayoutEffect(() => {
     const check = () => setToday(todayIso())
     document.addEventListener('visibilitychange', check)
     return () => document.removeEventListener('visibilitychange', check)
