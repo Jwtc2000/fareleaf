@@ -308,6 +308,12 @@ body {
   display: block;
 }
 
+/* "feuille de voyage" beside the two buttons is wider than a 320px screen. It
+   shrinks there, rather than sending the buttons to a second row. */
+.logo-heading .logo-title-svg {
+  max-width: calc(100vw - 126px);
+}
+
 /* Selector deliberately more specific than `.topbar h1` above, which would
    otherwise win on specificity (0,1,1 beats 0,1,0) and replace this floor
    with `flex-basis: auto` — putting the title straight back to 0px wide. */

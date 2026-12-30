@@ -8,7 +8,7 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
-## [1.50.3] - 2026-12-30
+## [1.51.1] - 2026-12-30
 
 ### Changed
 - The privacy policy says what the site's host, Cloudflare, shows the author
@@ -33,6 +33,14 @@ merge to `main` that changes app behavior gets a version bump and a tag.
   Japanese, Korean, Chinese, Hindi and Arabic, and did not say so.
 - Because this changes what the privacy policy says about you, the app asks
   everyone to accept it once more, and says why, in the app's language.
+
+## [1.51.0] - 2026-12-30
+
+### Added
+- The logo changes with the app's language: the same leaf, with the name
+  written in that language, on the home screen and the welcome page. In Arabic
+  the leaf is on the right. The app icon and exported PDFs keep
+  "fareleaf", and so do German and Chinese.
 
 ## [1.50.2] - 2026-12-30
 
