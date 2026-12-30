@@ -8,7 +8,7 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
-## [1.47.1] - 2026-12-30
+## [1.50.3] - 2026-12-30
 
 ### Changed
 - The privacy policy says what the site's host, Cloudflare, shows the author
@@ -16,14 +16,76 @@ merge to `main` that changes app behavior gets a version bump and a tag.
   ordinary visits as well as blocked attacks. It used to mention addresses only
   for blocked attacks, and said that no record of a visit existed. What the app
   does has not changed: receipts and reports still stay on the device.
+- It no longer says that this information is outside the project's control. It
+  says why the author uses it, who else handles it, where and for how long, and
+  that you can object.
 - The policy also lists the time of day on an expense and when a report was
   exported or filed, counts the app's databases correctly, says when a backup
   includes your name and employee ID, limits Safari's seven-day rule to browser
   tabs, and says who handles an email you send.
-- The health data policy gives an email address for requests, so nobody has to
-  make one in public.
+- The terms and the health data policy give an email address for questions,
+  disputes and requests, so nobody has to make one in public. The terms also
+  say that their English text is the one that applies.
+- The first screen no longer says that there are no servers, because the app is
+  loaded from one. No server receives your receipts.
 - Because this changes what the privacy policy says about you, the app asks
-  everyone to accept it once more, and says why.
+  everyone to accept it once more, and says why, in the app's language.
+
+## [1.50.2] - 2026-12-30
+
+### Fixed
+- Scanning a receipt from abroad gets the total right more often. It no longer
+  takes the cash handed over, the amount before tax or a prepaid card's balance
+  for the total, and it uses the cash and the change to correct a total that
+  was misread. Tried on receipts from Portugal, Japan and Malaysia.
+
+## [1.50.1] - 2026-12-30
+
+### Fixed
+- Scanning a receipt gets the total right more often. It no longer takes the
+  amount saved, a suggested tip's total or a misread total over the amount the
+  card was charged, and it adds up the payments on a hotel bill settled in
+  full.
+- The store's name is right more often, and left empty more often instead of
+  filled in with part of the address, a slogan or background noise. Common US
+  chains are recognized even when their logo can't be read.
+- Short dates such as "Mar18'26" are read.
+- Totals printed without cents are read, as in Indonesia ("Total 28,000"), and
+  so are Indonesian and Malaysian currency signs. On Malaysian receipts, the
+  total after rounding is the one used.
+- "Keep receipt for returns" at the foot of a receipt is no longer taken for
+  the store's name.
+- When a photo is read more than once because it is unclear, the total and date
+  are checked across the readings.
+
+## [1.50.0] - 2026-12-30
+
+### Added
+- During a trip with a daily meal allowance, the home screen opens with "Meals
+  today": what is left, or how far over you are, and how much is used. Tap it
+  to open the trip's report. It goes away when the trip ends, or when the
+  report is marked as filed.
+
+## [1.49.0] - 2026-12-30
+
+### Added
+- The app's screens can be in Arabic, laid out from right to left: the menu
+  opens from the left, and the back arrow and the slide between screens turn
+  round. Dates keep the calendar and the digits printed on most receipts.
+  Exported PDFs and CSVs stay in English, as in every other language.
+
+## [1.48.0] - 2026-12-30
+
+### Added
+- The app's screens can be in Spanish, French, German, Italian, Portuguese,
+  Hindi, Japanese, Korean or Chinese (simplified) as well as English. The app
+  starts in the first of your device's languages that it has, and Menu →
+  Language, or the foot of the welcome page, changes it. Dates and amounts on
+  screen follow the language.
+- Exported PDFs and CSVs stay in English, with the same figures as before, and
+  nothing stored changes: the language is kept on the device, not in a backup.
+  A report the app names for you is named in your language. The Terms of Use
+  and privacy pages are still only in English, and their links say so.
 
 ## [1.47.0] - 2026-12-30
 

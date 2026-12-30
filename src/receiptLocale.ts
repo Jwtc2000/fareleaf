@@ -79,6 +79,9 @@ const SYMBOLS: [RegExp, string][] = [
   [/\d\s?zł/gi, 'PLN'],
   [/\d\s?Kč/gi, 'CZK'],
   [/\d\s?Ft\b/g, 'HUF'],
+  [/\bRp\b\.?(?=\s?\d)/gi, 'IDR'],
+  // With its two decimals: "RM 304" is a room number.
+  [/\bRM\s?(?=\d[\d,]*\.\d{2}(?!\d))/g, 'MYR'],
 ]
 
 /** Written without a decimal part. */
@@ -103,6 +106,22 @@ export function hasDollarSign(currency: string): boolean {
 const CARD_MASK = /(^|[^\p{L}\p{N}*¥￥£€₩%#•·])[*¥￥£€₩%#•·xXkKsS]{3,}\s?\d{4}(?!\d|[.,]\d)/gu
 export function withoutCardMask(line: string): string {
   return line.replace(CARD_MASK, '$1 ')
+}
+
+// "28,000" or "28.000".
+const GROUPED = /(?:^|[^\d.,])\d{1,3}(?:[.,]\d{3})+(?!\d|[.,]\d)/g
+/**
+ * Whether the amounts are printed in thousands and without cents, as in
+ * Indonesia, where many receipts name no currency: at least three of them, and
+ * more than twice as many as have two decimals (a quantity of "2.00", a
+ * misread "30,00"). Dollars and cents rule it out: a fuel receipt has gallons
+ * and prices to three decimals.
+ */
+export function printsWholeThousands(lines: string[]): boolean {
+  const text = lines.join('\n')
+  const grouped = text.match(GROUPED)?.length ?? 0
+  const withCents = text.match(/\d[.,]\d{2}(?![\d%]|[.,]\d|\s*%)/g)?.length ?? 0
+  return grouped >= 3 && grouped > withCents * 2 && !/\$\s?\d[\d,]*\.\d{2}(?!\d)/.test(text)
 }
 
 /** Which currencies are marked in a piece of text, and how many times. */
@@ -187,17 +206,37 @@ const TOTAL_WORDS =
   /\b(?:total|totale|totaal|amount due|balance due|ttc|a payer|montant|importe|summe|gesamt(?:betrag|summe|preis)?|(?:rechnungs|end|zahl)?betrag|zu zahlen|te betalen|da pagare|a pagar|importo|suma|razem|att betala|at betale)\b/
 // Part of the total, or the total before tax.
 const PART_WORDS =
-  /\b(?:sub-?\s?total\w*|sous[- ]?total|zwischensumme|subtotaal|total parcial|totale parziale|netto\w*|total net(?! a payer)|hors taxes?|ht|h\.t|base|imponibile|steuer\w*|remise|descuento|rabatt|sconto|desconto|korting)\b/
+  /\b(?:sub-?\s?total\w*|sous[- ]?total|zwischensumme|subtotaal|total parcial|totale parziale|netto\w*|total net(?! a payer)|hors taxes?|ht|h\.t|base|imponibile|steuer\w*|remise|descuento|rabatt|sconto|desconto|korting|incidencias?|poupancas?|ahorros?)\b/
 const TAX_WORDS = /\b(?:tva|iva|mwst|ust|btw|vat|moms|tps|tvq|gst|hst|qst|impuestos?|taxes?)\b/
 const TAX_INCLUDED = /\b(?:ttc|incl\w*|inkl\w*|inbegrepen|comprise?|compres[ao]|toutes)\b/
 // Handed over, handed back, or left as a tip.
 const CASH_WORDS =
-  /\b(?:especes|rendu|recu|remis|monnaie|pourboire|efectivo|entregado|recibido|cambio|vuelto|propina|bar|bargeld|gegeben|erhalten|ruckgeld|wechselgeld|zuruck|trinkgeld|contant[ei]|resto|mancia|numerario|entregue|troco|gorjeta|contant|wisselgeld|fooi|cash|change|tendered|tip|gratuity)\b/
+  /\b(?:especes|rendu|recu|remis|monnaie|pourboire|efectivo|entregado|recibido|cambio|vuelto|propina|bar|bargeld|gegeben|erhalten|ruckgeld|wechselgeld|zuruck|trinkgeld|contant[ei]|resto|mancia|numerario|dinheiro|entregue|troco|gorjeta|contant|wisselgeld|fooi|cash|change|tendered|tip|gratuity)\b/
+
+// What was paid over, before the change: "TOTAL PAGO 20,00". OCR reads the G as an L.
+const TOTAL_PAID = /\btotal[ei]?\s+pa[gl](?:[o0]|ado|ato)\b/
+// Each names one side of a payment in cash.
+const HANDED_OVER = /\b(?:especes|efectivo|entregado|recibido|bar|bargeld|gegeben|erhalten|contant[ei]?|numerario|dinheiro|entregue|recu|cash|tendered)\b/
+const HANDED_BACK = /\b(?:rendu|monnaie|cambio|vuelto|ruckgeld|wechselgeld|zuruck|resto|troco|wisselgeld|change)\b/
+// The total less any discount, when a receipt prints both.
+const TO_PAY = /\b(?:a payer|a pagar|zu zahlen|te betalen|da pagare|att betala|at betale)\b/
+
+/** Which side of a payment in cash a line is, if either. */
+export function cashSide(line: string): 'over' | 'back' | undefined {
+  const s = fold(line)
+  if (HANDED_BACK.test(s)) return 'back'
+  return HANDED_OVER.test(s) || TOTAL_PAID.test(s) ? 'over' : undefined
+}
+
+/** A total line that says it is what is left to pay. */
+export function isToPayLine(line: string): boolean {
+  return TO_PAY.test(fold(line)) && isTotalLine(line)
+}
 
 /** A line labelled as the total, in one of the languages above. */
 export function isTotalLine(line: string): boolean {
   const s = fold(line)
-  if (!TOTAL_WORDS.test(s) || PART_WORDS.test(s)) return false
+  if (!TOTAL_WORDS.test(s) || PART_WORDS.test(s) || TOTAL_PAID.test(s)) return false
   if (TAX_WORDS.test(s) && !TAX_INCLUDED.test(s)) return false
   // "Montant reçu" is what was handed over; "Total en efectivo" is the total.
   if (CASH_WORDS.test(s) && !/\btotal/.test(s)) return false
@@ -207,7 +246,7 @@ export function isTotalLine(line: string): boolean {
 /** A line whose amount is never the total, not even as a guess. */
 export function isNotTotalLine(line: string): boolean {
   const s = fold(line)
-  return CASH_WORDS.test(s) || PART_WORDS.test(s) || TAX_WORDS.test(s)
+  return CASH_WORDS.test(s) || PART_WORDS.test(s) || TAX_WORDS.test(s) || TOTAL_PAID.test(s)
 }
 
 /**

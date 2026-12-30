@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { parseReceiptText } from './ocr'
+import { betterTotal, parseReceiptText, receiptFromText } from './ocr'
 import { TESSERACT_DIR } from './engineDirs'
 
 // The real library would be loaded (and a real worker started) just to read
@@ -663,5 +663,195 @@ describe('readingConfidence', () => {
     expect(readingConfidence(words([['Bakery', 90], ['|', 0]]))).toBe(90)
     expect(readingConfidence(words([['ab', 90], ['abcdef', 50]]))).toBe(60)
     expect(readingConfidence([])).toBe(0)
+  })
+})
+
+describe('patterns found on real receipts', () => {
+  const total = (...lines: string[]) => parseReceiptText(lines.join('\n')).total
+  const merchant = (...lines: string[]) => parseReceiptText(lines.join('\n')).merchant
+  const date = (line: string) => parseReceiptText(line).date
+
+  it('does not take the total saved for the total paid', () => {
+    expect(total('**** BALANCE 41.18', 'PAYMENT AMOUNT 41.18', 'YOUR SAVINGS', 'Store Savings 7.30', 'Total 7.30')).toBe(41.18)
+  })
+
+  it('keeps a total that comes after the savings', () => {
+    expect(total('Your Savings', 'Coupon 2.00', 'Total 12.40')).toBe(12.4)
+  })
+
+  it('reads a grocery balance as the total, but not a gift card balance', () => {
+    expect(total('Milk 3.10', 'Cash back 40.00', '**** BALANCE 23.10')).toBe(23.1)
+    expect(total('Total 9.50', 'Gift card balance 40.50')).toBe(9.5)
+  })
+
+  it('leaves out the totals of suggested tips', () => {
+    expect(total('Subtotal $10.00', 'Tax $0.80', '$10.80', '18%: (Tip $1.80 Total $12.60)', '20%: (Tip $2.00 Total $12.80)')).toBe(10.8)
+  })
+
+  it('takes the card slip over a total nothing else agrees with', () => {
+    expect(total('TOTAL $38.14', 'Debit Card $28.14', 'USD$ 28.14')).toBe(28.14)
+  })
+
+  it('adds up the payments on a hotel bill settled in full', () => {
+    const bill = ['GUEST ROOM $100.00', 'STATE TAX $9.00', 'Credit: ****1111 ($109.00)', 'GUEST ROOM $100.00', 'STATE TAX $9.00']
+    expect(total(...bill, 'Credit: ****1111 ($109.00)', '** BALANCE ** $0.00')).toBe(218)
+    // The "$" in the parentheses read as an 8.
+    expect(total(...bill, 'Credit: ****1111 (8109.00)', '** BALANCE ** $0.00')).toBe(218)
+  })
+
+  it('reads a tax whose dollar sign became an 8', () => {
+    expect(total('SUB-TOTAL $12.00', 'TAX 81.08', 'Tota) $13.08')).toBe(13.08)
+  })
+
+  it('reads misread subtotal and amount due labels', () => {
+    expect(total('Stotal: $30.00', 'Amt Due: $36.20')).toBe(36.2)
+    expect(total('Sutotal 11.00', 'Tax 0.90', 'otal: 11.90')).toBe(11.9)
+  })
+
+  it('reads the short dates tills print', () => {
+    expect(date("Mar18'26 10:54AM")).toBe('2026-03-18')
+    expect(date('Mar18°26 10:54AM')).toBe('2026-03-18')
+    expect(date("25 Mar'26 6:54 AM")).toBe('2026-03-25')
+    expect(date("Room 12 Mar '26")).toBe('2026-03-12')
+    expect(date("Class of Mar'26")).toBeUndefined()
+  })
+
+  it('takes the name under "Your order is complete", not the address above it', () => {
+    const screen = ['Order Complete', '12 N Elm Ave, Springfield, IL', '62701-1223, United States', 'Your order is complete. Enjoy!']
+    expect(merchant(...screen, 'Tidal Bowls (5', '1 item', 'Total $9.10')).toBe('Tidal Bowls')
+  })
+
+  it('takes the name on the line after a thank-you', () => {
+    expect(merchant('Check 12', '9.10', 'Thank you for visiting', 'Lakeside Tacos')).toBe('Lakeside Tacos')
+    expect(merchant('Lakeside Tacos', 'Thank you for visiting', 'Please come again')).toBe('Lakeside Tacos')
+    expect(merchant('Rental Agreement # 4XX11X', 'Total $90.00', 'Thank you for renting', 'with Enterprise Rent-A-', 'Car')).toBe('Enterprise')
+  })
+
+  it('does not take a slogan, a field or part of an address for the name', () => {
+    for (const line of ['Your Guest Number is 78', 'How was your visit?', 'Springfield iL 62701', '62701, USA', 'United States', 'Credit Card Voucher', 'See back for your chance to win', 'Guests 2']) {
+      expect(merchant(line, 'Total 5.00')).toBeUndefined()
+    }
+  })
+
+  it('finds a chain named further down when the header has no name', () => {
+    expect(merchant('Order 12', 'Taco 3.00', 'Tell us about your visit at www.tacobell.com')).toBe('Taco Bell')
+  })
+
+  it('gives the same answer for a PDF with text', () => {
+    expect(receiptFromText('Lakeside Tacos\n12 Elm St\nTotal $12.40\nVisa $12.40')).toEqual(
+      expect.objectContaining({ merchant: 'Lakeside Tacos', total: 12.4 }),
+    )
+    expect(receiptFromText('Lakeside Tacos\n12 Elm St\nTotal $12.40\nVisa $12.40')).not.toHaveProperty('totalIsConfirmed')
+  })
+})
+
+describe('betterTotal', () => {
+  const guess = (total?: number) => ({ total, totalIsLabelled: false })
+  const labelled = (total: number) => ({ total, totalIsLabelled: true })
+
+  it('takes a total another reading bears out', () => {
+    expect(betterTotal(labelled(3.4), [{ ...labelled(8.4), totalIsConfirmed: true }])?.total).toBe(8.4)
+  })
+
+  it('takes a labelled total two readings agree on', () => {
+    expect(betterTotal(labelled(3.4), [labelled(8.4), guess(8.4)])?.total).toBe(8.4)
+  })
+
+  it('keeps the total when the others each say something else', () => {
+    expect(betterTotal(labelled(3.4), [labelled(8.4), guess(9.4)])).toBeUndefined()
+    expect(betterTotal(labelled(3.4), [guess(9.4), guess(9.4)])).toBeUndefined()
+  })
+
+  it('fills in a total the first reading has none of', () => {
+    expect(betterTotal(guess(), [guess(9.4)])?.total).toBe(9.4)
+  })
+})
+
+describe('patterns found on receipts from Indonesia, Malaysia and the UK', () => {
+  const read = (...lines: string[]) => parseReceiptText(lines.join('\n'))
+
+  it('reads a total printed in thousands with no cents', () => {
+    expect(read('Nasi 12,000', 'Teh 8,000', 'TOTAL 20,000', 'CASH 50,000', 'CHANGE 30,000').total).toBe(20000)
+    expect(read('Nasi 12.000', 'Teh 8.000', 'TOTAL (Qty=2.00) 20.000', 'CASH 50.000').total).toBe(20000)
+    expect(read('Total Rp. 118.000', 'Kembali Rp 0')).toMatchObject({ total: 118000, currency: 'IDR' })
+  })
+
+  it('leaves a US fuel receipt with three-decimal figures alone', () => {
+    expect(read('GALLONS 10.345', 'PRICE/GAL 3.899', 'PUMP 1.000', 'Springfield, IL 62701', 'TOTAL $40.34').total).toBe(40.34)
+    expect(read('GALLONS 10.345', 'PRICE/GAL 3.899', 'ODOMETER 41.200', 'TOTAL $40.34').total).toBe(40.34)
+  })
+
+  it('reads ringgit, but not a room number', () => {
+    expect(read('Teh RM 4.50', 'Total RM 4.50').currency).toBe('MYR')
+    expect(read('RM 304', 'Total $90.00').currency).not.toBe('MYR')
+  })
+
+  it('takes the total after rounding, and not the one before tax or a count', () => {
+    expect(read('Total Amt Incl. GST: 6.36', 'Rounding: -0.01', 'Total Amt Payable: 6.35').total).toBe(6.35)
+    expect(read('Total (Excluding GST): 60.00', 'Total (Inclusive of GST): 53.60').total).toBe(53.6)
+    expect(read('Total Qty: 12.00', 'Total 9.40').total).toBe(9.4)
+  })
+
+  it('reads a two-digit year after a month name when a time follows', () => {
+    expect(read('03 Mar 26 05:16:55 PM').date).toBe('2026-03-03')
+    expect(read('3 Mar 26 pcs').date).toBeUndefined()
+  })
+
+  it('reads a date with the time run on behind it', () => {
+    expect(read('Tax 1.00', '05/23/2026-13:19:16').date).toBe('2026-05-23')
+  })
+
+  it('does not take "Keep receipt for returns" for the shop', () => {
+    expect(read('LAKESIDE CORNER SHOP', 'TOTAL 9.40', 'KEEP RECEIPT FOR RETURNS').merchant).toBe('Lakeside Corner Shop')
+  })
+})
+
+describe('totals on receipts from Portugal and Japan', () => {
+  const total = (...lines: string[]) => parseReceiptText(lines.join('\n')).total
+  const PT = ['MERCEARIA EXEMPLO', 'NIF: 500000000', 'Contribuinte: Consumidor final']
+
+  it('takes what is to pay, not what was handed over', () => {
+    expect(total(...PT, 'TOTAL A PAGAR 6,76', 'TOTAL PAGO 10,00', 'TROCO 3,24')).toBe(6.76)
+    // OCR reads the G as an L.
+    expect(total(...PT, 'TOTAL A PAGAR 8,61', 'TOTAL PALO 20,00')).toBe(8.61)
+  })
+
+  it('takes the total after a discount', () => {
+    expect(total(...PT, 'TOTAL 20,13', 'TOTAL POUPANCA (1,24)', 'TOTAL A PAGAR 18,89')).toBe(18.89)
+  })
+
+  it('does not take the amounts before tax for the total', () => {
+    expect(total(...PT, '1 Pao 13% 25,00', 'TOTAL INCIDENCIAS: 2,88 22,12', 'Eur 25,00')).toBe(25)
+  })
+
+  it('corrects a misread total by the cash less the change', () => {
+    expect(total(...PT, 'Artigo 7,99', 'TOTAL FATURA 1,99', 'Dinheiro 10,00', 'TROCO 2,01')).toBe(7.99)
+  })
+
+  it('keeps the total when the change is misread', () => {
+    expect(total(...PT, 'Artigo 7,99', 'TOTAL 7,99', 'Dinheiro 10,00', 'TROCO 5,01')).toBe(7.99)
+  })
+
+  it('takes cash paid with no change for the total when no line says total', () => {
+    expect(total(...PT, '1 Pizza 6,00', 'VALOR ENTREGUE: 12,50 EUR')).toBe(12.5)
+  })
+
+  it('finds the total before cash and change, when their words are not read', () => {
+    expect(total('a ¥1,190', 'b ¥1,130', 'c ¥2,320', 'd ¥10,500', 'e ¥8,180')).toBe(2320)
+  })
+
+  it('takes the total with tax over the one before it', () => {
+    expect(total('a ¥1,390', 'b ¥1,501', 'c ¥111')).toBe(1501)
+    // The gap is OCR's.
+    expect(total('a ¥1,390', 'b ¥1, 501')).toBe(1501)
+  })
+
+  it('does not take the tax for the total', () => {
+    expect(total('a ¥600', 'b ¥2,310', 'c ¥25,410', 'd ¥2,310', 'e ¥25,410', 'f ¥2,310', 'g ¥23,100')).toBe(25410)
+  })
+
+  it('does not take the balance of a prepaid card', () => {
+    expect(total('a ¥149', 'b ¥149', 'c ¥1,882')).toBe(149)
+    expect(total('2 x ¥150', 'a ¥150', 'b ¥300')).toBe(300)
   })
 })

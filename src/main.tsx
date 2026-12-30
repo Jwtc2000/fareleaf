@@ -13,6 +13,7 @@ import { DB_VERSION_CHANGE_EVENT } from './db'
 import './styles.css'
 import { applySeason } from './season'
 import { setUpScroller } from './scroller'
+import { startLanguage, t, useLanguage } from './i18n'
 
 // Holiday decorations, for those who turned them on, before the first paint (src/season.ts).
 applySeason()
@@ -25,6 +26,7 @@ setUpScroller()
 // overlay that must block, since it is where the Terms are actually accepted.
 
 function Root() {
+  useLanguage()
   const [gateOpen, setGateOpen] = useState(false)
   const behindRef = useRef<HTMLDivElement>(null)
 
@@ -54,7 +56,7 @@ function Root() {
   // cannot keep working without reloading onto the new version.
   useEffect(() => {
     const onVersionChange = () => {
-      if (window.confirm('Fareleaf was updated in another tab. Reload this tab to keep using it?')) {
+      if (window.confirm(t('Fareleaf was updated in another tab. Reload this tab to keep using it?'))) {
         window.location.reload()
       }
     }
@@ -81,10 +83,14 @@ function Root() {
   )
 }
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <WelcomeGate>
-      <Root />
-    </WelcomeGate>
-  </React.StrictMode>,
+// In the right language from the first screen. For English there is nothing to
+// load, and if a language can't be loaded the app opens in English.
+void startLanguage().then(() =>
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <WelcomeGate>
+        <Root />
+      </WelcomeGate>
+    </React.StrictMode>,
+  ),
 )

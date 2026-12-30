@@ -1,6 +1,7 @@
 import type { Expense, Report } from './types'
 import { compareIsoDates, daysBetween, isEntryDate, newId, todayIso, tripRange } from './types'
 import { getProfile } from './profile'
+import { localeOf, t } from './i18n'
 
 /** The report picker's value for "make a new report for this receipt". */
 export const NEW_REPORT = '__new__'
@@ -114,16 +115,20 @@ export function makeReportFor(date: string): Report {
   }
 }
 
-export const NEW_REPORT_PREFIX = 'Expenses, '
+/**
+ * How a name the app gave starts, in the language it is in now: a report still
+ * called that was not named by a person.
+ */
+export const newReportPrefix = () => t('Expenses, {month}', { month: '' })
 
 /** A name for a report made for a receipt: "Expenses, December 2026". Renamed with a tap. */
 export function newReportName(date: string): string {
   const [y, m] = (isEntryDate(date) ? date : todayIso()).split('-').map(Number)
-  const month = new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
-  return `${NEW_REPORT_PREFIX}${month}`
+  const month = new Date(y, m - 1, 1).toLocaleDateString(localeOf(), { month: 'long', year: 'numeric' })
+  return t('Expenses, {month}', { month })
 }
 
 /** A new report for expenses found without theirs: hidden ones, or ones from a damaged backup. */
 export function makeRecoveredReport(): Report {
-  return { id: newId(), name: 'Recovered expenses', createdAt: Date.now(), startDate: '', endDate: '' }
+  return { id: newId(), name: t('Recovered expenses'), createdAt: Date.now(), startDate: '', endDate: '' }
 }

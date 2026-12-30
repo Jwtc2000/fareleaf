@@ -386,8 +386,7 @@ export function isPrivateWindowError(err: unknown): boolean {
 }
 
 export const PRIVATE_WINDOW_MESSAGE =
-  "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. " +
-  'Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.'
+  "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes."
 
 // ---- Undo ----
 

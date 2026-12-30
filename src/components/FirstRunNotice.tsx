@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { needsAcceptance, readAcceptance, recordAcceptance } from '../terms'
+import { t } from '../i18n'
+import Rich from './Rich'
 
 /**
  * Everything inside the dialog that Tab can reach. Written generally rather
@@ -123,61 +125,69 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
       >
         <h2 id="first-run-title">
           {knewOldName
-            ? 'Receipts Express is now Fareleaf'
+            ? t('Receipts Express is now Fareleaf')
             : knewOldLicense
-              ? 'The terms have changed'
+              ? t('The terms have changed')
               : knewOldPrivacy
-                ? 'The privacy policy has changed'
-                : 'Before you start'}
+                ? t('The privacy policy has changed')
+                : t('Before you start')}
         </h2>
         {knewOldName && (
           <p>
-            Your reports and receipts are all still here. An old icon on your Home Screen still
-            works, so there is no need to replace it. If you do, back up first: deleting the icon can
-            delete its receipts.
+            {t('Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.')}
           </p>
         )}
         {knewOldLicense && (
           <p>
-            <strong>New in the terms:</strong> nobody may sell this app or a paid copy of it. Using
-            it stays free, at work too.
+            <Rich
+              text="<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too."
+              tags={{ b: (words) => <strong>{words}</strong> }}
+            />
           </p>
         )}
         {knewOldPrivacy && (
           <p>
-            <strong>New in the privacy policy:</strong> it now says that the app's web host shows the
-            author figures about visits, including IP addresses. They never include your receipts.
+            <Rich
+              text="<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts."
+              tags={{ b: (words) => <strong>{words}</strong> }}
+            />
           </p>
         )}
         <p>
-          Fareleaf keeps every receipt and report on your own device. There are no
-          accounts and no servers, and nothing you scan is sent to anyone.
+          {t('Fareleaf keeps every receipt and report on your own device. There are no accounts, and nothing you scan is sent to anyone.')}
         </p>
         <p>
-          It is a free, independent personal project, provided as is — not a system of record.
-          A browser can clear saved data, so export reports and save backups as you go.
+          {t('It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.')}
         </p>
         {/* The consumer health data policy gets its own named link rather than
             being folded into "Privacy Policy": RCW 19.373.020(1)(b) and the
             Washington AG's guidance call for a separate and distinct link to
             it, and this dialog is the first place anyone sees the policies. */}
         <p className="first-run-assent">
-          By tapping <strong>I Agree</strong>, you agree to the{' '}
-          <a href="./docs/terms.html" target="_blank" rel="noopener noreferrer">
-            Terms of Use
-          </a>{' '}
-          and the{' '}
-          <a href="./docs/privacy.html" target="_blank" rel="noopener noreferrer">
-            Privacy Policy
-          </a>
-          . If you scan a receipt from a pharmacy or a medical provider, the{' '}
-          <a href="./docs/consumer-health-data.html" target="_blank" rel="noopener noreferrer">
-            Consumer Health Data Privacy Policy
-          </a>{' '}
-          covers it.
+          <Rich
+            text="By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it."
+            tags={{
+              b: (words) => <strong>{words}</strong>,
+              terms: (words) => (
+                <a href="./docs/terms.html" target="_blank" rel="noopener noreferrer">
+                  {words}
+                </a>
+              ),
+              privacy: (words) => (
+                <a href="./docs/privacy.html" target="_blank" rel="noopener noreferrer">
+                  {words}
+                </a>
+              ),
+              health: (words) => (
+                <a href="./docs/consumer-health-data.html" target="_blank" rel="noopener noreferrer">
+                  {words}
+                </a>
+              ),
+            }}
+          />
         </p>
         <button ref={buttonRef} type="button" className="btn primary" onClick={accept}>
-          I Agree
+          {t('I Agree')}
         </button>
       </div>
     </div>
