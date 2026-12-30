@@ -36,7 +36,7 @@ Fareleaf erledigt das unterwegs. Fotografieren Sie jeden Beleg, sobald Sie ihn b
 
 ## Ihre Belege bleiben bei Ihnen
 
-- **Kein Konto, keine Werbung, keine Nutzungsanalyse, kein Tracking.** Fareleaf hat keinen Server, der Belege annimmt: Sie werden auf Ihrem Gerät gelesen und gespeichert.
+- **Kein Konto, keine Werbung, kein Tracking und keine Nutzungsanalyse in der App.** Fareleaf hat keinen Server, der Belege annimmt: Sie werden auf Ihrem Gerät gelesen und gespeichert. Der Webhoster Cloudflare zeigt dem Autor [Zahlen zu den Besuchen](https://fareleaf.com/docs/privacy.html#loading) (auf Englisch).
 - **Der Bericht verlässt das Gerät nur, wenn Sie ihn senden.**
 - **Die App verschlüsselt gespeicherte Belege nicht.** Geschützt werden sie durch die Bildschirmsperre und die Verschlüsselung Ihres Geräts. Einzelheiten stehen in [SECURITY.md](../SECURITY.md) (auf Englisch).
 

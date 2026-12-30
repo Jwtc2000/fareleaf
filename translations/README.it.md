@@ -36,7 +36,7 @@ Fareleaf fa questa parte mentre viaggi. Fotografa ogni ricevuta appena la ricevi
 
 ## Le tue ricevute restano con te
 
-- **Niente account, pubblicità, statistiche o tracciamento.** Fareleaf non ha un server che riceve le ricevute: vengono lette e salvate sul tuo dispositivo.
+- **Niente account, pubblicità o tracciamento, e niente statistiche nell'app.** Fareleaf non ha un server che riceve le ricevute: vengono lette e salvate sul tuo dispositivo. Cloudflare, che ospita il sito, mostra all'autore [dati sulle visite](https://fareleaf.com/docs/privacy.html#loading) (in inglese).
 - **Il report esce solo quando lo invii tu.**
 - **L'app non cifra le ricevute salvate.** A proteggerle sono il blocco schermo e la cifratura del tuo dispositivo. I dettagli sono in [SECURITY.md](../SECURITY.md) (in inglese).
 

@@ -36,7 +36,7 @@ Fareleaf s'en charge pendant que vous voyagez. Photographiez chaque reçu dès q
 
 ## Vos reçus restent chez vous
 
-- **Ni compte, ni publicité, ni mesure d'audience, ni pistage.** Fareleaf n'a aucun serveur qui reçoit des reçus : ils sont lus et conservés sur votre appareil.
+- **Ni compte, ni publicité, ni pistage, ni mesure d'audience dans l'app.** Fareleaf n'a aucun serveur qui reçoit des reçus : ils sont lus et conservés sur votre appareil. L'hébergeur du site, Cloudflare, montre à l'auteur [des chiffres sur les visites](https://fareleaf.com/docs/privacy.html#loading) (en anglais).
 - **Le rapport ne part que lorsque vous l'envoyez.**
 - **L'app ne chiffre pas les reçus enregistrés.** Ce sont le verrouillage de l'écran et le chiffrement de votre appareil qui les protègent. Les détails sont dans [SECURITY.md](../SECURITY.md) (en anglais).
 

@@ -36,7 +36,7 @@ Fareleaf hace esa parte mientras viajas. Haz una foto de cada recibo cuando te l
 
 ## Tus recibos se quedan contigo
 
-- **Sin cuenta, sin anuncios, sin analíticas y sin rastreo.** Fareleaf no tiene ningún servidor que reciba recibos: se leen y se guardan en tu dispositivo.
+- **Sin cuenta, sin anuncios, sin rastreo y sin analíticas en la app.** Fareleaf no tiene ningún servidor que reciba recibos: se leen y se guardan en tu dispositivo. Cloudflare, que aloja el sitio, muestra al autor [cifras sobre las visitas](https://fareleaf.com/docs/privacy.html#loading) (en inglés).
 - **El informe solo sale cuando tú lo envías.**
 - **La app no cifra los recibos guardados.** Los protegen el bloqueo de pantalla y el cifrado de tu dispositivo. Los detalles están en [SECURITY.md](../SECURITY.md) (en inglés).
 
