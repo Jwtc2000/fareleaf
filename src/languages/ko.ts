@@ -517,6 +517,10 @@ export const ko: Record<Key, string> = {
   'Food {used} used · {rest} left': '식비 {used} 사용 · {rest} 남음',
   'Mixed currencies': '여러 통화',
   'No {currencies} rate': '{currencies} 환율 없음',
+  'Meals today': '오늘 식비',
+  "Set the allowance's currency in the report's menu": '보고서 메뉴에서 한도 통화를 설정하세요',
+  "Add the exchange rate in the report's menu": '보고서 메뉴에서 환율을 추가하세요',
+  '{used} of {allowance} used': '{allowance} 중 {used} 사용',
   '{amount} over': '{amount} 초과',
   '{amount} left': '{amount} 남음',
   'This PDF has {n} pages — receipts are limited to {most} pages per file. Try a shorter document.':

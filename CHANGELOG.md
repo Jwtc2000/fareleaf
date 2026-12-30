@@ -35,6 +35,14 @@ merge to `main` that changes app behavior gets a version bump and a tag.
 - When a photo is read more than once because it is unclear, the total and date
   are checked across the readings.
 
+## [1.50.0] - 2026-12-30
+
+### Added
+- During a trip with a daily meal allowance, the home screen opens with "Meals
+  today": what is left, or how far over you are, and how much is used. Tap it
+  to open the trip's report. It goes away when the trip ends, or when the
+  report is marked as filed.
+
 ## [1.49.0] - 2026-12-30
 
 ### Added
