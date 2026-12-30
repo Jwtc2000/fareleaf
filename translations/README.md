@@ -34,7 +34,7 @@ Some parts of a text have to stay as they are:
 | `{n}`, `{report}`, `{date}` | The app fills these in. Keep the name inside the braces in English, and move it to where your language wants it. |
 | `<b>`, `<terms>`, `<mail>` | These mark bold text and links. Keep both the opening and the closing one. |
 | ` \| ` in Arabic | It separates the forms for 2, for 3 to 10, for 11 to 99, and for 100. Keep all four, in that order. |
-| Fareleaf | The name is never translated. |
+| Fareleaf | The name stays as it is in text. In some languages the logo is written differently; that is a picture, not part of these files. |
 
 ## Write it like this
 
@@ -50,7 +50,7 @@ Some parts of a text have to stay as they are:
 [Open an issue](https://github.com/Jwtc2000/fareleaf/issues/new?template=1-bug.yml) first, so that we can agree on it. A new
 language needs someone who reads it well and can translate new text now and then. It is one new file in `src/languages/`,
 copied from [`es.ts`](../src/languages/es.ts), and two lines in [`src/i18n.ts`](../src/i18n.ts). The type check lists anything
-that is missing. I add its page in this folder myself.
+that is missing. I add its logo and its page in this folder myself.
 
 ## These pages
 
