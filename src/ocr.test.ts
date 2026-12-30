@@ -805,3 +805,53 @@ describe('patterns found on receipts from Indonesia, Malaysia and the UK', () =>
     expect(read('LAKESIDE CORNER SHOP', 'TOTAL 9.40', 'KEEP RECEIPT FOR RETURNS').merchant).toBe('Lakeside Corner Shop')
   })
 })
+
+describe('totals on receipts from Portugal and Japan', () => {
+  const total = (...lines: string[]) => parseReceiptText(lines.join('\n')).total
+  const PT = ['MERCEARIA EXEMPLO', 'NIF: 500000000', 'Contribuinte: Consumidor final']
+
+  it('takes what is to pay, not what was handed over', () => {
+    expect(total(...PT, 'TOTAL A PAGAR 6,76', 'TOTAL PAGO 10,00', 'TROCO 3,24')).toBe(6.76)
+    // OCR reads the G as an L.
+    expect(total(...PT, 'TOTAL A PAGAR 8,61', 'TOTAL PALO 20,00')).toBe(8.61)
+  })
+
+  it('takes the total after a discount', () => {
+    expect(total(...PT, 'TOTAL 20,13', 'TOTAL POUPANCA (1,24)', 'TOTAL A PAGAR 18,89')).toBe(18.89)
+  })
+
+  it('does not take the amounts before tax for the total', () => {
+    expect(total(...PT, '1 Pao 13% 25,00', 'TOTAL INCIDENCIAS: 2,88 22,12', 'Eur 25,00')).toBe(25)
+  })
+
+  it('corrects a misread total by the cash less the change', () => {
+    expect(total(...PT, 'Artigo 7,99', 'TOTAL FATURA 1,99', 'Dinheiro 10,00', 'TROCO 2,01')).toBe(7.99)
+  })
+
+  it('keeps the total when the change is misread', () => {
+    expect(total(...PT, 'Artigo 7,99', 'TOTAL 7,99', 'Dinheiro 10,00', 'TROCO 5,01')).toBe(7.99)
+  })
+
+  it('takes cash paid with no change for the total when no line says total', () => {
+    expect(total(...PT, '1 Pizza 6,00', 'VALOR ENTREGUE: 12,50 EUR')).toBe(12.5)
+  })
+
+  it('finds the total before cash and change, when their words are not read', () => {
+    expect(total('a ¥1,190', 'b ¥1,130', 'c ¥2,320', 'd ¥10,500', 'e ¥8,180')).toBe(2320)
+  })
+
+  it('takes the total with tax over the one before it', () => {
+    expect(total('a ¥1,390', 'b ¥1,501', 'c ¥111')).toBe(1501)
+    // The gap is OCR's.
+    expect(total('a ¥1,390', 'b ¥1, 501')).toBe(1501)
+  })
+
+  it('does not take the tax for the total', () => {
+    expect(total('a ¥600', 'b ¥2,310', 'c ¥25,410', 'd ¥2,310', 'e ¥25,410', 'f ¥2,310', 'g ¥23,100')).toBe(25410)
+  })
+
+  it('does not take the balance of a prepaid card', () => {
+    expect(total('a ¥149', 'b ¥149', 'c ¥1,882')).toBe(149)
+    expect(total('2 x ¥150', 'a ¥150', 'b ¥300')).toBe(300)
+  })
+})
