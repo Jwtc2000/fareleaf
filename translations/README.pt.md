@@ -29,7 +29,7 @@ O Fareleaf cuida dessa parte enquanto você viaja. Fotografe cada recibo assim q
 - **Lê o recibo.** Tire uma foto, ou escolha uma foto ou um PDF. O estabelecimento, a data, a hora e o total são preenchidos para você conferir.
 - **Adiciona vários de uma vez.** Escolha as fotos e os PDFs da semana toda. No fim, uma lista mostra quais vale a pena conferir.
 - **Organiza a viagem.** As despesas ficam em ordem de data e hora, dia a dia.
-- **Acompanha as refeições.** Defina uma verba diária de refeição, e cada dia mostra quanto ainda resta.
+- **Acompanha as refeições.** Defina uma diária de alimentação, e cada dia mostra quanto ainda resta.
 - **Lê recibos de outros países.** Em português, inglês, francês, espanhol, alemão, italiano e holandês. Você pode informar uma taxa de câmbio ou o valor exato cobrado no seu cartão.
 - **Exporta um relatório fácil de conferir.** O PDF abre com um resumo e o total, e cada recibo tem sua própria página. Também há um CSV para planilhas. Os relatórios exportados ficam em inglês.
 - **Funciona sem internet**, depois que o leitor de recibos é baixado.

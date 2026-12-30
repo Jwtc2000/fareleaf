@@ -31,13 +31,13 @@ Fareleaf fa questa parte mentre viaggi. Fotografa ogni ricevuta appena la ricevi
 - **Tiene in ordine il viaggio.** Le spese sono ordinate per data e ora, giorno per giorno.
 - **Tiene conto dei pasti.** Imposta un'indennità pasti giornaliera e ogni giorno mostra quanto ne resta.
 - **Legge le ricevute di altri paesi.** In italiano, inglese, francese, spagnolo, tedesco, portoghese e olandese. Puoi inserire un tasso di cambio, o l'importo esatto addebitato sulla carta.
-- **Esporta un report facile da verificare.** Il PDF si apre con un riepilogo e il totale, poi ogni ricevuta ha la sua pagina. C'è anche un CSV per i fogli di calcolo. I report esportati sono in inglese.
+- **Esporta una nota spese facile da verificare.** Il PDF si apre con un riepilogo e il totale, poi ogni ricevuta ha la sua pagina. C'è anche un CSV per i fogli di calcolo. Le note spese esportate sono in inglese.
 - **Funziona offline**, una volta scaricato il lettore di ricevute.
 
 ## Le tue ricevute restano con te
 
 - **Niente account, pubblicità o tracciamento, e niente statistiche nell'app.** Fareleaf non ha un server che riceve le ricevute: vengono lette e salvate sul tuo dispositivo. Cloudflare, che ospita il sito, mostra all'autore [dati sulle visite](https://fareleaf.com/docs/privacy.html#loading) (in inglese).
-- **Il report esce solo quando lo invii tu.**
+- **La nota spese esce solo quando la invii tu.**
 - **L'app non cifra le ricevute salvate.** A proteggerle sono il blocco schermo e la cifratura del tuo dispositivo. I dettagli sono in [SECURITY.md](../SECURITY.md) (in inglese).
 
 > Le ricevute stanno in un solo browser su un solo dispositivo. **Fai il backup ora**, nella schermata iniziale dell'app, salva tutto in un file che puoi ripristinare più tardi o su un altro dispositivo.

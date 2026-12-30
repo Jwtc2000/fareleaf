@@ -31,13 +31,13 @@ Fareleaf erledigt das unterwegs. Fotografieren Sie jeden Beleg, sobald Sie ihn b
 - **Die Reise ordnen.** Ausgaben werden nach Datum und Uhrzeit sortiert, Tag für Tag.
 - **Die Verpflegung im Blick behalten.** Legen Sie eine tägliche Verpflegungspauschale fest, und jeder Tag zeigt, was davon übrig ist.
 - **Belege aus anderen Ländern lesen.** Auf Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch und Niederländisch. Sie können einen Wechselkurs eingeben oder genau den Betrag, der Ihrer Karte belastet wurde.
-- **Einen Bericht exportieren, den man prüfen kann.** Das PDF beginnt mit einer Übersicht und der Summe, danach hat jeder Beleg seine eigene Seite. Für Tabellen gibt es auch eine CSV. Exportierte Berichte sind auf Englisch.
+- **Eine Abrechnung exportieren, die man prüfen kann.** Das PDF beginnt mit einer Übersicht und der Summe, danach hat jeder Beleg seine eigene Seite. Für Tabellen gibt es auch eine CSV. Exportierte Abrechnungen sind auf Englisch.
 - **Offline arbeiten**, sobald die Texterkennung heruntergeladen ist.
 
 ## Ihre Belege bleiben bei Ihnen
 
 - **Kein Konto, keine Werbung, kein Tracking und keine Nutzungsanalyse in der App.** Fareleaf hat keinen Server, der Belege annimmt: Sie werden auf Ihrem Gerät gelesen und gespeichert. Der Webhoster Cloudflare zeigt dem Autor [Zahlen zu den Besuchen](https://fareleaf.com/docs/privacy.html#loading) (auf Englisch).
-- **Der Bericht verlässt das Gerät nur, wenn Sie ihn senden.**
+- **Die Abrechnung verlässt das Gerät nur, wenn Sie sie senden.**
 - **Die App verschlüsselt gespeicherte Belege nicht.** Geschützt werden sie durch die Bildschirmsperre und die Verschlüsselung Ihres Geräts. Einzelheiten stehen in [SECURITY.md](../SECURITY.md) (auf Englisch).
 
 > Die Belege liegen in einem einzigen Browser auf einem einzigen Gerät. **Jetzt sichern** auf dem Startbildschirm der App speichert alles in einer Datei, die Sie später oder auf einem anderen Gerät wiederherstellen können.
