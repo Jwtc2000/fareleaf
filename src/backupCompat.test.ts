@@ -62,6 +62,10 @@ const FIXTURES: Record<string, { sha256: string; expected: Expected }> = {
     sha256: 'd5a9407475acd95f4fa8de3689f7bbbd416821fd79beaf7f6c49b055bb2330da',
     expected: { reports: 2, expenses: 3, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
   },
+  'v1.47.0.json': {
+    sha256: '9dfa51967a8e0ace60ae1eec3f658f08476d1208c878a6c541b69be58b310a90',
+    expected: { reports: 2, expenses: 3, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
+  },
 }
 
 const { shareOrDownloadFile } = vi.hoisted(() => ({ shareOrDownloadFile: vi.fn() }))
@@ -218,6 +222,7 @@ const EVERY_REPORT_FIELD: Required<Report> = {
   exchangeRates: { GBP: 1.27 },
   exportedAt: 1796900000000,
   filedAt: 1796990000000,
+  exportedContent: '1:sample',
 }
 
 const EVERY_EXPENSE_FIELD: Required<Expense> = {

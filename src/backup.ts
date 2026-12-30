@@ -165,7 +165,9 @@ export function isValidReport(v: unknown): v is FileReport {
     // Added in 1.25.0: when the report was last exported, and when it was
     // marked as filed. Older files have neither.
     (v.exportedAt === undefined || isFiniteNumber(v.exportedAt)) &&
-    (v.filedAt === undefined || isFiniteNumber(v.filedAt))
+    (v.filedAt === undefined || isFiniteNumber(v.filedAt)) &&
+    // Added in 1.47.0.
+    (v.exportedContent === undefined || typeof v.exportedContent === 'string')
   )
 }
 
@@ -253,6 +255,7 @@ export function pickReport(r: FileReport): Report {
     ...(r.exchangeRates !== undefined ? { exchangeRates: { ...r.exchangeRates } } : {}),
     ...(r.exportedAt !== undefined ? { exportedAt: r.exportedAt } : {}),
     ...(r.filedAt !== undefined ? { filedAt: r.filedAt } : {}),
+    ...(r.exportedContent !== undefined ? { exportedContent: r.exportedContent } : {}),
   }
 }
 
