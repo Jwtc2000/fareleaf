@@ -11,6 +11,7 @@ import {
   readLocale,
   wholeAmounts,
   withoutCardMask,
+  printsWholeThousands,
   type ReceiptLocale,
 } from './receiptLocale'
 import { brandIn } from './merchantBrands'
@@ -424,6 +425,10 @@ const TAX_LINE = /\btax(?:es)?(?![a-z])/i
 // "TOTAL" as OCR misreads it: T0TAL, TOTAI, TOTA1, TOTAS, "Tota]", "ToTA", and
 // "otal:" with its first letter cut off.
 const TOTAL_MISREAD = /\bt[o0]ta(?:[l1is|]\b|[|\])](?=\W|$)|\b(?=\W+\$?\d))|^\W*otal\b/i
+// "Total Qty: 3 12.00", "Total items: 4", and the total before tax.
+const COUNT_TOTAL = /\btotal\s+(?:qty|quantity|items?(?:\(s\))?\s*:|no\b|gst\b)|\btotal\b.*\bexc[lt]/i
+// Where the total is rounded to the coins there are: "Total after rounding".
+const ROUNDED_TOTAL = /\btotal\b.*\b(?:payable|after\s+(?:rounding|adj))/i
 const TAX_TOTAL = /\bt[o0]ta\S?\s+tax/i
 // The amount sent to the card: "USD$ 26.66", "Payment amount 32.57".
 const CARD_LINE = /\b(?:visa|master\s*card|amex|discover|debit|credit|card|payment amount)\b|\*{3,}|\bus[dp]\s?\$/i
@@ -505,10 +510,12 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
   let taxTotal: number | undefined
   const paid: number[] = []
   let fallbackMax = 0
-  if (hasNoDecimals(locale.currency)) return pickWholeTotal(lines)
+  if (hasNoDecimals(locale.currency) || (!locale.us && printsWholeThousands(lines))) return pickWholeTotal(lines)
   let savingsUntil = -1
+  let rounded: number | undefined
   lines.forEach((printed, at) => {
     if (TIP_OFFER.test(printed) && /total/i.test(printed)) return
+    if (COUNT_TOTAL.test(printed)) return
     if (SAVINGS_HEADING.test(printed)) savingsUntil = at + SAVINGS_LINES
     const foreignTotal = locale.foreign && isTotalLine(printed)
     const line = locale.foreign ? closeNumbers(printed, foreignTotal) : printed
@@ -551,6 +558,7 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
     // A keyword line reading 0.00 ("Balance due 0.00" on a paid receipt) is
     // not the total of anything.
     const asRead = amounts.filter((x) => x > 0)
+    if (asRead.length && ROUNDED_TOTAL.test(line)) rounded = Math.max(...asRead)
     if (asRead.length) totals.push({ value: Math.max(...asRead), at })
     const r = readingsOf(line).filter((x) => x > 0)
     if (r.length) totalReadings.push({ readings: r, at })
@@ -573,6 +581,9 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
   const repeated = taxParts.filter((t, i) => taxParts.findIndex((u) => u.line === t.line) !== i).map((t) => t.value)
   const checks = [...sums, ...subtotals.flatMap((s) => repeated.map((t) => (cents(s) + cents(t)) / 100)), ...paid]
   const agrees = (n: number) => checks.some((c) => near(n, c))
+  if (rounded !== undefined && totals.some((t) => t.value !== rounded && Math.abs(t.value - rounded!) < 0.06)) {
+    return { total: rounded, totalIsLabelled: true, totalIsConfirmed: true }
+  }
   // A larger total printed after the one that agrees is the total once a tip
   // or a fee was added ("Total 32.40", "Tip 6.00", "Grand Total 38.40").
   const final = (value: number, at: number): PickedTotal => {
@@ -630,14 +641,16 @@ function settledFolio(lines: string[]): number | undefined {
  */
 function pickWholeTotal(lines: string[]): { total?: number; totalIsLabelled: boolean } {
   const largest = (from: string[]) => Math.max(0, ...from.flatMap(wholeAmounts))
-  const labelled = largest(lines.filter(isTotalLine))
+  const labelled = largest(lines.filter((l) => isTotalLine(l) && !COUNT_TOTAL.test(l)))
   if (labelled > 0) return { total: labelled, totalIsLabelled: true }
   // Only amounts with the currency beside them: without decimals, a phone
   // number or a year looks like any other amount.
   const marked = largest(
-    lines.filter((l) => !isNotTotalLine(l)).flatMap((l) => withoutCardMask(l).match(/[¥￥₩₫]\s?\d[\d.,]*|\d[\d., ]*\s?(?:Ft|円|원)/g) ?? []),
+    lines.filter((l) => !isNotTotalLine(l)).flatMap((l) => withoutCardMask(l).match(/[¥￥₩₫]\s?\d[\d.,]*|\bRp\.?\s?\d[\d.,]*|\d[\d., ]*\s?(?:Ft|円|원)/gi) ?? []),
   )
-  return { total: marked > 0 ? marked : undefined, totalIsLabelled: false }
+  if (marked > 0) return { total: marked, totalIsLabelled: false }
+  const grouped = largest(lines.filter((l) => !isNotTotalLine(l)).flatMap((l) => l.match(/\d{1,3}(?:[.,]\d{3})+(?!\d|[.,]\d)/g) ?? []))
+  return { total: grouped > 0 ? grouped : undefined, totalIsLabelled: false }
 }
 
 // Every numeric pattern below is fenced on both sides: it may not start
@@ -655,7 +668,8 @@ const DATE_PATTERNS: { re: RegExp; parse: (m: RegExpMatchArray, dayFirst?: boole
   },
   {
     // 07/18/2026, 18/07/2026, 07-18-26
-    re: /(?:^|[^\d./-])(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})(?![\d]|[-/.]\d)/g,
+    // Also with the time run on behind it: 07/18/2026-13:19.
+    re: /(?:^|[^\d./-])(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})(?![\d]|[-/.]\d(?!\d?:\d\d))/g,
     parse: (m, dayFirst) => {
       let year = +m[3]
       if (year < 100) year += 2000
@@ -678,6 +692,12 @@ const DATE_PATTERNS: { re: RegExp; parse: (m: RegExpMatchArray, dayFirst?: boole
       const day = +(m[1] ?? m[3] ?? 1)
       return buildDate(+m[4], month, day)
     },
+  },
+  {
+    // 03 Mar 26 05:16, 03 Mar 26 at the end of a line. Without a time behind
+    // it, "3 Mar 26" elsewhere may be a quantity.
+    re: /(?:^|[^a-z0-9])(\d{1,2})[\s-](jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[\s-](\d{2})(?=\s*$|\s+\d{1,2}:\d{2})/gi,
+    parse: (m) => buildDate(2000 + +m[3], MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1, +m[1]),
   },
   {
     // Mar18'26, 18 Mar'26: a till's short form. The apostrophe also reads as a
@@ -876,7 +896,7 @@ const NAMED_FORMS = [
   /\byour\s+order\s+is\s+complete\b[^\p{L}]*(?:enjoy)?\W*(.*)$/iu,
   // "Order for Jane Doe" names the customer, so an order or purchase counts
   // only when it is "from" someone.
-  /\b(?:receipt\s+(?:for|from)|(?:order|purchase)\s+from)\s+(?!(?:your|our|the|this|a|confirmation|order|purchase|booking|reservation)\b)(.+)/i,
+  /\b(?:receipt\s+(?:for|from)(?!\s+(?:returns?|refunds?|exchanges?|warranty|proof|any|all|future)\b)|(?:order|purchase)\s+from)\s+(?!(?:your|our|the|this|a|confirmation|order|purchase|booking|reservation)\b)(.+)/i,
   /^from:\s*(.+)/i,
   /\bthank(?:s|\s+you)\s+for\s+(?:choosing|shopping\s+(?:at|with)|dining\s+(?:at|with)|visiting|flying(?:\s+with)?|staying\s+(?:at|with)|renting(?:\s+(?:from|with))?)\b\s*(?!(?:us|with\s+us|today)\b)(.*)$/i,
   /^\W*welcome\s+to\s+(.+)/i,
@@ -923,7 +943,7 @@ const ANY_CASE_STATE_ZIP =
 const ADDRESS_END = /^\W*(?:\d{5}(?:-\d{4})?\W*(?:usa|united states)?|usa|united states(?: of america)?)\W*$/i
 // Slogans, surveys and offers printed above or around the name.
 const SLOGAN =
-  /\b(?:how (?:was|did|are)|see back|chance to|for your chance|to win|tell us|we want to|hear (?:from )?you|feedback|survey|save money|live better|your next|off your|all day|open 24|now hiring|follow us|it pays to|save this|keep this|please|points|rewards)\b/i
+  /\b(?:how (?:was|did|are)|see back|chance to|for your chance|to win|tell us|we want to|hear (?:from )?you|feedback|survey|save money|live better|your next|off your|all day|open 24|now hiring|follow us|it pays to|save this|keep this|please|come again|see you|points|rewards)\b/i
 const CITY_TAIL = /,\s*\S{1,3}\s+(?=[^\s.,]*\d[^\s.,]*\d[^\s.,]*\d)[^\s.,]{4,7}\s*$/
 // "Millbrook | #4410": the town and store number a chain prints under its
 // name, not the name.
@@ -957,12 +977,12 @@ function pickMerchant(lines: string[], ocrLines?: OcrLine[]): string | undefined
       const m = withoutEdgeNoise(line.words).map((w) => w.text).join(' ').match(form)
       if (!m) continue
       // "Thank you for visiting" with the name on the next line.
-      const rest = m[1].trim() || withoutEdgeNoise(all[i + 1]?.words ?? []).map((w) => w.text).join(' ')
+      const rest = (m[1].trim() || withoutEdgeNoise(all[i + 1]?.words ?? []).map((w) => w.text).join(' ')).replace(/^with\s+/i, '')
       const chain = brandIn(rest, true)
       if (chain) return chain
-      let name = rest.replace(/^with\s+/i, '').split(/\s*[(<[@,!|]|\.(?:\s|$)|\s+-\s+/)[0].replace(/["“”]/g, '').trim()
+      let name = rest.split(/\s*[(<[@,!|]|\.(?:\s|$)|\s+-\s+/)[0].replace(/["“”]/g, '').trim()
       name = name.replace(SENDER_SUFFIX, '')
-      if (isNameLike(name)) return tidyMerchant(name)
+      if (isNameLike(name) && !SLOGAN.test(name)) return tidyMerchant(name)
     }
   }
 

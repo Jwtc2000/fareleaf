@@ -16,6 +16,7 @@ describe('brandIn', () => {
   it('counts an everyday word only as a short line in the header', () => {
     expect(brandIn('SHELL', true)).toBe('Shell')
     expect(brandIn('Taco shell 2.00', false)).toBeUndefined()
+    expect(brandIn('LAKESIDE ENTERPRISE', true)).toBeUndefined()
     expect(brandIn('Next to the Subway entrance on Elm', true)).toBeUndefined()
   })
 
@@ -25,6 +26,7 @@ describe('brandIn', () => {
 
   it('does not stretch a short name to a word like it', () => {
     expect(brandIn('Shelf', true)).toBeUndefined()
+    expect(brandIn('Lakeside Circle Fresh Mart', true)).toBeUndefined()
     expect(brandIn('Lakeside Tacos', true)).toBeUndefined()
   })
 })

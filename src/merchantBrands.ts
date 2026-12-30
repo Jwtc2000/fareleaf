@@ -96,20 +96,28 @@ const MOST_WORDS = 5
 export function brandIn(line: string, header: boolean): string | undefined {
   const words = line.split(/[\s./@]+/).map(key).filter(Boolean)
   const runs = new Set<string>()
+  // Those that begin the line.
+  const leading = new Set<string>()
   for (let i = 0; i < words.length; i++) {
     let run = ''
     for (let n = 0; n < MOST_WORDS && i + n < words.length; n++) {
       run += words[i + n]
       runs.add(run)
+      if (i === 0) leading.add(run)
     }
   }
   // Loyalty points, a card or an app of the name: someone else's receipt.
   const aside = /\b(?:points?|rewards?|honors|bonvoy|gift ?card|card)\b/i.test(line)
   for (const brand of BRANDS) {
     if (!brand.clear && (!header || aside || words.length > 4)) continue
-    if (runs.has(brand.key)) return brand.name
+    const within = brand.clear ? runs : leading
+    if (within.has(brand.key)) return brand.name
     if (brand.key.length < LONG_NAME) continue
-    for (const run of runs) if (withinOneLetter(run, brand.key)) return brand.name
+    for (const run of within) {
+      // The letter missing may be a word of its own: "Circle" is not "Circle K".
+      if (run.length < brand.key.length && / \w$/.test(brand.name)) continue
+      if (withinOneLetter(run, brand.key)) return brand.name
+    }
   }
   return undefined
 }

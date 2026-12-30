@@ -79,6 +79,9 @@ const SYMBOLS: [RegExp, string][] = [
   [/\d\s?zł/gi, 'PLN'],
   [/\d\s?Kč/gi, 'CZK'],
   [/\d\s?Ft\b/g, 'HUF'],
+  [/\bRp\b\.?(?=\s?\d)/gi, 'IDR'],
+  // With its two decimals: "RM 304" is a room number.
+  [/\bRM\s?(?=\d[\d,]*\.\d{2}(?!\d))/g, 'MYR'],
 ]
 
 /** Written without a decimal part. */
@@ -103,6 +106,22 @@ export function hasDollarSign(currency: string): boolean {
 const CARD_MASK = /(^|[^\p{L}\p{N}*¥￥£€₩%#•·])[*¥￥£€₩%#•·xXkKsS]{3,}\s?\d{4}(?!\d|[.,]\d)/gu
 export function withoutCardMask(line: string): string {
   return line.replace(CARD_MASK, '$1 ')
+}
+
+// "28,000" or "28.000".
+const GROUPED = /(?:^|[^\d.,])\d{1,3}(?:[.,]\d{3})+(?!\d|[.,]\d)/g
+/**
+ * Whether the amounts are printed in thousands and without cents, as in
+ * Indonesia, where many receipts name no currency: at least three of them, and
+ * more than twice as many as have two decimals (a quantity of "2.00", a
+ * misread "30,00"). Dollars and cents rule it out: a fuel receipt has gallons
+ * and prices to three decimals.
+ */
+export function printsWholeThousands(lines: string[]): boolean {
+  const text = lines.join('\n')
+  const grouped = text.match(GROUPED)?.length ?? 0
+  const withCents = text.match(/\d[.,]\d{2}(?![\d%]|[.,]\d|\s*%)/g)?.length ?? 0
+  return grouped >= 3 && grouped > withCents * 2 && !/\$\s?\d[\d,]*\.\d{2}(?!\d)/.test(text)
 }
 
 /** Which currencies are marked in a piece of text, and how many times. */

@@ -723,6 +723,7 @@ describe('patterns found on real receipts', () => {
 
   it('takes the name on the line after a thank-you', () => {
     expect(merchant('Check 12', '9.10', 'Thank you for visiting', 'Lakeside Tacos')).toBe('Lakeside Tacos')
+    expect(merchant('Lakeside Tacos', 'Thank you for visiting', 'Please come again')).toBe('Lakeside Tacos')
     expect(merchant('Rental Agreement # 4XX11X', 'Total $90.00', 'Thank you for renting', 'with Enterprise Rent-A-', 'Car')).toBe('Enterprise')
   })
 
@@ -763,5 +764,44 @@ describe('betterTotal', () => {
 
   it('fills in a total the first reading has none of', () => {
     expect(betterTotal(guess(), [guess(9.4)])?.total).toBe(9.4)
+  })
+})
+
+describe('patterns found on receipts from Indonesia, Malaysia and the UK', () => {
+  const read = (...lines: string[]) => parseReceiptText(lines.join('\n'))
+
+  it('reads a total printed in thousands with no cents', () => {
+    expect(read('Nasi 12,000', 'Teh 8,000', 'TOTAL 20,000', 'CASH 50,000', 'CHANGE 30,000').total).toBe(20000)
+    expect(read('Nasi 12.000', 'Teh 8.000', 'TOTAL (Qty=2.00) 20.000', 'CASH 50.000').total).toBe(20000)
+    expect(read('Total Rp. 118.000', 'Kembali Rp 0')).toMatchObject({ total: 118000, currency: 'IDR' })
+  })
+
+  it('leaves a US fuel receipt with three-decimal figures alone', () => {
+    expect(read('GALLONS 10.345', 'PRICE/GAL 3.899', 'PUMP 1.000', 'Springfield, IL 62701', 'TOTAL $40.34').total).toBe(40.34)
+    expect(read('GALLONS 10.345', 'PRICE/GAL 3.899', 'ODOMETER 41.200', 'TOTAL $40.34').total).toBe(40.34)
+  })
+
+  it('reads ringgit, but not a room number', () => {
+    expect(read('Teh RM 4.50', 'Total RM 4.50').currency).toBe('MYR')
+    expect(read('RM 304', 'Total $90.00').currency).not.toBe('MYR')
+  })
+
+  it('takes the total after rounding, and not the one before tax or a count', () => {
+    expect(read('Total Amt Incl. GST: 6.36', 'Rounding: -0.01', 'Total Amt Payable: 6.35').total).toBe(6.35)
+    expect(read('Total (Excluding GST): 60.00', 'Total (Inclusive of GST): 53.60').total).toBe(53.6)
+    expect(read('Total Qty: 12.00', 'Total 9.40').total).toBe(9.4)
+  })
+
+  it('reads a two-digit year after a month name when a time follows', () => {
+    expect(read('03 Mar 26 05:16:55 PM').date).toBe('2026-03-03')
+    expect(read('3 Mar 26 pcs').date).toBeUndefined()
+  })
+
+  it('reads a date with the time run on behind it', () => {
+    expect(read('Tax 1.00', '05/23/2026-13:19:16').date).toBe('2026-05-23')
+  })
+
+  it('does not take "Keep receipt for returns" for the shop', () => {
+    expect(read('LAKESIDE CORNER SHOP', 'TOTAL 9.40', 'KEEP RECEIPT FOR RETURNS').merchant).toBe('Lakeside Corner Shop')
   })
 })

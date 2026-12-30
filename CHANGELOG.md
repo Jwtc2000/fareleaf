@@ -19,6 +19,11 @@ merge to `main` that changes app behavior gets a version bump and a tag.
   filled in with part of the address, a slogan or background noise. Common US
   chains are recognized even when their logo can't be read.
 - Short dates such as "Mar18'26" are read.
+- Totals printed without cents are read, as in Indonesia ("Total 28,000"), and
+  so are Indonesian and Malaysian currency signs. On Malaysian receipts, the
+  total after rounding is the one used.
+- "Keep receipt for returns" at the foot of a receipt is no longer taken for
+  the store's name.
 - When a photo is read more than once because it is unclear, the total and date
   are checked across the readings.
 
