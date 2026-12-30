@@ -8,6 +8,14 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.50.2] - 2026-12-30
+
+### Fixed
+- Scanning a receipt from abroad gets the total right more often. It no longer
+  takes the cash handed over, the amount before tax or a prepaid card's balance
+  for the total, and it uses the cash and the change to correct a total that
+  was misread. Tried on receipts from Portugal, Japan and Malaysia.
+
 ## [1.50.1] - 2026-12-30
 
 ### Fixed
