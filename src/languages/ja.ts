@@ -514,6 +514,10 @@ export const ja: Record<Key, string> = {
   'Food {used} used · {rest} left': '食事 {used}使用 · 残り{rest}',
   'Mixed currencies': '複数の通貨',
   'No {currencies} rate': '{currencies}のレートなし',
+  'Meals today': '今日の食事',
+  "Set the allowance's currency in the report's menu": 'レポートのメニューで手当の通貨を設定してください',
+  "Add the exchange rate in the report's menu": 'レポートのメニューで為替レートを追加してください',
+  '{used} of {allowance} used': '{allowance}のうち{used}使用',
   '{amount} over': '{amount}超過',
   '{amount} left': '残り{amount}',
   'This PDF has {n} pages — receipts are limited to {most} pages per file. Try a shorter document.':

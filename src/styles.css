@@ -628,6 +628,86 @@ body {
   padding-inline-end: 8px;
 }
 
+/* Today's meal allowance during a trip, at the top of the home screen. The
+   whole card opens the trip's report. */
+.meals-today {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 14px 16px 18px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--green-light);
+  color: var(--green-dark);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* #991b1b on #fee2e2, as for a day over its allowance in a report. */
+.meals-today.over {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.meals-today:focus-visible {
+  outline-offset: -2px;
+}
+
+.meals-today-text,
+.meals-today-figures {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.meals-today-text {
+  flex: 1 1 7rem;
+}
+
+.meals-today-figures {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.meals-today-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.meals-today-trip,
+.meals-today-detail {
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.meals-today-figures strong {
+  font-size: 1.35rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* How much of the allowance is used, along the bottom edge, as under a day's
+   header in a report. */
+.meals-today-used {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  height: 5px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
 .list-heading {
   display: flex;
   align-items: center;
@@ -2572,6 +2652,7 @@ body {
   .report-list > li,
   .timeline > li,
   .season-greeting,
+  .meals-today,
   .backup-card {
     animation: rise-in 0.45s var(--ease-out) backwards;
   }

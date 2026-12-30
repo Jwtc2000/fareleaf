@@ -552,6 +552,10 @@ export const ar: Record<Key, string> = {
   'Food {used} used · {rest} left': 'الوجبات: استُخدم {used} · بقي {rest}',
   'Mixed currencies': 'عملات مختلفة',
   'No {currencies} rate': 'لا يوجد سعر {currencies}',
+  'Meals today': 'وجبات اليوم',
+  "Set the allowance's currency in the report's menu": 'حدّد عملة البدل من قائمة التقرير',
+  "Add the exchange rate in the report's menu": 'أضف سعر الصرف من قائمة التقرير',
+  '{used} of {allowance} used': 'استُخدم {used} من {allowance}',
   '{amount} over': 'زيادة {amount}',
   '{amount} left': 'بقي {amount}',
   'This PDF has {n} pages — receipts are limited to {most} pages per file. Try a shorter document.':

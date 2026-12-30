@@ -506,6 +506,10 @@ export const zh: Record<Key, string> = {
   'Food {used} used · {rest} left': '餐费已用 {used} · 剩余 {rest}',
   'Mixed currencies': '多种货币',
   'No {currencies} rate': '{currencies} 无汇率',
+  'Meals today': '今日餐费',
+  "Set the allowance's currency in the report's menu": '请在报告菜单中设置补贴货币',
+  "Add the exchange rate in the report's menu": '请在报告菜单中添加汇率',
+  '{used} of {allowance} used': '已用 {used}，共 {allowance}',
   '{amount} over': '超出 {amount}',
   '{amount} left': '剩余 {amount}',
   'This PDF has {n} pages — receipts are limited to {most} pages per file. Try a shorter document.':

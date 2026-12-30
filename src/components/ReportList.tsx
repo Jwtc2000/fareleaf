@@ -53,6 +53,7 @@ import { useModal } from '../hooks/useModal'
 import { usePresence, DRAWER_EXIT_MS } from '../hooks/usePresence'
 import Icon from './icons'
 import DrawerSection from './DrawerSection'
+import MealsTodayCard from './MealsTodayCard'
 import ProjectSelect from './ProjectSelect'
 import RestoreSheet, { notRecovered } from './RestoreSheet'
 import { ArrowDivider, HeaderPlanes, SeasonGreeting } from './decorative'
@@ -828,6 +829,13 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
               </button>
             </div>
           </section>
+        )}
+        {!query && summaries !== null && (
+          <MealsTodayCard
+            reports={summaries.map((s) => s.report)}
+            expenses={allExpenses}
+            onOpenReport={onOpenReport}
+          />
         )}
         {!query && nudging && backupCard}
         {query ? (
