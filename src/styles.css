@@ -39,6 +39,8 @@
      way in from the edge (50vw - 50%), that much of the strip is cleared. */
   --gutter-left: max(16px, var(--inset-left) - (50vw - 50%));
   --gutter-right: max(16px, var(--inset-right) - (50vw - 50%));
+  /* Which way "on" is, for what slides: 1 is right, -1 left in Arabic. */
+  --forward: 1;
   --clear-width: calc(100vw - var(--inset-left) - var(--inset-right));
 }
 
@@ -106,8 +108,10 @@ body {
   word-break: auto-phrase;
 }
 
-/* Hindi letters hang from one line, which spacing them out would cut. */
-:lang(hi) {
+/* Hindi letters hang from one line and Arabic ones join up, which spacing
+   them out would cut. */
+:lang(hi),
+:lang(ar) {
   letter-spacing: normal !important;
 }
 
@@ -589,7 +593,7 @@ body {
   align-self: stretch;
   padding: 16px;
   border-radius: var(--radius);
-  text-align: left;
+  text-align: start;
   background: none;
   border: 0;
   margin: 0;
@@ -621,7 +625,7 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding-right: 8px;
+  padding-inline-end: 8px;
 }
 
 .list-heading {
@@ -680,10 +684,10 @@ body {
 .report-total {
   font-weight: 700;
   color: var(--green-dark);
-  margin-left: auto;
+  margin-inline-start: auto;
   max-width: 100%;
   overflow-wrap: anywhere;
-  text-align: right;
+  text-align: end;
 }
 
 .new-report-form {
@@ -808,7 +812,7 @@ body {
 
 @keyframes drawer-in {
   from {
-    transform: translateX(100%);
+    transform: translateX(calc(100% * var(--forward)));
   }
   to {
     transform: translateX(0);
@@ -820,13 +824,13 @@ body {
     transform: translateX(0);
   }
   to {
-    transform: translateX(100%);
+    transform: translateX(calc(100% * var(--forward)));
   }
 }
 
 @keyframes drawer-item-in {
   from {
-    transform: translateX(24px);
+    transform: translateX(calc(24px * var(--forward)));
     opacity: 0;
   }
   to {
@@ -1097,7 +1101,7 @@ body {
 
 .welcome-sample figcaption {
   margin-bottom: 8px;
-  text-align: right;
+  text-align: end;
   font-size: 0.8rem;
   color: var(--muted);
 }
@@ -1133,7 +1137,7 @@ body {
 }
 
 .welcome-sample h3 span {
-  margin-left: 4px;
+  margin-inline-start: 4px;
   font-weight: 400;
   color: var(--muted);
 }
@@ -1227,7 +1231,7 @@ body {
 
   .welcome-sample {
     align-self: end;
-    margin-right: 0;
+    margin-inline-end: 0;
   }
 
   .welcome-steps {
@@ -1385,7 +1389,7 @@ body {
 .export-menu {
   position: absolute;
   top: calc(100% + 6px);
-  right: 0;
+  inset-inline-end: 0;
   z-index: 31;
   display: flex;
   flex-direction: column;
@@ -1424,14 +1428,14 @@ body {
 }
 
 .export-check ul {
-  padding-left: 18px;
+  padding-inline-start: 18px;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
 .export-menu .btn {
-  text-align: left;
+  text-align: start;
   border-color: transparent;
 }
 
@@ -1544,7 +1548,7 @@ body {
   align-items: flex-end;
   min-width: 0;
   overflow-wrap: anywhere;
-  text-align: right;
+  text-align: end;
   gap: 2px;
 }
 
@@ -1597,14 +1601,14 @@ body {
   padding: 0;
   font: inherit;
   color: var(--text);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
 
 .report-title-edit {
   display: inline-flex;
-  margin-left: 8px;
+  margin-inline-start: 8px;
   vertical-align: 0.05em;
   color: var(--muted);
 }
@@ -1621,7 +1625,7 @@ body {
   font: inherit;
   font-size: 0.88rem;
   color: var(--muted);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -1718,7 +1722,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
@@ -1737,7 +1741,7 @@ body {
    header clips it to its rounded corners. */
 .food-used {
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   bottom: 0;
   height: 3px;
   background: currentColor;
@@ -1834,7 +1838,7 @@ body {
 .expense-open {
   display: block;
   width: 100%;
-  text-align: left;
+  text-align: start;
   background: none;
   border: 0;
   font: inherit;
@@ -1885,7 +1889,7 @@ body {
   white-space: nowrap;
   align-self: flex-start;
   padding-top: 2px;
-  text-align: right;
+  text-align: end;
 }
 
 /* What the card was charged, under an amount in another currency. */
@@ -1971,7 +1975,7 @@ body {
 .page-badge {
   position: absolute;
   top: 8px;
-  right: 8px;
+  inset-inline-end: 8px;
   padding: 3px 9px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.72);
@@ -2009,7 +2013,7 @@ body {
 .receipt-page-thumb span {
   position: absolute;
   bottom: 2px;
-  right: 3px;
+  inset-inline-end: 3px;
   padding: 0 4px;
   border-radius: 4px;
   background: rgba(15, 23, 42, 0.72);
@@ -2120,13 +2124,13 @@ body {
   max-width: 100%;
   /* As tall as the fields beside them, also while empty. */
   min-height: 44px;
-  text-align: left;
+  text-align: start;
 }
 
 .field input::-webkit-date-and-time-value {
   margin: 0;
   min-height: 1.2em;
-  text-align: left;
+  text-align: start;
 }
 
 .field input:focus,
@@ -2381,7 +2385,7 @@ body {
   padding: 10px 14px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
+  border-inline-start: 4px solid var(--accent);
   border-radius: 12px;
   color: var(--green-dark);
   font-size: 0.92rem;
@@ -2537,7 +2541,8 @@ body {
 }
 
 .drawer-header {
-  padding: 18px 16px 16px 20px;
+  padding: 18px 16px 16px;
+  padding-inline-start: 20px;
 }
 
 /* overflow-x: the staggered sections slide in from the right, and without it
@@ -2690,28 +2695,28 @@ body {
 
 @keyframes screen-out-left {
   to {
-    transform: translateX(-6%);
+    transform: translateX(calc(-6% * var(--forward)));
     opacity: 0;
   }
 }
 
 @keyframes screen-in-right {
   from {
-    transform: translateX(8%);
+    transform: translateX(calc(8% * var(--forward)));
     opacity: 0;
   }
 }
 
 @keyframes screen-out-right {
   to {
-    transform: translateX(6%);
+    transform: translateX(calc(6% * var(--forward)));
     opacity: 0;
   }
 }
 
 @keyframes screen-in-left {
   from {
-    transform: translateX(-8%);
+    transform: translateX(calc(-8% * var(--forward)));
     opacity: 0;
   }
 }
@@ -2981,7 +2986,8 @@ body {
   gap: 8px;
   width: max-content;
   max-width: min(var(--clear-width) * 0.92, 460px);
-  padding: 8px 8px 8px 16px;
+  padding: 8px;
+  padding-inline-start: 16px;
   border-radius: var(--radius);
   background: var(--text);
   color: #fff;
@@ -3169,7 +3175,7 @@ body {
   max-width: 420px;
   margin: 24px auto 0;
   padding: 14px 16px;
-  text-align: left;
+  text-align: start;
   font-size: 0.9rem;
   background: var(--card);
   border: 1px solid var(--border);
@@ -3183,7 +3189,7 @@ body {
 
 .install-first ol {
   margin-top: 8px;
-  padding-left: 20px;
+  padding-inline-start: 20px;
 }
 
 .install-first li + li {
@@ -3192,4 +3198,59 @@ body {
 
 .scan-banner .btn {
   flex-shrink: 0;
+}
+
+/* ---- Right to left (Arabic) ----
+
+   The page mirrors by itself: rows run from the right, and the rules above
+   say start and end where they mean the side a line begins or ends on. Here
+   is what was drawn or moved with a direction in it. The insets for the
+   phone's camera and clock stay on their own side of the glass. */
+
+:root[dir='rtl'] {
+  --forward: -1;
+}
+
+/* The drawer opens from the left, so it clears what the phone draws there. */
+:root[dir='rtl'] .drawer {
+  width: min(320px + var(--inset-left), 85vw);
+  padding-right: 0;
+  padding-left: var(--inset-left);
+  border-radius: 0 20px 20px 0;
+  box-shadow: 12px 0 40px rgba(15, 23, 42, 0.22);
+}
+
+/* A name or number someone typed runs its own way, so "Dinner (4)" and "-5"
+   keep their order. It still stands at the start of its line. */
+:root[dir='rtl'] input:not([type='date']):not([type='time']),
+:root[dir='rtl'] textarea,
+:root[dir='rtl'] .report-card h3,
+:root[dir='rtl'] .expense-open-label {
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+
+:root[dir='rtl'] .export-menu {
+  transform-origin: top left;
+}
+
+:root[dir='rtl'] .welcome-sample {
+  border-radius: 4px 36px 4px 36px;
+}
+
+:root[dir='rtl'] .receipt-zoom-close {
+  right: auto;
+  left: max(8px, var(--inset-left));
+}
+
+/* The back arrow, the arrow between menu sections and the row of planes in
+   the header turn round, with the way they move. */
+:root[dir='rtl'] .icon-back,
+:root[dir='rtl'] .drawer-arrow-icon,
+:root[dir='rtl'] .topbar-planes {
+  scale: -1 1;
+}
+
+:root[dir='rtl'] .topbar-planes {
+  direction: ltr;
 }

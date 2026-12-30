@@ -15,6 +15,7 @@ import type { Key } from './languages/es'
  */
 export const LANGUAGES = {
   en: 'English',
+  ar: 'العربية',
   de: 'Deutsch',
   es: 'Español',
   fr: 'Français',
@@ -28,12 +29,16 @@ export const LANGUAGES = {
 export type Language = keyof typeof LANGUAGES
 export type { Key }
 
+/** Written from right to left. The page mirrors with it; see the end of styles.css. */
+const RIGHT_TO_LEFT: ReadonlySet<Language> = new Set(['ar'])
+
 export type Out = 'screen' | 'report'
 export type Params = Record<string, string | number>
 
 // Fetched only when needed: someone who reads English downloads none into
 // the running app. All are in the service worker's cache, so they work offline.
 const CATALOGS: Record<Exclude<Language, 'en'>, () => Promise<Record<Key, string>>> = {
+  ar: () => import('./languages/ar').then((m) => m.ar),
   de: () => import('./languages/de').then((m) => m.de),
   es: () => import('./languages/es').then((m) => m.es),
   fr: () => import('./languages/fr').then((m) => m.fr),
@@ -83,14 +88,18 @@ export function deviceLanguage(preferred: readonly string[] = navigator.language
  */
 export function localeFor(lang: Language, chosen: boolean, device: string = navigator.language): string | undefined {
   const base = device.toLowerCase().split('-')[0]
-  if (base === lang) return undefined
+  if (base === lang && lang !== 'ar') return undefined
   // A device in a language the app lacks keeps its own dates, as it always has.
   if (lang === 'en' && !chosen) return undefined
+  // A phone in Arabic may write 1448 for the year, or ٢٥ for 25. Receipts are
+  // dated by the other calendar, and the app's own numbers and form fields
+  // use these digits, so both are asked for.
+  const asWritten = lang === 'ar' ? '-u-ca-gregory-nu-latn' : ''
   try {
     const { region } = new Intl.Locale(device)
-    return region ? `${lang}-${region}` : lang
+    return (region ? `${lang}-${region}` : lang) + asWritten
   } catch {
-    return lang
+    return lang + asWritten
   }
 }
 
@@ -106,7 +115,10 @@ async function use(lang: Language, chosen: boolean): Promise<void> {
   language = lang
   catalog = next
   locale = localeFor(lang, chosen)
-  if (typeof document !== 'undefined') document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang
+    document.documentElement.dir = RIGHT_TO_LEFT.has(lang) ? 'rtl' : 'ltr'
+  }
   for (const tell of listeners) tell()
 }
 
@@ -136,16 +148,42 @@ export function localeOf(out: Out = 'screen'): string | undefined {
 const fill = (text: string, params?: Params) =>
   params ? text.replace(/\{(\w+)\}/g, (whole, name: string) => (Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : whole)) : text
 
-/** `key` in the app's language, with each {name} in it replaced from `params`. */
-export function t(key: Key, params?: Params, out: Out = 'screen'): string {
-  return fill((out === 'screen' && catalog?.[key]) || key, params)
+// Kept as part of a report's name, so it gets no invisible marks.
+const STORED: Key = 'Expenses, {month}'
+
+/**
+ * Values to go into a text. In a right-to-left one each is set apart with
+ * invisible marks (Unicode's isolates): without them "Lisbon 2026" or an
+ * amount pulls the words and full stops beside it to its own other side.
+ */
+export function setApart(params?: Params, key?: Key): Params | undefined {
+  if (!params || !RIGHT_TO_LEFT.has(language) || key === STORED) return params
+  return Object.fromEntries(
+    Object.entries(params).map(([name, value]) => [name, typeof value === 'string' ? `\u2068${value}\u2069` : value]),
+  )
 }
 
-/** `one` or `many` by the language's own rule for the number `n`, which fills {n}. French has 0 as "one". */
+/** `key` in the app's language, with each {name} in it replaced from `params`. */
+export function t(key: Key, params?: Params, out: Out = 'screen'): string {
+  if (out === 'report') return fill(key, params)
+  return fill(catalog?.[key] || key, setApart(params, key))
+}
+
+// The forms a translation of `many` may hold, split by " | ".
+const FORMS: Intl.LDMLPluralRule[] = ['two', 'few', 'many', 'other']
+
+/**
+ * `one` or `many` by the language's own rule for the number `n`, which fills
+ * {n}. French has 0 as "one". Arabic words change for 2, for 3 to 10, for 11
+ * to 99 and for 100, so its text for `many` may hold those four in turn.
+ */
 export function tn(n: number, one: Key, many: Key, params?: Params, out: Out = 'screen'): string {
   const lang = out === 'screen' ? language : 'en'
-  const single = new Intl.PluralRules(lang).select(n) === 'one'
-  return t(single ? one : many, { n, ...params }, out)
+  const rule = new Intl.PluralRules(lang).select(n)
+  const values = { n, ...params }
+  const forms = rule === 'one' || out === 'report' ? undefined : catalog?.[many].split(' | ')
+  if (!forms || forms.length === 1) return t(rule === 'one' ? one : many, values, out)
+  return fill(forms[FORMS.indexOf(rule)] ?? forms[forms.length - 1], setApart(values, many))
 }
 
 /** Text that may or may not be the app's own, such as a category from an old backup: translated if it is. */

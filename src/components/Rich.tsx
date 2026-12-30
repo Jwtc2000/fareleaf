@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
-import { t, type Key, type Params } from '../i18n'
+import { setApart, t, type Key, type Params } from '../i18n'
 
 /**
  * A translated sentence with links or bold words in it. They are marked in
@@ -17,7 +17,8 @@ export default function Rich({
 }) {
   // Split before the values go in, so nothing in a value is taken for a mark.
   const parts = t(text).split(/<(\w+)>(.*?)<\/\1>/)
-  const fill = (words: string) => (params ? words.replace(/\{(\w+)\}/g, (_, name: string) => String(params[name])) : words)
+  const values = setApart(params)
+  const fill = (words: string) => (values ? words.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name])) : words)
   const out: ReactNode[] = []
   for (let i = 0; i < parts.length; i += 3) {
     out.push(fill(parts[i]))

@@ -742,7 +742,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
           // button inside a heading keeps the heading a heading.
           <h1 className="report-title">
             <button type="button" className="report-title-btn" onClick={startRename}>
-              {report.name}
+              <bdi>{report.name}</bdi>
               <span className="report-title-edit" aria-hidden="true">
                 <Icon name="edit" size={16} />
               </span>

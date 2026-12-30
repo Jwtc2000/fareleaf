@@ -8,6 +8,14 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.49.0] - 2026-12-30
+
+### Added
+- The app's screens can be in Arabic, laid out from right to left: the menu
+  opens from the left, and the back arrow and the slide between screens turn
+  round. Dates keep the calendar and the digits printed on most receipts.
+  Exported PDFs and CSVs stay in English, as in every other language.
+
 ## [1.48.0] - 2026-12-30
 
 ### Added
