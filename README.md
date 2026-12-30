@@ -6,10 +6,12 @@
 <a href="./translations/README.fr.md">Français</a> ·
 <a href="./translations/README.it.md">Italiano</a> ·
 <a href="./translations/README.pt.md">Português (Brasil)</a> ·
+<a href="./translations/README.pt-PT.md">Português (Portugal)</a> ·
 <a href="./translations/README.hi.md">हिन्दी</a> ·
 <a href="./translations/README.ja.md">日本語</a> ·
 <a href="./translations/README.ko.md">한국어</a> ·
-<a href="./translations/README.zh.md">简体中文</a>
+<a href="./translations/README.zh.md">简体中文</a> ·
+<a href="./translations/README.zh-Hant.md">繁體中文</a>
 </p>
 
 <div align="center">
@@ -61,8 +63,8 @@ PDF, ready for whatever expense system your work uses. It runs in the browser on
   charged.
 - **Exports a report people can check.** The PDF opens with a summary and the total, then gives every receipt its own
   page. There is a CSV for spreadsheets too.
-- **Speaks eleven languages.** The app's screens are in English, Spanish, French, German, Italian, Portuguese, Hindi,
-  Japanese, Korean, Chinese or Arabic. Exported reports stay in English.
+- **Speaks eleven languages.** The app's screens are in English, Spanish, French, German, Italian, Portuguese (Brazil's
+  or Portugal's), Hindi, Japanese, Korean, Chinese (simplified or traditional) or Arabic. Exported reports stay in English.
   [Help improve the translations](./translations/README.md).
 - **Works offline.** The app opens and shows your reports with no connection. Reading photos works offline once the text
   reader has downloaded, which starts by itself a few seconds after you first accept the terms. PDFs work offline after

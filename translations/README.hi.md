@@ -6,10 +6,12 @@
 <a href="./README.fr.md">Français</a> ·
 <a href="./README.it.md">Italiano</a> ·
 <a href="./README.pt.md">Português (Brasil)</a> ·
+<a href="./README.pt-PT.md">Português (Portugal)</a> ·
 <b>हिन्दी</b> ·
 <a href="./README.ja.md">日本語</a> ·
 <a href="./README.ko.md">한국어</a> ·
-<a href="./README.zh.md">简体中文</a>
+<a href="./README.zh.md">简体中文</a> ·
+<a href="./README.zh-Hant.md">繁體中文</a>
 </p>
 
 # Fareleaf
