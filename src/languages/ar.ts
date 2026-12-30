@@ -198,6 +198,7 @@ export const ar: Record<Key, string> = {
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     'بالضغط على <b>أوافق</b>، فإنك توافق على <terms>شروط الاستخدام</terms> و<privacy>سياسة الخصوصية</privacy> (بالإنجليزية). وإذا مسحت ضوئيًا إيصالًا من صيدلية أو جهة طبية، فإن <health>سياسة خصوصية البيانات الصحية</health> تشمله.',
   'I Agree': 'أوافق',
+  'Save a backup without agreeing': 'إنشاء نسخة احتياطية دون الموافقة',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'حدث خطأ أثناء حفظ بياناتك، وربما لم يُحفظ آخر تغيير. السبب المعتاد هو نفاد مساحة المتصفح. أنشئ نسخة احتياطية من إيصالاتك الآن، ووفّر مساحة على جهازك، ثم افتح المصروف من جديد وتأكد من وجود التغيير.',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':

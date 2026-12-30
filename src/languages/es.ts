@@ -203,6 +203,7 @@ export const es = {
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     'Al tocar <b>Acepto</b>, aceptas los <terms>Términos de uso (en inglés)</terms> y la <privacy>Política de privacidad (en inglés)</privacy>. Si escaneas un recibo de una farmacia o de un servicio médico, se aplica la <health>Política de privacidad de datos de salud del consumidor (en inglés)</health>.',
   'I Agree': 'Acepto',
+  'Save a backup without agreeing': 'Hacer copia sin aceptar',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'Algo salió mal al guardar tus datos y puede que tu último cambio no se haya guardado. Lo más habitual es que este navegador se haya quedado sin espacio. Haz ahora una copia de tus recibos, libera espacio en tu dispositivo y vuelve a abrir el gasto para comprobar que el cambio está ahí.',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':

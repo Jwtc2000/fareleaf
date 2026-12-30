@@ -189,6 +189,7 @@ export const ptPT: Record<Key, string> = {
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     'Ao tocar em <b>Concordo</b>, aceita os <terms>Termos de Utilização</terms> e a <privacy>Política de Privacidade</privacy> (em inglês). Se digitalizar um recibo de uma farmácia ou de um serviço médico, aplica-se a <health>Política de Privacidade de Dados de Saúde</health>.',
   'I Agree': 'Concordo',
+  'Save a backup without agreeing': 'Fazer cópia sem concordar',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'Algo correu mal ao guardar os seus dados e a última alteração pode não ter ficado guardada. A causa mais comum é o navegador ficar sem espaço. Faça agora uma cópia de segurança dos recibos, liberte espaço no dispositivo, depois abra novamente a despesa e verifique se a alteração lá está.',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':

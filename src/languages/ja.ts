@@ -174,6 +174,7 @@ export const ja: Record<Key, string> = {
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     '<b>同意する</b>をタップすると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>（英語）に同意したことになります。薬局や医療機関の領収書をスキャンする場合は、<health>健康データのプライバシーポリシー</health>が適用されます。',
   'I Agree': '同意する',
+  'Save a backup without agreeing': '同意せずにバックアップ',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'データの保存中に問題が発生し、最後の変更が保存されていない可能性があります。多くの場合、ブラウザの保存容量が足りなくなったことが原因です。今すぐ領収書をバックアップし、デバイスの空き容量を増やしてから、経費を開き直して変更が残っているか確認してください。',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':

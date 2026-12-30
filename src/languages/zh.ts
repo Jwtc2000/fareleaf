@@ -173,6 +173,7 @@ export const zh: Record<Key, string> = {
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     '点按<b>我同意</b>，即表示你同意<terms>使用条款</terms>和<privacy>隐私政策</privacy>（英文）。如果扫描药房或医疗机构的收据，则适用<health>健康数据隐私政策</health>。',
   'I Agree': '我同意',
+  'Save a backup without agreeing': '暂不同意，先备份',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     '保存数据时出了点问题，你的上一次更改可能没有保存。常见原因是浏览器的存储空间不足。请立即备份收据，释放设备空间，然后重新打开该费用，确认更改是否还在。',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':

@@ -199,6 +199,7 @@ export const pt: Record<Key, string> = {
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     'Ao tocar em <b>Concordo</b>, você aceita os <terms>Termos de Uso</terms> e a <privacy>Política de Privacidade</privacy> (em inglês). Se você escanear um recibo de farmácia ou de serviço médico, vale a <health>Política de Privacidade de Dados de Saúde</health>.',
   'I Agree': 'Concordo',
+  'Save a backup without agreeing': 'Fazer backup sem concordar',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'Algo deu errado ao salvar seus dados e a última alteração pode não ter sido salva. A causa mais comum é o navegador ficar sem espaço. Faça um backup dos recibos agora, libere espaço no aparelho, depois abra a despesa de novo e confira se a alteração está lá.',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':

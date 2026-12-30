@@ -176,6 +176,7 @@ export const ko: Record<Key, string> = {
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     '<b>동의합니다</b>를 탭하면 <terms>이용 약관</terms>과 <privacy>개인정보 처리방침</privacy>(영어)에 동의하게 됩니다. 약국이나 의료 기관의 영수증을 스캔하면 <health>건강 데이터 개인정보 처리방침</health>이 적용됩니다.',
   'I Agree': '동의합니다',
+  'Save a backup without agreeing': '동의하지 않고 백업',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     '데이터를 저장하는 중 문제가 생겨 마지막 변경 내용이 저장되지 않았을 수 있습니다. 보통 브라우저의 저장 공간이 부족할 때 발생합니다. 지금 영수증을 백업하고 기기의 공간을 확보한 뒤, 경비를 다시 열어 변경 내용이 있는지 확인하세요.',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':

@@ -196,6 +196,7 @@ export const hi: Record<Key, string> = {
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     '<b>मैं सहमत हूँ</b> पर टैप करके आप <terms>उपयोग की शर्तों</terms> और <privacy>निजता नीति</privacy> (अंग्रेज़ी में) से सहमत होते हैं। अगर आप किसी दवा की दुकान या अस्पताल की रसीद स्कैन करते हैं, तो उस पर <health>स्वास्थ्य डेटा निजता नीति</health> लागू होती है।',
   'I Agree': 'मैं सहमत हूँ',
+  'Save a backup without agreeing': 'सहमत हुए बिना बैकअप लें',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'डेटा सेव करने में गड़बड़ हुई और हो सकता है कि आपका पिछला बदलाव सेव न हुआ हो। आम तौर पर ऐसा तब होता है जब ब्राउज़र में जगह खत्म हो जाती है। अभी अपनी रसीदों का बैकअप लें, डिवाइस पर जगह खाली करें, फिर खर्च दोबारा खोलकर देखें कि बदलाव मौजूद है।',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':

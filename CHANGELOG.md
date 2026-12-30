@@ -8,7 +8,14 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
-## [1.53.2] - 2026-12-30
+## [1.54.0] - 2026-12-30
+
+### Added
+- When the terms or the privacy policy change, the screen that asks you to agree
+  can save a backup of your reports and receipts first, without agreeing. The
+  whole app used to stay shut until you agreed, although the terms said that you
+  are never locked out of your own data. They now say what that screen does, and
+  that saving a backup there does not count as agreeing.
 
 ### Changed
 - The privacy policy says what the site's host, Cloudflare, shows the author

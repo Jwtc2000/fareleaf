@@ -204,6 +204,7 @@ export const de: Record<Key, string> = {
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     'Mit <b>Ich stimme zu</b> akzeptieren Sie die <terms>Nutzungsbedingungen</terms> und die <privacy>Datenschutzerklärung</privacy> (auf Englisch). Wenn Sie einen Beleg einer Apotheke oder Arztpraxis scannen, gilt dafür die <health>Datenschutzerklärung für Gesundheitsdaten</health>.',
   'I Agree': 'Ich stimme zu',
+  'Save a backup without agreeing': 'Sichern, ohne zuzustimmen',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'Beim Speichern Ihrer Daten ist etwas schiefgegangen. Ihre letzte Änderung wurde vielleicht nicht gespeichert. Meist hat der Browser keinen Speicherplatz mehr. Sichern Sie jetzt Ihre Belege, geben Sie auf dem Gerät Speicherplatz frei, öffnen Sie dann die Ausgabe erneut und prüfen Sie, ob die Änderung da ist.',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':
