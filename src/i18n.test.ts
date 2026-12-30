@@ -84,6 +84,10 @@ describe('which language', () => {
   it('keeps the last one picked when two load at once', async () => {
     await Promise.all([setLanguage('es'), setLanguage('fr')])
     expect(t('Save')).toBe(fr.Save)
+    // English has nothing to load, so it is done first.
+    await Promise.all([setLanguage('es'), setLanguage('en')])
+    expect(chosenLanguage()).toBe('en')
+    expect(t('Save')).toBe('Save')
   })
 })
 

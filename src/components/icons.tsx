@@ -20,6 +20,7 @@ export type IconName =
   | 'edit'
   | 'plus'
   | 'meal'
+  | 'globe'
 
 /*
  * Several of these glyphs are Feather Icons — MIT, Copyright (c) 2013-2023 Cole Bemis,
@@ -37,7 +38,7 @@ export type IconName =
  * The wrapper <svg> below follows Feather's convention too: 24x24 viewBox, no fill,
  * currentColor stroke at width 2, round caps and joins.
  *
- * Nothing else here is claimed as Feather's. `receipt`, `express-arrow` and `meal` are original.
+ * Nothing else here is claimed as Feather's. `receipt`, `express-arrow`, `meal` and `globe` are original.
  * `menu`, `close`, `plus` and the three chevrons do share coordinates with Feather's `menu`, `x` and
  * chevrons, but two or three straight strokes on a 24-unit grid is geometry rather than
  * expression — there is no meaningfully different way to draw them at this size, so there is
@@ -124,6 +125,13 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <polyline points="23 4 23 10 17 10" />
       <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <ellipse cx="12" cy="12" rx="4" ry="9" />
+      <line x1="3" y1="12" x2="21" y2="12" />
     </>
   ),
   search: (

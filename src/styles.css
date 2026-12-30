@@ -1197,6 +1197,17 @@ body {
   font-size: 0.88rem;
 }
 
+.language-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.language-select svg {
+  flex-shrink: 0;
+  color: var(--green);
+}
+
 .welcome-language {
   min-height: 40px;
   padding: 6px 10px;
