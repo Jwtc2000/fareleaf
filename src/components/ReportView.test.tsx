@@ -104,6 +104,29 @@ describe('the report screen', () => {
     expect(await screen.findByText(/^Exported /)).toBeInTheDocument()
   })
 
+  it('says when the report has changed since its export, until it is exported again', async () => {
+    const { db } = await renderReport()
+    const exportCsv = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Export' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Export as CSV' }))
+    }
+    exportCsv()
+    await screen.findByText(/^Exported /)
+    cleanup()
+
+    await db.saveExpense({ ...SAMPLE_EXPENSES[0], amount: SAMPLE_EXPENSES[0].amount + 1 })
+    const { default: ReportList } = await import('./ReportList')
+    render(<ReportList onOpenReport={vi.fn()} onEditExpense={vi.fn()} />)
+    expect(await screen.findByText('Changed since export')).toHaveClass('due')
+    cleanup()
+
+    const { default: ReportView } = await import('./ReportView')
+    render(<ReportView reportId={SAMPLE_REPORT.id} onBack={vi.fn()} onAddExpense={vi.fn()} onEditExpense={vi.fn()} onDeleted={vi.fn()} />)
+    expect(await screen.findByText('Changed since export')).toHaveClass('due')
+    exportCsv()
+    expect(await screen.findByText(/^Exported /)).not.toHaveClass('due')
+  })
+
   it('does not record an export the person cancelled', async () => {
     shareOrDownloadFile.mockResolvedValue(false)
     const { db } = await renderReport()

@@ -34,6 +34,12 @@ export interface Report {
    */
   exportedAt?: number
   /**
+   * A fingerprint of what that file held (see exportState.ts), to tell whether
+   * the report has changed since. Added in 1.47.0; a report exported by an
+   * earlier version has none.
+   */
+  exportedContent?: string
+  /**
    * When the person marked this report as filed with their expense system
    * (ms since the epoch). Unset while the report is still open. Added in 1.25.0.
    */

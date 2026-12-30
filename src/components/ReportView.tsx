@@ -22,6 +22,7 @@ import {
 import { getReport, updateReport as updateStoredReport, listExpenses, deleteReport, getImage, snapshotReport, restoreSnapshot } from '../db'
 import { exportReportPdf } from '../pdf'
 import { exportReportCsv } from '../csv'
+import { changedSinceExport, contentFingerprint } from '../exportState'
 import { expenseMatches } from '../search'
 import { foodUsedShare, formatFoodBalance, formatFoodShort, formatPersonalTotal, reportFoodBalance } from '../mealAllowance'
 import { getProfile, type Profile } from '../profile'
@@ -232,11 +233,12 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     setExportMenuOpen(false)
     setExportError(null)
     setExporting(kind)
+    const exportedContent = contentFingerprint(report, expenses)
     try {
       const handedOver = await (kind === 'pdf' ? exportReportPdf(report, expenses) : exportReportCsv(report, expenses))
       // Recorded only when the browser took the file, so "Exported" on the
       // home screen means there is a file somewhere, not that one was built.
-      if (handedOver) await updateReport((latest) => ({ ...latest, exportedAt: Date.now() }))
+      if (handedOver) await updateReport((latest) => ({ ...latest, exportedAt: Date.now(), exportedContent }))
     } catch {
       // A swallowed export error looks identical to success; surface it so the
       // user doesn't walk away believing they have a file they don't.
@@ -412,11 +414,14 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
       : '',
     report.projectNumber ?? '',
   ].filter(Boolean)
+  const changed = changedSinceExport(report, expenses)
   const status = report.filedAt
     ? `Filed ${formatShortDate(isoDateOf(report.filedAt))}`
-    : report.exportedAt
-      ? `Exported ${formatShortDate(isoDateOf(report.exportedAt))}`
-      : ''
+    : changed
+      ? 'Changed since export'
+      : report.exportedAt
+        ? `Exported ${formatShortDate(isoDateOf(report.exportedAt))}`
+        : ''
 
   return (
     <>
@@ -657,7 +662,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
               <DrawerSection title="Status">
                 <p className="muted">
                   {report.exportedAt
-                    ? `Last exported ${new Date(report.exportedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}.`
+                    ? `Last exported ${new Date(report.exportedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}.${changed ? ' The report has changed since, so export it again to include that.' : ''}`
                     : 'Not exported yet.'}{' '}
                   Mark the report filed once it's in your expense system. Filed reports move to the bottom
                   of the home screen.
@@ -742,7 +747,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
         {(details.length > 0 || status) && (
           <button type="button" className="report-details" onClick={openMenu}>
             {details.join(' · ')}
-            {status && <span className={`status-chip${report.filedAt ? ' filed' : ''}`}>{status}</span>}
+            {status && <span className={`status-chip${report.filedAt ? ' filed' : changed ? ' due' : ''}`}>{status}</span>}
           </button>
         )}
       </section>

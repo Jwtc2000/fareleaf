@@ -26,6 +26,7 @@ import {
   saveReport,
   getReport,
 } from '../db'
+import { changedSinceExport } from '../exportState'
 import { makeRecoveredReport } from '../filing'
 import { salvageBackup } from '../salvage'
 import {
@@ -62,6 +63,8 @@ interface ReportSummary {
   report: Report
   count: number
   totalDisplay: string
+  /** Different from the PDF or CSV last exported. */
+  changed: boolean
   /** The trip's first and last day: its dates, or its receipts'. */
   start: string
   end: string
@@ -88,8 +91,9 @@ function byTrip(a: ReportSummary, b: ReportSummary): number {
 }
 
 /** What a card says about where the report stands, if anything. */
-function reportStatus({ report, count, end }: ReportSummary): { text: string; tone: 'filed' | 'done' | 'due' } | null {
+function reportStatus({ report, count, end, changed }: ReportSummary): { text: string; tone: 'filed' | 'done' | 'due' } | null {
   if (report.filedAt) return { text: `Filed ${formatShortDate(isoDateOf(report.filedAt))}`, tone: 'filed' }
+  if (changed) return { text: 'Changed since export', tone: 'due' }
   if (report.exportedAt) return { text: `Exported ${formatShortDate(isoDateOf(report.exportedAt))}`, tone: 'done' }
   if (count > 0 && end && isEntryDate(end)) {
     const ago = daysBetween(end, todayIso())
@@ -210,6 +214,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
         report,
         count: expenses.length,
         totalDisplay: formatTotal(expenses),
+        changed: changedSinceExport(report, expenses),
         ...tripRange(report, expenses),
       })
     }
