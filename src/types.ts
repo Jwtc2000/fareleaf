@@ -395,7 +395,7 @@ export function formatTripRange(start: string, end: string, now: Date = new Date
   if (!end || end === start) return formatShortDate(start, now)
   const a = parseIsoDate(start)
   const b = parseIsoDate(end)
-  // "24 dic – 27" is not how it is written in Spanish or French: "24–27 dic".
+  // "24 dic – 27" is not how other languages write it: "24–27 dic" in Spanish.
   if (currentLanguage() !== 'en') {
     const year = a.getFullYear() === now.getFullYear() && b.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' as const }
     return new Intl.DateTimeFormat(localeOf(), { month: 'short', day: 'numeric', ...year }).formatRange(a, b)

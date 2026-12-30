@@ -95,6 +95,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Korean breaks a line between words, not inside one. */
+:lang(ko) {
+  word-break: keep-all;
+}
+
+/* Japanese has no spaces to break at. Where the browser can tell phrases
+   apart, a line ends after one; elsewhere it may end inside a word. */
+:lang(ja) {
+  word-break: auto-phrase;
+}
+
+/* Hindi letters hang from one line, which spacing them out would cut. */
+:lang(hi) {
+  letter-spacing: normal !important;
+}
+
 .app {
   max-width: 640px;
   margin: 0 auto;

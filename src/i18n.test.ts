@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chosenLanguage, deviceLanguage, LANGUAGES, localeFor, setLanguage, startLanguage, t, tMaybe, tn } from './i18n'
+import { de } from './languages/de'
 import { es } from './languages/es'
 import { fr } from './languages/fr'
+import { hi } from './languages/hi'
+import { it as italian } from './languages/it'
+import { ja } from './languages/ja'
+import { ko } from './languages/ko'
+import { pt } from './languages/pt'
+import { zh } from './languages/zh'
 import { CATEGORIES, dayLabel, formatDate, formatMoney, formatTotal, formatTripRange, usdTotal } from './types'
 import { reportTotals } from './reportTotals'
 import { contentFingerprint } from './exportState'
@@ -19,10 +26,13 @@ afterEach(async () => {
 
 const marks = (text: string) => [...text.matchAll(/\{\w+\}|<\/?\w+>/g)].map((m) => m[0]).sort()
 
-describe.each([
-  ['es', es],
-  ['fr', fr],
-])('the %s catalog', (_code, catalog) => {
+const CATALOGS = { de, es, fr, hi, it: italian, ja, ko, pt, zh }
+
+it('every language in the menu is tested here', () => {
+  expect(['en', ...Object.keys(CATALOGS)].sort()).toEqual(Object.keys(LANGUAGES).sort())
+})
+
+describe.each(Object.entries(CATALOGS))('the %s catalog', (_code, catalog) => {
   it('keeps every {name} and <mark> of the English, and leaves nothing blank', () => {
     const wrong = Object.entries(catalog).filter(
       ([key, text]) => !text.trim() || marks(key).join() !== marks(text).join(),
@@ -34,9 +44,14 @@ describe.each([
 describe('which language', () => {
   it('takes the first of the device languages the app has', () => {
     expect(deviceLanguage(['fr-CA', 'en-US'])).toBe('fr')
-    expect(deviceLanguage(['ja-JP', 'es-419', 'en'])).toBe('es')
-    expect(deviceLanguage(['ja-JP'])).toBe('en')
+    expect(deviceLanguage(['nl-NL', 'es-419', 'en'])).toBe('es')
+    expect(deviceLanguage(['nl-NL'])).toBe('en')
     expect(deviceLanguage([])).toBe('en')
+  })
+
+  it('gives simplified Chinese only to a device that uses it', () => {
+    for (const tag of ['zh', 'zh-CN', 'zh-SG', 'zh-Hans-HK']) expect(deviceLanguage([tag])).toBe('zh')
+    for (const tag of ['zh-TW', 'zh-HK', 'zh-Hant', 'zh-Hant-US']) expect(deviceLanguage([tag, 'fr'])).toBe('fr')
   })
 
   it('a choice wins over the device, and is forgotten when given up', async () => {
@@ -68,7 +83,7 @@ describe('which language', () => {
 describe('dates and amounts', () => {
   it("keeps the device's own way unless the language differs from it", () => {
     expect(localeFor('es', true, 'es-MX')).toBeUndefined()
-    expect(localeFor('en', false, 'ja-JP')).toBeUndefined()
+    expect(localeFor('en', false, 'nl-NL')).toBeUndefined()
     expect(localeFor('es', true, 'en-US')).toBe('es-US')
     expect(localeFor('en', true, 'fr-FR')).toBe('en-FR')
     expect(localeFor('fr', true, 'en')).toBe('fr')
@@ -134,9 +149,12 @@ describe('what leaves the app', () => {
   })
 
   it('a report the app names is named in the language, and known by it', async () => {
-    await setLanguage('es')
-    const { name } = makeReportFor('2026-12-14')
-    expect(name).toBe('Gastos, diciembre de 2026')
-    expect(name.startsWith(newReportPrefix())).toBe(true)
+    for (const lang of Object.keys(CATALOGS) as (keyof typeof CATALOGS)[]) {
+      await setLanguage(lang)
+      const { name } = makeReportFor('2026-12-14')
+      if (lang === 'es') expect(name).toBe('Gastos, diciembre de 2026')
+      expect(name).toContain('2026')
+      expect(name.startsWith(newReportPrefix())).toBe(true)
+    }
   })
 })

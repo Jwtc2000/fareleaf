@@ -11,7 +11,8 @@ merge to `main` that changes app behavior gets a version bump and a tag.
 ## [1.48.0] - 2026-12-30
 
 ### Added
-- The app's screens can be in Spanish or French as well as English. The app
+- The app's screens can be in Spanish, French, German, Italian, Portuguese,
+  Hindi, Japanese, Korean or Chinese (simplified) as well as English. The app
   starts in the first of your device's languages that it has, and Menu →
   Language, or the foot of the welcome page, changes it. Dates and amounts on
   screen follow the language.

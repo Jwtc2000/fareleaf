@@ -13,18 +13,36 @@ import type { Key } from './languages/es'
  * because whoever approves it may not read the language of the person who made
  * it. Text shared by both takes an `Out` saying which one it is for.
  */
-export const LANGUAGES = { en: 'English', es: 'Español', fr: 'Français' } as const
+export const LANGUAGES = {
+  en: 'English',
+  de: 'Deutsch',
+  es: 'Español',
+  fr: 'Français',
+  it: 'Italiano',
+  pt: 'Português (Brasil)',
+  hi: 'हिन्दी',
+  ja: '日本語',
+  ko: '한국어',
+  zh: '简体中文',
+} as const
 export type Language = keyof typeof LANGUAGES
 export type { Key }
 
 export type Out = 'screen' | 'report'
 export type Params = Record<string, string | number>
 
-// Fetched only when needed: someone who reads English downloads neither into
+// Fetched only when needed: someone who reads English downloads none into
 // the running app. All are in the service worker's cache, so they work offline.
 const CATALOGS: Record<Exclude<Language, 'en'>, () => Promise<Record<Key, string>>> = {
+  de: () => import('./languages/de').then((m) => m.de),
   es: () => import('./languages/es').then((m) => m.es),
   fr: () => import('./languages/fr').then((m) => m.fr),
+  it: () => import('./languages/it').then((m) => m.it),
+  pt: () => import('./languages/pt').then((m) => m.pt),
+  hi: () => import('./languages/hi').then((m) => m.hi),
+  ja: () => import('./languages/ja').then((m) => m.ja),
+  ko: () => import('./languages/ko').then((m) => m.ko),
+  zh: () => import('./languages/zh').then((m) => m.zh),
 }
 
 const LANGUAGE_KEY = 'br.language'
@@ -49,6 +67,9 @@ export function chosenLanguage(): Language | null {
 /** The first of the device's languages that the app has; English with none. */
 export function deviceLanguage(preferred: readonly string[] = navigator.languages ?? [navigator.language]): Language {
   for (const tag of preferred) {
+    // The Chinese here is in simplified characters. A reader of traditional
+    // ones gets the next language on their list, and can still pick it.
+    if (/^zh(-hant|-(tw|hk|mo)\b)/i.test(tag)) continue
     const base = tag.toLowerCase().split('-')[0]
     if (isLanguage(base)) return base
   }
@@ -85,7 +106,7 @@ async function use(lang: Language, chosen: boolean): Promise<void> {
   language = lang
   catalog = next
   locale = localeFor(lang, chosen)
-  if (typeof document !== 'undefined') document.documentElement.lang = lang
+  if (typeof document !== 'undefined') document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang
   for (const tell of listeners) tell()
 }
 
