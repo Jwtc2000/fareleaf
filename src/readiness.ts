@@ -1,10 +1,11 @@
 import type { Expense, Report } from './types'
 import { cardCharge, currencyOf as code, usdTotal } from './types'
+import { t, tn, type Key } from './i18n'
 
 /** Something an expense is missing that an expense system will usually ask for. */
 export type ExpenseIssue = 'no-receipt' | 'no-date' | 'no-amount' | 'no-rate'
 
-export const ISSUE_LABEL: Record<ExpenseIssue, string> = {
+export const ISSUE_LABEL: Record<ExpenseIssue, Key> = {
   'no-receipt': 'No receipt',
   'no-date': 'No date',
   'no-amount': 'No amount',
@@ -46,18 +47,29 @@ export function reportIssueLines(
     }
   }
   const n = (issue: ExpenseIssue) => counts.get(issue) ?? 0
-  const some = (count: number, what: string) =>
-    `${count} expense${count === 1 ? ' has' : 's have'} ${what}`
   const lines: string[] = []
-  if (n('no-date')) lines.push(some(n('no-date'), 'no date'))
-  if (n('no-amount')) lines.push(some(n('no-amount'), 'an amount of 0'))
-  if (n('no-receipt')) lines.push(some(n('no-receipt'), 'no receipt'))
+  if (n('no-date')) lines.push(tn(n('no-date'), '{n} expense has no date', '{n} expenses have no date'))
+  if (n('no-amount')) lines.push(tn(n('no-amount'), '{n} expense has an amount of 0', '{n} expenses have an amount of 0'))
+  if (n('no-receipt')) lines.push(tn(n('no-receipt'), '{n} expense has no receipt', '{n} expenses have no receipt'))
   if (unrated.size) {
     const list = [...unrated].sort().join(', ')
     const leftOut = usdTotal(expenses, report.exchangeRates).leftOut.join(', ')
     // Named only when some of a currency's expenses have a card charge, and so are in the total.
-    const what = leftOut !== list ? `out ${leftOut}` : `${unrated.size === 1 ? 'it' : 'them'} out`
-    lines.push(`${list} ${unrated.size === 1 ? 'has' : 'have'} no exchange rate, so the USD total leaves ${what}`)
+    lines.push(
+      leftOut !== list
+        ? tn(
+            unrated.size,
+            '{currencies} has no exchange rate, so the USD total leaves out {expenses}',
+            '{currencies} have no exchange rate, so the USD total leaves out {expenses}',
+            { currencies: list, expenses: leftOut },
+          )
+        : tn(
+            unrated.size,
+            '{currencies} has no exchange rate, so the USD total leaves it out',
+            '{currencies} have no exchange rate, so the USD total leaves them out',
+            { currencies: list },
+          ),
+    )
   }
   // A report from before 1.31.0: 60 is read as 60 of whatever a day's meals
   // are in, so a trip abroad may be measured against the wrong allowance.
@@ -66,7 +78,7 @@ export function reportIssueLines(
     !report.mealAllowanceCurrency &&
     expenses.some((e) => e.category === 'Meals' && code(e.currency) !== 'USD')
   ) {
-    lines.push('The meal allowance has no currency set. Add one in the report menu')
+    lines.push(t('The meal allowance has no currency set. Add one in the report menu'))
   }
   return lines
 }

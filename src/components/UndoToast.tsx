@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './icons'
+import { t } from '../i18n'
 
 export interface Toast {
   /** Set by App when shown, so the same message twice is still a new toast. */
@@ -51,13 +52,13 @@ export default function UndoToast({ toast, onClose }: { toast: Toast; onClose: (
     // A status, not an alert: it reports what just happened at the person's
     // own request, and interrupts nothing.
     <div className="undo-toast" role="status">
-      <span>{failed ? `Couldn't ${toast.action?.label.toLowerCase() ?? 'finish'} — try again.` : toast.message}</span>
+      <span>{failed ? toast.action?.label === t('Open') ? t("Couldn't open — try again.") : t("Couldn't undo — try again.") : toast.message}</span>
       {toast.action && (
         <button type="button" className="btn ghost small" disabled={busy} onClick={() => void run()}>
           {toast.action.label}
         </button>
       )}
-      <button type="button" className="icon-btn" aria-label="Dismiss" onClick={onClose}>
+      <button type="button" className="icon-btn" aria-label={t('Dismiss')} onClick={onClose}>
         <Icon name="close" size={16} />
       </button>
     </div>

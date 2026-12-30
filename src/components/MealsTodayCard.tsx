@@ -3,13 +3,17 @@ import type { Expense, Report } from '../types'
 import { formatMoney, todayIso } from '../types'
 import { foodUsedShare, formatFoodShort, type FoodBalance } from '../mealAllowance'
 import { mealsToday } from '../mealsToday'
+import { t } from '../i18n'
 import Icon from './icons'
 
 /** The line under the figure: what it is made of, or what to do when there is none. */
 function detail(balance: FoodBalance): string {
-  if (balance.mixed) return "Set the allowance's currency in the report's menu"
-  if (balance.missingRates.length > 0) return "Add the exchange rate in the report's menu"
-  return `${formatMoney(balance.used, balance.currency)} of ${formatMoney(balance.allowance, balance.currency)} used`
+  if (balance.mixed) return t("Set the allowance's currency in the report's menu")
+  if (balance.missingRates.length > 0) return t("Add the exchange rate in the report's menu")
+  return t('{used} of {allowance} used', {
+    used: formatMoney(balance.used, balance.currency),
+    allowance: formatMoney(balance.allowance, balance.currency),
+  })
 }
 
 interface Props {
@@ -41,7 +45,7 @@ export default function MealsTodayCard({ reports, expenses, onOpenReport }: Prop
     >
       <span className="meals-today-text">
         <span className="meals-today-label">
-          <Icon name={balance.over ? 'warning' : 'meal'} size={16} /> Meals today
+          <Icon name={balance.over ? 'warning' : 'meal'} size={16} /> {t('Meals today')}
         </span>
         <span className="meals-today-trip">{report.name}</span>
       </span>

@@ -1,5 +1,6 @@
 import type { Expense, Report } from './types'
 import { cardCharge, currencyOf, formatMoney, inUsd, moneyDecimals, roundMoney } from './types'
+import { t, type Out } from './i18n'
 
 /**
  * The part of an expense the employee pays. Before 1.13.0 a refund, typed as a
@@ -113,19 +114,23 @@ export function reportFoodBalance(
 }
 
 /** "Food $45.00 used · $5.00 left" or, over budget, "Food $60.00 used · $10.00 over". */
-export function formatFoodBalance(balance: FoodBalance): string {
-  if (balance.mixed) return 'Food not totalled · meals in more than one currency'
-  if (balance.missingRates.length > 0) return `Food not totalled · no exchange rate for ${balance.missingRates.join(', ')}`
-  const used = formatMoney(balance.used, balance.currency)
-  const rest = formatMoney(Math.abs(balance.remaining), balance.currency)
-  return balance.over ? `Food ${used} used · ${rest} over` : `Food ${used} used · ${rest} left`
+export function formatFoodBalance(balance: FoodBalance, out?: Out): string {
+  if (balance.mixed) return t('Food not totalled · meals in more than one currency', undefined, out)
+  if (balance.missingRates.length > 0) {
+    return t('Food not totalled · no exchange rate for {currencies}', { currencies: balance.missingRates.join(', ') }, out)
+  }
+  const used = formatMoney(balance.used, balance.currency, out)
+  const rest = formatMoney(Math.abs(balance.remaining), balance.currency, out)
+  return t(balance.over ? 'Food {used} used · {rest} over' : 'Food {used} used · {rest} left', { used, rest }, out)
 }
 
 /** The same in as few words as say it, for a day's header in the app: "$5.00 left", "$10.00 over". */
 export function formatFoodShort(balance: FoodBalance): string {
-  if (balance.mixed) return 'Mixed currencies'
-  if (balance.missingRates.length > 0) return `No ${balance.missingRates.join(', ')} rate`
-  return `${formatMoney(Math.abs(balance.remaining), balance.currency)} ${balance.over ? 'over' : 'left'}`
+  if (balance.mixed) return t('Mixed currencies')
+  if (balance.missingRates.length > 0) return t('No {currencies} rate', { currencies: balance.missingRates.join(', ') })
+  return t(balance.over ? '{amount} over' : '{amount} left', {
+    amount: formatMoney(Math.abs(balance.remaining), balance.currency),
+  })
 }
 
 /** How much of the day's allowance is used, from 0 to 1. 0 when there is no figure. */
@@ -148,8 +153,8 @@ export function personalTotalsByCurrency(expenses: Expense[]): Map<string, numbe
 }
 
 /** Formatted "employee pays credit card company" total, or null if nothing is owed. */
-export function formatPersonalTotal(expenses: Expense[]): string | null {
+export function formatPersonalTotal(expenses: Expense[], out?: Out): string | null {
   const totals = personalTotalsByCurrency(expenses)
   if (totals.size === 0) return null
-  return [...totals].map(([currency, amount]) => formatMoney(amount, currency)).join(' + ')
+  return [...totals].map(([currency, amount]) => formatMoney(amount, currency, out)).join(' + ')
 }

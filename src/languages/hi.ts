@@ -1,0 +1,598 @@
+import type { Key } from './es'
+
+/** Hindi, with "आप". {names} and <marks> stay as they are in the key. */
+export const hi: Record<Key, string> = {
+  'Language': 'भाषा',
+  'Same as this device': 'इस डिवाइस जैसी',
+  "Couldn't load that language. Connect to the internet and try again.":
+    'यह भाषा लोड नहीं हो सकी। इंटरनेट से कनेक्ट करके फिर से कोशिश करें।',
+  'Stop adding receipts? The ones already read stay in the app.':
+    'रसीदें जोड़ना रोकें? जो पढ़ी जा चुकी हैं, वे ऐप में रहेंगी।',
+  'Discard this expense? Your typed details and photo will be lost.':
+    'यह खर्च हटा दें? आपकी भरी हुई जानकारी और फ़ोटो चली जाएगी।',
+  'Undo': 'पहले जैसा करें',
+  'Saved to {report}. Ready for the next receipt.': '{report} में सेव हो गया। अगली रसीद स्कैन कर सकते हैं।',
+  'Removed {n} receipt': '{n} रसीद हटाई गई',
+  'Removed {n} receipts': '{n} रसीदें हटाई गईं',
+  'Added to {report}': '{report} में जोड़ा गया',
+  'Open': 'खोलें',
+  'Your receipts add up to about {n} MB, which is more than one backup file can hold. Export the reports you no longer need as PDFs, delete them here, and back up again.':
+    'आपकी रसीदें कुल मिलाकर लगभग {n} MB की हैं, जो एक बैकअप फ़ाइल में नहीं समा सकतीं। जिन रिपोर्ट की ज़रूरत नहीं है, उन्हें PDF में एक्सपोर्ट करें, यहाँ से हटाएँ और फिर से बैकअप लें।',
+  'Backup has two {records} with the same id': 'बैकअप में दो {records} की ID एक जैसी है',
+  'Backup image #{n} is missing an id': 'बैकअप की इमेज {n} में ID नहीं है',
+  'Backup image "{id}" is missing its image data': 'बैकअप की इमेज "{id}" में इमेज डेटा नहीं है',
+  'Backup image "{id}" is not an embedded image data URL': 'बैकअप की इमेज "{id}" एम्बेड की हुई इमेज नहीं है',
+  'Backup image "{id}" exceeds the per-image size limit': 'बैकअप की इमेज "{id}" एक इमेज की अधिकतम सीमा से बड़ी है',
+  'That file is larger than any Fareleaf backup can be': 'यह फ़ाइल Fareleaf के किसी भी बैकअप से बड़ी है',
+  'That file is too large for this browser to read, or could not be opened':
+    'यह फ़ाइल इस ब्राउज़र के लिए बहुत बड़ी है या खोली नहीं जा सकी',
+  "That file isn't valid JSON, so it isn't a Fareleaf backup":
+    'यह फ़ाइल सही JSON नहीं है, इसलिए यह Fareleaf का बैकअप नहीं है',
+  'Not a Fareleaf backup file': 'यह Fareleaf की बैकअप फ़ाइल नहीं है',
+  'This backup was made by a newer version of Fareleaf — update the app, then restore it':
+    'यह बैकअप Fareleaf के नए वर्शन में बना है। पहले ऐप अपडेट करें, फिर इसे रिस्टोर करें',
+  'Backup file is missing its reports list': 'बैकअप फ़ाइल में रिपोर्ट की सूची नहीं है',
+  'Backup file has a malformed expenses list': 'बैकअप फ़ाइल में खर्चों की सूची खराब है',
+  'Backup file has a malformed images list': 'बैकअप फ़ाइल में इमेज की सूची खराब है',
+  'Backup file has more than {most} reports': 'बैकअप फ़ाइल में {most} से ज़्यादा रिपोर्ट हैं',
+  'Backup file has more than {most} expenses': 'बैकअप फ़ाइल में {most} से ज़्यादा खर्च हैं',
+  'Backup file has too many images': 'बैकअप फ़ाइल में बहुत ज़्यादा इमेज हैं',
+  'Backup report #{n} is malformed': 'बैकअप की रिपोर्ट {n} खराब है',
+  'Backup expense #{n} is malformed': 'बैकअप का खर्च {n} खराब है',
+  'Backup expense #{n} lists more than {most} receipt pages': 'बैकअप के खर्च {n} में रसीद के {most} से ज़्यादा पेज हैं',
+  'Backup images exceed the total size limit': 'बैकअप की इमेज कुल आकार की सीमा से ज़्यादा हैं',
+  'Backup profile is malformed': 'बैकअप की प्रोफ़ाइल खराब है',
+  'Backup profile has more than {most} project numbers': 'बैकअप की प्रोफ़ाइल में {most} से ज़्यादा प्रोजेक्ट नंबर हैं',
+  'Untitled expense': 'बिना शीर्षक का खर्च',
+  'Backup file created — check it saved': 'बैकअप फ़ाइल बन गई है। देख लें कि वह सेव हुई है',
+  '{list} and {n} more': '{list} और {n} अन्य',
+  "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
+    'बैकअप फ़ाइल बन गई है, लेकिन यह ब्राउज़र {titles} की रसीद की फ़ोटो नहीं पढ़ सका, इसलिए वह फ़ाइल में नहीं है। बाकी सब कुछ है। फ़ोटो फिर से जोड़ें, फिर एक बार और बैकअप लें।',
+  "This device's storage is full, so the rest weren't added. Free up space, then add the rest.":
+    'इस डिवाइस का स्टोरेज भर गया है, इसलिए बाकी रसीदें नहीं जुड़ीं। जगह खाली करें, फिर बाकी जोड़ें।',
+  "Couldn't load the part of the app that reads receipts. If you're offline, connect once so it can load, then try again.":
+    'ऐप का रसीद पढ़ने वाला हिस्सा लोड नहीं हो सका। अगर आप ऑफ़लाइन हैं, तो एक बार इंटरनेट से कनेक्ट करें ताकि यह लोड हो जाए, फिर से कोशिश करें।',
+  'Receipt': 'रसीद',
+  "Couldn't save this one. Try adding it again.": 'यह रसीद सेव नहीं हो सकी। इसे फिर से जोड़कर देखें।',
+  'Something went wrong, so the rest were not added.': 'कुछ गड़बड़ हो गई, इसलिए बाकी रसीदें नहीं जुड़ीं।',
+  'Day and month may be swapped': 'दिन और महीना आपस में बदले हो सकते हैं',
+  'Outside the trip dates': 'यात्रा की तारीखों से बाहर',
+  'Date is in the future': 'तारीख भविष्य की है',
+  'Date is far from the others': 'तारीख बाकी से काफ़ी दूर है',
+  'No date': 'तारीख नहीं है',
+  'No amount': 'रकम नहीं है',
+  'No merchant': 'दुकान का नाम नहीं है',
+  'Check the amount': 'रकम जाँचें',
+  'Check the currency': 'मुद्रा जाँचें',
+  'Or {date}?': 'या {date}?',
+  'Possible duplicate': 'शायद दोहराई गई',
+  "Couldn't process that photo — try again, or pick a different image.":
+    'यह फ़ोटो प्रोसेस नहीं हो सकी। फिर से कोशिश करें या कोई दूसरी इमेज चुनें।',
+  "Couldn't read that PDF — it may be password-protected or corrupted. Try a different file.":
+    'यह PDF नहीं पढ़ी जा सकी। हो सकता है कि इस पर पासवर्ड हो या यह खराब हो। कोई दूसरी फ़ाइल आज़माएँ।',
+  "Couldn't open the PDF reader. If you're offline, connect once so it can load, then try again. Photos still work.":
+    'PDF रीडर नहीं खुल सका। अगर आप ऑफ़लाइन हैं, तो एक बार इंटरनेट से कनेक्ट करें ताकि यह लोड हो जाए, फिर से कोशिश करें। फ़ोटो अब भी काम करती हैं।',
+  'Working…': 'काम चल रहा है…',
+  'Backup cancelled': 'बैकअप रद्द किया गया',
+  'Backup failed': 'बैकअप नहीं हो सका',
+  'Something went wrong': 'कुछ गड़बड़ हो गई',
+  'This screen hit an error and could not be shown. Your reports and receipts are still stored on this device. Reloading usually fixes it. If it keeps happening, back up your data first.':
+    'गड़बड़ी के कारण यह स्क्रीन नहीं दिखाई जा सकी। आपकी रिपोर्ट और रसीदें अब भी इस डिवाइस पर सेव हैं। फिर से लोड करने पर यह अक्सर ठीक हो जाता है। अगर ऐसा बार-बार हो, तो पहले अपने डेटा का बैकअप लें।',
+  'Reload': 'फिर से लोड करें',
+  'Back up now': 'अभी बैकअप लें',
+  '<mail>Tell us what happened</mail> by email, so it can be fixed.':
+    '<mail>ईमेल से बताएँ कि क्या हुआ</mail>, ताकि इसे ठीक किया जा सके।',
+  "Couldn't turn that photo. Try again.": 'फ़ोटो घुमाई नहीं जा सकी। फिर से कोशिश करें।',
+  'Enter the amount on the receipt before saving.': 'सेव करने से पहले रसीद की रकम भरें।',
+  "The amount can't be negative — enter the total on the receipt.":
+    'रकम शून्य से कम नहीं हो सकती। रसीद की कुल रकम भरें।',
+  'Enter a title or a merchant before saving.': 'सेव करने से पहले शीर्षक या दुकान का नाम भरें।',
+  'Check the amount: {currency} has {n} decimal places at most.':
+    'रकम जाँचें: {currency} में दशमलव के बाद ज़्यादा से ज़्यादा {n} अंक होते हैं।',
+  'Finish the date, or clear all of it.': 'तारीख पूरी भरें या पूरी हटा दें।',
+  'Finish the time, or clear all of it.': 'समय पूरा भरें या पूरा हटा दें।',
+  'Enter the time as hours and minutes, such as 19:05, or leave it blank.':
+    'समय घंटे और मिनट में भरें, जैसे 19:05, या खाली छोड़ दें।',
+  'Enter the personal amount as a plain number, such as 1234.56.': 'निजी रकम सादे अंकों में भरें, जैसे 1234.56।',
+  'For this refund, the personal amount has to be between {amount} and 0.00.':
+    'इस रिफ़ंड के लिए निजी रकम {amount} और 0.00 के बीच होनी चाहिए।',
+  'The personal amount has to be a number, and not less than zero.':
+    'निजी रकम एक संख्या होनी चाहिए, जो शून्य से कम न हो।',
+  "The personal amount can't be more than the expense total of {amount}.":
+    'निजी रकम खर्च की कुल रकम {amount} से ज़्यादा नहीं हो सकती।',
+  'Check the personal amount: {currency} has {n} decimal places at most.':
+    'निजी रकम जाँचें: {currency} में दशमलव के बाद ज़्यादा से ज़्यादा {n} अंक होते हैं।',
+  'Enter what your card was charged as a plain number, such as 1234.56.':
+    'कार्ड से कटी रकम सादे अंकों में भरें, जैसे 1234.56।',
+  'Enter the amount on the receipt as well as what your card was charged.':
+    'कार्ड से कटी रकम के साथ रसीद की रकम भी भरें।',
+  'What your card was charged has to be a number less than zero. Leave it blank to use the exchange rate.':
+    'कार्ड से कटी रकम शून्य से कम होनी चाहिए। विनिमय दर इस्तेमाल करने के लिए इसे खाली छोड़ दें।',
+  'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
+    'कार्ड से कटी रकम शून्य से ज़्यादा होनी चाहिए। विनिमय दर इस्तेमाल करने के लिए इसे खाली छोड़ दें।',
+  'Check what your card was charged: USD has 2 decimal places at most.':
+    'कार्ड से कटी रकम जाँचें: USD में दशमलव के बाद ज़्यादा से ज़्यादा 2 अंक होते हैं।',
+  "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
+    'सेव नहीं हो सका: इस डिवाइस का स्टोरेज भर गया है। जगह खाली करें, या फ़ोटो हटाकर फिर से कोशिश करें।',
+  "Couldn't save — something went wrong. Your details are still here; please try again.":
+    'सेव नहीं हो सका: कुछ गड़बड़ हो गई। आपकी जानकारी अब भी यहीं है। फिर से कोशिश करें।',
+  'Deleted "{name}"': '"{name}" हटाया गया',
+  'expense': 'खर्च',
+  'Back': 'वापस',
+  'Edit Expense': 'खर्च बदलें',
+  'New Expense': 'नया खर्च',
+  'Saving…': 'सेव हो रहा है…',
+  'Save': 'सेव करें',
+  "Here's the receipt you hadn't saved yet": 'यह वह रसीद है जो आपने अभी तक सेव नहीं की थी',
+  'Receipt, page {n}': 'रसीद, पेज {n}',
+  'Show the receipt full size': 'रसीद पूरे आकार में दिखाएँ',
+  '{n} pages': '{n} पेज',
+  'Rotate': 'घुमाएँ',
+  'Retake': 'फिर से खींचें',
+  'Replace': 'बदलें',
+  'Remove': 'हटाएँ',
+  'Scan with camera': 'कैमरे से स्कैन करें',
+  'Choose photo or PDF': 'फ़ोटो या PDF चुनें',
+  'Processing file…': 'फ़ाइल प्रोसेस हो रही है…',
+  'Getting ready to read receipts. The first time can take a minute…':
+    'रसीदें पढ़ने की तैयारी हो रही है। पहली बार एक मिनट लग सकता है…',
+  'Reading receipt… {percent}%': 'रसीद पढ़ी जा रही है… {percent}%',
+  'Details read from the PDF — review and adjust below':
+    'PDF से जानकारी पढ़ ली गई है। नीचे जाँचें और ज़रूरत हो तो सुधारें',
+  'Details extracted — review and adjust below': 'जानकारी पढ़ ली गई है। नीचे जाँचें और ज़रूरत हो तो सुधारें',
+  'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.':
+    'रकम नहीं मिली। अगर फ़ोटो आड़ी है, तो "घुमाएँ" पर टैप करें। नहीं तो नीचे रकम भरें।',
+  'No amount found. Check that the photo is upright and in focus, or enter the amount below.':
+    'रकम नहीं मिली। देखें कि फ़ोटो सीधी और साफ़ है, या नीचे रकम भरें।',
+  "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.":
+    'रसीद नहीं पढ़ी जा सकी। अगर फ़ोटो आड़ी है, तो "घुमाएँ" पर टैप करें। नहीं तो नीचे जानकारी भरें।',
+  "Couldn't read the receipt — enter details manually": 'रसीद नहीं पढ़ी जा सकी। जानकारी खुद भरें',
+  "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
+    'ऐप का रसीद पढ़ने वाला हिस्सा अभी डाउनलोड नहीं हुआ है। इंटरनेट से कनेक्ट करके फिर से कोशिश करें, या नीचे जानकारी भरें।',
+  'Try again': 'फिर से कोशिश करें',
+  'Report': 'रिपोर्ट',
+  'New report': 'नई रिपोर्ट',
+  'Amount': 'रकम',
+  'Currency': 'मुद्रा',
+  'Recent currencies': 'हाल की मुद्राएँ',
+  "Couldn't tell the currency from this receipt. Check that it's right.":
+    'इस रसीद से मुद्रा पता नहीं चली। देख लें कि यह सही है।',
+  'Card charge in USD (optional)': 'कार्ड से कटी रकम USD में (वैकल्पिक)',
+  'From your card statement': 'आपके कार्ड स्टेटमेंट से',
+  "Used for this expense instead of the report's exchange rate.":
+    'इस खर्च के लिए रिपोर्ट की विनिमय दर की जगह यही रकम इस्तेमाल होगी।',
+  'Date': 'तारीख',
+  'Time (optional)': 'समय (वैकल्पिक)',
+  'The day and month could be either way round. Which is it?':
+    'दिन और महीना किसी भी क्रम में हो सकते हैं। सही तारीख कौन सी है?',
+  'Merchant': 'दुकान',
+  "e.g. Joe's Diner": 'जैसे शर्मा भोजनालय',
+  'Category': 'श्रेणी',
+  'Title': 'शीर्षक',
+  'e.g. Team lunch': 'जैसे टीम का लंच',
+  'More details': 'और जानकारी',
+  'Personal amount (you repay)': 'निजी रकम (आप लौटाएँगे)',
+  'Notes': 'नोट',
+  'Optional details for the report': 'रिपोर्ट के लिए वैकल्पिक जानकारी',
+  'Save expense': 'खर्च सेव करें',
+  'Save and scan next': 'सेव करें और अगली स्कैन करें',
+  'Delete expense': 'खर्च हटाएँ',
+  'Receipt, full size': 'रसीद, पूरे आकार में',
+  'Close': 'बंद करें',
+  'Receipts Express is now Fareleaf': 'Receipts Express अब Fareleaf है',
+  'The terms have changed': 'शर्तें बदल गई हैं',
+  'Before you start': 'शुरू करने से पहले',
+  'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
+    'आपकी सभी रिपोर्ट और रसीदें यहीं हैं। होम स्क्रीन का पुराना आइकन अब भी काम करता है, इसलिए उसे बदलने की ज़रूरत नहीं है। अगर बदलें, तो पहले बैकअप लें: आइकन हटाने से उसकी रसीदें भी हट सकती हैं।',
+  '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
+    '<b>शर्तों में नया:</b> कोई भी इस ऐप को या इसकी पैसे वाली कॉपी को नहीं बेच सकता। इसका इस्तेमाल मुफ़्त रहेगा, काम पर भी।',
+  'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
+    'Fareleaf हर रसीद और रिपोर्ट आपके अपने डिवाइस पर रखता है। न कोई खाता है, न सर्वर, और आप जो स्कैन करते हैं वह किसी को नहीं भेजा जाता।',
+  'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
+    'यह एक मुफ़्त, स्वतंत्र निजी प्रोजेक्ट है, जो जैसा है वैसा ही दिया जाता है। यह आधिकारिक रिकॉर्ड नहीं है। ब्राउज़र सेव किया हुआ डेटा मिटा सकता है, इसलिए समय-समय पर रिपोर्ट एक्सपोर्ट करें और बैकअप लें।',
+  'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
+    '<b>मैं सहमत हूँ</b> पर टैप करके आप <terms>उपयोग की शर्तों</terms> और <privacy>निजता नीति</privacy> (अंग्रेज़ी में) से सहमत होते हैं। अगर आप किसी दवा की दुकान या अस्पताल की रसीद स्कैन करते हैं, तो उस पर <health>स्वास्थ्य डेटा निजता नीति</health> लागू होती है।',
+  'I Agree': 'मैं सहमत हूँ',
+  'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
+    'डेटा सेव करने में गड़बड़ हुई और हो सकता है कि आपका पिछला बदलाव सेव न हुआ हो। आम तौर पर ऐसा तब होता है जब ब्राउज़र में जगह खत्म हो जाती है। अभी अपनी रसीदों का बैकअप लें, डिवाइस पर जगह खाली करें, फिर खर्च दोबारा खोलकर देखें कि बदलाव मौजूद है।',
+  'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':
+    'कुछ गड़बड़ हो गई और हो सकता है कि आपका पिछला काम पूरा न हुआ हो। आप जिस पर काम कर रहे थे उसे फिर से खोलकर जाँचें, और अगर ऐसा होता रहे तो ऐप फिर से लोड करें।',
+  'Dismiss': 'बंद करें',
+  'Add receipts': 'रसीदें जोड़ें',
+  'Reading receipt {at} of {total}…': '{total} में से रसीद {at} पढ़ी जा रही है…',
+  'Receipts read': 'पढ़ी गई रसीदें',
+  "Keep the app open. Receipts are read on this device, and each one is saved as soon as it's read.":
+    'ऐप खुला रखें। रसीदें इसी डिवाइस पर पढ़ी जाती हैं और हर रसीद पढ़ते ही सेव हो जाती है।',
+  'Stop': 'रोकें',
+  '{n} receipt added': '{n} रसीद जोड़ी गई',
+  '{n} receipts added': '{n} रसीदें जोड़ी गईं',
+  'No receipts added': 'कोई रसीद नहीं जोड़ी गई',
+  'Filed by the date on each receipt. Amounts are in {currencies}. Check them against the receipts before you export.':
+    'हर रसीद की तारीख के हिसाब से रखी गईं। रकम {currencies} में है। एक्सपोर्ट करने से पहले रसीदों से मिला लें।',
+  '{a} and {b}': '{a} और {b}',
+  'Open {report}': '{report} खोलें',
+  'Add the other {n}': 'बाकी {n} जोड़ें',
+  'Try again ({n} receipt)': 'फिर से कोशिश करें ({n} रसीद)',
+  'Try again ({n} receipts)': 'फिर से कोशिश करें ({n} रसीदें)',
+  'To check': 'जाँचने के लिए',
+  'Tap one to compare it with its photo.': 'फ़ोटो से मिलाने के लिए किसी एक पर टैप करें।',
+  'Not added': 'नहीं जोड़ी गईं',
+  'File {n}': 'फ़ाइल {n}',
+  'Skipped, already in the app': 'छोड़ी गईं, पहले से ऐप में हैं',
+  'These are the same pictures as receipts you already have.': 'ये वही फ़ोटो हैं जिनकी रसीदें आपके पास पहले से हैं।',
+  'Everything else': 'बाकी सब',
+  'Added': 'जोड़ी गईं',
+  'Remove it again': 'यह रसीद हटाएँ',
+  'Remove all {n} again': 'सभी {n} हटाएँ',
+  'Project number': 'प्रोजेक्ट नंबर',
+  'Default — {project}': 'डिफ़ॉल्ट: {project}',
+  'No project number': 'कोई प्रोजेक्ट नंबर नहीं',
+  'Filed {date}': '{date} को जमा की गई',
+  'Changed since export': 'एक्सपोर्ट के बाद बदली गई',
+  'Exported {date}': '{date} को एक्सपोर्ट की गई',
+  'Not exported · ended yesterday': 'एक्सपोर्ट नहीं हुई · कल खत्म हुई',
+  'Not exported · ended {n} days ago': 'एक्सपोर्ट नहीं हुई · {n} दिन पहले खत्म हुई',
+  'Brought back {n} expense, in a new report called "{report}".':
+    '{n} खर्च "{report}" नाम की नई रिपोर्ट में वापस लाया गया।',
+  'Brought back {n} expenses, in a new report called "{report}".':
+    '{n} खर्च "{report}" नाम की नई रिपोर्ट में वापस लाए गए।',
+  'It has lost a receipt photo that is no longer on this device: {titles}. Photograph that receipt again if you can.':
+    'इसकी रसीद की फ़ोटो अब इस डिवाइस पर नहीं है: {titles}। हो सके तो उस रसीद की फ़ोटो फिर से खींचें।',
+  '{n} of them has lost a receipt photo that is no longer on this device: {titles}. Photograph that receipt again if you can.':
+    'इनमें से {n} की रसीद की फ़ोटो अब इस डिवाइस पर नहीं है: {titles}। हो सके तो उस रसीद की फ़ोटो फिर से खींचें।',
+  '{n} of them have lost a receipt photo that is no longer on this device: {titles}. Photograph those receipts again if you can.':
+    'इनमें से {n} की रसीद की फ़ोटो अब इस डिवाइस पर नहीं हैं: {titles}। हो सके तो उन रसीदों की फ़ोटो फिर से खींचें।',
+  'Discard this receipt? Its details and photo will be lost.': 'यह रसीद हटा दें? इसकी जानकारी और फ़ोटो चली जाएगी।',
+  'Backup failed — try again': 'बैकअप नहीं हो सका। फिर से कोशिश करें',
+  "Couldn't bring them back. Nothing was changed. Try again.":
+    'इन्हें वापस नहीं लाया जा सका। कुछ भी नहीं बदला गया। फिर से कोशिश करें।',
+  "Couldn't restore: {reason}": 'रिस्टोर नहीं हो सका: {reason}',
+  "Couldn't read that file — is it a Fareleaf backup?": 'यह फ़ाइल नहीं पढ़ी जा सकी। क्या यह Fareleaf का बैकअप है?',
+  'Restore cancelled — nothing was changed': 'रिस्टोर रद्द किया गया। कुछ भी नहीं बदला गया',
+  'Restored {reports}, {expenses}': '{reports}, {expenses} रिस्टोर किए गए',
+  '{n} report': '{n} रिपोर्ट',
+  '{n} reports': '{n} रिपोर्ट',
+  '{n} expense': '{n} खर्च',
+  '{n} expenses': '{n} खर्च',
+  '{restored} from a damaged file.': '{restored}, एक खराब फ़ाइल से।',
+  "The profile in the backup couldn't be saved either, so this device's own is unchanged.":
+    'बैकअप की प्रोफ़ाइल भी सेव नहीं हो सकी, इसलिए इस डिवाइस की प्रोफ़ाइल नहीं बदली।',
+  "{restored} — but the profile in the backup couldn't be saved, so this device's own is unchanged":
+    '{restored}। लेकिन बैकअप की प्रोफ़ाइल सेव नहीं हो सकी, इसलिए इस डिवाइस की प्रोफ़ाइल नहीं बदली',
+  "Couldn't restore: this device's storage is full. Nothing was changed. Free up space, then restore again.":
+    'रिस्टोर नहीं हो सका: इस डिवाइस का स्टोरेज भर गया है। कुछ भी नहीं बदला गया। जगह खाली करें, फिर से रिस्टोर करें।',
+  "Couldn't restore: this looks like a private window, and Safari doesn't keep photos in one. Nothing was changed. Open Fareleaf in a normal window and restore there.":
+    'रिस्टोर नहीं हो सका: यह प्राइवेट विंडो लगती है और Safari उसमें फ़ोटो नहीं रखता। कुछ भी नहीं बदला गया। Fareleaf को सामान्य विंडो में खोलकर वहाँ रिस्टोर करें।',
+  "Couldn't restore — try again": 'रिस्टोर नहीं हो सका। फिर से कोशिश करें',
+  'Time for a weekly backup?': 'हफ़्ते का बैकअप ले लें?',
+  'Backup': 'बैकअप',
+  '{n} expense added since your last backup on {date}.': '{date} के पिछले बैकअप के बाद {n} खर्च जोड़ा गया।',
+  '{n} expenses added since your last backup on {date}.': '{date} के पिछले बैकअप के बाद {n} खर्च जोड़े गए।',
+  'No backup yet.': 'अभी तक कोई बैकअप नहीं है।',
+  'A backup file keeps a copy if you lose or change this device.':
+    'डिवाइस खो जाए या बदल जाए, तो बैकअप फ़ाइल में एक कॉपी रहती है।',
+  'Last backup {date}': 'पिछला बैकअप {date}',
+  'Backs up all reports and receipt photos to a file': 'सभी रिपोर्ट और रसीदों की फ़ोटो का एक फ़ाइल में बैकअप लेता है',
+  'Not now': 'अभी नहीं',
+  'Restore': 'रिस्टोर करें',
+  'Close search': 'खोज बंद करें',
+  'Search expenses': 'खर्च खोजें',
+  'Menu': 'मेन्यू',
+  'Search all expenses': 'सभी खर्च खोजें',
+  'Search all expenses by title, merchant, or amount…': 'शीर्षक, दुकान या रकम से सभी खर्च खोजें…',
+  'Clear search': 'खोज मिटाएँ',
+  'Close menu': 'मेन्यू बंद करें',
+  'Profile': 'प्रोफ़ाइल',
+  "Optional — fill in what applies and it'll appear on the summary page of your PDF exports.":
+    'वैकल्पिक। आप जो भरेंगे, वह आपके PDF एक्सपोर्ट के सारांश पेज पर दिखेगा।',
+  'Name': 'नाम',
+  'Employee ID': 'कर्मचारी ID',
+  'Cost Center': 'कॉस्ट सेंटर',
+  'Project Numbers': 'प्रोजेक्ट नंबर',
+  "Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.":
+    'जिन प्रोजेक्ट में खर्च डालते हैं उन्हें सेव करें, फिर हर रिपोर्ट के लिए एक चुनें। हर रिपोर्ट की PDF पर उसका अपना प्रोजेक्ट नंबर छपता है।',
+  'Default': 'डिफ़ॉल्ट',
+  'Make default': 'डिफ़ॉल्ट बनाएँ',
+  'Remove project {project}': 'प्रोजेक्ट {project} हटाएँ',
+  'Project number to add': 'जोड़ने के लिए प्रोजेक्ट नंबर',
+  'Add': 'जोड़ें',
+  "New reports start on the default and can be switched from the report's own menu.":
+    'नई रिपोर्ट डिफ़ॉल्ट से शुरू होती हैं। इसे हर रिपोर्ट के मेन्यू से बदला जा सकता है।',
+  "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
+    'ऐप की स्क्रीन की भाषा बदलता है। एक्सपोर्ट की गई PDF और CSV अंग्रेज़ी में ही रहती हैं, और रसीदें पहले की तरह पढ़ी जाती हैं।',
+  'Appearance': 'दिखावट',
+  'Holiday decorations': 'त्योहार की सजावट',
+  "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
+    '15 नवंबर से 6 जनवरी तक ऐप की स्क्रीन पर रोशनी, बर्फ़ और एक शुभकामना। एक्सपोर्ट की गई PDF में ये कभी नहीं दिखते।',
+  'Feedback': 'सुझाव',
+  'Something not working, or missing?': 'कुछ काम नहीं कर रहा या कुछ कमी है?',
+  'Send feedback': 'सुझाव भेजें',
+  "Opens an email in your mail app, with the app's version in the subject. Leave out receipts you don't want to share.":
+    'आपके मेल ऐप में एक ईमेल खुलता है, जिसके विषय में ऐप का वर्शन होता है। जो रसीदें आप साझा नहीं करना चाहते, उन्हें न जोड़ें।',
+  'About': 'ऐप के बारे में',
+  'Fareleaf scans your receipts with on-device OCR, organizes them into expense reports, and exports polished PDFs.':
+    'Fareleaf आपकी रसीदें डिवाइस पर ही अक्षर पहचानकर स्कैन करता है, उन्हें खर्च रिपोर्ट में सजाता है और साफ़-सुथरी PDF एक्सपोर्ट करता है।',
+  'Everything stays on your device — receipts and reports are stored locally and are never uploaded anywhere. Use the Backup card on the home screen to keep an off-device copy.':
+    'सब कुछ आपके डिवाइस पर रहता है: रसीदें और रिपोर्ट यहीं सेव होती हैं और कहीं अपलोड नहीं होतीं। डिवाइस के बाहर एक कॉपी रखने के लिए होम स्क्रीन पर बैकअप कार्ड इस्तेमाल करें।',
+  "There is no copy on a server, so back up now and then. Clearing this site's data, deleting the app or changing devices can leave you without your receipts. A browser can also clear saved data to free up space or, in a Safari tab, after about a week without a visit.":
+    'किसी सर्वर पर कॉपी नहीं है, इसलिए समय-समय पर बैकअप लें। इस साइट का डेटा मिटाने, ऐप हटाने या डिवाइस बदलने से आपकी रसीदें जा सकती हैं। ब्राउज़र भी जगह खाली करने के लिए सेव किया हुआ डेटा मिटा सकता है, और Safari के टैब में लगभग एक हफ़्ते तक न खोलने पर भी ऐसा हो सकता है।',
+  'Privacy Policy': 'निजता नीति (अंग्रेज़ी में)',
+  'Terms of Use': 'उपयोग की शर्तें (अंग्रेज़ी में)',
+  'Consumer Health Data Privacy Policy': 'स्वास्थ्य डेटा निजता नीति (अंग्रेज़ी में)',
+  'Free, with no ads. The code is public, so anyone can check what the app does.':
+    'मुफ़्त, बिना विज्ञापन के। कोड सार्वजनिक है, इसलिए कोई भी देख सकता है कि ऐप क्या करता है।',
+  'View the source code': 'सोर्स कोड देखें',
+  'Fareleaf was called Receipts Express before version 1.27.0.':
+    'वर्शन 1.27.0 से पहले Fareleaf का नाम Receipts Express था।',
+  'Version {version}': 'वर्शन {version}',
+  'Exported PDFs are your responsibility once saved or shared outside this app.':
+    'इस ऐप के बाहर सेव या साझा करने के बाद एक्सपोर्ट की गई PDF की ज़िम्मेदारी आपकी है।',
+  'Unsaved receipt': 'सेव नहीं की गई रसीद',
+  '{receipt} was still open when the app closed.': 'ऐप बंद होते समय {receipt} खुली थी।',
+  'A receipt': 'एक रसीद',
+  'Continue': 'जारी रखें',
+  'Discard': 'हटा दें',
+  'No matches': 'कुछ नहीं मिला',
+  'Try a different title, merchant, or amount.': 'कोई दूसरा शीर्षक, दुकान या रकम आज़माएँ।',
+  'Unknown report': 'अज्ञात रिपोर्ट',
+  'Loading…': 'लोड हो रहा है…',
+  'No reports yet': 'अभी तक कोई रिपोर्ट नहीं है',
+  'Scan a receipt and it starts a report for you. Already have photos of them? Tap Add many and choose them all at once.':
+    'रसीद स्कैन करें और आपके लिए रिपोर्ट बन जाएगी। पहले से फ़ोटो हैं? "कई जोड़ें" पर टैप करके सबको एक साथ चुनें।',
+  'Install Fareleaf first': 'पहले Fareleaf इंस्टॉल करें',
+  "Add Fareleaf to your Home Screen before your first receipt. Receipts you scan in Safari don't move over by themselves.":
+    'पहली रसीद से पहले Fareleaf को होम स्क्रीन पर जोड़ें। Safari में स्कैन की गई रसीदें अपने आप वहाँ नहीं जातीं।',
+  "Open Safari's menu beside the address, then tap Share.":
+    'पते के पास Safari का मेन्यू खोलें, फिर "शेयर करें" पर टैप करें।',
+  'Tap Add to Home Screen. It may be under View More.':
+    '"होम स्क्रीन पर जोड़ें" पर टैप करें। यह पूरी सूची में नीचे हो सकता है।',
+  'Open Fareleaf from its new icon.': 'Fareleaf को उसके नए आइकन से खोलें।',
+  'Reports': 'रिपोर्ट',
+  'Filed': 'जमा की गईं',
+  '{n} hidden expense found': '{n} छिपा हुआ खर्च मिला',
+  '{n} hidden expenses found': '{n} छिपे हुए खर्च मिले',
+  'Hidden expenses': 'छिपे हुए खर्च',
+  "It was saved into a report that had been deleted in another tab, so the app couldn't show it. Bring it back in a new report, then keep or delete it there.":
+    'यह ऐसी रिपोर्ट में सेव हुआ था जो किसी दूसरे टैब में हटा दी गई थी, इसलिए ऐप इसे दिखा नहीं सका। इसे नई रिपोर्ट में वापस लाएँ, फिर वहाँ रखें या हटाएँ।',
+  "They were saved into a report that had been deleted in another tab, so the app couldn't show them. Bring them back in a new report, then keep or delete them there.":
+    'ये ऐसी रिपोर्ट में सेव हुए थे जो किसी दूसरे टैब में हटा दी गई थी, इसलिए ऐप इन्हें दिखा नहीं सका। इन्हें नई रिपोर्ट में वापस लाएँ, फिर वहाँ रखें या हटाएँ।',
+  'Bring it back': 'वापस लाएँ',
+  'Bring them back': 'वापस लाएँ',
+  'OK': 'ठीक है',
+  'Report name': 'रिपोर्ट का नाम',
+  'Report name — e.g. NYC Trip July': 'रिपोर्ट का नाम, जैसे मुंबई यात्रा जुलाई',
+  'Trip dates and meal allowance are optional. With no dates, the report uses the dates on its receipts.':
+    'यात्रा की तारीखें और भोजन भत्ता वैकल्पिक हैं। तारीखें न होने पर रिपोर्ट रसीदों की तारीखें लेती है।',
+  'Trip start': 'यात्रा की शुरुआत',
+  'Trip end': 'यात्रा का अंत',
+  'Daily meal allowance': 'रोज़ का भोजन भत्ता',
+  'Allowance currency': 'भत्ते की मुद्रा',
+  'Cancel': 'रद्द करें',
+  'Create': 'बनाएँ',
+  'Scan receipt': 'रसीद स्कैन करें',
+  'Add many': 'कई जोड़ें',
+  'Finish the trip date, or clear all of it.': 'यात्रा की तारीख पूरी भरें या पूरी हटा दें।',
+  'Close the menu and keep the trip dates already saved?': 'मेन्यू बंद करें और पहले से सेव यात्रा की तारीखें रखें?',
+  "One of the fields has something in it that can't be read.": 'किसी एक खाने में ऐसा कुछ है जो पढ़ा नहीं जा सकता।',
+  'Close the menu and keep what was already saved?': 'मेन्यू बंद करें और जो पहले से सेव था वही रखें?',
+  "Couldn't create the {file} — please try again.": '{file} नहीं बन सकी। फिर से कोशिश करें।',
+  'Meals {amount}/day': 'भोजन {amount}/दिन',
+  'Back to reports': 'रिपोर्ट सूची पर वापस',
+  'Exporting PDF…': 'PDF एक्सपोर्ट हो रही है…',
+  'Exporting CSV…': 'CSV एक्सपोर्ट हो रही है…',
+  'Export': 'एक्सपोर्ट',
+  'Before you export': 'एक्सपोर्ट करने से पहले',
+  'Every expense has a date, an amount and a receipt.': 'हर खर्च में तारीख, रकम और रसीद है।',
+  'Export as PDF': 'PDF में एक्सपोर्ट करें',
+  'Export as CSV': 'CSV में एक्सपोर्ट करें',
+  'Report menu': 'रिपोर्ट मेन्यू',
+  'Report Menu': 'रिपोर्ट मेन्यू',
+  'Exchange rates': 'विनिमय दरें',
+  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    'हर मुद्रा की 1 इकाई अमेरिकी डॉलर में। यह ऐप नेटवर्क से नहीं जुड़ता, इसलिए मौजूदा दर नहीं देख सकता। यहाँ, PDF और CSV में अमेरिकी डॉलर की रकम के लिए इस्तेमाल होती है, सिवाय उन खर्चों के जिनमें आपने कार्ड से कटी रकम भरी है।',
+  'excludes {currencies} — no rate set': '{currencies} शामिल नहीं: दर तय नहीं है',
+  'e.g. 1.08': 'जैसे 1.08',
+  'Trip Dates': 'यात्रा की तारीखें',
+  "Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.":
+    'इस रिपोर्ट की टाइमलाइन और PDF का दिन 1 तय करता है। खाली छोड़ने पर रिपोर्ट रसीदों की तारीखें लेती है।',
+  'Not set': 'तय नहीं',
+  'Project Number': 'प्रोजेक्ट नंबर',
+  "Which project this report is charged to — it's printed on the PDF summary page.":
+    'जिस प्रोजेक्ट में यह रिपोर्ट डाली जाती है। यह PDF के सारांश पेज पर छपता है।',
+  'Save project numbers in the home screen menu to charge reports to different projects.':
+    'अलग-अलग प्रोजेक्ट में रिपोर्ट डालने के लिए होम स्क्रीन के मेन्यू में प्रोजेक्ट नंबर सेव करें।',
+  'Charge to': 'इसमें डालें',
+  'Status': 'स्थिति',
+  'Last exported {when}.': 'पिछला एक्सपोर्ट: {when}।',
+  'The report has changed since, so export it again to include that.':
+    'उसके बाद रिपोर्ट बदली है, इसलिए बदलाव शामिल करने के लिए फिर से एक्सपोर्ट करें।',
+  'Not exported yet.': 'अभी तक एक्सपोर्ट नहीं हुई।',
+  "Mark the report filed once it's in your expense system. Filed reports move to the bottom of the home screen.":
+    'रिपोर्ट आपके खर्च सिस्टम में पहुँच जाए, तो उसे जमा की गई के रूप में चिह्नित करें। ऐसी रिपोर्ट होम स्क्रीन में सबसे नीचे चली जाती हैं।',
+  'Delete': 'हटाएँ',
+  "Removes this report with all its expenses and receipts. You can undo it for a few seconds afterwards; after that it's gone unless you have a backup.":
+    'यह रिपोर्ट अपने सभी खर्चों और रसीदों के साथ हट जाएगी। कुछ सेकंड तक इसे वापस ला सकते हैं; उसके बाद बैकअप के बिना यह नहीं मिलेगी।',
+  'Delete report': 'रिपोर्ट हटाएँ',
+  'Search expenses in this report': 'इस रिपोर्ट में खर्च खोजें',
+  'Search title, merchant, or amount…': 'शीर्षक, दुकान या रकम खोजें…',
+  '(rename)': '(नाम बदलें)',
+  '{shown} of {n} match': '{n} में से {shown} मिला',
+  '{shown} of {n} matches': '{n} में से {shown} मिले',
+  'USD total needs a rate for {currencies}': 'USD में कुल रकम के लिए {currencies} की दर चाहिए',
+  '{amount} in USD': 'USD में {amount}',
+  'Personal charges to repay: <b>{amount}</b>': 'लौटाने वाला निजी खर्च: <b>{amount}</b>',
+  'No expenses yet': 'अभी तक कोई खर्च नहीं है',
+  'Scan your first receipt, or tap Add many to choose photos you already have.':
+    'अपनी पहली रसीद स्कैन करें, या पहले से मौजूद फ़ोटो चुनने के लिए "कई जोड़ें" पर टैप करें।',
+  'Add a date so it lands on the right day': 'तारीख जोड़ें ताकि यह सही दिन में आए',
+  '{amount} charged': '{amount} कटे',
+  'Add Expense': 'खर्च जोड़ें',
+  'Taken {when}': '{when} को लिया गया',
+  'No export date recorded': 'एक्सपोर्ट की तारीख दर्ज नहीं है',
+  'This file is damaged. {records} can be brought back from it.':
+    'यह फ़ाइल खराब है। इससे {records} वापस लाए जा सकते हैं।',
+  'It holds {records}.': 'इसमें {records} हैं।',
+  "{n} record already on this device will be replaced by the copy in the backup, even where this device's copy is newer. That can't be undone.":
+    'इस डिवाइस पर पहले से मौजूद {n} रिकॉर्ड बैकअप की कॉपी से बदल जाएगा, भले ही इस डिवाइस वाला ज़्यादा नया हो। इसे पहले जैसा नहीं किया जा सकता।',
+  "{n} records already on this device will be replaced by the copy in the backup, even where this device's copy is newer. That can't be undone.":
+    'इस डिवाइस पर पहले से मौजूद {n} रिकॉर्ड बैकअप की कॉपी से बदल जाएँगे, भले ही इस डिवाइस वाले ज़्यादा नए हों। इसे पहले जैसा नहीं किया जा सकता।',
+  'No report or expense already on this device will be replaced.':
+    'इस डिवाइस पर पहले से मौजूद कोई रिपोर्ट या खर्च नहीं बदलेगा।',
+  "{n} receipt page the expenses refer to is not in this file, or can't be read, so it will be missing after the restore.":
+    'खर्चों से जुड़ा रसीद का {n} पेज इस फ़ाइल में नहीं है या पढ़ा नहीं जा सकता, इसलिए रिस्टोर के बाद वह नहीं मिलेगा।',
+  "{n} receipt pages the expenses refer to are not in this file, or can't be read, so they will be missing after the restore.":
+    'खर्चों से जुड़े रसीद के {n} पेज इस फ़ाइल में नहीं हैं या पढ़े नहीं जा सकते, इसलिए रिस्टोर के बाद वे नहीं मिलेंगे।',
+  '{n} receipt page the expenses refer to is not in this file, so it will be missing after the restore.':
+    'खर्चों से जुड़ा रसीद का {n} पेज इस फ़ाइल में नहीं है, इसलिए रिस्टोर के बाद वह नहीं मिलेगा।',
+  '{n} receipt pages the expenses refer to are not in this file, so they will be missing after the restore.':
+    'खर्चों से जुड़े रसीद के {n} पेज इस फ़ाइल में नहीं हैं, इसलिए रिस्टोर के बाद वे नहीं मिलेंगे।',
+  "{n} expense in this file belongs to a report the file doesn't have, so it will be left out. The app had no way to show it.":
+    'इस फ़ाइल का {n} खर्च ऐसी रिपोर्ट का है जो फ़ाइल में नहीं है, इसलिए उसे छोड़ दिया जाएगा। ऐप उसे दिखा भी नहीं सकता था।',
+  "{n} expenses in this file belong to a report the file doesn't have, so they will be left out. The app had no way to show them.":
+    'इस फ़ाइल के {n} खर्च ऐसी रिपोर्ट के हैं जो फ़ाइल में नहीं है, इसलिए उन्हें छोड़ दिया जाएगा। ऐप उन्हें दिखा भी नहीं सकता था।',
+  "{n} expense has an amount this file couldn't hold, so it will be restored as 0. Check it after the restore.":
+    '{n} खर्च की रकम इस फ़ाइल में नहीं आ सकी, इसलिए वह 0 के साथ रिस्टोर होगा। रिस्टोर के बाद उसे जाँचें।',
+  "{n} expenses have amounts this file couldn't hold, so they will be restored as 0. Check them after the restore.":
+    '{n} खर्चों की रकम इस फ़ाइल में नहीं आ सकी, इसलिए वे 0 के साथ रिस्टोर होंगे। रिस्टोर के बाद उन्हें जाँचें।',
+  "{n} report has a daily meal allowance this file couldn't hold, so it will be restored with none. Set it again in the report menu.":
+    '{n} रिपोर्ट का रोज़ का भोजन भत्ता इस फ़ाइल में नहीं आ सका, इसलिए वह बिना भत्ते के रिस्टोर होगी। रिपोर्ट मेन्यू में इसे फिर से तय करें।',
+  "{n} reports have daily meal allowances this file couldn't hold, so they will be restored with none. Set them again in the report menu.":
+    '{n} रिपोर्ट का रोज़ का भोजन भत्ता इस फ़ाइल में नहीं आ सका, इसलिए वे बिना भत्ते के रिस्टोर होंगी। रिपोर्ट मेन्यू में इसे फिर से तय करें।',
+  'The name, employee ID, cost center and project numbers saved on this device will be replaced by the ones in the backup.':
+    'इस डिवाइस पर सेव नाम, कर्मचारी ID, कॉस्ट सेंटर और प्रोजेक्ट नंबर बैकअप वाले से बदल जाएँगे।',
+  'The file stops partway through its reports, so any other reports, and expenses and photos, are lost.':
+    'फ़ाइल रिपोर्ट के बीच में ही रुक जाती है, इसलिए बाकी रिपोर्ट, खर्च और फ़ोटो चले गए हैं।',
+  'The file stops partway through its expenses. Any after that point are lost, and there is no way to tell how many. So are the photos, which come after them.':
+    'फ़ाइल खर्चों के बीच में ही रुक जाती है। उसके बाद के खर्च चले गए हैं और यह पता नहीं चल सकता कि वे कितने थे। उनके बाद आने वाली फ़ोटो भी चली गई हैं।',
+  'The file stops partway through its photos. The reports and expenses come before the photos, so the cut lost none of those.':
+    'फ़ाइल फ़ोटो के बीच में ही रुक जाती है। रिपोर्ट और खर्च फ़ोटो से पहले आते हैं, इसलिए उनमें से कुछ नहीं गया।',
+  "At least {records} in the file can't be read and will be left out.":
+    'फ़ाइल के कम से कम {records} नहीं पढ़े जा सकते और छोड़ दिए जाएँगे।',
+  '{n} record has the same id as an earlier one in the file. Only the first of each is used.':
+    '{n} रिकॉर्ड की ID फ़ाइल के किसी पिछले रिकॉर्ड जैसी है। हर एक का सिर्फ़ पहला रिकॉर्ड इस्तेमाल होगा।',
+  '{n} records have the same id as an earlier one in the file. Only the first of each is used.':
+    '{n} रिकॉर्ड की ID फ़ाइल के किसी पिछले रिकॉर्ड जैसी हैं। हर एक का सिर्फ़ पहला रिकॉर्ड इस्तेमाल होगा।',
+  '{n} photo in the file belongs to no expense that can be read, so it will be left out.':
+    'फ़ाइल की {n} फ़ोटो किसी पढ़े जा सकने वाले खर्च की नहीं है, इसलिए उसे छोड़ दिया जाएगा।',
+  '{n} photos in the file belong to no expense that can be read, so they will be left out.':
+    'फ़ाइल की {n} फ़ोटो किसी पढ़े जा सकने वाले खर्च की नहीं हैं, इसलिए उन्हें छोड़ दिया जाएगा।',
+  "If the file held your name, employee ID, cost center and project numbers, they can't be read. The ones on this device stay as they are.":
+    'अगर फ़ाइल में आपका नाम, कर्मचारी ID, कॉस्ट सेंटर और प्रोजेक्ट नंबर थे, तो वे पढ़े नहीं जा सकते। इस डिवाइस वाले जैसे हैं वैसे ही रहेंगे।',
+  '{n} expense whose report can\'t be read will go into a new report called "Recovered expenses".':
+    '{n} खर्च, जिसकी रिपोर्ट पढ़ी नहीं जा सकती, "वापस लाए गए खर्च" नाम की नई रिपोर्ट में जाएगा।',
+  '{n} expenses whose report can\'t be read will go into a new report called "Recovered expenses".':
+    '{n} खर्च, जिनकी रिपोर्ट पढ़ी नहीं जा सकती, "वापस लाए गए खर्च" नाम की नई रिपोर्ट में जाएँगे।',
+  '{n} expense already on this device will stay as it is, because the file has lost its photo.':
+    'इस डिवाइस पर पहले से मौजूद {n} खर्च जैसा है वैसा ही रहेगा, क्योंकि फ़ाइल में उसकी फ़ोटो नहीं बची।',
+  '{n} expenses already on this device will stay as they are, because the file has lost their photos.':
+    'इस डिवाइस पर पहले से मौजूद {n} खर्च जैसे हैं वैसे ही रहेंगे, क्योंकि फ़ाइल में उनकी फ़ोटो नहीं बचीं।',
+  'anything after the point where the file stops': 'जहाँ फ़ाइल रुकती है, उसके बाद का सब कुछ',
+  'at least {records}': 'कम से कम {records}',
+  '{n} receipt photo': 'रसीद की {n} फ़ोटो',
+  '{n} receipt photos': 'रसीदों की {n} फ़ोटो',
+  '{n} photo with no readable expense': '{n} फ़ोटो, जिसका खर्च पढ़ा नहीं जा सकता',
+  '{n} photos with no readable expense': '{n} फ़ोटो, जिनके खर्च पढ़े नहीं जा सकते',
+  'any profile it held': 'उसमें रही कोई प्रोफ़ाइल',
+  'Not recovered: {list}.': 'वापस नहीं आए: {list}।',
+  'Check the amounts against your receipts, and keep the file.': 'रकम को अपनी रसीदों से मिलाएँ और फ़ाइल सँभालकर रखें।',
+  'Restore what can be read?': 'जो पढ़ा जा सकता है उसे रिस्टोर करें?',
+  'Restore this backup?': 'यह बैकअप रिस्टोर करें?',
+  'Replace and restore': 'बदलें और रिस्टोर करें',
+  'Done': 'हो गया',
+  'Backup failed. Try again.': 'बैकअप नहीं हो सका। फिर से कोशिश करें।',
+  'Save a copy of your receipts': 'अपनी रसीदों की एक कॉपी सेव करें',
+  "This browser can clear Fareleaf's saved data if you don't open it for about a week. A backup file keeps a copy. The Home Screen app isn't cleared that way, but it starts empty, so restore your backup there.":
+    'अगर आप लगभग एक हफ़्ते तक Fareleaf न खोलें, तो यह ब्राउज़र उसका सेव किया हुआ डेटा मिटा सकता है। बैकअप फ़ाइल में एक कॉपी रहती है। होम स्क्रीन वाला ऐप इस तरह नहीं मिटता, लेकिन शुरू में खाली होता है, इसलिए अपना बैकअप वहाँ रिस्टोर करें।',
+  "Couldn't open — try again.": 'नहीं खुल सका। फिर से कोशिश करें।',
+  "Couldn't undo — try again.": 'पहले जैसा नहीं हो सका। फिर से कोशिश करें।',
+  'You have an unsaved expense in progress. Reloading now will discard it. Reload anyway?':
+    'आपका एक खर्च अभी सेव नहीं हुआ है। अभी फिर से लोड करने पर वह चला जाएगा। फिर भी लोड करें?',
+  'A new version is running. Reload when you have saved.': 'नया वर्शन चल रहा है। सेव करने के बाद फिर से लोड करें।',
+  'A new version is ready.': 'नया वर्शन तैयार है।',
+  'Updating…': 'अपडेट हो रहा है…',
+  'Refresh': 'अपडेट करें',
+  'Later': 'बाद में',
+  'Flight to Denver': 'डेनवर की फ़्लाइट',
+  'Lunch': 'दोपहर का खाना',
+  'Dinner': 'रात का खाना',
+  'Hotel': 'होटल',
+  'Breakfast': 'नाश्ता',
+  'Taxi to the airport': 'हवाई अड्डे तक टैक्सी',
+  'Sample report': 'नमूना रिपोर्ट',
+  'Denver site visit': 'डेनवर साइट का दौरा',
+  'Trip receipts in.': 'यात्रा की रसीदें डालें।',
+  'A finished expense report out.': 'तैयार खर्च रिपोर्ट पाएँ।',
+  'Free, no ads, and the code is public. Your receipts stay on your device.':
+    'मुफ़्त, बिना विज्ञापन के, और कोड सार्वजनिक है। आपकी रसीदें आपके डिवाइस पर रहती हैं।',
+  'Try it': 'आज़माएँ',
+  'No account and nothing to install.': 'न खाता चाहिए, न कुछ इंस्टॉल करना है।',
+  'Scan each receipt': 'हर रसीद स्कैन करें',
+  'Take a photo. Fareleaf reads the merchant, date and amount for you to check.':
+    'एक फ़ोटो खींचें। Fareleaf दुकान, तारीख और रकम पढ़ता है, आप बस जाँच लें।',
+  'See the trip day by day': 'यात्रा को दिन के हिसाब से देखें',
+  'Each receipt goes under its date, with your daily meal allowance worked out.':
+    'हर रसीद अपनी तारीख के नीचे आती है और रोज़ का भोजन भत्ता गिन लिया जाता है।',
+  'Send one PDF': 'एक ही PDF भेजें',
+  'Export a report with every receipt attached, or a CSV for a spreadsheet.':
+    'सभी रसीदों के साथ रिपोर्ट एक्सपोर्ट करें, या स्प्रेडशीट के लिए CSV।',
+  'Source code': 'सोर्स कोड',
+  'Happy Thanksgiving, and safe travels this holiday.': 'थैंक्सगिविंग की शुभकामनाएँ, आपकी यात्रा सुरक्षित हो।',
+  'Happy holidays, and safe travels into the new year.':
+    'त्योहारों की शुभकामनाएँ, नए साल में आपकी यात्राएँ सुरक्षित हों।',
+  "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":
+    'सेव नहीं हो सका: यह प्राइवेट विंडो लगती है और Safari उसमें फ़ोटो नहीं रखता। Fareleaf को सामान्य विंडो में खोलकर रसीद वहाँ जोड़ें। प्राइवेट विंडो में सेव की गई हर चीज़ उसे बंद करते ही मिट जाती है।',
+  'Expenses, {month}': 'खर्च, {month}',
+  'Recovered expenses': 'वापस लाए गए खर्च',
+  'Fareleaf was updated in another tab. Reload this tab to keep using it?':
+    'Fareleaf किसी दूसरे टैब में अपडेट हो गया है। इसे इस्तेमाल करते रहने के लिए यह टैब फिर से लोड करें?',
+  'Food not totalled · meals in more than one currency': 'भोजन का जोड़ नहीं · एक से ज़्यादा मुद्राओं में',
+  'Food not totalled · no exchange rate for {currencies}': 'भोजन का जोड़ नहीं · {currencies} की विनिमय दर नहीं है',
+  'Food {used} used · {rest} over': 'भोजन पर {used} खर्च · {rest} ज़्यादा',
+  'Food {used} used · {rest} left': 'भोजन पर {used} खर्च · {rest} बाकी',
+  'Mixed currencies': 'अलग-अलग मुद्राएँ',
+  'No {currencies} rate': '{currencies} की दर नहीं है',
+  'Meals today': 'आज का भोजन',
+  "Set the allowance's currency in the report's menu": 'रिपोर्ट मेन्यू में भत्ते की मुद्रा दर्ज करें',
+  "Add the exchange rate in the report's menu": 'रिपोर्ट मेन्यू में विनिमय दर जोड़ें',
+  '{used} of {allowance} used': '{allowance} में से {used} खर्च',
+  '{amount} over': '{amount} ज़्यादा',
+  '{amount} left': '{amount} बाकी',
+  'This PDF has {n} pages — receipts are limited to {most} pages per file. Try a shorter document.':
+    'इस PDF में {n} पेज हैं। रसीद की एक फ़ाइल में ज़्यादा से ज़्यादा {most} पेज हो सकते हैं। कोई छोटा दस्तावेज़ आज़माएँ।',
+  'No receipt': 'रसीद नहीं है',
+  'No exchange rate': 'विनिमय दर नहीं है',
+  '{n} expense has no date': '{n} खर्च में तारीख नहीं है',
+  '{n} expenses have no date': '{n} खर्चों में तारीख नहीं है',
+  '{n} expense has an amount of 0': '{n} खर्च की रकम 0 है',
+  '{n} expenses have an amount of 0': '{n} खर्चों की रकम 0 है',
+  '{n} expense has no receipt': '{n} खर्च में रसीद नहीं है',
+  '{n} expenses have no receipt': '{n} खर्चों में रसीद नहीं है',
+  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
+    '{currencies} की विनिमय दर नहीं है, इसलिए USD की कुल रकम में {expenses} शामिल नहीं',
+  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
+    '{currencies} की विनिमय दरें नहीं हैं, इसलिए USD की कुल रकम में {expenses} शामिल नहीं',
+  '{currencies} has no exchange rate, so the USD total leaves it out':
+    '{currencies} की विनिमय दर नहीं है, इसलिए यह USD की कुल रकम में शामिल नहीं',
+  '{currencies} have no exchange rate, so the USD total leaves them out':
+    '{currencies} की विनिमय दरें नहीं हैं, इसलिए ये USD की कुल रकम में शामिल नहीं',
+  'The meal allowance has no currency set. Add one in the report menu':
+    'भोजन भत्ते की मुद्रा तय नहीं है। रिपोर्ट मेन्यू में जोड़ें',
+  'Meals': 'भोजन',
+  'Travel': 'यात्रा',
+  'Lodging': 'ठहरना',
+  'Transport': 'परिवहन',
+  'Supplies': 'सामान',
+  'Entertainment': 'मनोरंजन',
+  'Other': 'अन्य',
+  'Enter the three-letter currency code, such as USD, EUR or GBP.':
+    'मुद्रा का तीन अक्षरों वाला कोड भरें, जैसे USD, EUR या GBP।',
+  '{n} {currency} expense': '{currency} में {n} खर्च',
+  '{n} {currency} expenses': '{currency} में {n} खर्च',
+  'Check the year in the date: it has to be between 1900 and 2099.':
+    'तारीख में साल जाँचें: यह 1900 और 2099 के बीच होना चाहिए।',
+  'Day {n}': 'दिन {n}',
+  'Pre-trip': 'यात्रा से पहले',
+  'reports': 'रिपोर्ट',
+  'expenses': 'खर्च',
+  'images': 'इमेज',
+}

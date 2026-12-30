@@ -1,7 +1,7 @@
 import type { Expense, ReceiptImage, Report } from './types'
 import { compareIsoDates, currencyOf, daysBetween, formatShortDate, isCurrencyCode, isEntryDate, newId, todayIso } from './types'
 import { getImage, imageSizes, isPrivateWindowError, PRIVATE_WINDOW_MESSAGE, listAllExpenses, listReports, saveBatch } from './db'
-import { fileTogether, makeReportFor, NEW_REPORT, NEW_REPORT_PREFIX, newReportName, SLACK_DAYS } from './filing'
+import { fileTogether, makeReportFor, NEW_REPORT, newReportName, newReportPrefix, SLACK_DAYS } from './filing'
 import {
   captureErrorMessage,
   categoryUsedAt,
@@ -14,6 +14,7 @@ import { loadReader, type ExtractedReceipt } from './ocr'
 import { guessCategory } from './categoryGuess'
 import { asksAboutDate } from './receiptLocale'
 import { isPdfFile } from './pdfDetect'
+import { t } from './i18n'
 
 /**
  * Adding many receipts at once: a week of photos picked together, each read on
@@ -140,7 +141,7 @@ export async function runBatch(
         await orStopped(loadReader(), signal)
       } catch (err) {
         if (err instanceof Stopped) throw err
-        update({ running: false, problem: READER_MISSING })
+        update({ running: false, problem: t(READER_MISSING) })
         return state
       }
     }
@@ -190,7 +191,7 @@ export async function runBatch(
         id: newId(),
         reportId: '',
         position: 0,
-        title: merchant || 'Receipt',
+        title: merchant || t('Receipt'),
         merchant,
         amount: found.total ?? 0,
         currency: found.currency ?? '',
@@ -209,16 +210,16 @@ export async function runBatch(
       } catch (err) {
         if ((err as DOMException)?.name === 'QuotaExceededError') {
           updateItem(key, { status: 'waiting' })
-          update({ running: false, problem: STORAGE_FULL })
+          update({ running: false, problem: t(STORAGE_FULL) })
           return state
         }
         if (isPrivateWindowError(err)) {
           updateItem(key, { status: 'waiting' })
-          update({ running: false, problem: PRIVATE_WINDOW_MESSAGE })
+          update({ running: false, problem: t(PRIVATE_WINDOW_MESSAGE) })
           return state
         }
         files.delete(key)
-        updateItem(key, { status: 'failed', message: "Couldn't save this one. Try adding it again." })
+        updateItem(key, { status: 'failed', message: t("Couldn't save this one. Try adding it again.") })
         continue
       }
       for (const img of images) sizes.set(img.id, img.blob.size)
@@ -240,7 +241,7 @@ export async function runBatch(
     }
     update({
       running: false,
-      problem: err instanceof Stopped ? undefined : 'Something went wrong, so the rest were not added.',
+      problem: err instanceof Stopped ? undefined : t('Something went wrong, so the rest were not added.'),
     })
   }
   return state
@@ -278,7 +279,7 @@ async function place(state: BatchState, added: Expense, images: ReceiptImage[], 
     for (const { date } of forNew) if (date) months.set(date.slice(0, 7), [...(months.get(date.slice(0, 7)) ?? []), date])
     const usual = [...months.values()].reduce((a, b) => (b.length > a.length ? b : a), [])[0] ?? ''
     // A name someone typed is left alone.
-    const named = made && !made.name.startsWith(NEW_REPORT_PREFIX)
+    const named = made && !made.name.startsWith(newReportPrefix())
     report = made ? { ...made, name: named ? made.name : newReportName(usual) } : makeReportFor(usual)
   }
 
@@ -355,8 +356,8 @@ export function dateDoubt(expense: Expense, report: Report | undefined, all: Exp
     const end = endDate && isEntryDate(endDate) && compareIsoDates(endDate, startDate) > 0 ? endDate : startDate
     const outside = (day: string) =>
       daysBetween(startDate, day) < -SLACK_DAYS || (!!endDate && daysBetween(end, day) > SLACK_DAYS)
-    if (outside(date)) return other && !outside(other) ? SWAPPED : 'Outside the trip dates'
-    return future ? 'Date is in the future' : null
+    if (outside(date)) return other && !outside(other) ? t(SWAPPED) : t('Outside the trip dates')
+    return future ? t('Date is in the future') : null
   }
   const others = all.filter((e) => e.id !== expense.id && e.reportId === expense.reportId && isEntryDate(e.date))
   const near = (day: string, dates: string[]) => dates.some((d) => Math.abs(daysBetween(d, day)) <= FAR_DAYS)
@@ -364,8 +365,8 @@ export function dateDoubt(expense: Expense, report: Report | undefined, all: Exp
   const far = others.length >= 2 && !near(date, dates)
   if (!far && !future) return null
   // Compared with the others swapped too: a whole trip may have been misread.
-  if (other && near(other, [...dates, ...dates.flatMap((d) => swapped(d) ?? [])])) return SWAPPED
-  return future ? 'Date is in the future' : 'Date is far from the others'
+  if (other && near(other, [...dates, ...dates.flatMap((d) => swapped(d) ?? [])])) return t(SWAPPED)
+  return future ? t('Date is in the future') : t('Date is far from the others')
 }
 
 /**
@@ -374,21 +375,21 @@ export function dateDoubt(expense: Expense, report: Report | undefined, all: Exp
  */
 export function itemDoubts(item: BatchItem, expense: Expense, report: Report | undefined, all: Expense[]): string[] {
   const doubts: string[] = []
-  if (!expense.date) doubts.push('No date')
-  if (!expense.amount) doubts.push('No amount')
-  if (!expense.merchant && expense.title === 'Receipt') doubts.push('No merchant')
+  if (!expense.date) doubts.push(t('No date'))
+  if (!expense.amount) doubts.push(t('No amount'))
+  if (!expense.merchant && expense.title === t('Receipt')) doubts.push(t('No merchant'))
   if (item.seen) return doubts
-  if (item.totalIsGuess && expense.amount) doubts.push('Check the amount')
+  if (item.totalIsGuess && expense.amount) doubts.push(t('Check the amount'))
   // With none on the receipt, it was given the one its report's others are in.
   // That made a US receipt with no "$" on it pounds, in the middle of a trip.
-  if (item.noCurrency && (item.isForeign || currencyOf(expense.currency) !== 'USD')) doubts.push('Check the currency')
+  if (item.noCurrency && (item.isForeign || currencyOf(expense.currency) !== 'USD')) doubts.push(t('Check the currency'))
   // Naming the other date says more than that the two may be swapped.
   if (item.otherDate && expense.date === item.readDate && asksAboutDate(item, expense.currency)) {
-    doubts.push(`Or ${formatShortDate(item.otherDate)}?`)
+    doubts.push(t('Or {date}?', { date: formatShortDate(item.otherDate) }))
   } else {
     const date = dateDoubt(expense, report, all)
     if (date) doubts.push(date)
   }
-  if (duplicateOf(expense, all)) doubts.push('Possible duplicate')
+  if (duplicateOf(expense, all)) doubts.push(t('Possible duplicate'))
   return doubts
 }

@@ -1,0 +1,619 @@
+import type { Key } from './es'
+
+/** French, with "vous". {names} and <marks> stay as they are in the key. */
+export const fr: Record<Key, string> = {
+  'Language': 'Langue',
+  'Same as this device': 'Celle de cet appareil',
+  "Couldn't load that language. Connect to the internet and try again.":
+    'Impossible de charger cette langue. Connectez-vous à Internet et réessayez.',
+  'Stop adding receipts? The ones already read stay in the app.':
+    "Arrêter l'ajout de reçus ? Ceux déjà lus restent dans l'app.",
+  'Discard this expense? Your typed details and photo will be lost.':
+    'Abandonner cette dépense ? Les informations saisies et la photo seront perdues.',
+  'Undo': 'Annuler',
+  'Saved to {report}. Ready for the next receipt.': 'Enregistré dans {report}. Prêt pour le reçu suivant.',
+  'Removed {n} receipt': '{n} reçu retiré',
+  'Removed {n} receipts': '{n} reçus retirés',
+  'Added to {report}': 'Ajouté à {report}',
+  'Open': 'Ouvrir',
+  'Your receipts add up to about {n} MB, which is more than one backup file can hold. Export the reports you no longer need as PDFs, delete them here, and back up again.':
+    "Vos reçus pèsent environ {n} Mo, plus que ce que peut contenir un fichier de sauvegarde. Exportez en PDF les rapports dont vous n'avez plus besoin, supprimez-les ici, puis refaites la sauvegarde.",
+  'Backup has two {records} with the same id': 'La sauvegarde contient deux {records} avec le même identifiant',
+  'Backup image #{n} is missing an id': "L'image n° {n} de la sauvegarde n'a pas d'identifiant",
+  'Backup image "{id}" is missing its image data': 'Les données de l\'image "{id}" de la sauvegarde sont absentes',
+  'Backup image "{id}" is not an embedded image data URL':
+    'L\'image "{id}" de la sauvegarde n\'est pas une image intégrée',
+  'Backup image "{id}" exceeds the per-image size limit':
+    'L\'image "{id}" de la sauvegarde dépasse la taille maximale par image',
+  'That file is larger than any Fareleaf backup can be':
+    "Ce fichier est plus gros que n'importe quelle sauvegarde Fareleaf",
+  'That file is too large for this browser to read, or could not be opened':
+    "Ce fichier est trop gros pour ce navigateur, ou n'a pas pu être ouvert",
+  "That file isn't valid JSON, so it isn't a Fareleaf backup":
+    "Ce fichier n'est pas un JSON valide, ce n'est donc pas une sauvegarde Fareleaf",
+  'Not a Fareleaf backup file': "Ce n'est pas un fichier de sauvegarde Fareleaf",
+  'This backup was made by a newer version of Fareleaf — update the app, then restore it':
+    "Cette sauvegarde vient d'une version plus récente de Fareleaf. Mettez l'app à jour, puis restaurez-la",
+  'Backup file is missing its reports list': 'La liste des rapports est absente du fichier de sauvegarde',
+  'Backup file has a malformed expenses list': 'La liste des dépenses du fichier de sauvegarde est endommagée',
+  'Backup file has a malformed images list': 'La liste des images du fichier de sauvegarde est endommagée',
+  'Backup file has more than {most} reports': 'Le fichier de sauvegarde contient plus de {most} rapports',
+  'Backup file has more than {most} expenses': 'Le fichier de sauvegarde contient plus de {most} dépenses',
+  'Backup file has too many images': "Le fichier de sauvegarde contient trop d'images",
+  'Backup report #{n} is malformed': 'Le rapport n° {n} de la sauvegarde est endommagé',
+  'Backup expense #{n} is malformed': 'La dépense n° {n} de la sauvegarde est endommagée',
+  'Backup expense #{n} lists more than {most} receipt pages':
+    'La dépense n° {n} de la sauvegarde a plus de {most} pages de reçu',
+  'Backup images exceed the total size limit': 'Les images de la sauvegarde dépassent la taille totale autorisée',
+  'Backup profile is malformed': 'Le profil de la sauvegarde est endommagé',
+  'Backup profile has more than {most} project numbers':
+    'Le profil de la sauvegarde contient plus de {most} numéros de projet',
+  'Untitled expense': 'Dépense sans titre',
+  'Backup file created — check it saved': "Fichier de sauvegarde créé. Vérifiez qu'il est bien enregistré",
+  '{list} and {n} more': '{list} et {n} de plus',
+  "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
+    "Le fichier de sauvegarde est créé, mais ce navigateur n'a pas pu lire la photo du reçu de {titles} : elle n'est pas dans le fichier. Tout le reste y est. Ajoutez de nouveau la photo, puis refaites la sauvegarde.",
+  "This device's storage is full, so the rest weren't added. Free up space, then add the rest.":
+    "Le stockage de cet appareil est plein, les autres reçus n'ont donc pas été ajoutés. Libérez de l'espace, puis ajoutez le reste.",
+  "Couldn't load the part of the app that reads receipts. If you're offline, connect once so it can load, then try again.":
+    "Impossible de charger la partie de l'app qui lit les reçus. Si vous êtes hors ligne, connectez-vous une fois pour qu'elle se charge, puis réessayez.",
+  'Receipt': 'Reçu',
+  "Couldn't save this one. Try adding it again.":
+    "Impossible d'enregistrer celui-ci. Essayez de l'ajouter à nouveau.",
+  'Something went wrong, so the rest were not added.':
+    "Un problème est survenu, les autres reçus n'ont donc pas été ajoutés.",
+  'Day and month may be swapped': 'Jour et mois peut-être inversés',
+  'Outside the trip dates': 'Hors des dates du voyage',
+  'Date is in the future': 'La date est dans le futur',
+  'Date is far from the others': 'La date est loin des autres',
+  'No date': 'Pas de date',
+  'No amount': 'Pas de montant',
+  'No merchant': 'Pas de commerçant',
+  'Check the amount': 'Vérifiez le montant',
+  'Check the currency': 'Vérifiez la devise',
+  'Or {date}?': 'Ou {date} ?',
+  'Possible duplicate': 'Doublon possible',
+  "Couldn't process that photo — try again, or pick a different image.":
+    'Impossible de traiter cette photo. Réessayez ou choisissez une autre image.',
+  "Couldn't read that PDF — it may be password-protected or corrupted. Try a different file.":
+    'Impossible de lire ce PDF. Il est peut-être protégé par un mot de passe ou endommagé. Essayez un autre fichier.',
+  "Couldn't open the PDF reader. If you're offline, connect once so it can load, then try again. Photos still work.":
+    "Impossible d'ouvrir le lecteur de PDF. Si vous êtes hors ligne, connectez-vous une fois pour qu'il se charge, puis réessayez. Les photos fonctionnent toujours.",
+  'Working…': 'Un instant…',
+  'Backup cancelled': 'Sauvegarde annulée',
+  'Backup failed': 'La sauvegarde a échoué',
+  'Something went wrong': 'Un problème est survenu',
+  'This screen hit an error and could not be shown. Your reports and receipts are still stored on this device. Reloading usually fixes it. If it keeps happening, back up your data first.':
+    "Une erreur a empêché l'affichage de cet écran. Vos rapports et vos reçus sont toujours sur cet appareil. Recharger suffit en général. Si le problème persiste, sauvegardez d'abord vos données.",
+  'Reload': 'Recharger',
+  'Back up now': 'Sauvegarder',
+  '<mail>Tell us what happened</mail> by email, so it can be fixed.':
+    "<mail>Dites-nous ce qui s'est passé</mail> par e-mail pour que nous puissions corriger le problème.",
+  "Couldn't turn that photo. Try again.": 'Impossible de faire pivoter cette photo. Réessayez.',
+  'Enter the amount on the receipt before saving.': "Saisissez le montant du reçu avant d'enregistrer.",
+  "The amount can't be negative — enter the total on the receipt.":
+    'Le montant ne peut pas être négatif. Saisissez le total du reçu.',
+  'Enter a title or a merchant before saving.': "Saisissez un titre ou un commerçant avant d'enregistrer.",
+  'Check the amount: {currency} has {n} decimal places at most.':
+    'Vérifiez le montant : {currency} a {n} décimales au maximum.',
+  'Finish the date, or clear all of it.': 'Complétez la date ou effacez-la entièrement.',
+  'Finish the time, or clear all of it.': "Complétez l'heure ou effacez-la entièrement.",
+  'Enter the time as hours and minutes, such as 19:05, or leave it blank.':
+    "Saisissez l'heure en heures et minutes, comme 19:05, ou laissez vide.",
+  'Enter the personal amount as a plain number, such as 1234.56.':
+    'Saisissez le montant personnel comme un nombre simple, comme 1234.56.',
+  'For this refund, the personal amount has to be between {amount} and 0.00.':
+    'Pour ce remboursement, le montant personnel doit être compris entre {amount} et 0.00.',
+  'The personal amount has to be a number, and not less than zero.':
+    'Le montant personnel doit être un nombre supérieur ou égal à zéro.',
+  "The personal amount can't be more than the expense total of {amount}.":
+    'Le montant personnel ne peut pas dépasser le total de la dépense, soit {amount}.',
+  'Check the personal amount: {currency} has {n} decimal places at most.':
+    'Vérifiez le montant personnel : {currency} a {n} décimales au maximum.',
+  'Enter what your card was charged as a plain number, such as 1234.56.':
+    'Saisissez le montant débité sur votre carte comme un nombre simple, comme 1234.56.',
+  'Enter the amount on the receipt as well as what your card was charged.':
+    'Saisissez le montant du reçu en plus du montant débité sur votre carte.',
+  'What your card was charged has to be a number less than zero. Leave it blank to use the exchange rate.':
+    'Le montant débité sur votre carte doit être un nombre inférieur à zéro. Laissez vide pour utiliser le taux de change.',
+  'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
+    'Le montant débité sur votre carte doit être un nombre supérieur à zéro. Laissez vide pour utiliser le taux de change.',
+  'Check what your card was charged: USD has 2 decimal places at most.':
+    'Vérifiez le montant débité sur votre carte : USD a 2 décimales au maximum.',
+  "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
+    "Enregistrement impossible : le stockage de cet appareil est plein. Libérez de l'espace ou retirez la photo, puis réessayez.",
+  "Couldn't save — something went wrong. Your details are still here; please try again.":
+    'Enregistrement impossible : un problème est survenu. Vos informations sont toujours là, réessayez.',
+  'Deleted "{name}"': '"{name}" supprimé',
+  'expense': 'dépense',
+  'Back': 'Retour',
+  'Edit Expense': 'Modifier la dépense',
+  'New Expense': 'Nouvelle dépense',
+  'Saving…': 'Enregistrement…',
+  'Save': 'Enregistrer',
+  "Here's the receipt you hadn't saved yet": "Voici le reçu que vous n'aviez pas encore enregistré",
+  'Receipt, page {n}': 'Reçu, page {n}',
+  'Show the receipt full size': 'Afficher le reçu en taille réelle',
+  '{n} pages': '{n} pages',
+  'Rotate': 'Pivoter',
+  'Retake': 'Reprendre',
+  'Replace': 'Remplacer',
+  'Remove': 'Retirer',
+  'Scan with camera': "Scanner avec l'appareil photo",
+  'Choose photo or PDF': 'Choisir une photo ou un PDF',
+  'Processing file…': 'Traitement du fichier…',
+  'Getting ready to read receipts. The first time can take a minute…':
+    'Préparation de la lecture des reçus. La première fois peut prendre une minute…',
+  'Reading receipt… {percent}%': 'Lecture du reçu… {percent} %',
+  'Details read from the PDF — review and adjust below':
+    'Informations lues dans le PDF. Vérifiez et corrigez ci-dessous',
+  'Details extracted — review and adjust below': 'Informations lues. Vérifiez et corrigez ci-dessous',
+  'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.':
+    'Montant introuvable. Si la photo est de côté, touchez Pivoter. Sinon, saisissez le montant ci-dessous.',
+  'No amount found. Check that the photo is upright and in focus, or enter the amount below.':
+    'Montant introuvable. Vérifiez que la photo est droite et nette, ou saisissez le montant ci-dessous.',
+  "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.":
+    'Impossible de lire le reçu. Si la photo est de côté, touchez Pivoter. Sinon, saisissez les informations ci-dessous.',
+  "Couldn't read the receipt — enter details manually":
+    'Impossible de lire le reçu. Saisissez les informations à la main',
+  "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
+    "La partie de l'app qui lit les reçus n'est pas encore téléchargée. Connectez-vous à Internet et réessayez, ou saisissez les informations ci-dessous.",
+  'Try again': 'Réessayer',
+  'Report': 'Rapport',
+  'New report': 'Nouveau rapport',
+  'Amount': 'Montant',
+  'Currency': 'Devise',
+  'Recent currencies': 'Devises récentes',
+  "Couldn't tell the currency from this receipt. Check that it's right.":
+    "Impossible de reconnaître la devise de ce reçu. Vérifiez qu'elle est correcte.",
+  'Card charge in USD (optional)': 'Débit de la carte en USD (facultatif)',
+  'From your card statement': "D'après votre relevé de carte",
+  "Used for this expense instead of the report's exchange rate.":
+    'Utilisé pour cette dépense à la place du taux de change du rapport.',
+  'Date': 'Date',
+  'Time (optional)': 'Heure (facultatif)',
+  'The day and month could be either way round. Which is it?':
+    "Le jour et le mois peuvent être dans un sens ou dans l'autre. Quelle est la bonne date ?",
+  'Merchant': 'Commerçant',
+  "e.g. Joe's Diner": 'p. ex. Café de la Gare',
+  'Category': 'Catégorie',
+  'Title': 'Titre',
+  'e.g. Team lunch': "p. ex. Déjeuner d'équipe",
+  'More details': "Plus d'informations",
+  'Personal amount (you repay)': 'Montant personnel (à rembourser)',
+  'Notes': 'Notes',
+  'Optional details for the report': 'Précisions facultatives pour le rapport',
+  'Save expense': 'Enregistrer la dépense',
+  'Save and scan next': 'Enregistrer et scanner le suivant',
+  'Delete expense': 'Supprimer la dépense',
+  'Receipt, full size': 'Reçu en taille réelle',
+  'Close': 'Fermer',
+  'Receipts Express is now Fareleaf': "Receipts Express s'appelle maintenant Fareleaf",
+  'The terms have changed': 'Les conditions ont changé',
+  'Before you start': 'Avant de commencer',
+  'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
+    "Vos rapports et vos reçus sont tous là. Une ancienne icône sur votre écran d'accueil fonctionne toujours, inutile de la remplacer. Si vous le faites, sauvegardez d'abord : supprimer l'icône peut supprimer ses reçus.",
+  '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
+    '<b>Nouveau dans les conditions :</b> personne ne peut vendre cette app ni une copie payante de celle-ci. Son utilisation reste gratuite, y compris au travail.',
+  'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
+    "Fareleaf conserve tous les reçus et rapports sur votre propre appareil. Il n'y a ni compte ni serveur, et rien de ce que vous scannez n'est envoyé à qui que ce soit.",
+  'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
+    "C'est un projet personnel, gratuit et indépendant, fourni tel quel. Ce n'est pas un système d'archivage officiel. Un navigateur peut effacer les données enregistrées : exportez vos rapports et faites des sauvegardes au fur et à mesure.",
+  'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
+    "En touchant <b>J'accepte</b>, vous acceptez les <terms>Conditions d'utilisation (en anglais)</terms> et la <privacy>Politique de confidentialité (en anglais)</privacy>. Si vous scannez un reçu de pharmacie ou de soins médicaux, la <health>Politique de confidentialité des données de santé des consommateurs (en anglais)</health> s'applique.",
+  'I Agree': "J'accepte",
+  'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
+    "Un problème est survenu à l'enregistrement et votre dernière modification n'a peut-être pas été conservée. Le plus souvent, ce navigateur manque d'espace de stockage. Sauvegardez vos reçus maintenant, libérez de l'espace sur votre appareil, puis rouvrez la dépense pour vérifier que la modification y est.",
+  'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':
+    "Un problème est survenu et votre dernière action n'est peut-être pas terminée. Rouvrez ce que vous faisiez pour vérifier, et rechargez l'app si cela se reproduit.",
+  'Dismiss': 'Fermer le message',
+  'Add receipts': 'Ajouter des reçus',
+  'Reading receipt {at} of {total}…': 'Lecture du reçu {at} sur {total}…',
+  'Receipts read': 'Reçus lus',
+  "Keep the app open. Receipts are read on this device, and each one is saved as soon as it's read.":
+    "Gardez l'app ouverte. Les reçus sont lus sur cet appareil et chacun est enregistré dès qu'il est lu.",
+  'Stop': 'Arrêter',
+  '{n} receipt added': '{n} reçu ajouté',
+  '{n} receipts added': '{n} reçus ajoutés',
+  'No receipts added': 'Aucun reçu ajouté',
+  'Filed by the date on each receipt. Amounts are in {currencies}. Check them against the receipts before you export.':
+    "Classés selon la date de chaque reçu. Les montants sont en {currencies}. Comparez-les aux reçus avant d'exporter.",
+  '{a} and {b}': '{a} et {b}',
+  'Open {report}': 'Ouvrir {report}',
+  'Add the other {n}': 'Ajouter les {n} autres',
+  'Try again ({n} receipt)': 'Réessayer ({n} reçu)',
+  'Try again ({n} receipts)': 'Réessayer ({n} reçus)',
+  'To check': 'À vérifier',
+  'Tap one to compare it with its photo.': 'Touchez-en un pour le comparer à sa photo.',
+  'Not added': 'Non ajoutés',
+  'File {n}': 'Fichier {n}',
+  'Skipped, already in the app': "Ignorés, déjà dans l'app",
+  'These are the same pictures as receipts you already have.':
+    'Ce sont les mêmes images que des reçus que vous avez déjà.',
+  'Everything else': 'Tout le reste',
+  'Added': 'Ajoutés',
+  'Remove it again': 'Retirer ce reçu',
+  'Remove all {n} again': 'Retirer les {n} reçus',
+  'Project number': 'Numéro de projet',
+  'Default — {project}': 'Par défaut : {project}',
+  'No project number': 'Pas de numéro de projet',
+  'Filed {date}': 'Déposé le {date}',
+  'Changed since export': "Modifié depuis l'export",
+  'Exported {date}': 'Exporté le {date}',
+  'Not exported · ended yesterday': 'Non exporté · terminé hier',
+  'Not exported · ended {n} days ago': 'Non exporté · terminé il y a {n} jours',
+  'Brought back {n} expense, in a new report called "{report}".':
+    '{n} dépense récupérée dans un nouveau rapport appelé "{report}".',
+  'Brought back {n} expenses, in a new report called "{report}".':
+    '{n} dépenses récupérées dans un nouveau rapport appelé "{report}".',
+  'It has lost a receipt photo that is no longer on this device: {titles}. Photograph that receipt again if you can.':
+    "Elle a perdu une photo de reçu qui n'est plus sur cet appareil : {titles}. Photographiez de nouveau ce reçu si vous le pouvez.",
+  '{n} of them has lost a receipt photo that is no longer on this device: {titles}. Photograph that receipt again if you can.':
+    "{n} d'entre elles a perdu une photo de reçu qui n'est plus sur cet appareil : {titles}. Photographiez de nouveau ce reçu si vous le pouvez.",
+  '{n} of them have lost a receipt photo that is no longer on this device: {titles}. Photograph those receipts again if you can.':
+    "{n} d'entre elles ont perdu une photo de reçu qui n'est plus sur cet appareil : {titles}. Photographiez de nouveau ces reçus si vous le pouvez.",
+  'Discard this receipt? Its details and photo will be lost.':
+    'Abandonner ce reçu ? Ses informations et sa photo seront perdues.',
+  'Backup failed — try again': 'La sauvegarde a échoué. Réessayez',
+  "Couldn't bring them back. Nothing was changed. Try again.":
+    "Impossible de les récupérer. Rien n'a été modifié. Réessayez.",
+  "Couldn't restore: {reason}": 'Restauration impossible : {reason}',
+  "Couldn't read that file — is it a Fareleaf backup?":
+    'Impossible de lire ce fichier. Est-ce une sauvegarde Fareleaf ?',
+  'Restore cancelled — nothing was changed': "Restauration annulée. Rien n'a été modifié",
+  'Restored {reports}, {expenses}': 'Restauré : {reports}, {expenses}',
+  '{n} report': '{n} rapport',
+  '{n} reports': '{n} rapports',
+  '{n} expense': '{n} dépense',
+  '{n} expenses': '{n} dépenses',
+  '{restored} from a damaged file.': "{restored}, à partir d'un fichier endommagé.",
+  "The profile in the backup couldn't be saved either, so this device's own is unchanged.":
+    "Le profil de la sauvegarde n'a pas pu être enregistré non plus, celui de cet appareil est donc inchangé.",
+  "{restored} — but the profile in the backup couldn't be saved, so this device's own is unchanged":
+    "{restored}, mais le profil de la sauvegarde n'a pas pu être enregistré, celui de cet appareil est donc inchangé",
+  "Couldn't restore: this device's storage is full. Nothing was changed. Free up space, then restore again.":
+    "Restauration impossible : le stockage de cet appareil est plein. Rien n'a été modifié. Libérez de l'espace, puis restaurez de nouveau.",
+  "Couldn't restore: this looks like a private window, and Safari doesn't keep photos in one. Nothing was changed. Open Fareleaf in a normal window and restore there.":
+    "Restauration impossible : il s'agit sans doute d'une fenêtre privée, et Safari n'y conserve pas les photos. Rien n'a été modifié. Ouvrez Fareleaf dans une fenêtre normale et restaurez-y la sauvegarde.",
+  "Couldn't restore — try again": 'Restauration impossible. Réessayez',
+  'Time for a weekly backup?': "L'heure de la sauvegarde hebdomadaire ?",
+  'Backup': 'Sauvegarde',
+  '{n} expense added since your last backup on {date}.':
+    '{n} dépense ajoutée depuis votre dernière sauvegarde, le {date}.',
+  '{n} expenses added since your last backup on {date}.':
+    '{n} dépenses ajoutées depuis votre dernière sauvegarde, le {date}.',
+  'No backup yet.': "Aucune sauvegarde pour l'instant.",
+  'A backup file keeps a copy if you lose or change this device.':
+    'Un fichier de sauvegarde conserve vos données si vous perdez ou changez cet appareil.',
+  'Last backup {date}': 'Dernière sauvegarde : {date}',
+  'Backs up all reports and receipt photos to a file':
+    'Enregistre tous les rapports et photos de reçus dans un fichier',
+  'Not now': 'Pas maintenant',
+  'Restore': 'Restaurer',
+  'Close search': 'Fermer la recherche',
+  'Search expenses': 'Rechercher des dépenses',
+  'Menu': 'Menu',
+  'Search all expenses': 'Rechercher dans toutes les dépenses',
+  'Search all expenses by title, merchant, or amount…': 'Rechercher par titre, commerçant ou montant…',
+  'Clear search': 'Effacer la recherche',
+  'Close menu': 'Fermer le menu',
+  'Profile': 'Profil',
+  "Optional — fill in what applies and it'll appear on the summary page of your PDF exports.":
+    'Facultatif. Remplissez ce qui vous concerne : cela apparaîtra sur la page de résumé de vos PDF.',
+  'Name': 'Nom',
+  'Employee ID': "N° d'employé",
+  'Cost Center': 'Centre de coûts',
+  'Project Numbers': 'Numéros de projet',
+  "Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.":
+    'Enregistrez les projets auxquels vous imputez des frais, puis choisissez-en un par rapport. Le PDF de chaque rapport affiche son propre numéro de projet.',
+  'Default': 'Par défaut',
+  'Make default': 'Utiliser',
+  'Remove project {project}': 'Retirer le projet {project}',
+  'Project number to add': 'Numéro de projet à ajouter',
+  'Add': 'Ajouter',
+  "New reports start on the default and can be switched from the report's own menu.":
+    'Les nouveaux rapports utilisent le numéro par défaut. Vous pouvez le changer dans le menu de chaque rapport.',
+  "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
+    "Change les écrans de l'app. Les PDF et CSV exportés restent en anglais, et les reçus sont lus comme avant.",
+  'Appearance': 'Apparence',
+  'Holiday decorations': 'Décorations de fêtes',
+  "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
+    "Des lumières, de la neige et un message sur les écrans de l'app du 15 novembre au 6 janvier. Les PDF exportés ne les montrent jamais.",
+  'Feedback': 'Commentaires',
+  'Something not working, or missing?': 'Quelque chose ne marche pas, ou manque ?',
+  'Send feedback': 'Envoyer un commentaire',
+  "Opens an email in your mail app, with the app's version in the subject. Leave out receipts you don't want to share.":
+    "Ouvre un message dans votre app de messagerie, avec la version de l'app dans l'objet. N'incluez pas de reçus que vous ne voulez pas partager.",
+  'About': 'À propos',
+  'Fareleaf scans your receipts with on-device OCR, organizes them into expense reports, and exports polished PDFs.':
+    'Fareleaf lit vos reçus sur votre appareil, les classe en notes de frais et exporte des PDF soignés.',
+  'Everything stays on your device — receipts and reports are stored locally and are never uploaded anywhere. Use the Backup card on the home screen to keep an off-device copy.':
+    "Tout reste sur votre appareil : les reçus et les rapports y sont stockés et ne sont jamais envoyés ailleurs. Utilisez la carte Sauvegarde de l'écran d'accueil pour garder une copie en dehors de l'appareil.",
+  "There is no copy on a server, so back up now and then. Clearing this site's data, deleting the app or changing devices can leave you without your receipts. A browser can also clear saved data to free up space or, in a Safari tab, after about a week without a visit.":
+    "Il n'y a aucune copie sur un serveur, pensez donc à sauvegarder de temps en temps. Effacer les données de ce site, supprimer l'app ou changer d'appareil peut vous faire perdre vos reçus. Un navigateur peut aussi effacer les données pour libérer de l'espace ou, dans un onglet Safari, après environ une semaine sans visite.",
+  'Privacy Policy': 'Politique de confidentialité (en anglais)',
+  'Terms of Use': "Conditions d'utilisation (en anglais)",
+  'Consumer Health Data Privacy Policy':
+    'Politique de confidentialité des données de santé des consommateurs (en anglais)',
+  'Free, with no ads. The code is public, so anyone can check what the app does.':
+    "Gratuit et sans publicité. Le code est public, chacun peut donc vérifier ce que fait l'app.",
+  'View the source code': 'Voir le code source',
+  'Fareleaf was called Receipts Express before version 1.27.0.':
+    "Fareleaf s'appelait Receipts Express avant la version 1.27.0.",
+  'Version {version}': 'Version {version}',
+  'Exported PDFs are your responsibility once saved or shared outside this app.':
+    'Les PDF exportés sont sous votre responsabilité une fois enregistrés ou partagés en dehors de cette app.',
+  'Unsaved receipt': 'Reçu non enregistré',
+  '{receipt} was still open when the app closed.': "{receipt} était encore ouvert quand l'app s'est fermée.",
+  'A receipt': 'Un reçu',
+  'Continue': 'Continuer',
+  'Discard': 'Abandonner',
+  'No matches': 'Aucun résultat',
+  'Try a different title, merchant, or amount.': 'Essayez un autre titre, commerçant ou montant.',
+  'Unknown report': 'Rapport inconnu',
+  'Loading…': 'Chargement…',
+  'No reports yet': "Aucun rapport pour l'instant",
+  'Scan a receipt and it starts a report for you. Already have photos of them? Tap Add many and choose them all at once.':
+    'Scannez un reçu et un rapport sera créé pour vous. Vous avez déjà des photos ? Touchez Ajout multiple et choisissez-les toutes à la fois.',
+  'Install Fareleaf first': "Installez d'abord Fareleaf",
+  "Add Fareleaf to your Home Screen before your first receipt. Receipts you scan in Safari don't move over by themselves.":
+    "Ajoutez Fareleaf à votre écran d'accueil avant votre premier reçu. Les reçus scannés dans Safari ne suivent pas d'eux-mêmes.",
+  "Open Safari's menu beside the address, then tap Share.":
+    "Ouvrez le menu de Safari à côté de l'adresse, puis touchez Partager.",
+  'Tap Add to Home Screen. It may be under View More.':
+    "Touchez « Sur l'écran d'accueil ». L'option peut se trouver plus bas, dans la liste complète.",
+  'Open Fareleaf from its new icon.': 'Ouvrez Fareleaf depuis sa nouvelle icône.',
+  'Reports': 'Rapports',
+  'Filed': 'Déposé',
+  '{n} hidden expense found': '{n} dépense masquée trouvée',
+  '{n} hidden expenses found': '{n} dépenses masquées trouvées',
+  'Hidden expenses': 'Dépenses masquées',
+  "It was saved into a report that had been deleted in another tab, so the app couldn't show it. Bring it back in a new report, then keep or delete it there.":
+    "Elle a été enregistrée dans un rapport supprimé dans un autre onglet, l'app ne pouvait donc pas l'afficher. Récupérez-la dans un nouveau rapport, puis gardez-la ou supprimez-la.",
+  "They were saved into a report that had been deleted in another tab, so the app couldn't show them. Bring them back in a new report, then keep or delete them there.":
+    "Elles ont été enregistrées dans un rapport supprimé dans un autre onglet, l'app ne pouvait donc pas les afficher. Récupérez-les dans un nouveau rapport, puis gardez-les ou supprimez-les.",
+  'Bring it back': 'La récupérer',
+  'Bring them back': 'Les récupérer',
+  'OK': 'OK',
+  'Report name': 'Nom du rapport',
+  'Report name — e.g. NYC Trip July': 'Nom du rapport, p. ex. Voyage à Lyon, juillet',
+  'Trip dates and meal allowance are optional. With no dates, the report uses the dates on its receipts.':
+    "Les dates du voyage et l'indemnité repas sont facultatives. Sans dates, le rapport utilise celles de ses reçus.",
+  'Trip start': 'Début du voyage',
+  'Trip end': 'Fin du voyage',
+  'Daily meal allowance': 'Indemnité repas par jour',
+  'Allowance currency': "Devise de l'indemnité",
+  'Cancel': 'Annuler',
+  'Create': 'Créer',
+  'Scan receipt': 'Scanner un reçu',
+  'Add many': 'Ajout multiple',
+  'Finish the trip date, or clear all of it.': 'Complétez la date du voyage ou effacez-la entièrement.',
+  'Close the menu and keep the trip dates already saved?':
+    'Fermer le menu et garder les dates de voyage déjà enregistrées ?',
+  "One of the fields has something in it that can't be read.":
+    "L'un des champs contient quelque chose d'illisible.",
+  'Close the menu and keep what was already saved?': 'Fermer le menu et garder ce qui était déjà enregistré ?',
+  "Couldn't create the {file} — please try again.": 'Impossible de créer le {file}. Réessayez.',
+  'Meals {amount}/day': 'Repas {amount}/jour',
+  'Back to reports': 'Retour aux rapports',
+  'Exporting PDF…': 'Export du PDF…',
+  'Exporting CSV…': 'Export du CSV…',
+  'Export': 'Exporter',
+  'Before you export': "Avant d'exporter",
+  'Every expense has a date, an amount and a receipt.': 'Chaque dépense a une date, un montant et un reçu.',
+  'Export as PDF': 'Exporter en PDF',
+  'Export as CSV': 'Exporter en CSV',
+  'Report menu': 'Menu du rapport',
+  'Report Menu': 'Menu du rapport',
+  'Exchange rates': 'Taux de change',
+  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    "1 unité de chaque devise en dollars américains. Cette app n'utilise pas le réseau et ne peut donc pas consulter le taux du jour. Sert aux montants en dollars affichés ici et dans le PDF et le CSV, sauf pour une dépense où vous avez saisi le montant débité sur votre carte.",
+  'excludes {currencies} — no rate set': 'sans {currencies} : aucun taux défini',
+  'e.g. 1.08': 'p. ex. 1.08',
+  'Trip Dates': 'Dates du voyage',
+  "Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.":
+    'Fixe le jour 1 de ce rapport et de son PDF. Sans date, le rapport utilise celles de ses reçus.',
+  'Not set': 'Non définie',
+  'Project Number': 'Numéro de projet',
+  "Which project this report is charged to — it's printed on the PDF summary page.":
+    'Le projet auquel ce rapport est imputé. Il est imprimé sur la page de résumé du PDF.',
+  'Save project numbers in the home screen menu to charge reports to different projects.':
+    "Enregistrez des numéros de projet dans le menu de l'écran d'accueil pour imputer vos rapports à différents projets.",
+  'Charge to': 'Imputer à',
+  'Status': 'Statut',
+  'Last exported {when}.': 'Dernier export : {when}.',
+  'The report has changed since, so export it again to include that.':
+    'Le rapport a changé depuis, exportez-le de nouveau pour en tenir compte.',
+  'Not exported yet.': 'Pas encore exporté.',
+  "Mark the report filed once it's in your expense system. Filed reports move to the bottom of the home screen.":
+    "Marquez le rapport comme déposé une fois qu'il est dans votre système de notes de frais. Les rapports déposés passent en bas de l'écran d'accueil.",
+  'Delete': 'Suppression',
+  "Removes this report with all its expenses and receipts. You can undo it for a few seconds afterwards; after that it's gone unless you have a backup.":
+    'Supprime ce rapport avec toutes ses dépenses et ses reçus. Vous pouvez annuler pendant quelques secondes ; ensuite il est perdu, sauf si vous avez une sauvegarde.',
+  'Delete report': 'Supprimer le rapport',
+  'Search expenses in this report': 'Rechercher des dépenses dans ce rapport',
+  'Search title, merchant, or amount…': 'Rechercher un titre, un commerçant ou un montant…',
+  '(rename)': '(renommer)',
+  '{shown} of {n} match': '{shown} sur {n} correspond',
+  '{shown} of {n} matches': '{shown} résultats sur {n}',
+  'USD total needs a rate for {currencies}': 'Il manque le taux de {currencies} pour le total en USD',
+  '{amount} in USD': '{amount} en USD',
+  'Personal charges to repay: <b>{amount}</b>': 'Dépenses personnelles à rembourser : <b>{amount}</b>',
+  'No expenses yet': "Aucune dépense pour l'instant",
+  'Scan your first receipt, or tap Add many to choose photos you already have.':
+    'Scannez votre premier reçu, ou touchez Ajout multiple pour choisir des photos que vous avez déjà.',
+  'Add a date so it lands on the right day': 'Ajoutez une date pour la classer au bon jour',
+  '{amount} charged': '{amount} débités',
+  'Add Expense': 'Ajouter une dépense',
+  'Taken {when}': 'Créée le {when}',
+  'No export date recorded': 'Aucune date de sauvegarde indiquée',
+  'This file is damaged. {records} can be brought back from it.':
+    'Ce fichier est endommagé. On peut en récupérer {records}.',
+  'It holds {records}.': 'Il contient {records}.',
+  "{n} record already on this device will be replaced by the copy in the backup, even where this device's copy is newer. That can't be undone.":
+    "{n} élément déjà sur cet appareil sera remplacé par celui de la sauvegarde, même si celui de l'appareil est plus récent. C'est irréversible.",
+  "{n} records already on this device will be replaced by the copy in the backup, even where this device's copy is newer. That can't be undone.":
+    "{n} éléments déjà sur cet appareil seront remplacés par ceux de la sauvegarde, même si ceux de l'appareil sont plus récents. C'est irréversible.",
+  'No report or expense already on this device will be replaced.':
+    'Aucun rapport ni aucune dépense de cet appareil ne sera remplacé.',
+  "{n} receipt page the expenses refer to is not in this file, or can't be read, so it will be missing after the restore.":
+    "{n} page de reçu liée aux dépenses n'est pas dans ce fichier, ou est illisible. Elle manquera après la restauration.",
+  "{n} receipt pages the expenses refer to are not in this file, or can't be read, so they will be missing after the restore.":
+    '{n} pages de reçu liées aux dépenses ne sont pas dans ce fichier, ou sont illisibles. Elles manqueront après la restauration.',
+  '{n} receipt page the expenses refer to is not in this file, so it will be missing after the restore.':
+    "{n} page de reçu liée aux dépenses n'est pas dans ce fichier. Elle manquera après la restauration.",
+  '{n} receipt pages the expenses refer to are not in this file, so they will be missing after the restore.':
+    '{n} pages de reçu liées aux dépenses ne sont pas dans ce fichier. Elles manqueront après la restauration.',
+  "{n} expense in this file belongs to a report the file doesn't have, so it will be left out. The app had no way to show it.":
+    "{n} dépense de ce fichier appartient à un rapport qui n'y figure pas, elle sera donc laissée de côté. L'app n'avait aucun moyen de l'afficher.",
+  "{n} expenses in this file belong to a report the file doesn't have, so they will be left out. The app had no way to show them.":
+    "{n} dépenses de ce fichier appartiennent à un rapport qui n'y figure pas, elles seront donc laissées de côté. L'app n'avait aucun moyen de les afficher.",
+  "{n} expense has an amount this file couldn't hold, so it will be restored as 0. Check it after the restore.":
+    "{n} dépense a un montant que ce fichier n'a pas pu conserver, elle sera donc restaurée à 0. Vérifiez-la après la restauration.",
+  "{n} expenses have amounts this file couldn't hold, so they will be restored as 0. Check them after the restore.":
+    "{n} dépenses ont des montants que ce fichier n'a pas pu conserver, elles seront donc restaurées à 0. Vérifiez-les après la restauration.",
+  "{n} report has a daily meal allowance this file couldn't hold, so it will be restored with none. Set it again in the report menu.":
+    "{n} rapport a une indemnité repas que ce fichier n'a pas pu conserver, il sera donc restauré sans elle. Saisissez-la de nouveau dans le menu du rapport.",
+  "{n} reports have daily meal allowances this file couldn't hold, so they will be restored with none. Set them again in the report menu.":
+    "{n} rapports ont des indemnités repas que ce fichier n'a pas pu conserver, ils seront donc restaurés sans elles. Saisissez-les de nouveau dans le menu du rapport.",
+  'The name, employee ID, cost center and project numbers saved on this device will be replaced by the ones in the backup.':
+    "Le nom, le n° d'employé, le centre de coûts et les numéros de projet de cet appareil seront remplacés par ceux de la sauvegarde.",
+  'The file stops partway through its reports, so any other reports, and expenses and photos, are lost.':
+    "Le fichier s'arrête au milieu des rapports : les autres rapports, les dépenses et les photos sont perdus.",
+  'The file stops partway through its expenses. Any after that point are lost, and there is no way to tell how many. So are the photos, which come after them.':
+    "Le fichier s'arrête au milieu des dépenses. Celles qui suivaient sont perdues, sans moyen de savoir combien. Les photos, qui viennent après, le sont aussi.",
+  'The file stops partway through its photos. The reports and expenses come before the photos, so the cut lost none of those.':
+    "Le fichier s'arrête au milieu des photos. Les rapports et les dépenses viennent avant les photos, la coupure n'en a donc perdu aucun.",
+  "At least {records} in the file can't be read and will be left out.":
+    'Au moins {records} du fichier sont illisibles et seront laissés de côté.',
+  '{n} record has the same id as an earlier one in the file. Only the first of each is used.':
+    "{n} élément a le même identifiant qu'un autre plus haut dans le fichier. Seul le premier de chaque est utilisé.",
+  '{n} records have the same id as an earlier one in the file. Only the first of each is used.':
+    "{n} éléments ont le même identifiant qu'un autre plus haut dans le fichier. Seul le premier de chaque est utilisé.",
+  '{n} photo in the file belongs to no expense that can be read, so it will be left out.':
+    "{n} photo du fichier n'appartient à aucune dépense lisible, elle sera donc laissée de côté.",
+  '{n} photos in the file belong to no expense that can be read, so they will be left out.':
+    "{n} photos du fichier n'appartiennent à aucune dépense lisible, elles seront donc laissées de côté.",
+  "If the file held your name, employee ID, cost center and project numbers, they can't be read. The ones on this device stay as they are.":
+    "Si le fichier contenait vos nom, n° d'employé, centre de coûts et numéros de projet, ils sont illisibles. Ceux de cet appareil restent inchangés.",
+  '{n} expense whose report can\'t be read will go into a new report called "Recovered expenses".':
+    '{n} dépense dont le rapport est illisible ira dans un nouveau rapport appelé "Dépenses récupérées".',
+  '{n} expenses whose report can\'t be read will go into a new report called "Recovered expenses".':
+    '{n} dépenses dont le rapport est illisible iront dans un nouveau rapport appelé "Dépenses récupérées".',
+  '{n} expense already on this device will stay as it is, because the file has lost its photo.':
+    '{n} dépense déjà sur cet appareil restera telle quelle, car le fichier a perdu sa photo.',
+  '{n} expenses already on this device will stay as they are, because the file has lost their photos.':
+    '{n} dépenses déjà sur cet appareil resteront telles quelles, car le fichier a perdu leurs photos.',
+  'anything after the point where the file stops': "tout ce qui suivait l'endroit où le fichier s'arrête",
+  'at least {records}': 'au moins {records}',
+  '{n} receipt photo': '{n} photo de reçu',
+  '{n} receipt photos': '{n} photos de reçus',
+  '{n} photo with no readable expense': '{n} photo sans dépense lisible',
+  '{n} photos with no readable expense': '{n} photos sans dépense lisible',
+  'any profile it held': 'le profil éventuel',
+  'Not recovered: {list}.': 'Non récupéré : {list}.',
+  'Check the amounts against your receipts, and keep the file.':
+    'Comparez les montants à vos reçus et conservez le fichier.',
+  'Restore what can be read?': 'Restaurer ce qui est lisible ?',
+  'Restore this backup?': 'Restaurer cette sauvegarde ?',
+  'Replace and restore': 'Remplacer et restaurer',
+  'Done': 'Terminé',
+  'Backup failed. Try again.': 'La sauvegarde a échoué. Réessayez.',
+  'Save a copy of your receipts': 'Gardez une copie de vos reçus',
+  "This browser can clear Fareleaf's saved data if you don't open it for about a week. A backup file keeps a copy. The Home Screen app isn't cleared that way, but it starts empty, so restore your backup there.":
+    "Ce navigateur peut effacer les données de Fareleaf si vous ne l'ouvrez pas pendant environ une semaine. Un fichier de sauvegarde en garde une copie. L'app de l'écran d'accueil n'est pas effacée de cette façon, mais elle commence vide : restaurez-y votre sauvegarde.",
+  "Couldn't open — try again.": "Impossible d'ouvrir. Réessayez.",
+  "Couldn't undo — try again.": "Impossible d'annuler. Réessayez.",
+  'You have an unsaved expense in progress. Reloading now will discard it. Reload anyway?':
+    'Vous avez une dépense non enregistrée. Recharger maintenant la perdra. Recharger quand même ?',
+  'A new version is running. Reload when you have saved.':
+    'Une nouvelle version est en service. Rechargez quand vous aurez enregistré.',
+  'A new version is ready.': 'Une nouvelle version est prête.',
+  'Updating…': 'Mise à jour…',
+  'Refresh': 'Actualiser',
+  'Later': 'Plus tard',
+  'Flight to Denver': 'Vol pour Denver',
+  'Lunch': 'Déjeuner',
+  'Dinner': 'Dîner',
+  'Hotel': 'Hôtel',
+  'Breakfast': 'Petit-déjeuner',
+  'Taxi to the airport': "Taxi pour l'aéroport",
+  'Sample report': 'Exemple de rapport',
+  'Denver site visit': 'Visite à Denver',
+  'Trip receipts in.': 'Vos reçus de voyage entrent.',
+  'A finished expense report out.': 'Une note de frais complète en sort.',
+  'Free, no ads, and the code is public. Your receipts stay on your device.':
+    'Gratuit, sans publicité, et le code est public. Vos reçus restent sur votre appareil.',
+  'Try it': 'Essayer',
+  'No account and nothing to install.': 'Sans compte et sans rien à installer.',
+  'Scan each receipt': 'Scannez chaque reçu',
+  'Take a photo. Fareleaf reads the merchant, date and amount for you to check.':
+    'Prenez une photo. Fareleaf lit le commerçant, la date et le montant, que vous vérifiez.',
+  'See the trip day by day': 'Suivez le voyage jour par jour',
+  'Each receipt goes under its date, with your daily meal allowance worked out.':
+    'Chaque reçu se range sous sa date, avec votre indemnité repas déjà calculée.',
+  'Send one PDF': 'Envoyez un seul PDF',
+  'Export a report with every receipt attached, or a CSV for a spreadsheet.':
+    'Exportez un rapport avec tous les reçus joints, ou un CSV pour un tableur.',
+  'Source code': 'Code source',
+  'Happy Thanksgiving, and safe travels this holiday.':
+    'Joyeux Thanksgiving et bon voyage en cette période de fêtes.',
+  'Happy holidays, and safe travels into the new year.': 'Joyeuses fêtes et bons voyages pour la nouvelle année.',
+  "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":
+    "Enregistrement impossible : il s'agit sans doute d'une fenêtre privée, et Safari n'y conserve pas les photos. Ouvrez Fareleaf dans une fenêtre normale et ajoutez-y le reçu. Tout ce qui est enregistré dans une fenêtre privée est effacé à sa fermeture.",
+  'Expenses, {month}': 'Frais, {month}',
+  'Recovered expenses': 'Dépenses récupérées',
+  'Fareleaf was updated in another tab. Reload this tab to keep using it?':
+    'Fareleaf a été mis à jour dans un autre onglet. Recharger celui-ci pour continuer ?',
+  'Food not totalled · meals in more than one currency': 'Repas non totalisés · plusieurs devises',
+  'Food not totalled · no exchange rate for {currencies}':
+    'Repas non totalisés · pas de taux de change pour {currencies}',
+  'Food {used} used · {rest} over': 'Repas : {used} utilisés · {rest} en trop',
+  'Food {used} used · {rest} left': 'Repas : {used} utilisés · {rest} restants',
+  'Mixed currencies': 'Plusieurs devises',
+  'No {currencies} rate': 'Pas de taux {currencies}',
+  'Meals today': "Repas aujourd'hui",
+  "Set the allowance's currency in the report's menu": "Indiquez la devise de l'indemnité dans le menu du rapport",
+  "Add the exchange rate in the report's menu": 'Ajoutez le taux de change dans le menu du rapport',
+  '{used} of {allowance} used': '{used} utilisés sur {allowance}',
+  '{amount} over': '{amount} en trop',
+  '{amount} left': '{amount} restants',
+  'This PDF has {n} pages — receipts are limited to {most} pages per file. Try a shorter document.':
+    'Ce PDF a {n} pages, et un reçu est limité à {most} pages par fichier. Essayez un document plus court.',
+  'No receipt': 'Pas de reçu',
+  'No exchange rate': 'Pas de taux de change',
+  '{n} expense has no date': "{n} dépense n'a pas de date",
+  '{n} expenses have no date': "{n} dépenses n'ont pas de date",
+  '{n} expense has an amount of 0': '{n} dépense a un montant de 0',
+  '{n} expenses have an amount of 0': '{n} dépenses ont un montant de 0',
+  '{n} expense has no receipt': "{n} dépense n'a pas de reçu",
+  '{n} expenses have no receipt': "{n} dépenses n'ont pas de reçu",
+  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
+    "{currencies} n'a pas de taux de change, le total en USD ne compte donc pas {expenses}",
+  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
+    "{currencies} n'ont pas de taux de change, le total en USD ne compte donc pas {expenses}",
+  '{currencies} has no exchange rate, so the USD total leaves it out':
+    "{currencies} n'a pas de taux de change, le total en USD n'en tient donc pas compte",
+  '{currencies} have no exchange rate, so the USD total leaves them out':
+    "{currencies} n'ont pas de taux de change, le total en USD n'en tient donc pas compte",
+  'The meal allowance has no currency set. Add one in the report menu':
+    "L'indemnité repas n'a pas de devise. Ajoutez-en une dans le menu du rapport",
+  'Meals': 'Repas',
+  'Travel': 'Voyage',
+  'Lodging': 'Hébergement',
+  'Transport': 'Transport',
+  'Supplies': 'Fournitures',
+  'Entertainment': 'Divertissement',
+  'Other': 'Autre',
+  'Enter the three-letter currency code, such as USD, EUR or GBP.':
+    'Saisissez le code de devise à trois lettres, comme USD, EUR ou GBP.',
+  '{n} {currency} expense': '{n} dépense en {currency}',
+  '{n} {currency} expenses': '{n} dépenses en {currency}',
+  'Check the year in the date: it has to be between 1900 and 2099.':
+    "Vérifiez l'année de la date : elle doit être comprise entre 1900 et 2099.",
+  'Day {n}': 'Jour {n}',
+  'Pre-trip': 'Avant le voyage',
+  'reports': 'rapports',
+  'expenses': 'dépenses',
+  'images': 'images',
+}
