@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { expenseMatches } from './search'
 import type { Expense } from './types'
+import { setLanguage } from './i18n'
 
 function makeExpense(overrides: Partial<Expense> = {}): Expense {
   return {
@@ -36,6 +37,20 @@ describe('expenseMatches', () => {
 
   it('matches on the formatted, currency-symbol amount', () => {
     expect(expenseMatches(makeExpense({ amount: 42.5, currency: 'USD' }), '$42.50')).toBe(true)
+  })
+
+  it('matches an amount typed as it is shown, in every way of writing it', async () => {
+    const dinner = makeExpense({ amount: 1234.5, currency: 'EUR' })
+    const typed = { de: ['1.234,50 €', '1234,50'], fr: ['1 234,50 €', '1234,50'], ar: ['1,234.50 €', '1234.50'] }
+    try {
+      for (const [language, queries] of Object.entries(typed)) {
+        await setLanguage(language as keyof typeof typed)
+        for (const query of queries) expect([language, query, expenseMatches(dinner, query)]).toEqual([language, query, true])
+        expect(expenseMatches(dinner, '234,99')).toBe(false)
+      }
+    } finally {
+      await setLanguage(null)
+    }
   })
 
   it('matches on what the card was charged', () => {
