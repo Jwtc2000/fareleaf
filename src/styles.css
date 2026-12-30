@@ -710,8 +710,10 @@ body {
 
 .list-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin: 4px 0 10px;
 }
 
@@ -2178,11 +2180,17 @@ body {
 }
 
 .field span {
+  overflow-wrap: anywhere;
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--muted);
+}
+
+/* One long German word can be wider than its column. */
+.field span:lang(de) {
+  hyphens: auto;
 }
 
 .field-hint {
