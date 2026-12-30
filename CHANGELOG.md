@@ -8,6 +8,23 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.47.1] - 2026-12-30
+
+### Changed
+- The privacy policy says what the site's host, Cloudflare, shows the author
+  about visits: counts, countries, files, browsers, and IP addresses, for
+  ordinary visits as well as blocked attacks. It used to mention addresses only
+  for blocked attacks, and said that no record of a visit existed. What the app
+  does has not changed: receipts and reports still stay on the device.
+- The policy also lists the time of day on an expense and when a report was
+  exported or filed, counts the app's databases correctly, says when a backup
+  includes your name and employee ID, limits Safari's seven-day rule to browser
+  tabs, and says who handles an email you send.
+- The health data policy gives an email address for requests, so nobody has to
+  make one in public.
+- Because this changes what the privacy policy says about you, the app asks
+  everyone to accept it once more, and says why.
+
 ## [1.47.0] - 2026-12-30
 
 ### Added

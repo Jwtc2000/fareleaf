@@ -25,7 +25,10 @@ accordingly:
   (a cloud drive, an email app) may send it on.
 - **The sole network access this app makes is loading the app itself**
   from its own address, fareleaf.com (hosted by Cloudflare). No analytics,
-  no telemetry, no third-party requests of any kind.
+  no telemetry, no third-party requests of any kind. Cloudflare counts the
+  requests for the app's files and shows the author figures about them, IP
+  addresses included; [section 6 of the Privacy Policy](https://fareleaf.com/docs/privacy.html#loading)
+  says what.
 
 That last point is backed by more than a policy promise. The deployed app
 carries a [Content-Security-Policy](./vite.config.ts) that restricts
@@ -82,7 +85,7 @@ string in the shipped bytes. The vendored `worker.min.js` under `public/tesserac
 for where to fetch its WASM core and its language data — and a third of
 the same kind, the default worker script URL, is compiled into the app
 bundle from tesseract.js's entry point. All three are overridden at
-`src/ocr.ts:21-23`, which passes explicit `workerPath`, `corePath` and
+`getWorker` in `src/ocr.ts`, which passes explicit `workerPath`, `corePath` and
 `langPath` pointing at this app's own origin; the library spreads the
 caller's options over its defaults, and the two inside the worker are read
 as `corePath || <default>` and `langPath || <default>`, so with values

@@ -103,6 +103,9 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
   // Someone who accepted the terms before the license forbade selling the app
   // is told that this is why they are being asked again.
   const knewOldLicense = accepted < '2026-12-22.2'
+  // And someone who accepted a privacy policy that did not say the host shows
+  // the author the addresses of ordinary visits.
+  const knewOldPrivacy = accepted < '2026-12-30'
 
   const accept = () => {
     recordAcceptance()
@@ -123,7 +126,9 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
             ? 'Receipts Express is now Fareleaf'
             : knewOldLicense
               ? 'The terms have changed'
-              : 'Before you start'}
+              : knewOldPrivacy
+                ? 'The privacy policy has changed'
+                : 'Before you start'}
         </h2>
         {knewOldName && (
           <p>
@@ -136,6 +141,12 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
           <p>
             <strong>New in the terms:</strong> nobody may sell this app or a paid copy of it. Using
             it stays free, at work too.
+          </p>
+        )}
+        {knewOldPrivacy && (
+          <p>
+            <strong>New in the privacy policy:</strong> it now says that the app's web host shows the
+            author figures about visits, including IP addresses. They never include your receipts.
           </p>
         )}
         <p>

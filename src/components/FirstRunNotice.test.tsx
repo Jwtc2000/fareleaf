@@ -54,8 +54,21 @@ describe('FirstRunNotice', () => {
     expect(screen.getByText(/nobody may sell this app.*stays free, at work too/)).toBeInTheDocument()
   })
 
+  it('tells someone who accepted the last version what is new in the privacy policy', () => {
+    localStorage.setItem(
+      'br.termsAccepted',
+      JSON.stringify({ version: '2026-12-23', acceptedAt: '2026-12-24T10:00:00.000Z' }),
+    )
+    render(<FirstRunNotice />)
+
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('The privacy policy has changed')
+    expect(screen.getByText(/figures about visits, including IP addresses/)).toBeInTheDocument()
+    expect(screen.queryByText(/nobody may sell this app/)).toBeNull()
+  })
+
   it('does not tell a new user that anything changed', () => {
     render(<FirstRunNotice />)
+    expect(screen.queryByText(/New in the privacy policy/)).toBeNull()
     expect(screen.queryByText(/nobody may sell this app/)).toBeNull()
   })
 
