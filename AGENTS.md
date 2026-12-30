@@ -67,6 +67,7 @@ These have no number, so that the numbers other documents quote stay as they are
   in the last section. Where Arabic's words change with the number, its text for `tn()` holds four forms.
 - **A new language** is one file in `src/languages/`, two lines in `src/i18n.ts`, and its name for the logo in
   `src/components/logoNames.ts`, drawn as outlines. Without one it keeps the English logo.
+  A second version of a language (`pt-PT`, `zh-Hant`) also goes in `SECOND_VERSIONS`, which says whose devices ask for it.
 
 ## Before merging
 
