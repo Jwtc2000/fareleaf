@@ -161,8 +161,10 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
       onBack()
       return
     }
-    setReport(r)
     const list = await listExpenses(reportId)
+    // Shown together: a report without its expenses reads as changed since
+    // its export for a moment.
+    setReport(r)
     setExpenses(list)
 
     const next = new Map<string, string>()

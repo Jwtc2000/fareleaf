@@ -8,6 +8,19 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.47.0] - 2026-12-30
+
+### Added
+- A report that no longer matches the PDF or CSV you last exported says
+  "Changed since export", on the home screen and in the report, until you
+  export it again or undo the change. A filed report still says "Filed"; its
+  menu mentions the change. A report exported before this version only notices
+  expenses added since, until its next export.
+
+### Security
+- Updated a tool used to build the app that had a published weakness. It is
+  not part of the app itself.
+
 ## [1.46.9] - 2026-12-29
 
 ### Fixed
