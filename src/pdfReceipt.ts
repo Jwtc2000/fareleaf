@@ -1,6 +1,7 @@
 import * as pdfjsLib from 'pdfjs-dist'
 import { encodeJpeg } from './image'
 import { PDFJS_DIR } from './engineDirs'
+import { t } from './i18n'
 
 // Self-hosted, matching the Tesseract setup (see scripts/copy-pdfjs-assets.mjs)
 // so a PDF receipt can be rasterized fully offline, with no CDN calls.
@@ -184,7 +185,10 @@ export async function readPdfReceipt(file: Blob): Promise<PdfReceipt> {
     if (pdf.numPages === 0) throw new Error('PDF has no pages')
     if (pdf.numPages > MAX_PAGES) {
       const err = new Error(
-        `This PDF has ${pdf.numPages} pages — receipts are limited to ${MAX_PAGES} pages per file. Try a shorter document.`,
+        t('This PDF has {n} pages — receipts are limited to {most} pages per file. Try a shorter document.', {
+          n: pdf.numPages,
+          most: MAX_PAGES,
+        }),
       )
       err.name = 'PdfTooManyPages'
       throw err

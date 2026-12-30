@@ -1,6 +1,8 @@
 import { Component, type ReactNode } from 'react'
 import { feedbackHref } from '../feedback'
 import { backupResult, exportBackup } from '../backup'
+import { t } from '../i18n'
+import Rich from './Rich'
 
 interface Props {
   children: ReactNode
@@ -30,12 +32,12 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   private backUp = async () => {
-    this.setState({ backupNote: 'Working…' })
+    this.setState({ backupNote: t('Working…') })
     try {
       const done = await exportBackup()
-      this.setState({ backupNote: done ? backupResult(done).text : 'Backup cancelled' })
+      this.setState({ backupNote: done ? backupResult(done).text : t('Backup cancelled') })
     } catch (err) {
-      this.setState({ backupNote: err instanceof Error && err.message ? err.message : 'Backup failed' })
+      this.setState({ backupNote: err instanceof Error && err.message ? err.message : t('Backup failed') })
     }
   }
 
@@ -43,22 +45,23 @@ export default class ErrorBoundary extends Component<Props, State> {
     if (!this.state.failed) return this.props.children
     return (
       <main className="crash" role="alert">
-        <h1>Something went wrong</h1>
+        <h1>{t('Something went wrong')}</h1>
         <p>
-          This screen hit an error and could not be shown. Your reports and receipts are still
-          stored on this device. Reloading usually fixes it. If it keeps happening, back up your
-          data first.
+          {t('This screen hit an error and could not be shown. Your reports and receipts are still stored on this device. Reloading usually fixes it. If it keeps happening, back up your data first.')}
         </p>
         <div className="crash-actions">
           <button type="button" className="btn primary" onClick={() => window.location.reload()}>
-            Reload
+            {t('Reload')}
           </button>
           <button type="button" className="btn ghost" onClick={() => void this.backUp()}>
-            Back up now
+            {t('Back up now')}
           </button>
         </div>
         <p>
-          <a href={feedbackHref()}>Tell us what happened</a> by email, so it can be fixed.
+          <Rich
+            text="<mail>Tell us what happened</mail> by email, so it can be fixed."
+            tags={{ mail: (words) => <a href={feedbackHref()}>{words}</a> }}
+          />
         </p>
         {this.state.backupNote && <p className="muted">{this.state.backupNote}</p>}
       </main>

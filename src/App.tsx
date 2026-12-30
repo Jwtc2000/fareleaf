@@ -12,6 +12,7 @@ import { deleteExpense, deleteReport, listExpenses, restoreSnapshot, snapshotExp
 import { DEPTH, hashForView, parentView, sameView, viewFromHash, type View } from './navigation'
 import { rememberScroll, restoreScroll, scrollToTop } from './scroller'
 import { confirmDiscard, hasUnsavedWork, isDiscardConfirmed } from './unsavedWork'
+import { t, tn, useLanguage } from './i18n'
 
 export type { View } from './navigation'
 
@@ -52,6 +53,7 @@ function stackFor(view: View): View[] {
 }
 
 export default function App() {
+  useLanguage()
   const [view, setViewState] = useState<View>(() => viewFromHash(window.location.hash))
   const viewRef = useRef(view)
   // Whether the screen showing was come back to; null for the first one.
@@ -177,12 +179,12 @@ export default function App() {
    */
   const mayLeave = useCallback(() => {
     if (viewRef.current.name === 'import' && batchRef.current.state?.running) {
-      if (!window.confirm(STOP_MESSAGE)) return false
+      if (!window.confirm(t(STOP_MESSAGE))) return false
       batchRef.current.stop()
       return true
     }
     if (viewRef.current.name !== 'expense' || !hasUnsavedWork() || isDiscardConfirmed()) return true
-    if (!window.confirm(DISCARD_MESSAGE)) return false
+    if (!window.confirm(t(DISCARD_MESSAGE))) return false
     confirmDiscard()
     return true
   }, [])
@@ -336,7 +338,7 @@ export default function App() {
       notify({
         message,
         action: {
-          label: 'Undo',
+          label: t('Undo'),
           run: async () => {
             await undo()
             setDataVersion((v) => v + 1)
@@ -354,7 +356,7 @@ export default function App() {
       // Often the same address, so nothing else brings the new photo into view.
       scrollToTop()
     })
-    notify({ message: `Saved to ${savedTo.name}. Ready for the next receipt.` })
+    notify({ message: t('Saved to {report}. Ready for the next receipt.', { report: savedTo.name }) })
   }
   // A receipt taken with "Save and scan next" while the save itself failed. It
   // waits for this expense to be saved, and then has the next editor.
@@ -429,7 +431,7 @@ export default function App() {
       throw err
     }
     up(batch.state?.reportId ? { name: 'report', reportId: batch.state.reportId } : { name: 'reports' })
-    notifyUndo(`Removed ${expenseIds.length} receipt${expenseIds.length === 1 ? '' : 's'}`, async () => {
+    notifyUndo(tn(expenseIds.length, 'Removed {n} receipt', 'Removed {n} receipts'), async () => {
       await restoreSnapshot({
         reports: taken.flatMap((s) => s.reports),
         expenses: taken.flatMap((s) => s.expenses),
@@ -541,8 +543,8 @@ export default function App() {
             if (!view.reportId && savedTo) {
               up({ name: 'reports' })
               notify({
-                message: `Added to ${savedTo.name}`,
-                action: { label: 'Open', run: () => openReport(savedTo.id) },
+                message: t('Added to {report}', { report: savedTo.name }),
+                action: { label: t('Open'), run: () => openReport(savedTo.id) },
               })
               return
             }

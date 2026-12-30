@@ -2,6 +2,8 @@ import type { Expense } from '../types'
 import { dayLabel, dayNumbersByDate, formatMoney, formatShortDate, formatTotal, formatTripRange } from '../types'
 import { foodBalanceForDate, formatFoodBalance } from '../mealAllowance'
 import { LogoTitle } from './LogoTitle'
+import { t, tMaybe, tn } from '../i18n'
+import LanguageSelect from './LanguageSelect'
 
 const SOURCE_URL = 'https://github.com/Jwtc2000/fareleaf'
 
@@ -37,12 +39,12 @@ function SampleReport() {
   const days = [...dayNumbersByDate(SAMPLE, START)]
   return (
     <figure className="welcome-sample">
-      <figcaption>Sample report</figcaption>
+      <figcaption>{t('Sample report')}</figcaption>
       <div className="welcome-sample-head">
         <div>
-          <h2>Denver site visit</h2>
+          <h2>{t('Denver site visit')}</h2>
           <p>
-            {formatTripRange(START, END)} · {SAMPLE.length} expenses
+            {formatTripRange(START, END)} · {tn(SAMPLE.length, '{n} expense', '{n} expenses')}
           </p>
         </div>
         <strong>{formatTotal(SAMPLE)}</strong>
@@ -55,7 +57,7 @@ function SampleReport() {
           <ul>
             {SAMPLE.filter((e) => e.date === date).map((e) => (
               <li key={e.id}>
-                <span>{e.title}</span>
+                <span>{tMaybe(e.title)}</span>
                 <span className="welcome-amount">{formatMoney(e.amount, e.currency)}</span>
               </li>
             ))}
@@ -77,46 +79,47 @@ export default function Welcome({ onStart }: { onStart: () => void }) {
             <div className="welcome-pitch">
               <LogoTitle />
               <h1>
-                <span>Trip receipts in.</span> <span>A finished expense report out.</span>
+                <span>{t('Trip receipts in.')}</span> <span>{t('A finished expense report out.')}</span>
               </h1>
-              <p>Free, no ads, and the code is public. Your receipts stay on your device.</p>
+              <p>{t('Free, no ads, and the code is public. Your receipts stay on your device.')}</p>
               <button type="button" className="btn welcome-start" onClick={onStart}>
-                Try it
+                {t('Try it')}
               </button>
-              <p className="welcome-fine">No account and nothing to install.</p>
+              <p className="welcome-fine">{t('No account and nothing to install.')}</p>
             </div>
             <SampleReport />
           </div>
         </div>
         <ol className="welcome-steps">
           <li>
-            <h2>Scan each receipt</h2>
-            <p>Take a photo. Fareleaf reads the merchant, date and amount for you to check.</p>
+            <h2>{t('Scan each receipt')}</h2>
+            <p>{t('Take a photo. Fareleaf reads the merchant, date and amount for you to check.')}</p>
           </li>
           <li>
-            <h2>See the trip day by day</h2>
-            <p>Each receipt goes under its date, with your daily meal allowance worked out.</p>
+            <h2>{t('See the trip day by day')}</h2>
+            <p>{t('Each receipt goes under its date, with your daily meal allowance worked out.')}</p>
           </li>
           <li>
-            <h2>Send one PDF</h2>
-            <p>Export a report with every receipt attached, or a CSV for a spreadsheet.</p>
+            <h2>{t('Send one PDF')}</h2>
+            <p>{t('Export a report with every receipt attached, or a CSV for a spreadsheet.')}</p>
           </li>
         </ol>
       </main>
       <footer className="welcome-footer">
+        <LanguageSelect className="welcome-language" />
         <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
-          Source code
+          {t('Source code')}
         </a>
         <a href="./docs/terms.html" target="_blank" rel="noopener noreferrer">
-          Terms of Use
+          {t('Terms of Use')}
         </a>
         <a href="./docs/privacy.html" target="_blank" rel="noopener noreferrer">
-          Privacy Policy
+          {t('Privacy Policy')}
         </a>
         {/* Its own link here as in the About menu: RCW 19.373.020(1)(b) wants a
             separate and distinct one on the homepage, which this now is. */}
         <a href="./docs/consumer-health-data.html" target="_blank" rel="noopener noreferrer">
-          Consumer Health Data Privacy Policy
+          {t('Consumer Health Data Privacy Policy')}
         </a>
       </footer>
     </div>

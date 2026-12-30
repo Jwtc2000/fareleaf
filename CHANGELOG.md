@@ -8,6 +8,18 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.48.0] - 2026-12-30
+
+### Added
+- The app's screens can be in Spanish or French as well as English. The app
+  starts in the first of your device's languages that it has, and Menu →
+  Language, or the foot of the welcome page, changes it. Dates and amounts on
+  screen follow the language.
+- Exported PDFs and CSVs stay in English, with the same figures as before, and
+  nothing stored changes: the language is kept on the device, not in a backup.
+  A report the app names for you is named in your language. The Terms of Use
+  and privacy pages are still only in English, and their links say so.
+
 ## [1.47.0] - 2026-12-30
 
 ### Added

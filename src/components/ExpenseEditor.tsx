@@ -28,6 +28,7 @@ import { setHasUnsavedWork, confirmDiscard, isDiscardConfirmed, noteEdit } from 
 import { rotateImage } from '../image'
 import Icon from './icons'
 import { HeaderPlanes } from './decorative'
+import { t } from '../i18n'
 
 /** Where a saved expense went. */
 export interface SavedTo {
@@ -574,7 +575,7 @@ export default function ExpenseEditor({
         turnedRef.current = { original, turns, shown }
         return { pages: [shown], fromText: null }
       },
-      () => "Couldn't turn that photo. Try again.",
+      () => t("Couldn't turn that photo. Try again."),
     )
   }
 
@@ -740,7 +741,7 @@ export default function ExpenseEditor({
   }
 
   const handleBack = () => {
-    if ((dirty || picking) && !window.confirm('Discard this expense? Your typed details and photo will be lost.')) {
+    if ((dirty || picking) && !window.confirm(t('Discard this expense? Your typed details and photo will be lost.'))) {
       return
     }
     confirmDiscard()
@@ -781,7 +782,7 @@ export default function ExpenseEditor({
     // parses to Infinity. That saves, then fails the importer's Number.isFinite
     // check when the user restores their own backup.
     if (!Number.isFinite(amount)) {
-      setInvalid({ field: 'amount', message: 'Enter the amount on the receipt before saving.' })
+      setInvalid({ field: 'amount', message: t('Enter the amount on the receipt before saving.') })
       return null
     }
     // A negative total is caught here, against the Amount field. It used to
@@ -803,12 +804,12 @@ export default function ExpenseEditor({
     if (amount < 0 && !savedRefund) {
       setInvalid({
         field: 'amount',
-        message: "The amount can't be negative — enter the total on the receipt.",
+        message: t("The amount can't be negative — enter the total on the receipt."),
       })
       return null
     }
     if (!draft.title.trim() && !draft.merchant.trim()) {
-      setInvalid({ field: 'title', message: 'Enter a title or a merchant before saving.' })
+      setInvalid({ field: 'title', message: t('Enter a title or a merchant before saving.') })
       return null
     }
     // The field took any three characters until 1.23.1, and "€" or "EU" can't
@@ -819,7 +820,7 @@ export default function ExpenseEditor({
     if (!isCurrencyCode(currency) && currency !== existing?.currency.trim().toUpperCase()) {
       setInvalid({
         field: 'currency',
-        message: CURRENCY_CODE_MESSAGE,
+        message: t(CURRENCY_CODE_MESSAGE),
       })
       return null
     }
@@ -828,19 +829,19 @@ export default function ExpenseEditor({
     const decimals = moneyDecimals(currency)
     const tooFine = (n: number) => Number.isFinite(n) && roundMoney(n, decimals) !== n
     if (tooFine(amount) && amount !== existing?.amount) {
-      setInvalid({ field: 'amount', message: `Check the amount: ${currency} has ${decimals} decimal places at most.` })
+      setInvalid({ field: 'amount', message: t('Check the amount: {currency} has {n} decimal places at most.', { currency, n: decimals }) })
       return null
     }
     // A date or time with a part missing arrives as blank, and saving that
     // took the date off the expense without a word.
     if (dateInput.current?.validity.badInput) {
-      setInvalid({ field: 'date', message: 'Finish the date, or clear all of it.' })
+      setInvalid({ field: 'date', message: t('Finish the date, or clear all of it.') })
       return null
     }
     // Only a date typed now is held to the year range: as with the currency,
     // one saved by an earlier version keeps saving while it is left alone.
     if (draft.date && !isEntryDate(draft.date) && draft.date !== existing?.date) {
-      setInvalid({ field: 'date', message: ENTRY_YEAR_MESSAGE })
+      setInvalid({ field: 'date', message: t(ENTRY_YEAR_MESSAGE) })
       return null
     }
     // The personal portion used to be clamped into [0, amount] silently, which
@@ -848,19 +849,19 @@ export default function ExpenseEditor({
     // receipt became 50, and nothing said so. Reject it and let them decide
     // which of the two figures is wrong.
     if (timeInput.current?.validity.badInput) {
-      setInvalid({ field: 'time', message: 'Finish the time, or clear all of it.' })
+      setInvalid({ field: 'time', message: t('Finish the time, or clear all of it.') })
       return null
     }
     // A time is optional. The field writes "HH:MM" or nothing, so this only
     // catches a browser without a time picker, where it is a text box.
     const time = draft.time.trim()
     if (time && !isTimeOfDay(time)) {
-      setInvalid({ field: 'time', message: 'Enter the time as hours and minutes, such as 19:05, or leave it blank.' })
+      setInvalid({ field: 'time', message: t('Enter the time as hours and minutes, such as 19:05, or leave it blank.') })
       return null
     }
     // As with the card charge below: blank here can be text it couldn't read.
     if (personalAmountInput.current?.validity.badInput) {
-      setInvalid({ field: 'personalAmount', message: 'Enter the personal amount as a plain number, such as 1234.56.' })
+      setInvalid({ field: 'personalAmount', message: t('Enter the personal amount as a plain number, such as 1234.56.') })
       return null
     }
     const typedPersonal = draft.personalAmount.trim()
@@ -870,28 +871,28 @@ export default function ExpenseEditor({
     if (savedRefund && !(Number.isFinite(personalAmount) && personalAmount >= amount && personalAmount <= 0)) {
       setInvalid({
         field: 'personalAmount',
-        message: `For this refund, the personal amount has to be between ${amount.toFixed(2)} and 0.00.`,
+        message: t('For this refund, the personal amount has to be between {amount} and 0.00.', { amount: amount.toFixed(2) }),
       })
       return null
     }
     if (!savedRefund && (!Number.isFinite(personalAmount) || personalAmount < 0)) {
       setInvalid({
         field: 'personalAmount',
-        message: 'The personal amount has to be a number, and not less than zero.',
+        message: t('The personal amount has to be a number, and not less than zero.'),
       })
       return null
     }
     if (!savedRefund && personalAmount > amount) {
       setInvalid({
         field: 'personalAmount',
-        message: `The personal amount can't be more than the expense total of ${amount.toFixed(2)}.`,
+        message: t("The personal amount can't be more than the expense total of {amount}.", { amount: amount.toFixed(2) }),
       })
       return null
     }
     if (tooFine(personalAmount) && personalAmount !== existing?.personalAmount) {
       setInvalid({
         field: 'personalAmount',
-        message: `Check the personal amount: ${currency} has ${decimals} decimal places at most.`,
+        message: t('Check the personal amount: {currency} has {n} decimal places at most.', { currency, n: decimals }),
       })
       return null
     }
@@ -901,17 +902,21 @@ export default function ExpenseEditor({
     // Text a number field cannot read ("1,234.56" in Safari) arrives as blank,
     // and would be saved as no charge without a word.
     if (currency !== 'USD' && chargedUsdInput.current?.validity.badInput) {
-      setInvalid({ field: 'chargedUsd', message: 'Enter what your card was charged as a plain number, such as 1234.56.' })
+      setInvalid({ field: 'chargedUsd', message: t('Enter what your card was charged as a plain number, such as 1234.56.') })
       return null
     }
     if (chargedUsd !== undefined && chargedUsd !== existing?.chargedUsd) {
       const problem =
         amount === 0
-          ? 'Enter the amount on the receipt as well as what your card was charged.'
+          ? t('Enter the amount on the receipt as well as what your card was charged.')
           : !Number.isFinite(chargedUsd) || chargedUsd * amount <= 0
-            ? `What your card was charged has to be a number ${amount < 0 ? 'less' : 'more'} than zero. Leave it blank to use the exchange rate.`
+            ? t(
+                amount < 0
+                  ? 'What your card was charged has to be a number less than zero. Leave it blank to use the exchange rate.'
+                  : 'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.',
+              )
             : roundMoney(chargedUsd, 2) !== chargedUsd
-              ? 'Check what your card was charged: USD has 2 decimal places at most.'
+              ? t('Check what your card was charged: USD has 2 decimal places at most.')
               : null
       if (problem) {
         setInvalid({ field: 'chargedUsd', message: problem })
@@ -1013,10 +1018,10 @@ export default function ExpenseEditor({
       // to a state that looks like a successful save.
       setSaveError(
         (err as DOMException)?.name === 'QuotaExceededError'
-          ? "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again."
+          ? t("Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.")
           : isPrivateWindowError(err)
-            ? PRIVATE_WINDOW_MESSAGE
-            : "Couldn't save — something went wrong. Your details are still here; please try again.",
+            ? t(PRIVATE_WINDOW_MESSAGE)
+            : t("Couldn't save — something went wrong. Your details are still here; please try again."),
       )
     } finally {
       setSaving(false)
@@ -1038,7 +1043,7 @@ export default function ExpenseEditor({
       setHasUnsavedWork(false)
       onDeleted?.(
         existing.reportId,
-        `Deleted "${existing.title || existing.merchant || 'expense'}"`,
+        t('Deleted "{name}"', { name: existing.title || existing.merchant || t('expense') }),
         () => restoreSnapshot(snapshot),
       )
     } catch (err) {
@@ -1081,17 +1086,17 @@ export default function ExpenseEditor({
   return (
     <>
       <header className="topbar">
-        <button className="icon-btn" onClick={handleBack} aria-label="Back">
+        <button className="icon-btn" onClick={handleBack} aria-label={t('Back')}>
           <Icon name="chevron-left" size={22} />
         </button>
-        <h1>{expenseId ? 'Edit Expense' : 'New Expense'}</h1>
+        <h1>{expenseId ? t('Edit Expense') : t('New Expense')}</h1>
         <HeaderPlanes />
         {/* Enabled whatever the draft looks like — the two remaining disabled
             states are transient (a save in flight, a file still being
             processed), not a judgement on what has been typed. save() checks
             the fields and says what is wrong. */}
         <button className="btn primary small" onClick={() => void save()} disabled={saving || picking}>
-          {saving ? 'Saving…' : 'Save'}
+          {saving ? t('Saving…') : t('Save')}
         </button>
       </header>
 
@@ -1124,7 +1129,7 @@ export default function ExpenseEditor({
 
         {broughtBack && (
           <div className="scan-banner success" role="status">
-            Here's the receipt you hadn't saved yet
+            {t("Here's the receipt you hadn't saved yet")}
           </div>
         )}
 
@@ -1136,11 +1141,11 @@ export default function ExpenseEditor({
                   {/* A button, so the receipt can be opened full size to check
                       the figures against it, from a keyboard as well. */}
                   <button type="button" className="receipt-zoom-btn" onClick={() => setZoomed(true)}>
-                    <img src={imageUrl} alt="Receipt, page 1" />
-                    <span className="sr-only">Show the receipt full size</span>
+                    <img src={imageUrl} alt={t('Receipt, page {n}', { n: 1 })} />
+                    <span className="sr-only">{t('Show the receipt full size')}</span>
                   </button>
                   {extraImageUrls.length > 0 && (
-                    <span className="page-badge">{extraImageUrls.length + 1} pages</span>
+                    <span className="page-badge">{t('{n} pages', { n: extraImageUrls.length + 1 })}</span>
                   )}
                 </div>
                 {extraImageUrls.length > 0 && (
@@ -1152,7 +1157,7 @@ export default function ExpenseEditor({
                   <div className="receipt-pages">
                     {extraImageUrls.map((url, i) => (
                       <div className="receipt-page-thumb" key={url}>
-                        <img src={url} alt={`Receipt, page ${i + 2}`} />
+                        <img src={url} alt={t('Receipt, page {n}', { n: i + 2 })} />
                         <span>{i + 2}</span>
                       </div>
                     ))}
@@ -1161,17 +1166,17 @@ export default function ExpenseEditor({
                 <div className="preview-actions">
                   {canRotate && (
                     <button className="btn ghost small with-icon" disabled={picking} onClick={() => void rotate()}>
-                      <Icon name="rotate" size={16} /> Rotate
+                      <Icon name="rotate" size={16} /> {t('Rotate')}
                     </button>
                   )}
                   <button className="btn ghost small with-icon" disabled={picking} onClick={() => cameraInput.current?.click()}>
-                    <Icon name="camera" size={16} /> Retake
+                    <Icon name="camera" size={16} /> {t('Retake')}
                   </button>
                   <button className="btn ghost small with-icon" disabled={picking} onClick={() => fileInput.current?.click()}>
-                    <Icon name="file" size={16} /> Replace
+                    <Icon name="file" size={16} /> {t('Replace')}
                   </button>
                   <button className="btn ghost small with-icon" disabled={picking} onClick={removeImage}>
-                    <Icon name="trash" size={16} /> Remove
+                    <Icon name="trash" size={16} /> {t('Remove')}
                   </button>
                 </div>
               </div>
@@ -1181,13 +1186,13 @@ export default function ExpenseEditor({
                   <span className="capture-icon">
                     <Icon name="camera" size={32} />
                   </span>
-                  Scan with camera
+                  {t('Scan with camera')}
                 </button>
                 <button className="capture-btn" disabled={picking} onClick={() => fileInput.current?.click()}>
                   <span className="capture-icon">
                     <Icon name="file" size={32} />
                   </span>
-                  Choose photo or PDF
+                  {t('Choose photo or PDF')}
                 </button>
               </div>
             )}
@@ -1200,46 +1205,49 @@ export default function ExpenseEditor({
             {picking && scanState !== 'scanning' && (
               <div className="scan-banner" role="status">
                 <div className="spinner" />
-                Processing file…
+                {t('Processing file…')}
               </div>
             )}
             {scanState === 'scanning' && (
               <div className="scan-banner" role="status">
                 <div className="spinner" />
-                {gettingReader ? 'Getting ready to read receipts. The first time can take a minute…' : `Reading receipt… ${scanPct}%`}
+                {gettingReader ? t('Getting ready to read receipts. The first time can take a minute…') : t('Reading receipt… {percent}%', { percent: scanPct })}
               </div>
             )}
             {scanState === 'done' && (
               <div className="scan-banner success" role="status">
-                {readFromText ? 'Details read from the PDF' : 'Details extracted'} — review and adjust below
+                {t(
+                  readFromText
+                    ? 'Details read from the PDF — review and adjust below'
+                    : 'Details extracted — review and adjust below',
+                )}
               </div>
             )}
             {scanState === 'no-amount' && (
               <div className="scan-banner warn" role="status">
                 {canRotate
-                  ? 'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.'
-                  : 'No amount found. Check that the photo is upright and in focus, or enter the amount below.'}
+                  ? t('No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.')
+                  : t('No amount found. Check that the photo is upright and in focus, or enter the amount below.')}
               </div>
             )}
             {scanState === 'failed' && (
               <div className="scan-banner warn" role="status">
                 {canRotate
-                  ? "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below."
-                  : "Couldn't read the receipt — enter details manually"}
+                  ? t("Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.")
+                  : t("Couldn't read the receipt — enter details manually")}
               </div>
             )}
             {scanState === 'no-reader' && (
               <div className="scan-banner warn" role="status">
                 <span>
-                  The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again,
-                  or enter the details below.
+                  {t("The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.")}
                 </span>
                 <button
                   type="button"
                   className="btn ghost small"
                   onClick={() => capturedRef.current && void scanDetails(capturedRef.current)}
                 >
-                  Try again
+                  {t('Try again')}
                 </button>
               </div>
             )}
@@ -1263,7 +1271,7 @@ export default function ExpenseEditor({
             <div className="field-grid">
               {showReportPicker && (
                 <label className="field span-2">
-                  <span>Report</span>
+                  <span>{t('Report')}</span>
                   <select
                     value={reportChoice || NEW_REPORT}
                     onChange={(e) => {
@@ -1278,12 +1286,12 @@ export default function ExpenseEditor({
                         {r.name}
                       </option>
                     ))}
-                    <option value={NEW_REPORT}>New report</option>
+                    <option value={NEW_REPORT}>{t('New report')}</option>
                   </select>
                 </label>
               )}
               <label className="field">
-                <span>Amount</span>
+                <span>{t('Amount')}</span>
                 <input
                   ref={amountInput}
                   type="number"
@@ -1298,7 +1306,7 @@ export default function ExpenseEditor({
                 />
               </label>
               <label className="field">
-                <span>Currency</span>
+                <span>{t('Currency')}</span>
                 <input
                   ref={currencyInput}
                   maxLength={3}
@@ -1313,7 +1321,7 @@ export default function ExpenseEditor({
               {recentCurrencies.length > 1 && (
                 // One tap for a code used before, so a trip abroad doesn't
                 // need it typed. Shown only once more than one is in use.
-                <div className="currency-chips" role="group" aria-label="Recent currencies">
+                <div className="currency-chips" role="group" aria-label={t('Recent currencies')}>
                   {recentCurrencies.map((code) => (
                     <button
                       key={code}
@@ -1329,13 +1337,13 @@ export default function ExpenseEditor({
               )}
               {askCurrency && (
                 <p className="scan-question" role="status">
-                  Couldn't tell the currency from this receipt. Check that it's right.
+                  {t("Couldn't tell the currency from this receipt. Check that it's right.")}
                 </p>
               )}
               {paidAbroad && (
                 <div className="field span-2">
                   <label htmlFor={chargeId}>
-                    <span>Card charge in USD (optional)</span>
+                    <span>{t('Card charge in USD (optional)')}</span>
                   </label>
                   <input
                     id={chargeId}
@@ -1344,19 +1352,19 @@ export default function ExpenseEditor({
                     inputMode="decimal"
                     step="0.01"
                     min="0"
-                    placeholder="From your card statement"
+                    placeholder={t('From your card statement')}
                     aria-invalid={invalid?.field === 'chargedUsd' || undefined}
                     aria-describedby={invalid?.field === 'chargedUsd' ? `${errorId} ${chargeHintId}` : chargeHintId}
                     value={draft.chargedUsd}
                     onChange={(e) => set({ chargedUsd: e.target.value })}
                   />
                   <small id={chargeHintId} className="field-hint">
-                    Used for this expense instead of the report's exchange rate.
+                    {t("Used for this expense instead of the report's exchange rate.")}
                   </small>
                 </div>
               )}
               <label className="field">
-                <span>Date</span>
+                <span>{t('Date')}</span>
                 <input
                   ref={dateInput}
                   type="date"
@@ -1367,7 +1375,7 @@ export default function ExpenseEditor({
                 />
               </label>
               <label className="field">
-                <span>Time (optional)</span>
+                <span>{t('Time (optional)')}</span>
                 <input
                   ref={timeInput}
                   type="time"
@@ -1379,7 +1387,7 @@ export default function ExpenseEditor({
               </label>
               {askDate && (
                 <div className="scan-question" role="group" aria-labelledby={dateQuestionId}>
-                  <span id={dateQuestionId}>The day and month could be either way round. Which is it?</span>
+                  <span id={dateQuestionId}>{t('The day and month could be either way round. Which is it?')}</span>
                   <div className="currency-chips">
                     {dateChoices.map((date) => (
                       <button
@@ -1396,30 +1404,30 @@ export default function ExpenseEditor({
                 </div>
               )}
               <label className="field span-2">
-                <span>Merchant</span>
+                <span>{t('Merchant')}</span>
                 <input
                   maxLength={MAX_FIELD_LENGTH}
-                  placeholder="e.g. Joe's Diner"
+                  placeholder={t("e.g. Joe's Diner")}
                   value={draft.merchant}
                   onChange={(e) => set({ merchant: e.target.value })}
                 />
               </label>
               <label className="field">
-                <span>Category</span>
+                <span>{t('Category')}</span>
                 <select value={draft.category} onChange={(e) => set({ category: e.target.value })}>
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
-                      {c}
+                      {t(c)}
                     </option>
                   ))}
                 </select>
               </label>
               <label className="field">
-                <span>Title</span>
+                <span>{t('Title')}</span>
                 <input
                   ref={titleInput}
                   maxLength={MAX_FIELD_LENGTH}
-                  placeholder="e.g. Team lunch"
+                  placeholder={t('e.g. Team lunch')}
                   aria-invalid={invalid?.field === 'title' || undefined}
                   aria-describedby={invalid?.field === 'title' ? errorId : undefined}
                   value={draft.title}
@@ -1434,10 +1442,10 @@ export default function ExpenseEditor({
               open={moreOpen}
               onToggle={(e) => setMoreOpen(e.currentTarget.open)}
             >
-              <summary>More details</summary>
+              <summary>{t('More details')}</summary>
               <div className="field-grid">
                 <label className="field span-2">
-                  <span>Personal amount (you repay)</span>
+                  <span>{t('Personal amount (you repay)')}</span>
                   <input
                     ref={personalAmountInput}
                     type="number"
@@ -1453,11 +1461,11 @@ export default function ExpenseEditor({
                   />
                 </label>
                 <label className="field span-2">
-                  <span>Notes</span>
+                  <span>{t('Notes')}</span>
                   <textarea
                     rows={3}
                     maxLength={MAX_FIELD_LENGTH}
-                    placeholder="Optional details for the report"
+                    placeholder={t('Optional details for the report')}
                     value={draft.notes}
                     onChange={(e) => set({ notes: e.target.value })}
                   />
@@ -1473,7 +1481,7 @@ export default function ExpenseEditor({
                 onClick={() => void save()}
                 disabled={saving || picking}
               >
-                Save expense
+                {t('Save expense')}
               </button>
               {!expenseId && onSavedScanNext && (
                 <button
@@ -1482,12 +1490,12 @@ export default function ExpenseEditor({
                   onClick={() => void save('scan-next')}
                   disabled={saving || picking}
                 >
-                  <Icon name="camera" size={16} /> Save and scan next
+                  <Icon name="camera" size={16} /> {t('Save and scan next')}
                 </button>
               )}
               {existing && onDeleted && (
                 <button type="button" className="btn ghost danger-btn with-icon" onClick={() => void remove()}>
-                  <Icon name="trash" size={16} /> Delete expense
+                  <Icon name="trash" size={16} /> {t('Delete expense')}
                 </button>
               )}
             </div>
@@ -1502,16 +1510,16 @@ export default function ExpenseEditor({
             className="receipt-zoom"
             role="dialog"
             aria-modal="true"
-            aria-label="Receipt, full size"
+            aria-label={t('Receipt, full size')}
             onClick={(e) => e.stopPropagation()}
           >
-            <button type="button" className="icon-btn receipt-zoom-close" aria-label="Close" onClick={() => setZoomed(false)}>
+            <button type="button" className="icon-btn receipt-zoom-close" aria-label={t('Close')} onClick={() => setZoomed(false)}>
               <Icon name="close" />
             </button>
             {/* Scrolls both ways, and the page's own pinch zoom works on it. */}
             <div className="receipt-zoom-pages">
               {[imageUrl, ...extraImageUrls].map((url, i) => (
-                <img key={url} src={url} alt={`Receipt, page ${i + 1}`} />
+                <img key={url} src={url} alt={t('Receipt, page {n}', { n: i + 1 })} />
               ))}
             </div>
           </div>
