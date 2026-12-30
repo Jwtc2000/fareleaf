@@ -9,7 +9,7 @@ export const it: Record<Key, string> = {
   'Stop adding receipts? The ones already read stay in the app.':
     "Interrompere l'aggiunta delle ricevute? Quelle già lette restano nell'app.",
   'Discard this expense? Your typed details and photo will be lost.':
-    'Eliminare questa spesa? I dati inseriti e la foto andranno persi.',
+    'Scartare questa spesa? I dati inseriti e la foto andranno persi.',
   'Undo': 'Annulla',
   'Saved to {report}. Ready for the next receipt.': 'Salvata in {report}. Pronto per la prossima ricevuta.',
   'Removed {n} receipt': '{n} ricevuta rimossa',
@@ -17,7 +17,7 @@ export const it: Record<Key, string> = {
   'Added to {report}': 'Aggiunta a {report}',
   'Open': 'Apri',
   'Your receipts add up to about {n} MB, which is more than one backup file can hold. Export the reports you no longer need as PDFs, delete them here, and back up again.':
-    'Le tue ricevute occupano circa {n} MB, più di quanto possa contenere un file di backup. Esporta in PDF i report che non ti servono più, eliminali qui e rifai il backup.',
+    'Le tue ricevute occupano circa {n} MB, più di quanto possa contenere un file di backup. Esporta in PDF le note spese che non ti servono più, eliminale qui e rifai il backup.',
   'Backup has two {records} with the same id': 'Nel backup ci sono due {records} con lo stesso ID',
   'Backup image #{n} is missing an id': "All'immagine n. {n} del backup manca l'ID",
   'Backup image "{id}" is missing its image data': 'All\'immagine "{id}" del backup mancano i dati',
@@ -33,13 +33,13 @@ export const it: Record<Key, string> = {
   'Not a Fareleaf backup file': 'Non è un file di backup di Fareleaf',
   'This backup was made by a newer version of Fareleaf — update the app, then restore it':
     "Questo backup viene da una versione più recente di Fareleaf. Aggiorna l'app, poi ripristinalo",
-  'Backup file is missing its reports list': "Nel file di backup manca l'elenco dei report",
+  'Backup file is missing its reports list': "Nel file di backup manca l'elenco delle note spese",
   'Backup file has a malformed expenses list': "L'elenco delle spese nel file di backup è danneggiato",
   'Backup file has a malformed images list': "L'elenco delle immagini nel file di backup è danneggiato",
-  'Backup file has more than {most} reports': 'Il file di backup contiene più di {most} report',
+  'Backup file has more than {most} reports': 'Il file di backup contiene più di {most} note spese',
   'Backup file has more than {most} expenses': 'Il file di backup contiene più di {most} spese',
   'Backup file has too many images': 'Il file di backup contiene troppe immagini',
-  'Backup report #{n} is malformed': 'Il report n. {n} del backup è danneggiato',
+  'Backup report #{n} is malformed': 'La nota spese n. {n} del backup è danneggiata',
   'Backup expense #{n} is malformed': 'La spesa n. {n} del backup è danneggiata',
   'Backup expense #{n} lists more than {most} receipt pages':
     'La spesa n. {n} del backup ha più di {most} pagine di ricevuta',
@@ -81,7 +81,7 @@ export const it: Record<Key, string> = {
   'Backup failed': 'Backup non riuscito',
   'Something went wrong': 'Qualcosa è andato storto',
   'This screen hit an error and could not be shown. Your reports and receipts are still stored on this device. Reloading usually fixes it. If it keeps happening, back up your data first.':
-    "C'è stato un errore e questa schermata non può essere mostrata. I tuoi report e le tue ricevute sono ancora su questo dispositivo. Di solito basta ricaricare. Se continua a succedere, fai prima un backup dei dati.",
+    "C'è stato un errore e questa schermata non può essere mostrata. Le tue note spese e le tue ricevute sono ancora su questo dispositivo. Di solito basta ricaricare. Se continua a succedere, fai prima un backup dei dati.",
   'Reload': 'Ricarica',
   'Back up now': 'Fai il backup ora',
   '<mail>Tell us what happened</mail> by email, so it can be fixed.':
@@ -154,8 +154,8 @@ export const it: Record<Key, string> = {
   "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
     "La parte dell'app che legge le ricevute non è ancora stata scaricata. Connettiti a Internet e riprova, o inserisci i dati qui sotto.",
   'Try again': 'Riprova',
-  'Report': 'Report',
-  'New report': 'Nuovo report',
+  'Report': 'Nota spese',
+  'New report': 'Nuova nota spese',
   'Amount': 'Importo',
   'Currency': 'Valuta',
   'Recent currencies': 'Valute recenti',
@@ -164,7 +164,7 @@ export const it: Record<Key, string> = {
   'Card charge in USD (optional)': 'Addebito sulla carta in USD (facoltativo)',
   'From your card statement': "Dall'estratto conto della carta",
   "Used for this expense instead of the report's exchange rate.":
-    'Usato per questa spesa al posto del tasso di cambio del report.',
+    'Usato per questa spesa al posto del tasso di cambio della nota spese.',
   'Date': 'Data',
   'Time (optional)': 'Ora (facoltativa)',
   'The day and month could be either way round. Which is it?':
@@ -177,7 +177,7 @@ export const it: Record<Key, string> = {
   'More details': 'Altri dettagli',
   'Personal amount (you repay)': 'Importo personale (da restituire)',
   'Notes': 'Note',
-  'Optional details for the report': 'Dettagli facoltativi per il report',
+  'Optional details for the report': 'Dettagli facoltativi per la nota spese',
   'Save expense': 'Salva spesa',
   'Save and scan next': 'Salva e scansiona la prossima',
   'Delete expense': 'Elimina spesa',
@@ -187,13 +187,13 @@ export const it: Record<Key, string> = {
   'The terms have changed': 'Le condizioni sono cambiate',
   'Before you start': 'Prima di iniziare',
   'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
-    "I tuoi report e le tue ricevute sono ancora tutti qui. Una vecchia icona nella schermata Home funziona ancora, quindi non serve sostituirla. Se lo fai, esegui prima un backup: eliminando l'icona potresti eliminare le sue ricevute.",
+    "Le tue note spese e le tue ricevute sono ancora tutte qui. Una vecchia icona nella schermata Home funziona ancora, quindi non serve sostituirla. Se lo fai, esegui prima un backup: eliminando l'icona potresti eliminare le sue ricevute.",
   '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
     '<b>Novità nelle condizioni:</b> nessuno può vendere questa app o una sua copia a pagamento. Usarla resta gratis, anche al lavoro.',
   'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
-    'Fareleaf conserva ricevute e report sul tuo dispositivo. Non ci sono account né server, e niente di ciò che scansioni viene inviato a qualcuno.',
+    'Fareleaf conserva ricevute e note spese sul tuo dispositivo. Non ci sono account né server, e niente di ciò che scansioni viene inviato a qualcuno.',
   'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
-    "È un progetto personale gratuito e indipendente, fornito così com'è, e non è un archivio ufficiale. Un browser può cancellare i dati salvati, quindi esporta i report e fai backup man mano.",
+    "È un progetto personale gratuito e indipendente, fornito così com'è, e non è un archivio ufficiale. Un browser può cancellare i dati salvati, quindi esporta le note spese e fai backup man mano.",
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     "Toccando <b>Accetto</b>, accetti le <terms>Condizioni d'uso</terms> e l'<privacy>Informativa sulla privacy</privacy> (in inglese). Se scansioni la ricevuta di una farmacia o di uno studio medico, vale l'<health>Informativa sui dati sanitari</health>.",
   'I Agree': 'Accetto',
@@ -231,15 +231,15 @@ export const it: Record<Key, string> = {
   'Project number': 'Numero di progetto',
   'Default — {project}': 'Predefinito: {project}',
   'No project number': 'Nessun numero di progetto',
-  'Filed {date}': 'Presentato il {date}',
+  'Filed {date}': 'Presentata il {date}',
   'Changed since export': "Modificato dopo l'esportazione",
   'Exported {date}': 'Esportato il {date}',
   'Not exported · ended yesterday': 'Non esportato · finito ieri',
   'Not exported · ended {n} days ago': 'Non esportato · finito {n} giorni fa',
   'Brought back {n} expense, in a new report called "{report}".':
-    '{n} spesa recuperata, in un nuovo report chiamato "{report}".',
+    '{n} spesa recuperata, in una nuova nota spese chiamata "{report}".',
   'Brought back {n} expenses, in a new report called "{report}".':
-    '{n} spese recuperate, in un nuovo report chiamato "{report}".',
+    '{n} spese recuperate, in una nuova nota spese chiamata "{report}".',
   'It has lost a receipt photo that is no longer on this device: {titles}. Photograph that receipt again if you can.':
     'Ha perso la foto di una ricevuta che non è più su questo dispositivo: {titles}. Se puoi, fotografa di nuovo quella ricevuta.',
   '{n} of them has lost a receipt photo that is no longer on this device: {titles}. Photograph that receipt again if you can.':
@@ -247,16 +247,16 @@ export const it: Record<Key, string> = {
   '{n} of them have lost a receipt photo that is no longer on this device: {titles}. Photograph those receipts again if you can.':
     '{n} di queste hanno perso la foto di una ricevuta che non è più su questo dispositivo: {titles}. Se puoi, fotografa di nuovo quelle ricevute.',
   'Discard this receipt? Its details and photo will be lost.':
-    'Eliminare questa ricevuta? I dati e la foto andranno persi.',
+    'Scartare questa ricevuta? I dati e la foto andranno persi.',
   'Backup failed — try again': 'Backup non riuscito. Riprova',
   "Couldn't bring them back. Nothing was changed. Try again.":
     'Impossibile recuperarle. Non è stato modificato nulla. Riprova.',
   "Couldn't restore: {reason}": 'Impossibile ripristinare: {reason}',
   "Couldn't read that file — is it a Fareleaf backup?": 'Impossibile leggere questo file. È un backup di Fareleaf?',
   'Restore cancelled — nothing was changed': 'Ripristino annullato. Non è stato modificato nulla',
-  'Restored {reports}, {expenses}': 'Ripristinati {reports}, {expenses}',
-  '{n} report': '{n} report',
-  '{n} reports': '{n} report',
+  'Restored {reports}, {expenses}': 'Ripristinate: {reports}, {expenses}',
+  '{n} report': '{n} nota spese',
+  '{n} reports': '{n} note spese',
   '{n} expense': '{n} spesa',
   '{n} expenses': '{n} spese',
   '{restored} from a damaged file.': '{restored} da un file danneggiato.',
@@ -277,7 +277,7 @@ export const it: Record<Key, string> = {
   'A backup file keeps a copy if you lose or change this device.':
     'Un file di backup conserva una copia se perdi o cambi questo dispositivo.',
   'Last backup {date}': 'Ultimo backup: {date}',
-  'Backs up all reports and receipt photos to a file': 'Salva tutti i report e le foto delle ricevute in un file',
+  'Backs up all reports and receipt photos to a file': 'Salva tutte le note spese e le foto delle ricevute in un file',
   'Not now': 'Non ora',
   'Restore': 'Ripristina',
   'Close search': 'Chiudi ricerca',
@@ -295,14 +295,14 @@ export const it: Record<Key, string> = {
   'Cost Center': 'Centro di costo',
   'Project Numbers': 'Numeri di progetto',
   "Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.":
-    'Salva i progetti a cui addebiti le spese, poi scegline uno per report. Il PDF di ogni report mostra il suo numero di progetto.',
+    'Salva i progetti a cui addebiti le spese, poi scegline uno per nota spese. Il PDF di ogni nota spese mostra il suo numero di progetto.',
   'Default': 'Predefinito',
   'Make default': 'Usa sempre',
   'Remove project {project}': 'Rimuovi il progetto {project}',
   'Project number to add': 'Numero di progetto da aggiungere',
   'Add': 'Aggiungi',
   "New reports start on the default and can be switched from the report's own menu.":
-    'I nuovi report partono da quello predefinito. Puoi cambiarlo dal menu di ogni report.',
+    'Le nuove note spese partono da quello predefinito. Puoi cambiarlo dal menu di ogni nota spese.',
   "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
     "Cambia le schermate dell'app. I PDF e i CSV esportati restano in inglese e le ricevute vengono lette come prima.",
   'Appearance': 'Aspetto',
@@ -316,9 +316,9 @@ export const it: Record<Key, string> = {
     "Apre un'email nella tua app di posta, con la versione dell'app nell'oggetto. Non includere ricevute che non vuoi condividere.",
   'About': 'Informazioni',
   'Fareleaf scans your receipts with on-device OCR, organizes them into expense reports, and exports polished PDFs.':
-    'Fareleaf scansiona le ricevute con il riconoscimento del testo sul dispositivo, le organizza in report di spesa ed esporta PDF curati.',
+    'Fareleaf scansiona le ricevute con il riconoscimento del testo sul dispositivo, le organizza in note spese ed esporta PDF curati.',
   'Everything stays on your device — receipts and reports are stored locally and are never uploaded anywhere. Use the Backup card on the home screen to keep an off-device copy.':
-    'Tutto resta sul tuo dispositivo: ricevute e report sono salvati localmente e non vengono mai caricati altrove. Usa la scheda Backup nella schermata iniziale per tenere una copia fuori dal dispositivo.',
+    'Tutto resta sul tuo dispositivo: ricevute e note spese sono salvate localmente e non vengono mai caricate altrove. Usa la scheda Backup nella schermata iniziale per tenere una copia fuori dal dispositivo.',
   "There is no copy on a server, so back up now and then. Clearing this site's data, deleting the app or changing devices can leave you without your receipts. A browser can also clear saved data to free up space or, in a Safari tab, after about a week without a visit.":
     "Non c'è una copia su un server, quindi fai un backup ogni tanto. Se cancelli i dati di questo sito, elimini l'app o cambi dispositivo, puoi restare senza ricevute. Anche il browser può cancellare i dati salvati per liberare spazio o, in un pannello di Safari, dopo circa una settimana senza visite.",
   'Privacy Policy': 'Informativa sulla privacy (in inglese)',
@@ -336,14 +336,14 @@ export const it: Record<Key, string> = {
   '{receipt} was still open when the app closed.': "{receipt} era ancora aperta quando l'app è stata chiusa.",
   'A receipt': 'Una ricevuta',
   'Continue': 'Continua',
-  'Discard': 'Elimina',
+  'Discard': 'Scarta',
   'No matches': 'Nessun risultato',
   'Try a different title, merchant, or amount.': 'Prova con un altro titolo, esercente o importo.',
-  'Unknown report': 'Report sconosciuto',
+  'Unknown report': 'Nota spese sconosciuta',
   'Loading…': 'Caricamento…',
-  'No reports yet': 'Ancora nessun report',
+  'No reports yet': 'Ancora nessuna nota spese',
   'Scan a receipt and it starts a report for you. Already have photos of them? Tap Add many and choose them all at once.':
-    "Scansiona una ricevuta e l'app crea un report. Hai già le foto? Tocca Aggiungi varie e sceglile tutte insieme.",
+    "Scansiona una ricevuta e l'app crea una nota spese. Hai già le foto? Tocca Più foto e sceglile tutte insieme.",
   'Install Fareleaf first': 'Prima installa Fareleaf',
   "Add Fareleaf to your Home Screen before your first receipt. Receipts you scan in Safari don't move over by themselves.":
     'Aggiungi Fareleaf alla schermata Home prima della prima ricevuta. Le ricevute scansionate in Safari non si spostano da sole.',
@@ -352,22 +352,22 @@ export const it: Record<Key, string> = {
   'Tap Add to Home Screen. It may be under View More.':
     "Tocca Aggiungi alla schermata Home. Potrebbe essere più in basso, nell'elenco completo.",
   'Open Fareleaf from its new icon.': 'Apri Fareleaf dalla nuova icona.',
-  'Reports': 'Report',
-  'Filed': 'Presentati',
+  'Reports': 'Note spese',
+  'Filed': 'Presentate',
   '{n} hidden expense found': '{n} spesa nascosta trovata',
   '{n} hidden expenses found': '{n} spese nascoste trovate',
   'Hidden expenses': 'Spese nascoste',
   "It was saved into a report that had been deleted in another tab, so the app couldn't show it. Bring it back in a new report, then keep or delete it there.":
-    "È stata salvata in un report eliminato in un altro pannello, quindi l'app non poteva mostrarla. Recuperala in un nuovo report, poi tienila o eliminala lì.",
+    "È stata salvata in una nota spese eliminata in un altro pannello, quindi l'app non poteva mostrarla. Recuperala in una nuova nota spese, poi tienila o eliminala lì.",
   "They were saved into a report that had been deleted in another tab, so the app couldn't show them. Bring them back in a new report, then keep or delete them there.":
-    "Sono state salvate in un report eliminato in un altro pannello, quindi l'app non poteva mostrarle. Recuperale in un nuovo report, poi tienile o eliminale lì.",
+    "Sono state salvate in una nota spese eliminata in un altro pannello, quindi l'app non poteva mostrarle. Recuperale in una nuova nota spese, poi tienile o eliminale lì.",
   'Bring it back': 'Recuperala',
   'Bring them back': 'Recuperale',
   'OK': 'OK',
-  'Report name': 'Nome del report',
-  'Report name — e.g. NYC Trip July': 'Nome del report, es. Roma luglio',
+  'Report name': 'Nome della nota spese',
+  'Report name — e.g. NYC Trip July': 'Nome della nota spese, es. Roma luglio',
   'Trip dates and meal allowance are optional. With no dates, the report uses the dates on its receipts.':
-    "Le date del viaggio e l'indennità pasti sono facoltative. Senza date, il report usa quelle delle ricevute.",
+    "Le date del viaggio e l'indennità pasti sono facoltative. Senza date, la nota spese usa quelle delle ricevute.",
   'Trip start': 'Inizio viaggio',
   'Trip end': 'Fine viaggio',
   'Daily meal allowance': 'Indennità pasti giornaliera',
@@ -375,7 +375,7 @@ export const it: Record<Key, string> = {
   'Cancel': 'Annulla',
   'Create': 'Crea',
   'Scan receipt': 'Scansiona ricevuta',
-  'Add many': 'Aggiungi varie',
+  'Add many': 'Più foto',
   'Finish the trip date, or clear all of it.': 'Completa la data del viaggio o cancellala del tutto.',
   'Close the menu and keep the trip dates already saved?': 'Chiudere il menu e tenere le date del viaggio già salvate?',
   "One of the fields has something in it that can't be read.":
@@ -383,7 +383,7 @@ export const it: Record<Key, string> = {
   'Close the menu and keep what was already saved?': 'Chiudere il menu e tenere ciò che era già salvato?',
   "Couldn't create the {file} — please try again.": 'Impossibile creare il file {file}. Riprova.',
   'Meals {amount}/day': 'Pasti {amount}/giorno',
-  'Back to reports': 'Torna ai report',
+  'Back to reports': 'Torna alle note spese',
   'Exporting PDF…': 'Esportazione PDF…',
   'Exporting CSV…': 'Esportazione CSV…',
   'Export': 'Esporta',
@@ -391,8 +391,8 @@ export const it: Record<Key, string> = {
   'Every expense has a date, an amount and a receipt.': 'Ogni spesa ha una data, un importo e una ricevuta.',
   'Export as PDF': 'Esporta in PDF',
   'Export as CSV': 'Esporta in CSV',
-  'Report menu': 'Menu del report',
-  'Report Menu': 'Menu del report',
+  'Report menu': 'Menu della nota spese',
+  'Report Menu': 'Menu della nota spese',
   'Exchange rates': 'Tassi di cambio',
   "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
     "1 unità di ogni valuta in dollari USA. Questa app non si collega a Internet, quindi non può cercare il tasso attuale. Usato per gli importi in dollari USA qui, nel PDF e nel CSV, tranne per le spese in cui hai inserito l'addebito sulla carta.",
@@ -400,26 +400,26 @@ export const it: Record<Key, string> = {
   'e.g. 1.08': 'es. 1.08',
   'Trip Dates': 'Date del viaggio',
   "Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.":
-    'Imposta il giorno 1 per la cronologia e il PDF di questo report. Se vuoto, il report usa le date delle ricevute.',
+    'Imposta il giorno 1 per la cronologia e il PDF di questa nota spese. Se vuoto, la nota spese usa le date delle ricevute.',
   'Not set': 'Non impostato',
   'Project Number': 'Numero di progetto',
   "Which project this report is charged to — it's printed on the PDF summary page.":
-    'Il progetto a cui è addebitato questo report. È stampato nella pagina di riepilogo del PDF.',
+    'Il progetto a cui è addebitata questa nota spese. È stampato nella pagina di riepilogo del PDF.',
   'Save project numbers in the home screen menu to charge reports to different projects.':
-    'Salva i numeri di progetto nel menu della schermata iniziale per addebitare i report a progetti diversi.',
+    'Salva i numeri di progetto nel menu della schermata iniziale per addebitare le note spese a progetti diversi.',
   'Charge to': 'Addebita a',
   'Status': 'Stato',
   'Last exported {when}.': 'Ultima esportazione: {when}.',
   'The report has changed since, so export it again to include that.':
-    'Da allora il report è cambiato, quindi esportalo di nuovo per includere le modifiche.',
+    'Da allora la nota spese è cambiata, quindi esportala di nuovo per includere le modifiche.',
   'Not exported yet.': 'Non ancora esportato.',
   "Mark the report filed once it's in your expense system. Filed reports move to the bottom of the home screen.":
-    'Segna il report come presentato quando è nel tuo sistema di note spese. I report presentati vanno in fondo alla schermata iniziale.',
+    'Segna la nota spese come presentata quando è nel sistema della tua azienda. Le note spese presentate vanno in fondo alla schermata iniziale.',
   'Delete': 'Elimina',
   "Removes this report with all its expenses and receipts. You can undo it for a few seconds afterwards; after that it's gone unless you have a backup.":
-    'Rimuove questo report con tutte le spese e le ricevute. Puoi annullare per qualche secondo; dopo, è perso a meno che tu non abbia un backup.',
-  'Delete report': 'Elimina report',
-  'Search expenses in this report': 'Cerca spese in questo report',
+    'Rimuove questa nota spese con tutte le spese e le ricevute. Puoi annullare per qualche secondo; dopo, è persa a meno che tu non abbia un backup.',
+  'Delete report': 'Elimina nota spese',
+  'Search expenses in this report': 'Cerca in questa nota spese',
   'Search title, merchant, or amount…': 'Cerca titolo, esercente o importo…',
   '(rename)': '(rinomina)',
   '{shown} of {n} match': '{shown} di {n} risultato',
@@ -429,7 +429,7 @@ export const it: Record<Key, string> = {
   'Personal charges to repay: <b>{amount}</b>': 'Spese personali da restituire: <b>{amount}</b>',
   'No expenses yet': 'Ancora nessuna spesa',
   'Scan your first receipt, or tap Add many to choose photos you already have.':
-    'Scansiona la prima ricevuta, o tocca Aggiungi varie per scegliere foto che hai già.',
+    'Scansiona la prima ricevuta, o tocca Più foto per scegliere foto che hai già.',
   'Add a date so it lands on the right day': 'Aggiungi una data per metterla nel giorno giusto',
   '{amount} charged': '{amount} addebitati',
   'Add Expense': 'Aggiungi spesa',
@@ -443,7 +443,7 @@ export const it: Record<Key, string> = {
   "{n} records already on this device will be replaced by the copy in the backup, even where this device's copy is newer. That can't be undone.":
     '{n} elementi già su questo dispositivo saranno sostituiti dalla copia nel backup, anche se quelli del dispositivo sono più recenti. Non si può annullare.',
   'No report or expense already on this device will be replaced.':
-    'Nessun report e nessuna spesa già su questo dispositivo sarà sostituito.',
+    'Nessuna nota spese e nessuna spesa già su questo dispositivo sarà sostituita.',
   "{n} receipt page the expenses refer to is not in this file, or can't be read, so it will be missing after the restore.":
     '{n} pagina di ricevuta a cui fanno riferimento le spese non è in questo file o non è leggibile, quindi mancherà dopo il ripristino.',
   "{n} receipt pages the expenses refer to are not in this file, or can't be read, so they will be missing after the restore.":
@@ -453,25 +453,25 @@ export const it: Record<Key, string> = {
   '{n} receipt pages the expenses refer to are not in this file, so they will be missing after the restore.':
     '{n} pagine di ricevuta a cui fanno riferimento le spese non sono in questo file, quindi mancheranno dopo il ripristino.',
   "{n} expense in this file belongs to a report the file doesn't have, so it will be left out. The app had no way to show it.":
-    "{n} spesa in questo file appartiene a un report che nel file non c'è, quindi sarà esclusa. L'app non aveva modo di mostrarla.",
+    "{n} spesa in questo file appartiene a una nota spese che nel file non c'è, quindi sarà esclusa. L'app non aveva modo di mostrarla.",
   "{n} expenses in this file belong to a report the file doesn't have, so they will be left out. The app had no way to show them.":
-    "{n} spese in questo file appartengono a un report che nel file non c'è, quindi saranno escluse. L'app non aveva modo di mostrarle.",
+    "{n} spese in questo file appartengono a una nota spese che nel file non c'è, quindi saranno escluse. L'app non aveva modo di mostrarle.",
   "{n} expense has an amount this file couldn't hold, so it will be restored as 0. Check it after the restore.":
     '{n} spesa ha un importo che questo file non poteva contenere, quindi sarà ripristinata a 0. Controllala dopo il ripristino.',
   "{n} expenses have amounts this file couldn't hold, so they will be restored as 0. Check them after the restore.":
     '{n} spese hanno importi che questo file non poteva contenere, quindi saranno ripristinate a 0. Controllale dopo il ripristino.',
   "{n} report has a daily meal allowance this file couldn't hold, so it will be restored with none. Set it again in the report menu.":
-    "{n} report ha un'indennità pasti che questo file non poteva contenere, quindi sarà ripristinato senza. Impostala di nuovo nel menu del report.",
+    "{n} nota spese ha un'indennità pasti che questo file non poteva contenere, quindi sarà ripristinata senza. Impostala di nuovo nel menu della nota spese.",
   "{n} reports have daily meal allowances this file couldn't hold, so they will be restored with none. Set them again in the report menu.":
-    "{n} report hanno un'indennità pasti che questo file non poteva contenere, quindi saranno ripristinati senza. Impostala di nuovo nel menu di ogni report.",
+    "{n} note spese hanno un'indennità pasti che questo file non poteva contenere, quindi saranno ripristinate senza. Impostala di nuovo nel menu di ogni nota spese.",
   'The name, employee ID, cost center and project numbers saved on this device will be replaced by the ones in the backup.':
     'Nome, ID dipendente, centro di costo e numeri di progetto salvati su questo dispositivo saranno sostituiti da quelli del backup.',
   'The file stops partway through its reports, so any other reports, and expenses and photos, are lost.':
-    'Il file si interrompe a metà dei report, quindi eventuali altri report, le spese e le foto sono persi.',
+    'Il file si interrompe a metà delle note spese, quindi eventuali altre note spese, le spese e le foto sono perse.',
   'The file stops partway through its expenses. Any after that point are lost, and there is no way to tell how many. So are the photos, which come after them.':
     'Il file si interrompe a metà delle spese. Quelle successive sono perse e non si può sapere quante siano. Sono perse anche le foto, che vengono dopo.',
   'The file stops partway through its photos. The reports and expenses come before the photos, so the cut lost none of those.':
-    'Il file si interrompe a metà delle foto. Report e spese vengono prima delle foto, quindi non ne è andato perso nessuno.',
+    'Il file si interrompe a metà delle foto. Note spese e spese vengono prima delle foto, quindi non ne è andata persa nessuna.',
   "At least {records} in the file can't be read and will be left out.":
     'Almeno {records} nel file non si possono leggere e saranno esclusi.',
   '{n} record has the same id as an earlier one in the file. Only the first of each is used.':
@@ -485,9 +485,9 @@ export const it: Record<Key, string> = {
   "If the file held your name, employee ID, cost center and project numbers, they can't be read. The ones on this device stay as they are.":
     'Se il file conteneva nome, ID dipendente, centro di costo e numeri di progetto, non si possono leggere. Quelli su questo dispositivo restano come sono.',
   '{n} expense whose report can\'t be read will go into a new report called "Recovered expenses".':
-    '{n} spesa il cui report non è leggibile andrà in un nuovo report chiamato "Spese recuperate".',
+    '{n} spesa la cui nota spese non è leggibile andrà in una nuova nota spese chiamata "Spese recuperate".',
   '{n} expenses whose report can\'t be read will go into a new report called "Recovered expenses".':
-    '{n} spese il cui report non è leggibile andranno in un nuovo report chiamato "Spese recuperate".',
+    '{n} spese la cui nota spese non è leggibile andranno in una nuova nota spese chiamata "Spese recuperate".',
   '{n} expense already on this device will stay as it is, because the file has lost its photo.':
     "{n} spesa già su questo dispositivo resterà com'è, perché il file ha perso la sua foto.",
   '{n} expenses already on this device will stay as they are, because the file has lost their photos.':
@@ -525,7 +525,7 @@ export const it: Record<Key, string> = {
   'Hotel': 'Hotel',
   'Breakfast': 'Colazione',
   'Taxi to the airport': "Taxi per l'aeroporto",
-  'Sample report': 'Report di esempio',
+  'Sample report': 'Nota spese di esempio',
   'Denver site visit': 'Visita alla sede di Denver',
   'Trip receipts in.': 'Dentro le ricevute del viaggio.',
   'A finished expense report out.': 'Fuori una nota spese finita.',
@@ -541,7 +541,7 @@ export const it: Record<Key, string> = {
     "Ogni ricevuta va sotto la sua data, con l'indennità pasti giornaliera già calcolata.",
   'Send one PDF': 'Invia un solo PDF',
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
-    'Esporta un report con tutte le ricevute allegate, o un CSV per un foglio di calcolo.',
+    'Esporta una nota spese con tutte le ricevute allegate, o un CSV per un foglio di calcolo.',
   'Source code': 'Codice sorgente',
   'Happy Thanksgiving, and safe travels this holiday.': 'Buon Ringraziamento e buon viaggio.',
   'Happy holidays, and safe travels into the new year.': 'Buone feste e buon viaggio nel nuovo anno.',
@@ -559,8 +559,8 @@ export const it: Record<Key, string> = {
   'Mixed currencies': 'Valute diverse',
   'No {currencies} rate': 'Nessun tasso per {currencies}',
   'Meals today': 'Pasti di oggi',
-  "Set the allowance's currency in the report's menu": "Imposta la valuta dell'indennità nel menu del report",
-  "Add the exchange rate in the report's menu": 'Aggiungi il tasso di cambio nel menu del report',
+  "Set the allowance's currency in the report's menu": "Imposta la valuta dell'indennità nel menu della nota spese",
+  "Add the exchange rate in the report's menu": 'Aggiungi il tasso di cambio nel menu della nota spese',
   '{used} of {allowance} used': '{used} usati su {allowance}',
   '{amount} over': '{amount} in eccesso',
   '{amount} left': '{amount} rimasti',
@@ -583,7 +583,7 @@ export const it: Record<Key, string> = {
   '{currencies} have no exchange rate, so the USD total leaves them out':
     '{currencies} non hanno un tasso di cambio, quindi il totale in USD li esclude',
   'The meal allowance has no currency set. Add one in the report menu':
-    "L'indennità pasti non ha una valuta. Aggiungila nel menu del report",
+    "L'indennità pasti non ha una valuta. Aggiungila nel menu della nota spese",
   'Meals': 'Pasti',
   'Travel': 'Viaggio',
   'Lodging': 'Alloggio',
@@ -599,7 +599,7 @@ export const it: Record<Key, string> = {
     "Controlla l'anno nella data: deve essere tra 1900 e 2099.",
   'Day {n}': 'Giorno {n}',
   'Pre-trip': 'Prima del viaggio',
-  'reports': 'report',
+  'reports': 'note spese',
   'expenses': 'spese',
   'images': 'immagini',
 }

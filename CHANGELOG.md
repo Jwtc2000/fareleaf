@@ -8,6 +8,27 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.52.0] - 2026-12-30
+
+### Added
+- A globe marks the language list in the menu, so it can be found by someone
+  who can't read the language the app is in.
+
+### Changed
+- Changing to or from Arabic fades the page out and in while it turns round,
+  instead of jumping. With reduced motion on, it changes at once.
+- The words in all ten translations were compared with those that expense
+  software uses. An expense report is now "Abrechnung" in German and "nota
+  spese" in Italian, and client entertainment is no longer the word for fun
+  in Spanish, French, Portuguese and Hindi. In Arabic, scanning a receipt and
+  erasing data no longer use the same word.
+
+### Fixed
+- Changing the language twice in quick succession could bring back the first
+  choice the next time the app opened.
+- Long German labels in the menu no longer run into each other on narrow
+  phones.
+
 ## [1.51.0] - 2026-12-30
 
 ### Added
