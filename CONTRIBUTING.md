@@ -3,6 +3,8 @@
 Thanks for looking. One person runs Fareleaf in spare time, so replies can take a few weeks, and I
 may say no to good work that I can't maintain.
 
+I answer in English. If that isn't your language, write with a machine translation. That is fine here.
+
 ## The license, up front
 
 Fareleaf's code is public, but it is not "open source": nobody else may sell it (see
@@ -35,9 +37,11 @@ put real data in one. Report security problems
 - **Bug reports**, with steps, device and browser.
 - **Made-up receipts** that copy the layout of a real one from another country.
 - **Receipt words in other languages**, such as "total", "tax" and month names.
+- **Better wording in the app's translations**, above all from native speakers. The
+  [translation guide](./translations/README.md) says how, code or no code.
 - **Small fixes with a test.** No need to ask first.
 
-**Open an issue first** for a new feature or a new dependency. For a dependency, name its license.
+**Open an issue first** for a new feature, a new language or a new dependency. For a dependency, name its license.
 MIT, BSD, ISC and Apache 2.0 are fine, and anything else needs asking first. Licenses in the GPL family
 don't fit, because they forbid adding a condition like the no-selling one.
 
@@ -47,7 +51,6 @@ don't fit, because they forbid adding a condition like the no-selling one.
 - changes that break the rules in [AGENTS.md](./AGENTS.md), which protect saved data, old backups and
   report figures
 - large restyles and rewrites
-- translations of the app's screens, for now: the text isn't set up for it
 - changes to the license, the name, the logo, or the files that build, check and deploy the app
   (`.github/`, `ci/`, `scripts/`, `Jenkinsfile`, `wrangler.jsonc` and the Vite config files). If one of
   them needs to change, say so in an issue and I'll make the change myself

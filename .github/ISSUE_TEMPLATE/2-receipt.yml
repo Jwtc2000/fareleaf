@@ -5,6 +5,8 @@ body:
     attributes:
       value: |
         **This page is public. Please don't upload the receipt, even blurred.** Type out its lines and change the details instead.
+
+        I answer in English. If that isn't your language, a machine translation is fine. Keep the receipt's own lines in the language they are printed in.
   - type: input
     id: country
     attributes:
