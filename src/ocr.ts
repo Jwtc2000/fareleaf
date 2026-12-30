@@ -661,13 +661,15 @@ function settledFolio(lines: string[]): number | undefined {
   return sum > 0 ? sum / 100 : undefined
 }
 
+/** Whether an amount is Japan's tax of 8 or 10% on another, or a mix of the two. */
+const isTaxOn = (tax: number, n: number) => tax > n * 0.07 && tax < n * 0.105
 const timesIn = (amounts: number[], n: number) => amounts.filter((x) => x === n).length
 
 /**
  * The total among unlabelled amounts that end in a payment in cash, going by
  * the sum alone: total, cash, change ("¥2,320", "¥10,500", "¥8,180"). The
  * Japanese words beside them are not read. Subtotal, total and tax add up the
- * same way, so a last amount that is 8 to 10% of the first is not change.
+ * same way, so an amount that is 8 or 10% of the other is tax, not change.
  */
 function beforeCash(amounts: number[]): number | undefined {
   const cash = Math.max(0, ...amounts)
@@ -675,10 +677,10 @@ function beforeCash(amounts: number[]): number | undefined {
   let total: number | undefined
   for (const a of amounts.slice(0, Math.max(at, 0))) {
     const change = cash - a
-    // Cash is printed no more often than the total. An amount printed more
-    // often is itself the total, of the parts taxed at each rate.
-    if (timesIn(amounts, cash) > timesIn(amounts, a)) continue
-    if (change <= 0 || a <= 0 || (change > a * 0.07 && change < a * 0.105)) continue
+    // Cash is printed once, or less often than the total. An amount printed
+    // more often is itself the total, of the parts taxed at each rate.
+    if (timesIn(amounts, cash) > 1 && timesIn(amounts, cash) >= timesIn(amounts, a)) continue
+    if (change <= 0 || a <= 0 || isTaxOn(change, a) || isTaxOn(a, change)) continue
     if (amounts.indexOf(change, at + 1) > 0 && a > (total ?? 0)) total = a
   }
   return total

@@ -846,6 +846,10 @@ describe('totals on receipts from Portugal and Japan', () => {
     expect(total('a ¥1,390', 'b ¥1, 501')).toBe(1501)
   })
 
+  it('does not take the tax for the total', () => {
+    expect(total('a ¥600', 'b ¥2,310', 'c ¥25,410', 'd ¥2,310', 'e ¥25,410', 'f ¥2,310', 'g ¥23,100')).toBe(25410)
+  })
+
   it('does not take the balance of a prepaid card', () => {
     expect(total('a ¥149', 'b ¥149', 'c ¥1,882')).toBe(149)
     expect(total('2 x ¥150', 'a ¥150', 'b ¥300')).toBe(300)
