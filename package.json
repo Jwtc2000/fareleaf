@@ -51,6 +51,6 @@
     "filelist": {
       "brace-expansion": "^2.1.8"
     },
-    "glob": "^14.0.2"
+    "glob": "^15.0.14"
   }
 }
