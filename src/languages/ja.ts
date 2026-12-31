@@ -159,18 +159,22 @@ export const ja: Record<Key, string> = {
   'Close': '閉じる',
   'Receipts Express is now Fareleaf': 'Receipts Expressは「Fareleaf」になりました',
   'The terms have changed': '利用規約が変わりました',
+  'The privacy policy has changed': 'プライバシーポリシーが変わりました',
   'Before you start': '始める前に',
   'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
     'レポートと領収書はすべてそのまま残っています。ホーム画面の古いアイコンも引き続き使えるので、置き換える必要はありません。置き換える場合は、先にバックアップしてください。アイコンを削除すると、その中の領収書も消えることがあります。',
   '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
     '<b>規約の新しい点：</b>このアプリや、その有料コピーを販売することは誰にも認められません。利用は仕事でも引き続き無料です。',
-  'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
-    'Fareleafは、領収書とレポートをすべてお使いのデバイスに保存します。アカウントもサーバーもなく、スキャンした内容が誰かに送られることはありません。',
+  "<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts.":
+    '<b>プライバシーポリシーの新しい点：</b>アプリをホストしているサービスが、IPアドレスを含むアクセス情報を作者に表示することを明記しました。領収書が含まれることは決してありません。',
+  'Fareleaf keeps every receipt and report on your own device. There are no accounts, and nothing you scan is sent to anyone.':
+    'Fareleafは、領収書とレポートをすべてお使いのデバイスに保存します。アカウントはなく、スキャンした内容が誰かに送られることはありません。',
   'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
     '無料の個人プロジェクトとして現状のまま提供しており、公式の記録システムではありません。ブラウザが保存データを消すことがあるため、こまめにレポートを書き出し、バックアップを取ってください。',
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     '<b>同意する</b>をタップすると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>（英語）に同意したことになります。薬局や医療機関の領収書をスキャンする場合は、<health>健康データのプライバシーポリシー</health>が適用されます。',
   'I Agree': '同意する',
+  'Save a backup without agreeing': '同意せずにバックアップ',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'データの保存中に問題が発生し、最後の変更が保存されていない可能性があります。多くの場合、ブラウザの保存容量が足りなくなったことが原因です。今すぐ領収書をバックアップし、デバイスの空き容量を増やしてから、経費を開き直して変更が残っているか確認してください。',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':
@@ -500,6 +504,8 @@ export const ja: Record<Key, string> = {
   'Send one PDF': 'PDF 1つで提出',
   'Export a report with every receipt attached, or a CSV for a spreadsheet.': 'すべての領収書を付けたレポートか、表計算用のCSVを書き出せます。',
   'Source code': 'ソースコード',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    '読み取れるのは、英語、フランス語、スペイン語、ドイツ語、イタリア語、ポルトガル語、オランダ語の領収書です。日本語など、ほかの言語の領収書は、ほとんどの項目を手で入力する必要があります。',
   'Happy Thanksgiving, and safe travels this holiday.': 'よい感謝祭を。どうぞよいご旅行を。',
   'Happy holidays, and safe travels into the new year.': 'よいお年を。新年もよいご旅行を。',
   "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":

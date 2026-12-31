@@ -8,6 +8,39 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.54.0] - 2026-12-30
+
+### Added
+- When the terms or the privacy policy change, the screen that asks you to agree
+  can save a backup of your reports and receipts first, without agreeing. The
+  whole app used to stay shut until you agreed, although the terms said that you
+  are never locked out of your own data. They now say what that screen does, and
+  that saving a backup there does not count as agreeing.
+
+### Changed
+- The privacy policy says what the site's host, Cloudflare, shows the author
+  about visits: counts, countries, files, browsers, and IP addresses, for
+  ordinary visits as well as blocked attacks. It used to mention addresses only
+  for blocked attacks, and said that no record of a visit existed. What the app
+  does has not changed: receipts and reports still stay on the device.
+- It no longer says that this information is outside the project's control. It
+  says why the author uses it, who else handles it, where and for how long, and
+  that you can object.
+- The policy also lists the time of day on an expense and when a report was
+  exported or filed, counts the app's databases correctly, says when a backup
+  includes your name and employee ID, limits Safari's seven-day rule to browser
+  tabs, and says who handles an email you send.
+- The terms and the health data policy give an email address for questions,
+  disputes and requests, so nobody has to make one in public. The terms also
+  say that their English text is the one that applies.
+- The first screen no longer says that there are no servers, because the app is
+  loaded from one. No server receives your receipts.
+- The welcome page says which languages the app reads receipts in, and that most
+  of a receipt in any other language has to be typed in. It greets people in
+  Japanese, Korean, Chinese, Hindi and Arabic, and did not say so.
+- Because this changes what the privacy policy says about you, the app asks
+  everyone to accept it once more, and says why, in the app's language.
+
 ## [1.53.1] - 2026-12-30
 
 ### Fixed

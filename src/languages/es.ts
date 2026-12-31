@@ -188,18 +188,22 @@ export const es = {
   'Close': 'Cerrar',
   'Receipts Express is now Fareleaf': 'Receipts Express ahora es Fareleaf',
   'The terms have changed': 'Los términos han cambiado',
+  'The privacy policy has changed': 'La política de privacidad ha cambiado',
   'Before you start': 'Antes de empezar',
   'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
     'Todos tus informes y recibos siguen aquí. Un icono antiguo en tu pantalla de inicio sigue funcionando, así que no hace falta cambiarlo. Si lo cambias, haz antes una copia: al eliminar el icono se pueden borrar sus recibos.',
   '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
     '<b>Nuevo en los términos:</b> nadie puede vender esta app ni una copia de pago de ella. Usarla sigue siendo gratis, también en el trabajo.',
-  'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
-    'Fareleaf guarda todos los recibos e informes en tu propio dispositivo. No hay cuentas ni servidores, y nada de lo que escaneas se envía a nadie.',
+  "<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts.":
+    '<b>Nuevo en la política de privacidad:</b> ahora dice que el servicio que aloja la app muestra a quien la creó datos sobre las visitas, incluidas las direcciones IP. Nunca incluyen tus recibos.',
+  'Fareleaf keeps every receipt and report on your own device. There are no accounts, and nothing you scan is sent to anyone.':
+    'Fareleaf guarda todos los recibos e informes en tu propio dispositivo. No hay cuentas, y nada de lo que escaneas se envía a nadie.',
   'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
     'Es un proyecto personal, gratuito e independiente, que se ofrece tal cual. No es un sistema de registro oficial. Un navegador puede borrar los datos guardados, así que exporta informes y haz copias de vez en cuando.',
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     'Al tocar <b>Acepto</b>, aceptas los <terms>Términos de uso (en inglés)</terms> y la <privacy>Política de privacidad (en inglés)</privacy>. Si escaneas un recibo de una farmacia o de un servicio médico, se aplica la <health>Política de privacidad de datos de salud del consumidor (en inglés)</health>.',
   'I Agree': 'Acepto',
+  'Save a backup without agreeing': 'Hacer copia sin aceptar',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'Algo salió mal al guardar tus datos y puede que tu último cambio no se haya guardado. Lo más habitual es que este navegador se haya quedado sin espacio. Haz ahora una copia de tus recibos, libera espacio en tu dispositivo y vuelve a abrir el gasto para comprobar que el cambio está ahí.',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':
@@ -552,6 +556,8 @@ export const es = {
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'Exporta un informe con todos los recibos adjuntos, o un CSV para una hoja de cálculo.',
   'Source code': 'Código fuente',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    'Lee recibos en español, inglés, francés, alemán, italiano, portugués y neerlandés. En otros idiomas tendrás que escribir casi todo a mano.',
   'Happy Thanksgiving, and safe travels this holiday.':
     'Feliz Día de Acción de Gracias y buen viaje en estas fiestas.',
   'Happy holidays, and safe travels into the new year.': 'Felices fiestas y buenos viajes en el año nuevo.',

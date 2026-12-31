@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { resetFakeIndexedDB } from '../test/idb-reset'
@@ -41,6 +42,15 @@ describe('a new visitor', () => {
     expect(cents(container.querySelector('.welcome-sample-head strong')!.textContent!)).toBe(
       rows.reduce((a, b) => a + b, 0),
     )
+  })
+
+  // The screens speak languages the scanner cannot read, so a visitor is told.
+  it('is told which languages receipts can be in, the same ones as in the README', async () => {
+    await open()
+    await tryIt()
+    const claim = 'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch'
+    expect(screen.getByText(new RegExp(`^${claim}\\. With other languages, expect to type`))).toBeInTheDocument()
+    expect(readFileSync('README.md', 'utf8').replace(/\s+/g, ' ')).toContain(claim)
   })
 
   it('can reach every policy, the health data one by its own link', async () => {

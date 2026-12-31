@@ -1,12 +1,18 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useEffect, useRef, useState } from 'react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import FirstRunNotice from './FirstRunNotice'
+import { MAX_EXPORT_IMAGE_BYTES } from '../backup'
 import { TERMS_VERSION, readAcceptance } from '../terms'
+import { resetFakeIndexedDB } from '../test/idb-reset'
+import { SAMPLE_EXPENSES, SAMPLE_REPORT } from '../test/sampleReport'
+
+const { shareOrDownloadFile } = vi.hoisted(() => ({ shareOrDownloadFile: vi.fn() }))
+vi.mock('../share', () => ({ shareOrDownloadFile }))
 
 // The disclaimers and the liability cap in the Terms are only worth anything
 // if the agreement actually formed. That makes this gate load-bearing in a way
@@ -14,7 +20,9 @@ import { TERMS_VERSION, readAcceptance } from '../terms'
 // Circuit's browsewrap cases turn on: notice the user cannot miss, links they
 // can follow first, and a button whose label is an unambiguous act of assent.
 beforeEach(() => {
+  resetFakeIndexedDB()
   localStorage.clear()
+  shareOrDownloadFile.mockReset().mockResolvedValue(true)
 })
 
 afterEach(cleanup)
@@ -54,8 +62,21 @@ describe('FirstRunNotice', () => {
     expect(screen.getByText(/nobody may sell this app.*stays free, at work too/)).toBeInTheDocument()
   })
 
+  it('tells someone who accepted the last version what is new in the privacy policy', () => {
+    localStorage.setItem(
+      'br.termsAccepted',
+      JSON.stringify({ version: '2026-12-23', acceptedAt: '2026-12-24T10:00:00.000Z' }),
+    )
+    render(<FirstRunNotice />)
+
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('The privacy policy has changed')
+    expect(screen.getByText(/figures about visits, including IP addresses/)).toBeInTheDocument()
+    expect(screen.queryByText(/nobody may sell this app/)).toBeNull()
+  })
+
   it('does not tell a new user that anything changed', () => {
     render(<FirstRunNotice />)
+    expect(screen.queryByText(/New in the privacy policy/)).toBeNull()
     expect(screen.queryByText(/nobody may sell this app/)).toBeNull()
   })
 
@@ -198,7 +219,7 @@ describe('FirstRunNotice keyboard containment', () => {
   })
 
   it('does not let Escape dismiss the gate', async () => {
-    // Deliberate, and load-bearing: pressing the button is the act of assent
+    // Deliberate, and load-bearing: pressing "I Agree" is the act of assent
     // being recorded, so it has to be the only way out. A gate Escape closes
     // records nothing and is not a gate.
     const user = userEvent.setup()
@@ -208,6 +229,87 @@ describe('FirstRunNotice keyboard containment', () => {
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(readAcceptance()).toBeNull()
+  })
+})
+
+// Changed terms shut the whole app until they are accepted, and nothing but
+// this app can read what it stored. Without a way to save it from this screen,
+// people would have to agree to something new to reach their own receipts.
+describe('saving a backup without agreeing', () => {
+  const EARLIER = JSON.stringify({ version: '2026-12-23', acceptedAt: '2026-12-24T10:00:00.000Z' })
+  const NAME = 'Save a backup without agreeing'
+
+  /** Imported afresh, so that it reads the database this test set up. */
+  async function open({ record = EARLIER, reports = true } = {}) {
+    localStorage.setItem('br.termsAccepted', record)
+    if (reports) {
+      const db = await import('../db')
+      await db.saveReport(SAMPLE_REPORT)
+      await db.saveExpenses(SAMPLE_EXPENSES)
+    }
+    const { default: Notice } = await import('./FirstRunNotice')
+    render(<Notice />)
+  }
+
+  it('hands over a file that restores everything, and records no agreement', async () => {
+    const user = userEvent.setup()
+    await open()
+
+    await user.click(screen.getByRole('button', { name: NAME }))
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Backup file created'))
+    const { validateBackup } = await import('../backup')
+    const { counts } = await validateBackup(shareOrDownloadFile.mock.calls[0][0])
+    expect(counts).toMatchObject({ reports: 1, expenses: SAMPLE_EXPENSES.length })
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(localStorage.getItem('br.termsAccepted')).toBe(EARLIER)
+  })
+
+  it.each([
+    ['was cancelled', () => shareOrDownloadFile.mockResolvedValue(false), 'Backup cancelled'],
+    ['failed', () => shareOrDownloadFile.mockRejectedValue(new Error('x')), 'Backup failed. Try again.'],
+  ])('says when it %s, and can be tried again', async (_what, setUp, message) => {
+    const user = userEvent.setup()
+    setUp()
+    await open()
+
+    await user.click(screen.getByRole('button', { name: NAME }))
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(message))
+    expect(screen.getByRole('button', { name: NAME })).toHaveFocus()
+  })
+
+  it('is offered when the reports are here but the record of agreeing is gone', async () => {
+    await open({ record: 'not json' })
+    expect(await screen.findByRole('button', { name: NAME })).toBeInTheDocument()
+  })
+
+  it('is not offered to a new user, who has nothing to save', async () => {
+    await open({ record: '', reports: false })
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+  })
+
+  // The notice has to stay next to the button it is about.
+  it('comes after I Agree, by eye and by Tab', async () => {
+    const user = userEvent.setup()
+    await open()
+
+    const agree = screen.getByRole('button', { name: 'I Agree' })
+    const save = screen.getByRole('button', { name: NAME })
+    expect(agree.nextElementSibling).toBe(save)
+    expect(agree).toHaveFocus()
+    await user.tab()
+    expect(save).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('link', { name: 'Terms of Use' })).toHaveFocus()
+  })
+
+  it('is promised by the terms, up to the size one backup can hold', () => {
+    const terms = readFileSync(resolve(process.cwd(), 'docs/terms.html'), 'utf-8').replace(/\s+/g, ' ')
+    expect(terms).toContain('Saving a backup from the screen that asks you to agree does not count as accepting')
+    expect(terms).toContain('without your accepting anything')
+    expect(terms).toContain(`up to about ${MAX_EXPORT_IMAGE_BYTES / (1024 * 1024)} MB of receipt images`)
   })
 })
 

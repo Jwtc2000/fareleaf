@@ -1274,6 +1274,10 @@ body {
   color: var(--muted);
 }
 
+.welcome-steps p + p {
+  margin-top: 8px;
+}
+
 .welcome-footer {
   display: flex;
   flex-wrap: wrap;
@@ -1393,6 +1397,20 @@ body {
 .first-run .btn {
   width: 100%;
   justify-content: center;
+}
+
+.first-run .btn.ghost {
+  margin-top: 10px;
+}
+
+/* Always there, so that a screen reader announces what is put in it. */
+.first-run .first-run-note {
+  margin: 10px 0 0;
+  scroll-margin-bottom: 20px;
+}
+
+.first-run .first-run-note:empty {
+  margin: 0;
 }
 
 /* Links out of the drawer: the pages under docs/ and the source code.

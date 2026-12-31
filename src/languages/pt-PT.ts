@@ -174,18 +174,22 @@ export const ptPT: Record<Key, string> = {
   'Close': 'Fechar',
   'Receipts Express is now Fareleaf': 'O Receipts Express agora é Fareleaf',
   'The terms have changed': 'Os termos mudaram',
+  'The privacy policy has changed': 'A política de privacidade mudou',
   'Before you start': 'Antes de começar',
   'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
     'Os seus relatórios e recibos continuam todos aqui. Um ícone antigo no ecrã principal ainda funciona, por isso não é preciso trocá-lo. Se o trocar, faça primeiro uma cópia de segurança: eliminar o ícone pode eliminar os recibos que contém.',
   '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
     '<b>Novidade nos termos:</b> ninguém pode vender esta app nem uma cópia paga dela. A utilização continua gratuita, no trabalho também.',
-  'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
-    'O Fareleaf guarda todos os recibos e relatórios no seu próprio dispositivo. Não há contas nem servidores, e nada do que digitaliza é enviado a ninguém.',
+  "<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts.":
+    '<b>Novidade na política de privacidade:</b> agora diz que o serviço que aloja a app mostra a quem a criou dados sobre as visitas, incluindo endereços IP. Nunca incluem os seus recibos.',
+  'Fareleaf keeps every receipt and report on your own device. There are no accounts, and nothing you scan is sent to anyone.':
+    'O Fareleaf guarda todos os recibos e relatórios no seu próprio dispositivo. Não há contas, e nada do que digitaliza é enviado a ninguém.',
   'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
     'É um projeto pessoal gratuito e independente, fornecido tal como está, e não é um arquivo oficial. O navegador pode apagar dados guardados, por isso exporte relatórios e faça cópias de segurança regularmente.',
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     'Ao tocar em <b>Concordo</b>, aceita os <terms>Termos de Utilização</terms> e a <privacy>Política de Privacidade</privacy> (em inglês). Se digitalizar um recibo de uma farmácia ou de um serviço médico, aplica-se a <health>Política de Privacidade de Dados de Saúde</health>.',
   'I Agree': 'Concordo',
+  'Save a backup without agreeing': 'Fazer cópia sem concordar',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'Algo correu mal ao guardar os seus dados e a última alteração pode não ter ficado guardada. A causa mais comum é o navegador ficar sem espaço. Faça agora uma cópia de segurança dos recibos, liberte espaço no dispositivo, depois abra novamente a despesa e verifique se a alteração lá está.',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':
@@ -523,6 +527,8 @@ export const ptPT: Record<Key, string> = {
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'Exporte um relatório com todos os recibos anexados, ou um CSV para uma folha de cálculo.',
   'Source code': 'Código-fonte',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    'Lê recibos em português, inglês, francês, espanhol, alemão, italiano e neerlandês. Noutros idiomas, conte com introduzir quase tudo à mão.',
   'Happy Thanksgiving, and safe travels this holiday.': 'Feliz Dia de Ação de Graças e boa viagem.',
   'Happy holidays, and safe travels into the new year.': 'Boas festas e boa viagem no ano novo.',
   "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":

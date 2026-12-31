@@ -190,18 +190,22 @@ export const fr: Record<Key, string> = {
   'Close': 'Fermer',
   'Receipts Express is now Fareleaf': "Receipts Express s'appelle maintenant Fareleaf",
   'The terms have changed': 'Les conditions ont changé',
+  'The privacy policy has changed': 'La politique de confidentialité a changé',
   'Before you start': 'Avant de commencer',
   'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
     "Vos rapports et vos reçus sont tous là. Une ancienne icône sur votre écran d'accueil fonctionne toujours, inutile de la remplacer. Si vous le faites, sauvegardez d'abord : supprimer l'icône peut supprimer ses reçus.",
   '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
     '<b>Nouveau dans les conditions :</b> personne ne peut vendre cette app ni une copie payante de celle-ci. Son utilisation reste gratuite, y compris au travail.',
-  'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
-    "Fareleaf conserve tous les reçus et rapports sur votre propre appareil. Il n'y a ni compte ni serveur, et rien de ce que vous scannez n'est envoyé à qui que ce soit.",
+  "<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts.":
+    "<b>Nouveau dans la politique de confidentialité :</b> elle précise désormais que l'hébergeur de l'app montre à la personne qui l'a créée des chiffres sur les visites, y compris des adresses IP. Vos reçus n'y figurent jamais.",
+  'Fareleaf keeps every receipt and report on your own device. There are no accounts, and nothing you scan is sent to anyone.':
+    "Fareleaf conserve tous les reçus et rapports sur votre propre appareil. Il n'y a pas de compte, et rien de ce que vous scannez n'est envoyé à qui que ce soit.",
   'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
     "C'est un projet personnel, gratuit et indépendant, fourni tel quel. Ce n'est pas un système d'archivage officiel. Un navigateur peut effacer les données enregistrées : exportez vos rapports et faites des sauvegardes au fur et à mesure.",
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     "En touchant <b>J'accepte</b>, vous acceptez les <terms>Conditions d'utilisation (en anglais)</terms> et la <privacy>Politique de confidentialité (en anglais)</privacy>. Si vous scannez un reçu de pharmacie ou de soins médicaux, la <health>Politique de confidentialité des données de santé des consommateurs (en anglais)</health> s'applique.",
   'I Agree': "J'accepte",
+  'Save a backup without agreeing': 'Sauvegarder sans accepter',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     "Un problème est survenu à l'enregistrement et votre dernière modification n'a peut-être pas été conservée. Le plus souvent, ce navigateur manque d'espace de stockage. Sauvegardez vos reçus maintenant, libérez de l'espace sur votre appareil, puis rouvrez la dépense pour vérifier que la modification y est.",
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':
@@ -556,6 +560,8 @@ export const fr: Record<Key, string> = {
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'Exportez un rapport avec tous les reçus joints, ou un CSV pour un tableur.',
   'Source code': 'Code source',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    'Les reçus sont lus en français, anglais, espagnol, allemand, italien, portugais et néerlandais. Dans les autres langues, vous saisissez presque tout vous-même.',
   'Happy Thanksgiving, and safe travels this holiday.':
     'Joyeux Thanksgiving et bon voyage en cette période de fêtes.',
   'Happy holidays, and safe travels into the new year.': 'Joyeuses fêtes et bons voyages pour la nouvelle année.',

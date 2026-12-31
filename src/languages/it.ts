@@ -185,18 +185,22 @@ export const it: Record<Key, string> = {
   'Close': 'Chiudi',
   'Receipts Express is now Fareleaf': 'Receipts Express ora si chiama Fareleaf',
   'The terms have changed': 'Le condizioni sono cambiate',
+  'The privacy policy has changed': "L'informativa sulla privacy è cambiata",
   'Before you start': 'Prima di iniziare',
   'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
     "Le tue note spese e le tue ricevute sono ancora tutte qui. Una vecchia icona nella schermata Home funziona ancora, quindi non serve sostituirla. Se lo fai, esegui prima un backup: eliminando l'icona potresti eliminare le sue ricevute.",
   '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
     '<b>Novità nelle condizioni:</b> nessuno può vendere questa app o una sua copia a pagamento. Usarla resta gratis, anche al lavoro.',
-  'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
-    'Fareleaf conserva ricevute e note spese sul tuo dispositivo. Non ci sono account né server, e niente di ciò che scansioni viene inviato a qualcuno.',
+  "<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts.":
+    "<b>Novità nell'informativa sulla privacy:</b> ora dice che il servizio che ospita l'app mostra a chi l'ha creata dati sulle visite, inclusi gli indirizzi IP. Le tue ricevute non ne fanno mai parte.",
+  'Fareleaf keeps every receipt and report on your own device. There are no accounts, and nothing you scan is sent to anyone.':
+    'Fareleaf conserva ricevute e note spese sul tuo dispositivo. Non ci sono account, e niente di ciò che scansioni viene inviato a qualcuno.',
   'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
     "È un progetto personale gratuito e indipendente, fornito così com'è, e non è un archivio ufficiale. Un browser può cancellare i dati salvati, quindi esporta le note spese e fai backup man mano.",
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     "Toccando <b>Accetto</b>, accetti le <terms>Condizioni d'uso</terms> e l'<privacy>Informativa sulla privacy</privacy> (in inglese). Se scansioni la ricevuta di una farmacia o di uno studio medico, vale l'<health>Informativa sui dati sanitari</health>.",
   'I Agree': 'Accetto',
+  'Save a backup without agreeing': 'Fai il backup senza accettare',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'Qualcosa è andato storto nel salvare i dati e la tua ultima modifica potrebbe non essere stata salvata. Di solito succede quando il browser esaurisce lo spazio. Fai subito un backup delle ricevute, libera spazio sul dispositivo, poi riapri la spesa e controlla che la modifica ci sia.',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':
@@ -543,6 +547,8 @@ export const it: Record<Key, string> = {
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'Esporta una nota spese con tutte le ricevute allegate, o un CSV per un foglio di calcolo.',
   'Source code': 'Codice sorgente',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    'Legge le ricevute in italiano, inglese, francese, spagnolo, tedesco, portoghese e olandese. Nelle altre lingue dovrai inserire quasi tutto a mano.',
   'Happy Thanksgiving, and safe travels this holiday.': 'Buon Ringraziamento e buon viaggio.',
   'Happy holidays, and safe travels into the new year.': 'Buone feste e buon viaggio nel nuovo anno.',
   "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":

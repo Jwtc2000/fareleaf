@@ -183,18 +183,22 @@ export const ar: Record<Key, string> = {
   'Close': 'إغلاق',
   'Receipts Express is now Fareleaf': 'أصبح اسم Receipts Express الآن Fareleaf',
   'The terms have changed': 'تغيّرت الشروط',
+  'The privacy policy has changed': 'تغيّرت سياسة الخصوصية',
   'Before you start': 'قبل أن تبدأ',
   'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
     'ما زالت كل تقاريرك وإيصالاتك هنا. الأيقونة القديمة على الشاشة الرئيسية ما زالت تعمل، فلا حاجة إلى استبدالها. إذا استبدلتها فأنشئ نسخة احتياطية أولًا، لأن حذف الأيقونة قد يحذف إيصالاتها.',
   '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
     '<b>الجديد في الشروط:</b> لا يحق لأحد بيع هذا التطبيق أو نسخة مدفوعة منه. ويبقى استخدامه مجانيًا، في العمل أيضًا.',
-  'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
-    'يحتفظ Fareleaf بكل إيصال وتقرير على جهازك أنت. لا حسابات ولا خوادم، ولا يُرسَل أي شيء تمسحه ضوئيًا إلى أي أحد.',
+  "<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts.":
+    '<b>الجديد في سياسة الخصوصية:</b> أصبحت توضّح أن الجهة المستضيفة للتطبيق تعرض لمن أنشأه بيانات عن الزيارات، منها عناوين IP. ولا تتضمن هذه البيانات إيصالاتك أبدًا.',
+  'Fareleaf keeps every receipt and report on your own device. There are no accounts, and nothing you scan is sent to anyone.':
+    'يحتفظ Fareleaf بكل إيصال وتقرير على جهازك أنت. لا توجد حسابات، ولا يُرسَل أي شيء تمسحه ضوئيًا إلى أي أحد.',
   'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
     'هذا مشروع شخصي مجاني ومستقل، يُقدَّم كما هو، وليس سجلًا رسميًا. قد يحذف المتصفح البيانات المحفوظة، لذلك صدّر تقاريرك واحفظ نسخًا احتياطية أولًا بأول.',
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     'بالضغط على <b>أوافق</b>، فإنك توافق على <terms>شروط الاستخدام</terms> و<privacy>سياسة الخصوصية</privacy> (بالإنجليزية). وإذا مسحت ضوئيًا إيصالًا من صيدلية أو جهة طبية، فإن <health>سياسة خصوصية البيانات الصحية</health> تشمله.',
   'I Agree': 'أوافق',
+  'Save a backup without agreeing': 'إنشاء نسخة احتياطية دون الموافقة',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'حدث خطأ أثناء حفظ بياناتك، وربما لم يُحفظ آخر تغيير. السبب المعتاد هو نفاد مساحة المتصفح. أنشئ نسخة احتياطية من إيصالاتك الآن، ووفّر مساحة على جهازك، ثم افتح المصروف من جديد وتأكد من وجود التغيير.',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':
@@ -538,6 +542,8 @@ export const ar: Record<Key, string> = {
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'صدّر تقريرًا مرفقًا به كل إيصال، أو ملف CSV لجدول البيانات.',
   'Source code': 'الشفرة المصدرية',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    'يقرأ الإيصالات بالإنجليزية والفرنسية والإسبانية والألمانية والإيطالية والبرتغالية والهولندية. أما الإيصالات بلغات أخرى، ومنها العربية، فستُدخل معظم بياناتها بنفسك.',
   'Happy Thanksgiving, and safe travels this holiday.': 'عيد شكر سعيد، ورحلة آمنة.',
   'Happy holidays, and safe travels into the new year.': 'أعياد سعيدة، ورحلات آمنة في العام الجديد.',
   "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":

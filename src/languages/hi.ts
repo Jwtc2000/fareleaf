@@ -181,18 +181,22 @@ export const hi: Record<Key, string> = {
   'Close': 'बंद करें',
   'Receipts Express is now Fareleaf': 'Receipts Express अब Fareleaf है',
   'The terms have changed': 'शर्तें बदल गई हैं',
+  'The privacy policy has changed': 'निजता नीति बदल गई है',
   'Before you start': 'शुरू करने से पहले',
   'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
     'आपकी सभी रिपोर्ट और रसीदें यहीं हैं। होम स्क्रीन का पुराना आइकन अब भी काम करता है, इसलिए उसे बदलने की ज़रूरत नहीं है। अगर बदलें, तो पहले बैकअप लें: आइकन हटाने से उसकी रसीदें भी हट सकती हैं।',
   '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
     '<b>शर्तों में नया:</b> कोई भी इस ऐप को या इसकी पैसे वाली कॉपी को नहीं बेच सकता। इसका इस्तेमाल मुफ़्त रहेगा, काम पर भी।',
-  'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
-    'Fareleaf हर रसीद और रिपोर्ट आपके अपने डिवाइस पर रखता है। न कोई खाता है, न सर्वर, और आप जो स्कैन करते हैं वह किसी को नहीं भेजा जाता।',
+  "<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts.":
+    '<b>निजता नीति में नया:</b> अब इसमें लिखा है कि जिस कंपनी के सर्वर पर यह ऐप है, वह ऐप के डेवलपर को विज़िट के आँकड़े दिखाती है, जिनमें IP पते भी होते हैं। आपकी रसीदें इनमें कभी नहीं होतीं।',
+  'Fareleaf keeps every receipt and report on your own device. There are no accounts, and nothing you scan is sent to anyone.':
+    'Fareleaf हर रसीद और रिपोर्ट आपके अपने डिवाइस पर रखता है। कोई खाता नहीं है, और आप जो स्कैन करते हैं वह किसी को नहीं भेजा जाता।',
   'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
     'यह एक मुफ़्त, स्वतंत्र निजी प्रोजेक्ट है, जो जैसा है वैसा ही दिया जाता है। यह आधिकारिक रिकॉर्ड नहीं है। ब्राउज़र सेव किया हुआ डेटा मिटा सकता है, इसलिए समय-समय पर रिपोर्ट एक्सपोर्ट करें और बैकअप लें।',
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     '<b>मैं सहमत हूँ</b> पर टैप करके आप <terms>उपयोग की शर्तों</terms> और <privacy>निजता नीति</privacy> (अंग्रेज़ी में) से सहमत होते हैं। अगर आप किसी दवा की दुकान या अस्पताल की रसीद स्कैन करते हैं, तो उस पर <health>स्वास्थ्य डेटा निजता नीति</health> लागू होती है।',
   'I Agree': 'मैं सहमत हूँ',
+  'Save a backup without agreeing': 'सहमत हुए बिना बैकअप लें',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'डेटा सेव करने में गड़बड़ हुई और हो सकता है कि आपका पिछला बदलाव सेव न हुआ हो। आम तौर पर ऐसा तब होता है जब ब्राउज़र में जगह खत्म हो जाती है। अभी अपनी रसीदों का बैकअप लें, डिवाइस पर जगह खाली करें, फिर खर्च दोबारा खोलकर देखें कि बदलाव मौजूद है।',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':
@@ -536,6 +540,8 @@ export const hi: Record<Key, string> = {
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'सभी रसीदों के साथ रिपोर्ट एक्सपोर्ट करें, या स्प्रेडशीट के लिए CSV।',
   'Source code': 'सोर्स कोड',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    'यह अंग्रेज़ी, फ़्रेंच, स्पैनिश, जर्मन, इतालवी, पुर्तगाली और डच में छपी रसीदें पढ़ता है। हिन्दी और दूसरी भाषाओं की रसीदों की ज़्यादातर जानकारी आपको खुद भरनी होगी।',
   'Happy Thanksgiving, and safe travels this holiday.': 'थैंक्सगिविंग की शुभकामनाएँ, आपकी यात्रा सुरक्षित हो।',
   'Happy holidays, and safe travels into the new year.':
     'त्योहारों की शुभकामनाएँ, नए साल में आपकी यात्राएँ सुरक्षित हों।',

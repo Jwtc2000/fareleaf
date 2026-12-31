@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { TERMS_VERSION } from './terms'
+import type { Expense, Report } from './types'
 
 // The legal pages are standalone HTML under docs/ rather than app screens, so
 // nothing in the React tree covers them. These tests guard the two properties
@@ -141,13 +142,13 @@ describe('legal pages', () => {
   // that nobody reads is worse than no address: it invites a notice, a rights
   // request, or a security report that then goes unanswered, and the pages
   // themselves promise a response. The issues tracker reaches the author, and
-  // so does the feedback address, which the app opens and only the privacy
-  // policy has to describe.
+  // so does the feedback address, which the app opens. All three pages give
+  // both: a dispute or a request should not have to be made in public.
   it.each(LEGAL_PAGES)('%s points at the GitHub issues contact, and at no address but the feedback one', (page) => {
     const html = read(page)
     expect(html).toContain('https://github.com/Jwtc2000/fareleaf/issues')
     const addresses = new Set(html.match(/[\w.]+@[\w.]+\.\w+/g) ?? [])
-    expect([...addresses]).toEqual(page === 'privacy.html' ? ['feedback@fareleaf.com'] : [])
+    expect([...addresses]).toEqual(['feedback@fareleaf.com'])
   })
 
   it('the privacy policy and terms cross-link to each other', () => {
@@ -179,6 +180,85 @@ describe('legal pages', () => {
 
   it.each(APP_KEYS)('the privacy policy documents the %s localStorage key', (key) => {
     expect(read('privacy.html')).toContain(key)
+  })
+
+  // SECURITY.md went on saying six for a while after the seventh was added.
+  it('the privacy policy and SECURITY.md count those keys right', () => {
+    const count = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][APP_KEYS.length]
+    const prose = readProse('privacy.html')
+    expect(prose).toContain(`${count} local storage values`)
+    expect(prose.toLowerCase()).toContain(`<p>${count} small values, and nothing else:</p>`)
+    expect(readRepoProse('SECURITY.md')).toContain(`the Privacy Policy lists all ${count} keys`)
+  })
+
+  // The words that tell a reader each stored field exists. The types make the
+  // list complete: a field added to a report or an expense does not compile
+  // until it has an entry here, and so a place in the policy.
+  const REPORT_WORDS: Record<keyof Report, string> = {
+    id: 'random IDs',
+    name: 'Report name',
+    createdAt: 'creation date',
+    startDate: 'trip start/end dates',
+    endDate: 'trip start/end dates',
+    dailyMealAllowance: 'daily meal allowance',
+    mealAllowanceCurrency: 'allowance and its currency',
+    projectNumber: 'project number',
+    exchangeRates: 'currency exchange rates',
+    exportedAt: 'when you last exported the report',
+    exportedContent: 'a short code worked out from its contents',
+    filedAt: 'when you marked it as filed',
+  }
+  const EXPENSE_WORDS: Record<keyof Expense, string> = {
+    id: 'random IDs',
+    reportId: 'which report and photos it belongs with',
+    position: 'ordering position',
+    title: 'Title',
+    merchant: 'merchant',
+    amount: 'amount',
+    currency: 'currency',
+    date: 'date',
+    time: 'time of day',
+    category: 'category',
+    notes: 'your notes',
+    imageId: 'which report and photos it belongs with',
+    extraImageIds: 'which report and photos it belongs with',
+    createdAt: 'when the expense was added',
+    personalAmount: 'personal-portion amount',
+    chargedUsd: 'the US dollar amount your card was charged',
+  }
+
+  it('the privacy policy describes every field stored with a report and an expense', () => {
+    const prose = readProse('privacy.html')
+    const row = (name: string) => prose.split(`<td><code>${name}</code></td>`)[1].split('</tr>')[0]
+    for (const [cell, words] of [
+      [row('reports'), REPORT_WORDS],
+      [row('expenses'), EXPENSE_WORDS],
+    ] as const) {
+      for (const phrase of Object.values(words)) {
+        expect(phrase === 'random IDs' ? prose : cell).toContain(phrase)
+      }
+    }
+  })
+
+  // Cloudflare's dashboard lists the addresses of ordinary visits. The policy
+  // once mentioned blocked attacks only, and said elsewhere that no log or
+  // record of a visit existed.
+  it('the privacy policy says the author can see visit records, and nowhere denies it', () => {
+    const prose = readProse('privacy.html')
+    expect(prose).toMatch(/IP addresses that made the most requests, for ordinary visits as well as blocked attacks/)
+    expect(prose).not.toMatch(/no log\b|keeps no record/i)
+  })
+
+  // Cloudflare's terms make the owner of a site answer for the visit data that
+  // Cloudflare handles for them. The policy used to say the opposite.
+  it('the privacy policy does not put the visit records off on the host', () => {
+    const prose = readProse('privacy.html')
+    expect(prose).toMatch(/Cloudflare handles them for the author/)
+    expect(prose).not.toMatch(/outside this project's control|not by this policy/i)
+  })
+
+  it.each(LEGAL_PAGES)('%s calls the author "the author", never he or she', (page) => {
+    expect(readProse(page)).not.toMatch(/\b(?:he|him|his|she|her|hers)\b/i)
   })
 
   // The policy must not promise protections the code doesn't implement:
@@ -246,7 +326,7 @@ describe('legal pages', () => {
 
   it('the privacy policy makes the affirmative no-sale and tracking-signal statements', () => {
     const prose = readProse('privacy.html')
-    expect(prose).toMatch(/does not sell, share, rent, trade/i)
+    expect(prose).toMatch(/does not sell, share, rent, or trade/i)
     expect(prose).toMatch(/cross-context behavioral advertising/i)
     expect(prose).toMatch(/Global Privacy Control/i)
   })

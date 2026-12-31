@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
+import { BackupTooLargeError, backupResult, exportBackup } from '../backup'
 import { needsAcceptance, readAcceptance, recordAcceptance } from '../terms'
+import { hasSavedReports } from '../welcome'
 import { t } from '../i18n'
 import Rich from './Rich'
 
 /**
  * Everything inside the dialog that Tab can reach. Written generally rather
- * than as a list of the three links and one button that are here today, so
- * that it keeps working if the copy gains another link.
+ * than as a list of the links and buttons that are here today, so that it
+ * keeps working if the copy gains another link.
  */
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -36,15 +38,26 @@ interface Props {
  * from people who use a pointer: the dialog traps Tab, and main.tsx marks
  * everything behind it inert.
  *
- * It reappears only when TERMS_VERSION is bumped for a material change.
+ * It reappears only when TERMS_VERSION is bumped for a material change. That
+ * shuts someone out of receipts they already have until they agree to
+ * something new, so anyone with data here can save a backup from this screen
+ * without agreeing. Sections 2 and 12 of the terms promise it.
  */
 export default function FirstRunNotice({ onOpenChange }: Props) {
   const [show, setShow] = useState(false)
+  const [offerBackup, setOfferBackup] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState('')
   const buttonRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
+  const noteRef = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
-    if (needsAcceptance()) setShow(true)
+    if (!needsAcceptance()) return
+    setShow(true)
+    // The record of having agreed can be gone while the reports are still here.
+    if (readAcceptance()) setOfferBackup(true)
+    else void hasSavedReports().then(setOfferBackup)
   }, [])
 
   useEffect(() => {
@@ -68,9 +81,9 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
   // focus has fallen back to <body> (clicking the backdrop does that).
   //
   // Escape is deliberately not handled, and must not be: a consent gate that
-  // Escape dismisses is not a consent gate. The only way out is the button,
-  // because pressing the button is the act being recorded. Please do not
-  // "fix" this.
+  // Escape dismisses is not a consent gate. The only way out is "I Agree",
+  // because pressing it is the act being recorded. Saving a backup leaves the
+  // gate where it is. Please do not "fix" this.
   useEffect(() => {
     if (!show) return
 
@@ -96,6 +109,12 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
     return () => document.removeEventListener('keydown', onKeyDown, true)
   }, [show])
 
+  // On a small phone the dialog scrolls, and the answer appears below the
+  // button that was pressed.
+  useEffect(() => {
+    if (note) noteRef.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [note])
+
   if (!show) return null
 
   // Someone who accepted the terms before the app was renamed, and may wonder
@@ -105,10 +124,27 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
   // Someone who accepted the terms before the license forbade selling the app
   // is told that this is why they are being asked again.
   const knewOldLicense = accepted < '2026-12-22.2'
+  // And someone who accepted a privacy policy that did not say the host shows
+  // the author the addresses of ordinary visits.
+  const knewOldPrivacy = accepted < '2026-12-30'
 
   const accept = () => {
     recordAcceptance()
     setShow(false)
+  }
+
+  const backUp = async () => {
+    if (busy) return
+    setBusy(true)
+    setNote('')
+    try {
+      const done = await exportBackup()
+      setNote(done ? backupResult(done).text : t('Backup cancelled'))
+    } catch (err) {
+      setNote(err instanceof BackupTooLargeError ? err.message : t('Backup failed. Try again.'))
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -125,7 +161,9 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
             ? t('Receipts Express is now Fareleaf')
             : knewOldLicense
               ? t('The terms have changed')
-              : t('Before you start')}
+              : knewOldPrivacy
+                ? t('The privacy policy has changed')
+                : t('Before you start')}
         </h2>
         {knewOldName && (
           <p>
@@ -140,8 +178,16 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
             />
           </p>
         )}
+        {knewOldPrivacy && (
+          <p>
+            <Rich
+              text="<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts."
+              tags={{ b: (words) => <strong>{words}</strong> }}
+            />
+          </p>
+        )}
         <p>
-          {t('Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.')}
+          {t('Fareleaf keeps every receipt and report on your own device. There are no accounts, and nothing you scan is sent to anyone.')}
         </p>
         <p>
           {t('It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.')}
@@ -176,6 +222,22 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
         <button ref={buttonRef} type="button" className="btn primary" onClick={accept}>
           {t('I Agree')}
         </button>
+        {/* Below "I Agree", so that nothing comes between the notice and the
+            button it is about. The notice names that button, and has to: a
+            court threw out terms whose notice left open which of several
+            buttons meant yes (Morrison v. Yippee, 9th Cir. 2026, unpublished).
+            Not disabled while it works: that would drop the keyboard's place
+            in the dialog. */}
+        {offerBackup && (
+          <>
+            <button type="button" className="btn ghost" aria-disabled={busy} onClick={() => void backUp()}>
+              {busy ? t('Working…') : t('Save a backup without agreeing')}
+            </button>
+            <p ref={noteRef} className="first-run-note" role="status">
+              {note}
+            </p>
+          </>
+        )}
       </div>
     </div>
   )

@@ -74,11 +74,13 @@ PDF, ready for whatever expense system your work uses. It runs in the browser on
 
 <img src="./assets/readme/privacy.svg" width="100%" alt="The app comes in from fareleaf.com. On your phone or laptop, a receipt goes from photo, to text recognition, to browser storage, to a PDF or CSV report. The report leaves only when you send it.">
 
-A receipt can show part of a card number, and where you were and when. Many free scanner apps read receipts on a company's
-servers, and from the outside you can't tell where the picture went. Fareleaf has no server that takes receipts, and the
-code is here to read.
+A receipt can show part of a card number, and where you were and when. Some receipt apps read the picture on a company's
+servers, and from the outside you can't tell where it went. Fareleaf has no server that takes receipts, and the code is
+here to read.
 
-- **No account, ads, analytics or tracking.** The app's only network use is loading itself from fareleaf.com.
+- **No account, no ads, no tracking, and no analytics in the app.** Its only network use is loading and updating itself
+  from fareleaf.com. The site's host, Cloudflare, shows the author figures about those requests; the
+  [Privacy Policy](https://fareleaf.com/docs/privacy.html#loading) says which.
 - **The browser is told to hold it to that.** A
   [Content-Security-Policy](./SECURITY.md) limits the app's background requests to its own address.
   [A test](./src/csp.test.ts) fails if that policy goes missing from a build.
@@ -243,6 +245,6 @@ The same commitments are published as three pages, linked from the app under Men
 * **[Terms of Use](https://fareleaf.com/docs/terms.html)**: no affiliation, licensing, as-is with no warranty, Washington governing law, and what you're responsible for.
 * **[Consumer Health Data Privacy Policy](https://fareleaf.com/docs/consumer-health-data.html)**: a separate page, because Washington's My Health My Data Act treats that link as its own requirement and a scanned pharmacy receipt is the kind of thing it contemplates.
 
-The Privacy Policy covers what this code does. How the site's host, Cloudflare, handles the requests that load the app is covered by Cloudflare's own policy. [`src/legalPages.test.ts`](./src/legalPages.test.ts) checks that the pages load nothing from outside, and that the browser storage keys the policy lists are the ones the app writes.
+The Privacy Policy covers what this code does, and what the site's host, Cloudflare, shows the author about visits. [`src/legalPages.test.ts`](./src/legalPages.test.ts) checks that the pages load nothing from outside, and that the browser storage keys the policy lists are the ones the app writes.
 
 These pages are not a substitute for legal advice, and they have not been reviewed by an attorney.

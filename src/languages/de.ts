@@ -189,18 +189,22 @@ export const de: Record<Key, string> = {
   'Close': 'Schließen',
   'Receipts Express is now Fareleaf': 'Receipts Express heißt jetzt Fareleaf',
   'The terms have changed': 'Die Nutzungsbedingungen haben sich geändert',
+  'The privacy policy has changed': 'Die Datenschutzerklärung hat sich geändert',
   'Before you start': 'Bevor Sie beginnen',
   'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
     'Ihre Abrechnungen und Belege sind alle noch da. Ein altes Symbol auf Ihrem Home-Bildschirm funktioniert weiterhin, Sie müssen es also nicht ersetzen. Falls Sie es doch tun, sichern Sie zuerst: Beim Löschen des Symbols können die Belege darin gelöscht werden.',
   '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
     '<b>Neu in den Bedingungen:</b> Niemand darf diese App oder eine kostenpflichtige Kopie davon verkaufen. Die Nutzung bleibt kostenlos, auch bei der Arbeit.',
-  'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
-    'Fareleaf speichert alle Belege und Abrechnungen auf Ihrem eigenen Gerät. Es gibt keine Konten und keine Server, und nichts, was Sie scannen, wird an jemanden gesendet.',
+  "<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts.":
+    '<b>Neu in der Datenschutzerklärung:</b> Sie sagt jetzt, dass die Person hinter der App beim Webhoster Zahlen zu den Besuchen sehen kann, einschließlich IP-Adressen. Ihre Belege sind nie dabei.',
+  'Fareleaf keeps every receipt and report on your own device. There are no accounts, and nothing you scan is sent to anyone.':
+    'Fareleaf speichert alle Belege und Abrechnungen auf Ihrem eigenen Gerät. Es gibt keine Konten, und nichts, was Sie scannen, wird an jemanden gesendet.',
   'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
     'Es ist ein kostenloses, unabhängiges privates Projekt und wird ohne Gewähr bereitgestellt. Es ist kein offizielles Archiv. Ein Browser kann gespeicherte Daten löschen, also exportieren Sie Abrechnungen und legen Sie regelmäßig Sicherungen an.',
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     'Mit <b>Ich stimme zu</b> akzeptieren Sie die <terms>Nutzungsbedingungen</terms> und die <privacy>Datenschutzerklärung</privacy> (auf Englisch). Wenn Sie einen Beleg einer Apotheke oder Arztpraxis scannen, gilt dafür die <health>Datenschutzerklärung für Gesundheitsdaten</health>.',
   'I Agree': 'Ich stimme zu',
+  'Save a backup without agreeing': 'Sichern, ohne zuzustimmen',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     'Beim Speichern Ihrer Daten ist etwas schiefgegangen. Ihre letzte Änderung wurde vielleicht nicht gespeichert. Meist hat der Browser keinen Speicherplatz mehr. Sichern Sie jetzt Ihre Belege, geben Sie auf dem Gerät Speicherplatz frei, öffnen Sie dann die Ausgabe erneut und prüfen Sie, ob die Änderung da ist.',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':
@@ -551,6 +555,8 @@ export const de: Record<Key, string> = {
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'Exportieren Sie eine Abrechnung mit allen Belegen oder eine CSV für die Tabellenkalkulation.',
   'Source code': 'Quellcode',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    'Gelesen werden Belege auf Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch und Niederländisch. Bei anderen Sprachen geben Sie das meiste selbst ein.',
   'Happy Thanksgiving, and safe travels this holiday.': 'Schönes Thanksgiving und gute Reise.',
   'Happy holidays, and safe travels into the new year.': 'Schöne Feiertage und gute Reise ins neue Jahr.',
   "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":

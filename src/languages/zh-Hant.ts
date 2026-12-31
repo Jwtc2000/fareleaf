@@ -150,18 +150,22 @@ export const zhHant: Record<Key, string> = {
   'Close': '關閉',
   'Receipts Express is now Fareleaf': 'Receipts Express 已改名為 Fareleaf',
   'The terms have changed': '條款有變更',
+  'The privacy policy has changed': '隱私權政策有變更',
   'Before you start': '開始之前',
   'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
     '你的報告和收據都還在這裡。主畫面上的舊圖示仍可使用，不需要更換。如果要更換，請先備份：刪除圖示可能會一併刪除其中的收據。',
   '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
     '<b>條款新增內容：</b>任何人都不得販售此應用程式或其付費副本。使用仍然免費，工作上使用也一樣。',
-  'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
-    'Fareleaf 將所有收據和報告儲存在你自己的裝置上。沒有帳號，也沒有伺服器，你掃描的內容不會傳送給任何人。',
+  "<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts.":
+    '<b>隱私權政策新增內容：</b>現在說明代管此應用程式的服務商會向作者顯示造訪數據，其中包括 IP 位址。這些數據絕不包含你的收據。',
+  'Fareleaf keeps every receipt and report on your own device. There are no accounts, and nothing you scan is sent to anyone.':
+    'Fareleaf 將所有收據和報告儲存在你自己的裝置上。沒有帳號，你掃描的內容也不會傳送給任何人。',
   'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
     '這是免費、獨立的個人專案，依現狀提供，並非正式的紀錄系統。瀏覽器可能會清除已儲存的資料，因此請隨時匯出報告並備份。',
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     '點一下<b>我同意</b>，即表示你同意<terms>使用條款</terms>和<privacy>隱私權政策</privacy>（英文）。如果掃描藥局或醫療院所的收據，則適用<health>健康資料隱私權政策</health>。',
   'I Agree': '我同意',
+  'Save a backup without agreeing': '暫不同意，先備份',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     '儲存資料時發生問題，你的上一次變更可能沒有儲存。常見原因是瀏覽器的儲存空間不足。請立即備份收據，釋放裝置空間，然後重新開啟該費用，確認變更是否還在。',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':
@@ -470,6 +474,8 @@ export const zhHant: Record<Key, string> = {
   'Send one PDF': '只需傳送一個 PDF',
   'Export a report with every receipt attached, or a CSV for a spreadsheet.': '匯出附有所有收據的報告，或試算表用的 CSV。',
   'Source code': '原始碼',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    '可讀取英文、法文、西班牙文、德文、義大利文、葡萄牙文和荷蘭文的收據。中文等其他語言的收據，大部分內容需要自行輸入。',
   'Happy Thanksgiving, and safe travels this holiday.': '感恩節快樂，祝旅途平安。',
   'Happy holidays, and safe travels into the new year.': '節日快樂，祝新的一年旅途平安。',
   "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":

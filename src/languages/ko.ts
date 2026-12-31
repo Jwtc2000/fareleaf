@@ -161,18 +161,22 @@ export const ko: Record<Key, string> = {
   'Close': '닫기',
   'Receipts Express is now Fareleaf': 'Receipts Express가 Fareleaf로 바뀌었습니다',
   'The terms have changed': '약관이 변경되었습니다',
+  'The privacy policy has changed': '개인정보 처리방침이 변경되었습니다',
   'Before you start': '시작하기 전에',
   'Your reports and receipts are all still here. An old icon on your Home Screen still works, so there is no need to replace it. If you do, back up first: deleting the icon can delete its receipts.':
     '보고서와 영수증은 모두 그대로 있습니다. 홈 화면의 예전 아이콘도 계속 작동하므로 바꿀 필요가 없습니다. 바꾸려면 먼저 백업하세요. 아이콘을 삭제하면 그 안의 영수증도 삭제될 수 있습니다.',
   '<b>New in the terms:</b> nobody may sell this app or a paid copy of it. Using it stays free, at work too.':
     '<b>약관의 새 내용:</b> 누구도 이 앱이나 이 앱의 유료 복사본을 판매할 수 없습니다. 사용은 직장에서도 계속 무료입니다.',
-  'Fareleaf keeps every receipt and report on your own device. There are no accounts and no servers, and nothing you scan is sent to anyone.':
-    'Fareleaf는 모든 영수증과 보고서를 사용자의 기기에만 보관합니다. 계정도 서버도 없으며, 스캔한 내용은 누구에게도 전송되지 않습니다.',
+  "<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts.":
+    '<b>개인정보 처리방침의 새 내용:</b> 앱을 호스팅하는 업체가 IP 주소를 포함한 방문 정보를 제작자에게 보여 준다는 점을 밝혔습니다. 영수증은 절대 포함되지 않습니다.',
+  'Fareleaf keeps every receipt and report on your own device. There are no accounts, and nothing you scan is sent to anyone.':
+    'Fareleaf는 모든 영수증과 보고서를 사용자의 기기에만 보관합니다. 계정이 없으며, 스캔한 내용은 누구에게도 전송되지 않습니다.',
   'It is a free, independent personal project, provided as is — not a system of record. A browser can clear saved data, so export reports and save backups as you go.':
     '독립적으로 만든 무료 개인 프로젝트이며 있는 그대로 제공됩니다. 공식 기록 시스템이 아닙니다. 브라우저가 저장된 데이터를 지울 수 있으니 수시로 보고서를 내보내고 백업하세요.',
   'By tapping <b>I Agree</b>, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>. If you scan a receipt from a pharmacy or a medical provider, the <health>Consumer Health Data Privacy Policy</health> covers it.':
     '<b>동의합니다</b>를 탭하면 <terms>이용 약관</terms>과 <privacy>개인정보 처리방침</privacy>(영어)에 동의하게 됩니다. 약국이나 의료 기관의 영수증을 스캔하면 <health>건강 데이터 개인정보 처리방침</health>이 적용됩니다.',
   'I Agree': '동의합니다',
+  'Save a backup without agreeing': '동의하지 않고 백업',
   'Something went wrong saving your data — your last change may not have been saved. The usual cause is this browser running out of storage room. Back up your receipts now, free up space on your device, then reopen the expense and check the change is there.':
     '데이터를 저장하는 중 문제가 생겨 마지막 변경 내용이 저장되지 않았을 수 있습니다. 보통 브라우저의 저장 공간이 부족할 때 발생합니다. 지금 영수증을 백업하고 기기의 공간을 확보한 뒤, 경비를 다시 열어 변경 내용이 있는지 확인하세요.',
   'Something went wrong — your last action may not have finished. Reopen what you were working on and check it, and reload the app if this keeps happening.':
@@ -503,6 +507,8 @@ export const ko: Record<Key, string> = {
   'Send one PDF': 'PDF 하나로 보내세요',
   'Export a report with every receipt attached, or a CSV for a spreadsheet.': '모든 영수증을 첨부한 보고서나 스프레드시트용 CSV를 내보내세요.',
   'Source code': '소스 코드',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
+    '영어, 프랑스어, 스페인어, 독일어, 이탈리아어, 포르투갈어, 네덜란드어로 된 영수증을 읽습니다. 한국어를 비롯한 다른 언어의 영수증은 대부분의 내용을 직접 입력해야 합니다.',
   'Happy Thanksgiving, and safe travels this holiday.': '행복한 추수감사절 보내시고 안전하게 여행하세요.',
   'Happy holidays, and safe travels into the new year.': '즐거운 연말 보내시고 새해에도 안전하게 여행하세요.',
   "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":
