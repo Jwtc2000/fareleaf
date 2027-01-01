@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import type { Expense, Report } from '../types'
+import TripDayMeals, { amountsOf, draftsOf, type MealAmountDrafts } from './TripDayMeals'
+import type { Meal, Expense, Report } from '../types'
 import {
   CURRENCY_CODE_MESSAGE,
   ENTRY_YEAR_MESSAGE,
@@ -109,14 +110,29 @@ function reportStatus({ report, count, end, changed }: ReportSummary): { text: s
   return null
 }
 
-/** The meal allowance of the newest report that had one, and its currency, to start a new report with. */
-function lastAllowance(summaries: ReportSummary[]): { amount: string; currency: string } {
+/** The daily meal allowance suggested in someone's very first report. */
+const FIRST_ALLOWANCE = '75'
+
+/**
+ * The meal allowance settings of the newest report that had one, to start a new
+ * report with. Blank for someone whose reports have none, who does without.
+ */
+function lastAllowance(summaries: ReportSummary[]): {
+  amount: string
+  currency: string
+  firstOff: Meal[]
+  lastOff: Meal[]
+  amounts: MealAmountDrafts
+} {
   const latest = [...summaries]
     .filter((s) => (s.report.dailyMealAllowance ?? 0) > 0)
     .sort((a, b) => b.report.createdAt - a.report.createdAt)[0]
   return {
-    amount: latest ? String(latest.report.dailyMealAllowance) : '',
+    amount: latest ? String(latest.report.dailyMealAllowance) : summaries.length === 0 ? FIRST_ALLOWANCE : '',
     currency: latest?.report.mealAllowanceCurrency || 'USD',
+    firstOff: latest?.report.firstDayMealsOff ?? [],
+    lastOff: latest?.report.lastDayMealsOff ?? [],
+    amounts: draftsOf(latest?.report.mealAmounts),
   }
 }
 
@@ -176,6 +192,9 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
   const [newStartDate, setNewStartDate] = useState('')
   const [newEndDate, setNewEndDate] = useState('')
   const [newMealAllowance, setNewMealAllowance] = useState('')
+  const [newFirstOff, setNewFirstOff] = useState<Meal[]>([])
+  const [newLastOff, setNewLastOff] = useState<Meal[]>([])
+  const [newMealAmounts, setNewMealAmounts] = useState<MealAmountDrafts>({})
   const [newAllowanceCurrency, setNewAllowanceCurrency] = useState('USD')
   // A trip date with a year outside what the app takes (see isEntryDate).
   const [newDateError, setNewDateError] = useState<string | null>(null)
@@ -260,6 +279,17 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
     setSearchOpen((v) => !v)
   }
 
+  const startReport = () => {
+    setNewReportProject(profile.projectNumber)
+    const last = lastAllowance(summaries ?? [])
+    setNewMealAllowance(last.amount)
+    setNewFirstOff(last.firstOff)
+    setNewLastOff(last.lastOff)
+    setNewMealAmounts(last.amounts)
+    setNewAllowanceCurrency(last.currency)
+    setCreating(true)
+  }
+
   // Held while a new report saves: a double tap on Create made two.
   const creatingRef = useRef(false)
   const createReport = async () => {
@@ -277,6 +307,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       setNewDateError(t(CURRENCY_CODE_MESSAGE))
       return
     }
+    const mealAmounts = amountsOf(newMealAmounts)
     const report: Report = {
       id: newId(),
       name,
@@ -285,6 +316,9 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       endDate,
       dailyMealAllowance,
       ...(dailyMealAllowance ? { mealAllowanceCurrency: allowanceCurrency } : {}),
+      ...(dailyMealAllowance && newFirstOff.length ? { firstDayMealsOff: newFirstOff } : {}),
+      ...(dailyMealAllowance && newLastOff.length ? { lastDayMealsOff: newLastOff } : {}),
+      ...(dailyMealAllowance && Object.keys(mealAmounts).length ? { mealAmounts } : {}),
       ...(newReportProject ? { projectNumber: newReportProject } : {}),
     }
     creatingRef.current = true
@@ -297,6 +331,9 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
     setNewStartDate('')
     setNewEndDate('')
     setNewMealAllowance('')
+    setNewFirstOff([])
+    setNewLastOff([])
+    setNewMealAmounts({})
     setNewAllowanceCurrency('USD')
     setNewReportProject('')
     setNewDateError(null)
@@ -942,13 +979,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                         <button
                           type="button"
                           className="btn ghost small with-icon"
-                          onClick={() => {
-                            setNewReportProject(profile.projectNumber)
-                            const last = lastAllowance(summaries)
-                            setNewMealAllowance(last.amount)
-                            setNewAllowanceCurrency(last.currency)
-                            setCreating(true)
-                          }}
+                          onClick={startReport}
                         >
                           <Icon name="plus" size={16} /> {t('New report')}
                         </button>
@@ -1013,10 +1044,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
             <button
               type="button"
               className="btn ghost small with-icon"
-              onClick={() => {
-                setNewReportProject(profile.projectNumber)
-                setCreating(true)
-              }}
+              onClick={startReport}
             >
               <Icon name="plus" size={16} /> {t('New report')}
             </button>
@@ -1097,6 +1125,16 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                     }}
                   />
                 </label>
+                <TripDayMeals
+                  daily={newMealAllowance}
+                  currency={newAllowanceCurrency}
+                  firstOff={newFirstOff}
+                  lastOff={newLastOff}
+                  amounts={newMealAmounts}
+                  onFirstOff={setNewFirstOff}
+                  onLastOff={setNewLastOff}
+                  onAmount={(meal, value) => setNewMealAmounts((drafts) => ({ ...drafts, [meal]: value }))}
+                />
                 {profile.projects.length > 0 && (
                   <ProjectSelect
                     value={newReportProject}

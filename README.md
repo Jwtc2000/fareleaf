@@ -56,8 +56,8 @@ PDF, ready for whatever expense system your work uses. It runs in the browser on
   missing details, odd dates, possible duplicates and files that wouldn't open.
 - **Keeps the trip in order.** Expenses sort by date, then time. A receipt scanned from the home screen goes into the
   report whose dates cover it.
-- **Tracks meals.** Set a daily allowance, and each day shows what is left of it. During a trip, today's
-  figure is at the top of the home screen.
+- **Tracks meals.** Set a daily allowance, and each day shows what is left of it. Leave out the meals your company
+  skips on the first and last day. During a trip, today's figure is at the top of the home screen.
 - **Handles other countries.** It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch, and
   asks when a date such as 03/11 could mean two things. You can enter an exchange rate, or exactly what your card was
   charged.

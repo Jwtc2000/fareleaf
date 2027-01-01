@@ -17,6 +17,10 @@ const KIND = '1:'
  */
 export function contentFingerprint(report: Report, expenses: Expense[]): string {
   const rates = Object.entries(report.exchangeRates ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))
+  const mealsOff = [
+    ...(report.firstDayMealsOff ?? []).map((meal) => ['first', meal] as const),
+    ...(report.lastDayMealsOff ?? []).map((meal) => ['last', meal] as const),
+  ]
   const content = [
     report.name,
     report.startDate || '',
@@ -43,6 +47,12 @@ export function contentFingerprint(report: Report, expenses: Expense[]): string 
         // A replaced photo is saved under a new id.
         [e.imageId || '', ...(e.extraImageIds ?? [])],
       ]),
+    // Only where a meal comes off a day, so that a report without any keeps
+    // the fingerprint it was exported with. The amount of a meal nobody took
+    // off shows nowhere.
+    ...(report.dailyMealAllowance && mealsOff.length > 0
+      ? [{ mealsOff: mealsOff.map(([day, meal]) => [day, meal, report.mealAmounts?.[meal] ?? null]) }]
+      : []),
   ]
   return KIND + hash(JSON.stringify(content))
 }

@@ -8,6 +8,23 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.59.0] - 2027-01-01
+
+### Added
+- Meals that don't count on a trip's first or last day. Many companies leave out
+  breakfast on the day out and dinner on the day home. Under the daily meal
+  allowance, in a new report or in the report menu, uncheck those meals. Each is a
+  third of the day unless you enter another amount for it. The report, its PDF and
+  Meals today on the home screen then go by what is left, and the PDF shows that
+  day's amount. It goes by the trip dates you enter, and a one-day trip loses what
+  both days do. Reports with every meal checked are unchanged.
+
+### Changed
+- The first report someone makes starts with a daily meal allowance of $75, which
+  can be changed or cleared. Later ones still start with the last report's
+  allowance, now with its meals and amounts too.
+- The privacy policy lists the new fields a report can hold.
+
 ## [1.55.0] - 2027-01-01
 
 ### Added

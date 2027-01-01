@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
-import type { Report, Expense } from '../types'
+import type { Meal, Report, Expense } from '../types'
 import {
   cardCharge,
   CURRENCY_CODE_MESSAGE,
@@ -24,6 +24,7 @@ import { exportReportPdf } from '../pdf'
 import { exportReportCsv } from '../csv'
 import { changedSinceExport, contentFingerprint } from '../exportState'
 import { expenseMatches } from '../search'
+import TripDayMeals, { amountsOf, draftsOf, type MealAmountDrafts } from './TripDayMeals'
 import { foodUsedShare, formatFoodBalance, formatFoodShort, formatPersonalTotal, reportFoodBalance } from '../mealAllowance'
 import { getProfile, type Profile } from '../profile'
 import { MAX_STRING_LENGTH } from '../backup'
@@ -88,6 +89,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
   const [tripStartDraft, setTripStartDraft] = useState('')
   const [tripEndDraft, setTripEndDraft] = useState('')
   const [mealAllowanceDraft, setMealAllowanceDraft] = useState('')
+  const [mealAmountDrafts, setMealAmountDrafts] = useState<MealAmountDrafts>({})
   const [allowanceCurrencyDraft, setAllowanceCurrencyDraft] = useState('')
   // A trip date with a year outside what the app takes (see isEntryDate).
   const [tripDateError, setTripDateError] = useState<string | null>(null)
@@ -290,6 +292,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     setTripStartDraft(report.startDate ?? '')
     setTripEndDraft(report.endDate ?? '')
     setMealAllowanceDraft(report.dailyMealAllowance ? String(report.dailyMealAllowance) : '')
+    setMealAmountDrafts(draftsOf(report.mealAmounts))
     // Blank for an allowance saved before 1.31.0, which has no currency and
     // keeps its reading until one is typed. A first allowance starts in USD.
     setAllowanceCurrencyDraft(report.mealAllowanceCurrency ?? (report.dailyMealAllowance ? '' : 'USD'))
@@ -321,6 +324,17 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
         delete current[currency]
       }
       return { ...latest, exchangeRates: current }
+    })
+  }
+
+  const saveMealAmount = async (meal: Meal, { value, validity }: HTMLInputElement) => {
+    // As for a rate: what the field can't read leaves the saved amount alone.
+    if (validity.badInput) return
+    await updateReport((latest) => {
+      const { [meal]: amount } = amountsOf({ [meal]: value })
+      if (amount === latest.mealAmounts?.[meal]) return null
+      const { [meal]: _old, ...others } = latest.mealAmounts ?? {}
+      return { ...latest, mealAmounts: amount === undefined ? others : { ...others, [meal]: amount } }
     })
   }
 
@@ -622,6 +636,21 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                       onBlur={() => void saveTripSettings()}
                     />
                   </label>
+                  <TripDayMeals
+                    daily={mealAllowanceDraft}
+                    currency={allowanceCurrencyDraft}
+                    firstOff={report.firstDayMealsOff ?? []}
+                    lastOff={report.lastDayMealsOff ?? []}
+                    amounts={mealAmountDrafts}
+                    onFirstOff={(change) =>
+                      void updateReport((latest) => ({ ...latest, firstDayMealsOff: change(latest.firstDayMealsOff ?? []) }))
+                    }
+                    onLastOff={(change) =>
+                      void updateReport((latest) => ({ ...latest, lastDayMealsOff: change(latest.lastDayMealsOff ?? []) }))
+                    }
+                    onAmount={(meal, value) => setMealAmountDrafts((drafts) => ({ ...drafts, [meal]: value }))}
+                    onAmountBlur={(meal, input) => void saveMealAmount(meal, input)}
+                  />
                 </div>
                 {allowanceCurrencyBad && (
                   <div className="scan-banner warn" role="alert" id={allowanceCurrencyErrorId}>

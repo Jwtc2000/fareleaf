@@ -93,6 +93,14 @@ describe('mealsToday', () => {
     expect(mealsToday([old], [], TODAY)?.balance.currency).toBe('USD')
   })
 
+  it('leaves out the meals that do not count on the last day', () => {
+    const report = trip({ lastDayMealsOff: ['dinner'] })
+    expect(mealsToday([report], [meal('2026-12-16', 15)], '2026-12-16')?.balance).toMatchObject({ allowance: 40, remaining: 25 })
+    // With no end date the latest receipt does not make today the last day.
+    const open = { ...report, endDate: undefined }
+    expect(mealsToday([open], [meal(TODAY, 15)], TODAY)?.balance).toMatchObject({ allowance: 60, remaining: 45 })
+  })
+
   it('gives no figure for a meal it has no rate for', () => {
     expect(mealsToday([trip()], [meal(TODAY, 20, { currency: 'EUR' })], TODAY)?.balance.missingRates).toEqual(['EUR'])
   })

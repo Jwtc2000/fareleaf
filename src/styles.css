@@ -2323,6 +2323,38 @@ img.expense-thumb {
   gap: 14px;
 }
 
+/* The meals that count on a trip's first or last day, and what they come to. */
+.day-meals {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.day-meals legend {
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.field-grid .day-meals .toggle-row {
+  margin-top: 0;
+}
+
+.day-meals-total {
+  font-weight: 600;
+}
+
+/* A line about the fields above it, across the whole grid. */
+.field-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
 .field {
   display: flex;
   flex-direction: column;
