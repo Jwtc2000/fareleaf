@@ -1,9 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Expense, Report } from '../types'
-import { formatMoney, moneyDecimals, roundMoney } from '../types'
+import { formatMoney } from '../types'
 import { getReport, listExpenses, updateExpense } from '../db'
-import { dateStyleOf, entryFields, entryFingerprint, entryListText, entryState, isAllPersonal, writeDate } from '../entry'
-import { personalPortion } from '../mealAllowance'
+import {
+  dateStyleOf,
+  entryFields,
+  entryFingerprint,
+  entryLines,
+  entryListText,
+  entryPersonal,
+  entryState,
+  isAllPersonal,
+  toEntries,
+  writeDate,
+  type Entry,
+  type EntryField,
+} from '../entry'
 import { DATE_STYLES, getProfile, MAX_TYPE_NAME, saveProfile, type DateStyle, type ExpenseSystem, type Profile } from '../profile'
 import { copyText } from '../share'
 import Icon from './icons'
@@ -33,7 +45,7 @@ export default function EntryScreen({ reportId, onBack }: Props) {
     void Promise.all([getReport(reportId), listExpenses(reportId)]).then(([report, all]) => {
       if (cancelled) return
       if (!report) return leave.current()
-      const first = all.filter((e) => !isAllPersonal(e)).findIndex((e) => entryState(e) !== 'entered')
+      const first = toEntries(all).filter((e) => !isAllPersonal(e)).findIndex((e) => entryState(e) !== 'entered')
       setStored({ report, expenses: all })
       setAt(Math.max(0, first))
     })
@@ -45,9 +57,11 @@ export default function EntryScreen({ reportId, onBack }: Props) {
   if (!stored) return <p className="muted center">{t('Loading…')}</p>
 
   const { report, expenses } = stored
-  const toCopy = expenses.filter((e) => !isAllPersonal(e))
-  const allPersonal = expenses.length - toCopy.length
-  const expense = toCopy[at] as Expense | undefined
+  const entries = toEntries(expenses)
+  const toCopy = entries.filter((e) => !isAllPersonal(e))
+  const allPersonal = entries.length - toCopy.length
+  const entry = toCopy[at] as Entry | undefined
+  const expense = entry?.expense
   const left = toCopy.filter((e) => entryState(e) !== 'entered').length
 
   const show = (index: number) => {
@@ -63,13 +77,13 @@ export default function EntryScreen({ reportId, onBack }: Props) {
   }
 
   const mark = async (entered: boolean) => {
-    if (!expense) return
+    if (!entry || !expense) return
     let saved: Expense | undefined
     try {
       // What was on screen is what was entered, even if another tab has changed it since.
       saved = await updateExpense(expense.id, (latest) => {
         const { enteredContent: _was, ...rest } = latest
-        return entered ? { ...rest, enteredContent: entryFingerprint(expense) } : rest
+        return entered ? { ...rest, enteredContent: entryFingerprint(expense, entry.items) } : rest
       })
     } catch {
       setMessage({ text: t("Couldn't save that. Please try again."), bad: true })
@@ -78,8 +92,8 @@ export default function EntryScreen({ reportId, onBack }: Props) {
     // Deleted in another tab: it goes from the list here too.
     const next = expenses.flatMap((e) => (e.id !== expense.id ? e : (saved ?? [])))
     setStored({ report, expenses: next })
-    const rows = next.filter((e) => !isAllPersonal(e))
-    const isLeft = (e: Expense) => entryState(e) !== 'entered'
+    const rows = toEntries(next).filter((e) => !isAllPersonal(e))
+    const isLeft = (e: Entry) => entryState(e) !== 'entered'
     const after = rows.findIndex((e, i) => i > at && isLeft(e))
     const onward = after >= 0 ? after : rows.findIndex(isLeft)
     show(entered && onward >= 0 ? onward : Math.min(at, Math.max(0, rows.length - 1)))
@@ -116,9 +130,20 @@ export default function EntryScreen({ reportId, onBack }: Props) {
     )
   }
 
-  const personal = expense ? roundMoney(personalPortion(expense), moneyDecimals(expense.currency)) : 0
-  const state = expense && entryState(expense)
-  const categories = [...new Set(toCopy.map((e) => e.category))].filter(Boolean)
+  const personal = entry ? entryPersonal(entry) : 0
+  const state = entry && entryState(entry)
+  const lines = entry ? entryLines(entry, profile) : []
+  const categories = [...new Set(toCopy.flatMap((e) => [e.expense, ...e.items].map((x) => x.category)))].filter(Boolean)
+
+  const fieldRow = ({ label, value }: EntryField, of = '') => (
+    <li key={label}>
+      <button type="button" className="entry-field" disabled={!value} onClick={() => void copy(of + label, value)}>
+        <span className="entry-label">{t(label)}</span>
+        <bdi className="entry-value">{value || '—'}</bdi>
+        {copied.includes(of + label) && <span className="entry-copied">{t('Copied')}</span>}
+      </button>
+    </li>
+  )
 
   return (
     <>
@@ -131,7 +156,7 @@ export default function EntryScreen({ reportId, onBack }: Props) {
       </header>
 
       <main className="content entry">
-        {!expense ? (
+        {!entry || !expense ? (
           <p className="muted">{t('There are no expenses to copy in this report.')}</p>
         ) : (
           <>
@@ -154,16 +179,19 @@ export default function EntryScreen({ reportId, onBack }: Props) {
                 )}
               </div>
               <ul className="entry-fields">
-                {entryFields(expense, report, profile).map(({ label, value }) => (
-                  <li key={label}>
-                    <button type="button" className="entry-field" disabled={!value} onClick={() => void copy(label, value)}>
-                      <span className="entry-label">{t(label)}</span>
-                      <bdi className="entry-value">{value || '—'}</bdi>
-                      {copied.includes(label) && <span className="entry-copied">{t('Copied')}</span>}
-                    </button>
-                  </li>
-                ))}
+                {entryFields(entry, report, profile).map((field) => fieldRow(field))}
               </ul>
+              {lines.length > 0 && (
+                <p className="muted entry-note">
+                  {t('Itemize this expense into the lines below. They add up to its amount.')}
+                </p>
+              )}
+              {lines.map((line, i) => (
+                <div role="group" aria-label={t('Item {n}', { n: i + 1 })} key={i}>
+                  <h3 className="entry-line">{t('Item {n}', { n: i + 1 })}</h3>
+                  <ul className="entry-fields">{line.map((field) => fieldRow(field, `${i}:`))}</ul>
+                </div>
+              ))}
               {personal !== 0 && (
                 <p className="muted entry-note">
                   {t('Your personal part, {amount}, is left out.', { amount: formatMoney(personal, expense.currency) })}

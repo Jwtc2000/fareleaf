@@ -200,7 +200,9 @@ export function isValidExpense(v: unknown): v is FileExpense {
     // Added in 1.35.0: what the card was charged, in US dollars.
     (v.chargedUsd === undefined || isFiniteNumber(v.chargedUsd)) &&
     // Added in 1.56.0: a fingerprint, set when it was marked as entered.
-    (v.enteredContent === undefined || typeof v.enteredContent === 'string')
+    (v.enteredContent === undefined || typeof v.enteredContent === 'string') &&
+    // Added in 1.57.0: the expense this one was split off.
+    (v.billId === undefined || typeof v.billId === 'string')
   )
 }
 
@@ -287,6 +289,7 @@ export function pickExpense(e: FileExpense): Expense {
     ...(personalAmount !== undefined ? { personalAmount } : {}),
     ...(e.chargedUsd !== undefined ? { chargedUsd: e.chargedUsd } : {}),
     ...(e.enteredContent !== undefined ? { enteredContent: e.enteredContent } : {}),
+    ...(e.billId !== undefined ? { billId: e.billId } : {}),
   }
 }
 

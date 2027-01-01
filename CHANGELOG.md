@@ -8,6 +8,21 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.57.0] - 2027-01-01
+
+### Added
+- Split this bill, on an expense in the Lodging category, for a hotel bill with
+  food or something else on it. Each item you enter becomes an expense of its
+  own, with its own date and category, and is taken off the hotel's amount, so
+  the report's total stays the same and meals count toward the meal allowance.
+- The items share the bill's receipt. They are not flagged as having none, and
+  the PDF prints the bill once and says which expenses it covers.
+- Copy to expense system shows such a bill as one expense for its full amount,
+  with the lines to itemize it into.
+
+### Changed
+- The privacy policy lists what this saves with an expense.
+
 ## [1.56.0] - 2027-01-01
 
 ### Added

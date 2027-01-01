@@ -99,3 +99,22 @@ describe('copying expenses into an expense system', () => {
     await waitFor(() => expect(onBack).toHaveBeenCalled())
   })
 })
+
+it('shows a split bill as one expense with its lines, and marks it once', async () => {
+  const db = await open([
+    expense('hotel', { amount: 541.9, category: 'Lodging', merchant: 'Sample Hotel' }),
+    expense('food', { amount: 18.1, billId: 'hotel', position: 1 }),
+  ])
+  expect(await screen.findByText('Expense 1 of 1')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Amount560.00' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Amount18.10' }))
+  await waitFor(() => expect(writeText).toHaveBeenCalledWith('18.10'))
+  expect(await screen.findAllByText('Copied', { selector: '.entry-copied' })).toHaveLength(1)
+  fireEvent.click(screen.getByRole('button', { name: 'Mark entered' }))
+  expect(await screen.findByText('Entered')).toBeInTheDocument()
+  await db.saveExpense({ ...(await db.getExpense('food'))!, amount: 20 })
+  cleanup()
+  const { default: EntryScreen } = await import('./EntryScreen')
+  render(<EntryScreen reportId="r1" onBack={vi.fn()} />)
+  expect(await screen.findByText('Changed since you entered it')).toBeInTheDocument()
+})

@@ -226,6 +226,7 @@ describe('legal pages', () => {
     personalAmount: 'personal-portion amount',
     chargedUsd: 'the US dollar amount your card was charged',
     enteredContent: 'once you mark it as entered in your expense system',
+    billId: 'the expense it was split off',
   }
 
   it('the privacy policy describes every field stored with a report and an expense', () => {

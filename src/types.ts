@@ -89,6 +89,11 @@ export interface Expense {
    * Unset while it is not marked. Added in 1.56.0.
    */
   enteredContent?: string
+  /**
+   * The expense this one was split off (see bill.ts): its receipt is this
+   * one's too, as long as this one has none of its own. Added in 1.57.0.
+   */
+  billId?: string
 }
 
 export interface ReceiptImage {
