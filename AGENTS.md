@@ -62,7 +62,7 @@ These have no number, so that the numbers other documents quote stay as they are
   sentences, never pieces joined together.
 - **Never store translated text the app compares or adds up by.** A category is stored as "Meals"
   whatever the language.
-- **Exported files have their own language**, English unless another is picked in the Export menu. Every word in
+- **Exported files have their own language**, English unless another is picked in the trip summary, which Export opens. Every word in
   the PDF and the CSV goes through `t(…, 'report')`, every amount and date through a formatter given `'report'`,
   and an export starts with `loadExportLanguage()`. In English a file stays exactly as it was. CSV dates, amounts
   and currency codes are the same in every language. `src/pdfMirror.ts` turns the Arabic PDF around.

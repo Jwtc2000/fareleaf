@@ -231,6 +231,20 @@ export function formatMoney(amount: number, currency: string, out?: Out, most = 
   }
 }
 
+/** An amount without its cents, for the small space over a bar. */
+export function formatWhole(amount: number, currency: string): string {
+  const code = currencyOf(currency)
+  const rounded = roundMoney(amount, 0)
+  try {
+    return new Intl.NumberFormat(localeOf(), { style: 'currency', currency: code, minimumFractionDigits: 0, maximumFractionDigits: 0 })
+      .formatToParts(rounded)
+      .map((part) => (part.type === 'currency' && runsRightToLeft('screen') ? `\u2068${part.value}\u2069` : part.value))
+      .join('')
+  } catch {
+    return `${code} ${rounded}`
+  }
+}
+
 /**
  * Sum amounts per currency and format each separately, since expenses in a
  * report aren't necessarily all in the same currency and naively adding
@@ -479,7 +493,7 @@ export function isEntryDate(iso: string): boolean {
   return year >= FIRST_ENTRY_YEAR && year <= LAST_ENTRY_YEAR
 }
 
-function parseIsoDate(iso: string): Date {
+export function parseIsoDate(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number)
   // Set rather than passed to the constructor, which reads years 0 to 99 as
   // 1900 to 1999: a year saved as 0026 was shown, and counted, as 1926.

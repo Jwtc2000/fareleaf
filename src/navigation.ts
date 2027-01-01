@@ -11,6 +11,8 @@
 export type View =
   | { name: 'reports' }
   | { name: 'report'; reportId: string }
+  /** What a trip came to, and the files to export from it. */
+  | { name: 'summary'; reportId: string }
   /** A report's expenses one at a time, to copy into an expense system. */
   | { name: 'entry'; reportId: string }
   /**
@@ -24,17 +26,29 @@ export type View =
    * after a reload its address opens the report list instead.
    */
   | { name: 'import' }
+  /** What the app can do, all of it free. */
+  | { name: 'included' }
 
 /** How deep each screen sits, so a move reads as going in or coming back out. */
-export const DEPTH: Record<View['name'], number> = { reports: 0, report: 1, import: 1, entry: 2, expense: 2 }
+export const DEPTH: Record<View['name'], number> = {
+  reports: 0,
+  report: 1,
+  import: 1,
+  included: 1,
+  summary: 2,
+  entry: 3,
+  expense: 3,
+}
 
 const ID = '([A-Za-z0-9_-]+)'
 const ROUTES: [RegExp, (m: RegExpExecArray) => View][] = [
   [new RegExp(`^#/report/${ID}/expense/${ID}$`), (m) => ({ name: 'expense', reportId: m[1], expenseId: m[2] })],
   [new RegExp(`^#/report/${ID}/new$`), (m) => ({ name: 'expense', reportId: m[1] })],
   [new RegExp(`^#/report/${ID}/copy$`), (m) => ({ name: 'entry', reportId: m[1] })],
+  [new RegExp(`^#/report/${ID}/export$`), (m) => ({ name: 'summary', reportId: m[1] })],
   [new RegExp(`^#/report/${ID}$`), (m) => ({ name: 'report', reportId: m[1] })],
   [/^#\/new$/, () => ({ name: 'expense' })],
+  [/^#\/included$/, () => ({ name: 'included' })],
 ]
 
 /** The screen an address names; the report list for anything else. */
@@ -54,6 +68,10 @@ export function hashForView(view: View): string {
       return `#/report/${view.reportId}`
     case 'entry':
       return `#/report/${view.reportId}/copy`
+    case 'summary':
+      return `#/report/${view.reportId}/export`
+    case 'included':
+      return '#/included'
     case 'import':
       return '#/add'
     case 'expense':
@@ -65,7 +83,7 @@ export function hashForView(view: View): string {
 /** The screen one level up from this one. */
 export function parentView(view: View): View {
   if (view.name === 'expense' && view.reportId) return { name: 'report', reportId: view.reportId }
-  if (view.name === 'entry') return { name: 'report', reportId: view.reportId }
+  if (view.name === 'entry' || view.name === 'summary') return { name: 'report', reportId: view.reportId }
   return { name: 'reports' }
 }
 

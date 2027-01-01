@@ -8,6 +8,7 @@ export type IconName =
   | 'chevron-up'
   | 'chevron-down'
   | 'chevron-left'
+  | 'chevron-right'
   | 'swap'
   | 'menu'
   | 'close'
@@ -40,7 +41,7 @@ export type IconName =
  * currentColor stroke at width 2, round caps and joins.
  *
  * Nothing else here is claimed as Feather's. `receipt`, `meal`, `globe`, `car` and `mail` are original.
- * `menu`, `close`, `plus` and the three chevrons do share coordinates with Feather's `menu`, `x` and
+ * `menu`, `close`, `plus` and the four chevrons do share coordinates with Feather's `menu`, `x` and
  * chevrons, but two or three straight strokes on a 24-unit grid is geometry rather than
  * expression — there is no meaningfully different way to draw them at this size, so there is
  * nothing there for anyone to own and no attribution is claimed for them.
@@ -85,6 +86,7 @@ const PATHS: Record<IconName, ReactNode> = {
   'chevron-up': <polyline points="18 15 12 9 6 15" />,
   'chevron-down': <polyline points="6 9 12 15 18 9" />,
   'chevron-left': <polyline points="15 18 9 12 15 6" />,
+  'chevron-right': <polyline points="9 6 15 12 9 18" />,
   swap: (
     <>
       <polyline points="17 1 21 5 17 9" />
@@ -180,7 +182,7 @@ export default function Icon({ name, size = 20 }: { name: IconName; size?: numbe
   return (
     <svg
       // Points the other way where text runs right to left (styles.css).
-      className={name === 'chevron-left' ? 'icon-back' : undefined}
+      className={name === 'chevron-left' || name === 'chevron-right' ? 'icon-back' : undefined}
       width={size}
       height={size}
       viewBox="0 0 24 24"

@@ -364,8 +364,8 @@ export const hi: Record<Key, string> = {
   'Add': 'जोड़ें',
   "New reports start on the default and can be switched from the report's own menu.":
     'नई रिपोर्ट डिफ़ॉल्ट से शुरू होती हैं। इसे हर रिपोर्ट के मेन्यू से बदला जा सकता है।',
-  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
-    'ऐप की स्क्रीन की भाषा बदलता है। एक्सपोर्ट की गई PDF और CSV की भाषा अलग होती है, जिसे रिपोर्ट के एक्सपोर्ट मेन्यू में चुना जाता है। रसीदें पहले की तरह पढ़ी जाती हैं।',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked when you export a report. Receipts are read as before.":
+    'ऐप की स्क्रीन की भाषा बदलता है। एक्सपोर्ट की गई PDF और CSV की भाषा अलग होती है, जिसे रिपोर्ट एक्सपोर्ट करते समय चुना जाता है। रसीदें पहले की तरह पढ़ी जाती हैं।',
   'Appearance': 'दिखावट',
   'Light or dark': 'लाइट या डार्क',
   'Automatic': 'ऑटोमैटिक',
@@ -752,12 +752,6 @@ export const hi: Record<Key, string> = {
     'इस PDF में {n} पेज हैं। रसीद की एक फ़ाइल में ज़्यादा से ज़्यादा {most} पेज हो सकते हैं। कोई छोटा दस्तावेज़ आज़माएँ।',
   'No receipt': 'रसीद नहीं है',
   'No exchange rate': 'विनिमय दर नहीं है',
-  '{n} expense has no date': '{n} खर्च में तारीख नहीं है',
-  '{n} expenses have no date': '{n} खर्चों में तारीख नहीं है',
-  '{n} expense has an amount of 0': '{n} खर्च की रकम 0 है',
-  '{n} expenses have an amount of 0': '{n} खर्चों की रकम 0 है',
-  '{n} expense has no receipt': '{n} खर्च में रसीद नहीं है',
-  '{n} expenses have no receipt': '{n} खर्चों में रसीद नहीं है',
   '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
     '{currencies} की विनिमय दर नहीं है, इसलिए {home} की कुल रकम में {expenses} शामिल नहीं',
   '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
@@ -786,4 +780,68 @@ export const hi: Record<Key, string> = {
   'reports': 'रिपोर्ट',
   'expenses': 'खर्च',
   'images': 'इमेज',
+
+  // The trip summary, its finish, and Everything is included
+  'Trip summary': 'यात्रा का सारांश',
+  '{n} day': '{n} दिन',
+  '{n} days': '{n} दिन',
+  '{n} more expense to check': '{n} और खर्च जाँचना है',
+  '{n} more expenses to check': '{n} और खर्च जाँचने हैं',
+  'By day': 'दिन के हिसाब से',
+  'By category': 'श्रेणी के हिसाब से',
+  'Meal allowance': 'भोजन भत्ता',
+  'The look of your PDF': 'आपकी PDF का रूप',
+  '{theme} theme, in {language}': 'थीम: {theme}, भाषा: {language}',
+  'Change': 'बदलें',
+  'Your report is ready': 'आपकी रिपोर्ट तैयार है',
+  '{n} expense in one PDF. The total is {total}.': 'एक ही PDF में {n} खर्च। कुल रकम {total} है।',
+  '{n} expenses in one PDF. The total is {total}.': 'एक ही PDF में {n} खर्च। कुल रकम {total} है।',
+  '{n} expense in one CSV. The total is {total}.': 'एक ही CSV में {n} खर्च। कुल रकम {total} है।',
+  '{n} expenses in one CSV. The total is {total}.': 'एक ही CSV में {n} खर्च। कुल रकम {total} है।',
+  'Mark as filed': 'जमा की गई के रूप में चिह्नित करें',
+  'Filed. The report is now at the bottom of the home screen.':
+    'जमा हो गई। रिपोर्ट अब होम स्क्रीन में सबसे नीचे है।',
+  'Export again': 'फिर से एक्सपोर्ट करें',
+  'Everything is included': 'सब कुछ शामिल है',
+  'Every feature is free, with no account and no ads.':
+    'हर सुविधा मुफ़्त है, बिना खाते और बिना विज्ञापन के।',
+  'Getting receipts in': 'रसीदें जोड़ना',
+  'Reads the receipt for you': 'रसीद आपके लिए पढ़ता है',
+  'Take a photo, or add a PDF or an email. Check what it filled in, and save.':
+    'फ़ोटो लें, या PDF या ईमेल जोड़ें। जो भरा गया है उसे जाँचें और सेव करें।',
+  'Adds a whole week at once': 'पूरा हफ़्ता एक साथ जोड़ता है',
+  'Choose all your photos together. They are sorted by date, and you see which ones need a look.':
+    'अपनी सारी फ़ोटो एक साथ चुनें। वे तारीख के हिसाब से लग जाती हैं, और दिखता है कि किन्हें जाँचना है।',
+  '{n} receipt': '{n} रसीद',
+  '{n} receipts': '{n} रसीदें',
+  'Handles other currencies': 'दूसरी मुद्राएँ भी सँभालता है',
+  'Enter a rate, or exactly what your card was charged.':
+    'विनिमय दर डालें, या ठीक वही रकम जो आपके कार्ड से कटी।',
+  'During the trip': 'यात्रा के दौरान',
+  'Meal allowance, day by day': 'भोजन भत्ता, हर दिन का',
+  'See what is left each day, without the meals your company skips.':
+    'देखें कि हर दिन कितना बचा है, उन भोजनों को छोड़कर जिनका खर्च आपकी कंपनी नहीं देती।',
+  'Hotel bill splitting': 'होटल का बिल बाँटना',
+  'Move breakfast or the minibar to its own category. Both keep the receipt.':
+    'नाश्ते या मिनीबार को उसकी अपनी श्रेणी में डालें। रसीद दोनों के साथ रहती है।',
+  'Hotel bill': 'होटल का बिल',
+  "Enter the distance and your company's rate. The app never tracks where you are.":
+    'दूरी और अपनी कंपनी की दर डालें। ऐप कभी यह ट्रैक नहीं करता कि आप कहाँ हैं।',
+  'The finished report': 'तैयार रिपोर्ट',
+  'PDF themes': 'PDF की थीम',
+  'A summary with the total, then a page for every receipt, in the look you choose.':
+    'कुल रकम वाला सारांश, फिर हर रसीद के लिए एक पेज, आपके चुने हुए रूप में।',
+  'Your own logo': 'आपका अपना लोगो',
+  "Print your company's logo on the PDF in place of Fareleaf's.": 'PDF पर Fareleaf के लोगो की जगह अपनी कंपनी का लोगो छापें।',
+  'Reports in other languages': 'दूसरी भाषाओं में रिपोर्ट',
+  'Use the app in one language and send the report in another.':
+    'ऐप एक भाषा में इस्तेमाल करें और रिपोर्ट दूसरी में भेजें।',
+  'CSV, or copy it across': 'CSV, या सीधे कॉपी करें',
+  "Open it in a spreadsheet, or copy each expense into your company's system.":
+    'इसे स्प्रेडशीट में खोलें, या हर खर्च को अपनी कंपनी के सिस्टम में कॉपी करें।',
+  'Your receipts stay with you': 'आपकी रसीदें आपके पास रहती हैं',
+  'They are read and kept on this device, and never uploaded. The app works with no signal, too.':
+    'वे इसी डिवाइस पर पढ़ी और रखी जाती हैं, और कभी अपलोड नहीं होतीं। ऐप बिना नेटवर्क के भी चलता है।',
+  "Keep a backup file, so that losing the phone doesn't lose the trip.":
+    'एक बैकअप फ़ाइल रखें, ताकि फ़ोन खोने पर यात्रा का हिसाब न खोए।',
 }

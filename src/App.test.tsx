@@ -297,6 +297,7 @@ describe('Receipts from an email', () => {
   it('takes a file dropped on the page, but not under an open menu', async () => {
     vi.stubGlobal('__APP_VERSION__', '0.0.0')
     vi.stubGlobal('__COMMIT_HASH__', 'test')
+    vi.stubGlobal('__COMMIT_HASH__', 'test')
     await renderApp()
     const photo = new File(['x'], 'a.jpg', { type: 'image/jpeg' })
     fireEvent.click(await screen.findByRole('button', { name: 'Menu' }))
@@ -619,15 +620,35 @@ describe('By keyboard and screen reader', () => {
     expect(document.title).toBe('Fareleaf')
   })
 
-  it('starts the export menu on its first button, and closes it with Escape from anywhere in it', async () => {
+  it('goes from a report to its trip summary and back, and keeps the summary through a reload', async () => {
     await renderApp()
     fireEvent.click(await screen.findByText(SAMPLE_REPORT.name))
-    const button = await screen.findByRole('button', { name: 'Export' })
-    fireEvent.click(button)
-    expect(screen.getByRole('button', { name: 'Export as PDF' })).toHaveFocus()
-    const language = screen.getByLabelText(/PDF and CSV language/)
-    language.focus()
-    fireEvent.keyDown(language, { key: 'Escape' })
-    expect(button).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(await screen.findByRole('button', { name: 'Export' }))
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: /^Trip summary: Sample regional visit/ })).toHaveFocus())
+    expect(document.title).toBe('Trip summary · Fareleaf')
+
+    // An expense to check opens over the summary, and comes back to it.
+    fireEvent.click(screen.getAllByRole('button', { name: /^No receipt / })[0])
+    await screen.findByRole('heading', { level: 1, name: 'Edit Expense' })
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    await screen.findByRole('heading', { level: 1, name: /^Trip summary/ })
+
+    cleanup()
+    const { default: App } = await import('./App')
+    render(<App />)
+    await screen.findByRole('heading', { level: 1, name: /^Trip summary/ })
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    await screen.findByText('Travel adapter')
+  })
+
+  it('opens Everything is included from the menu, and Back comes home', async () => {
+    vi.stubGlobal('__APP_VERSION__', '0.0.0')
+    vi.stubGlobal('__COMMIT_HASH__', 'test')
+    await renderApp()
+    fireEvent.click(await screen.findByRole('button', { name: 'Menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Everything is included' }))
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Everything is included' })).toHaveFocus())
+    await browserBack()
+    await screen.findByRole('button', { name: /scan receipt/i })
   })
 })

@@ -42,8 +42,9 @@ Flows worth driving:
   arrows; moving to another report is the editor's Report `select`.
 - Delete: "Delete expense" in the editor, "Delete report" in the report menu
   (`[aria-label="Report menu"]`). No confirm; the `.undo-toast` button undoes.
-- Export: `.export-menu-wrap > .btn.primary` opens the menu, then
-  `button:has-text("Export as PDF")` fires a `download` event.
+- Export: `button:has-text("Export")` in a report opens the trip summary
+  (`#/report/<id>/export`), then `.summary-bar > .btn.primary` ("Export as PDF")
+  fires a `download` event and `.finish` ("Your report is ready") follows.
 - Back up / restore: `button:has-text("Back up now")` fires a `download`;
   restore with `setInputFiles('input[accept="application/json,text/plain,.json,.txt"]', file)`,
   then press Restore (or "Replace and restore") in the `.restore-sheet`

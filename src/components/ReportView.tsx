@@ -23,10 +23,7 @@ import {
   tripRange,
 } from '../types'
 import { getReport, updateReport as updateStoredReport, listExpenses, deleteReport, getImage, snapshotReport, restoreSnapshot } from '../db'
-import ExportLanguageSelect from './ExportLanguageSelect'
-import { exportReportPdf } from '../pdf'
-import { exportReportCsv } from '../csv'
-import { changedSinceExport, contentFingerprint } from '../exportState'
+import { changedSinceExport } from '../exportState'
 import { expenseMatches } from '../search'
 import TripDayMeals, { amountsOf, draftsOf, type MealAmountDrafts } from './TripDayMeals'
 import { foodUsedShare, formatFoodBalance, formatFoodShort, formatPersonalTotal, reportFoodBalance } from '../mealAllowance'
@@ -34,10 +31,10 @@ import { formatMileage } from '../mileage'
 import { getProfile, type Profile } from '../profile'
 import { MAX_STRING_LENGTH } from '../backup'
 import { billFor } from '../bill'
-import { expenseIssues, ISSUE_LABEL, reportIssueLines } from '../readiness'
+import { expenseIssues, ISSUE_LABEL } from '../readiness'
 import { useModal } from '../hooks/useModal'
 import { useScreen } from '../hooks/useScreen'
-import { usePresence, DRAWER_EXIT_MS, POPOVER_EXIT_MS } from '../hooks/usePresence'
+import { usePresence, DRAWER_EXIT_MS } from '../hooks/usePresence'
 import Icon from './icons'
 import CurrencySelect from './CurrencySelect'
 import DrawerSection, { DrawerGroup, revealField } from './DrawerSection'
@@ -53,8 +50,8 @@ interface Props {
   onAddExpense: () => void
   /** Choose many photos or files for this report. */
   onAddMany?: () => void
-  /** Open the screen for copying the expenses into an expense system. */
-  onCopy?: () => void
+  /** Open the trip summary, where the report is exported. */
+  onExport?: () => void
   onEditExpense: (expenseId: string) => void
   /** The report was deleted; `undo` puts it back. */
   onDeleted: (message: string, undo: () => Promise<void>) => void
@@ -65,7 +62,7 @@ const HALF_DATE_MESSAGE = 'Finish the trip date, or clear all of it.' satisfies 
 /** A field holding something it can't read, such as a date with no day. Its value is then blank. */
 const halfTyped = (field: { current: HTMLInputElement | null }) => !!field.current?.validity.badInput
 
-export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, onCopy, onEditExpense, onDeleted }: Props) {
+export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, onExport, onEditExpense, onDeleted }: Props) {
   const [report, setReport] = useState<Report | null>(null)
   // Each save replaces the whole record, so two saves started from the same
   // render (a rate and the meal allowance, both committed as the drawer
@@ -88,9 +85,6 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
   }
   const [expenses, setExpenses] = useState<Expense[]>([])
   const [thumbs, setThumbs] = useState<Map<string, string>>(new Map())
-  const [exporting, setExporting] = useState<'pdf' | 'csv' | null>(null)
-  const [exportError, setExportError] = useState<string | null>(null)
-  const [exportMenuOpen, setExportMenuOpen] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const [nameDraft, setNameDraft] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
@@ -160,17 +154,6 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
   const menuRef = useModal<HTMLElement>(menuOpen, () => closeMenu())
   // Kept on screen for the slide-out after menuOpen goes false; see usePresence.
   const menuShown = usePresence(menuOpen, DRAWER_EXIT_MS)
-  // modal: false — the export menu is a small popover hanging off its own
-  // button, not a surface that covers the app. It keeps Escape and the focus
-  // move; trapping Tab inside it and freezing the page scroll behind it were
-  // both wrong for something this size.
-  const exportMenuRef = useModal<HTMLDivElement>(
-    exportMenuOpen,
-    () => setExportMenuOpen(false),
-    { modal: false },
-  )
-  const exportMenuShown = usePresence(exportMenuOpen, POPOVER_EXIT_MS)
-
   const refresh = async () => {
     const r = await getReport(reportId)
     if (!r) {
@@ -246,26 +229,6 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
   // undated expenses at the end.
   const dayNumberByDate = dayNumbersByDate(expenses, report?.startDate)
   const lastVisibleIndex = visible.length - 1
-
-  const doExport = async (kind: 'pdf' | 'csv') => {
-    if (!report || expenses.length === 0) return
-    setExportMenuOpen(false)
-    setExportError(null)
-    setExporting(kind)
-    const exportedContent = contentFingerprint(report, expenses)
-    try {
-      const handedOver = await (kind === 'pdf' ? exportReportPdf(report, expenses) : exportReportCsv(report, expenses))
-      // Recorded only when the browser took the file, so "Exported" on the
-      // home screen means there is a file somewhere, not that one was built.
-      if (handedOver) await updateReport((latest) => ({ ...latest, exportedAt: Date.now(), exportedContent }))
-    } catch {
-      // A swallowed export error looks identical to success; surface it so the
-      // user doesn't walk away believing they have a file they don't.
-      setExportError(t("Couldn't create the {file} — please try again.", { file: kind.toUpperCase() }))
-    } finally {
-      setExporting(null)
-    }
-  }
 
   // Set once the rename is saved or cancelled: taking the focused field off
   // the page can fire its blur, which would save again.
@@ -434,7 +397,6 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
   if (!report) return <p className="muted center">{t('Loading…')}</p>
 
   const range = tripRange(report, expenses)
-  const issueLines = reportIssueLines(report, expenses)
   // An allowance from before 1.31.0 has no currency (see mealAllowance.ts),
   // so it is shown as the plain number that was typed.
   const allowance = !report.dailyMealAllowance
@@ -475,63 +437,9 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
             <Icon name={searchOpen ? 'close' : 'search'} size={20} />
           </button>
         )}
-        <div className="export-menu-wrap">
-          {/* The popover itself is an unnamed container, so what tells a
-              screen reader it exists and whether it is showing is the trigger,
-              not the box. */}
-          <button
-            className="btn primary small"
-            aria-haspopup="true"
-            aria-expanded={exportMenuOpen}
-            onClick={() => setExportMenuOpen((v) => !v)}
-            disabled={exporting !== null || expenses.length === 0}
-          >
-            {exporting === 'pdf' ? t('Exporting PDF…') : exporting === 'csv' ? t('Exporting CSV…') : t('Export')}
-          </button>
-          {exportMenuShown && (
-            <>
-              {exportMenuOpen && <div className="export-menu-backdrop" onClick={() => setExportMenuOpen(false)} />}
-              <div
-                className={`export-menu${exportMenuOpen ? '' : ' is-closing'}`}
-                ref={exportMenuRef}
-                inert={!exportMenuOpen || undefined}
-              >
-                {issueLines.length > 0 ? (
-                  <div className="export-check">
-                    <p className="export-check-title">
-                      <Icon name="warning" size={14} /> {t('Before you export')}
-                    </p>
-                    <ul>
-                      {issueLines.map((line) => (
-                        <li key={line}>{line}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : (
-                  <p className="export-check ok">{t(expenses.some((e) => e.mileage) ? 'Every expense has a date and an amount, and every one but mileage has a receipt.' : 'Every expense has a date, an amount and a receipt.')}</p>
-                )}
-                <button className="btn ghost small" onClick={() => void doExport('pdf')}>
-                  {t('Export as PDF')}
-                </button>
-                <button className="btn ghost small" onClick={() => void doExport('csv')}>
-                  {t('Export as CSV')}
-                </button>
-                <button
-                  className="btn ghost small"
-                  onClick={() => {
-                    setExportMenuOpen(false)
-                    onCopy?.()
-                  }}
-                >
-                  {t('Copy to expense system')}
-                </button>
-                {/* After the buttons: first in the menu it took the focus, and an
-                    arrow key meant for the menu picked another language. */}
-                <ExportLanguageSelect />
-              </div>
-            </>
-          )}
-        </div>
+        <button className="btn primary small" onClick={onExport} disabled={expenses.length === 0}>
+          {t('Export')}
+        </button>
         <button className="icon-btn" aria-label={t('Report settings')} onClick={() => void openMenu()}>
           <Icon name="menu" size={20} />
         </button>
@@ -882,16 +790,6 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
               tags={{ b: (words) => <strong>{words}</strong> }}
             />
           </span>
-        </div>
-      )}
-
-      {exportError && (
-        <div className="report-export-error" role="alert">
-          <Icon name="warning" size={14} />
-          <span>{exportError}</span>
-          <button className="icon-btn" aria-label={t('Dismiss')} onClick={() => setExportError(null)}>
-            <Icon name="close" size={14} />
-          </button>
         </div>
       )}
 

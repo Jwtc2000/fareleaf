@@ -4,7 +4,7 @@ import { buildExpenseCsv } from './csv'
 import { changedSinceExport, contentFingerprint } from './exportState'
 import { makeRecoveredReport, makeReportFor } from './filing'
 import { foodBalanceForDate } from './mealAllowance'
-import { expenseIssues, reportIssueLines } from './readiness'
+import { expenseIssues, rateIssueLines } from './readiness'
 import { reportTotals } from './reportTotals'
 import { expenseMatches } from './search'
 import { SAMPLE_EXPENSES, SAMPLE_REPORT } from './test/sampleReport'
@@ -61,7 +61,7 @@ describe('a report with a home currency', () => {
     const [head, row] = buildExpenseCsv(EURO, [expense({ amount: 50, currency: 'USD' })], 'P-1').split('\r\n')
     expect(head).toMatch(/,Amount in EUR,Personal Amount in EUR,Report Name,Project Number,Exchange Rate to EUR$/)
     expect(row).toMatch(/,45\.00,0\.00,R,P-1,0\.9$/)
-    expect(reportIssueLines(EURO, [expense({ currency: 'CHF' })])).toEqual(['CHF has no exchange rate, so the EUR total leaves it out'])
+    expect(rateIssueLines(EURO, [expense({ currency: 'CHF' })])).toEqual(['CHF has no exchange rate, so the EUR total leaves it out'])
   })
 
   it('is part of what an export is compared by', () => {

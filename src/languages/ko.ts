@@ -338,8 +338,8 @@ export const ko: Record<Key, string> = {
   'Add': '추가',
   "New reports start on the default and can be switched from the report's own menu.":
     '새 보고서에는 기본값이 사용되며, 보고서 메뉴에서 바꿀 수 있습니다.',
-  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
-    '앱 화면의 언어를 바꿉니다. 내보내는 PDF와 CSV의 언어는 보고서의 내보내기 메뉴에서 따로 선택합니다. 영수증을 읽는 방식은 그대로입니다.',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked when you export a report. Receipts are read as before.":
+    '앱 화면의 언어를 바꿉니다. 내보내는 PDF와 CSV의 언어는 보고서를 내보낼 때 따로 선택합니다. 영수증을 읽는 방식은 그대로입니다.',
   'Appearance': '화면 모양',
   'Light or dark': '라이트 또는 다크',
   'Automatic': '자동',
@@ -714,12 +714,6 @@ export const ko: Record<Key, string> = {
     '이 PDF는 {n}페이지입니다. 영수증은 파일당 {most}페이지까지입니다. 더 짧은 문서를 사용해 보세요.',
   'No receipt': '영수증 없음',
   'No exchange rate': '환율 없음',
-  '{n} expense has no date': '날짜 없는 경비 {n}개',
-  '{n} expenses have no date': '날짜 없는 경비 {n}개',
-  '{n} expense has an amount of 0': '금액이 0인 경비 {n}개',
-  '{n} expenses have an amount of 0': '금액이 0인 경비 {n}개',
-  '{n} expense has no receipt': '영수증 없는 경비 {n}개',
-  '{n} expenses have no receipt': '영수증 없는 경비 {n}개',
   '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
     '{currencies} 환율이 없어 {home} 합계에서 {expenses}가 빠집니다',
   '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
@@ -743,4 +737,64 @@ export const ko: Record<Key, string> = {
   'reports': '보고서',
   'expenses': '경비',
   'images': '이미지',
+
+  // The trip summary, its finish, and Everything is included
+  'Trip summary': '출장 요약',
+  '{n} day': '{n}일',
+  '{n} days': '{n}일',
+  '{n} more expense to check': '확인할 경비 {n}개 더 있음',
+  '{n} more expenses to check': '확인할 경비 {n}개 더 있음',
+  'By day': '날짜별',
+  'By category': '카테고리별',
+  'Meal allowance': '식비 한도',
+  'The look of your PDF': 'PDF 모양',
+  '{theme} theme, in {language}': '테마: {theme}, 언어: {language}',
+  'Change': '변경',
+  'Your report is ready': '보고서가 준비됐습니다',
+  '{n} expense in one PDF. The total is {total}.': '경비 {n}개를 PDF 하나에 담았습니다. 합계는 {total}입니다.',
+  '{n} expenses in one PDF. The total is {total}.': '경비 {n}개를 PDF 하나에 담았습니다. 합계는 {total}입니다.',
+  '{n} expense in one CSV. The total is {total}.': '경비 {n}개를 CSV 하나에 담았습니다. 합계는 {total}입니다.',
+  '{n} expenses in one CSV. The total is {total}.': '경비 {n}개를 CSV 하나에 담았습니다. 합계는 {total}입니다.',
+  'Mark as filed': '제출됨으로 표시',
+  'Filed. The report is now at the bottom of the home screen.': '제출됨으로 표시했습니다. 보고서는 이제 홈 화면 맨 아래에 있습니다.',
+  'Export again': '다시 내보내기',
+  'Everything is included': '모든 기능 포함',
+  'Every feature is free, with no account and no ads.': '모든 기능이 무료이며, 계정도 광고도 없습니다.',
+  'Getting receipts in': '영수증 추가하기',
+  'Reads the receipt for you': '영수증을 대신 읽어 줍니다',
+  'Take a photo, or add a PDF or an email. Check what it filled in, and save.':
+    '사진을 찍거나 PDF나 이메일을 추가하세요. 채워진 내용을 확인하고 저장하면 됩니다.',
+  'Adds a whole week at once': '일주일 치를 한 번에 추가',
+  'Choose all your photos together. They are sorted by date, and you see which ones need a look.':
+    '사진을 모두 한꺼번에 선택하세요. 날짜순으로 정리되고, 확인이 필요한 것을 알려 줍니다.',
+  '{n} receipt': '영수증 {n}장',
+  '{n} receipts': '영수증 {n}장',
+  'Handles other currencies': '다른 통화도 지원',
+  'Enter a rate, or exactly what your card was charged.': '환율이나 카드에 실제로 청구된 금액을 입력하세요.',
+  'During the trip': '출장 중',
+  'Meal allowance, day by day': '날짜별 식비 한도',
+  'See what is left each day, without the meals your company skips.':
+    '회사에서 지원하지 않는 식사를 빼고, 매일 남은 금액을 볼 수 있습니다.',
+  'Hotel bill splitting': '호텔 영수증 나누기',
+  'Move breakfast or the minibar to its own category. Both keep the receipt.':
+    '아침 식사나 미니바를 별도 카테고리로 옮기세요. 영수증은 양쪽에 모두 남습니다.',
+  'Hotel bill': '호텔 영수증',
+  "Enter the distance and your company's rate. The app never tracks where you are.":
+    '거리와 회사 단가를 입력하세요. 앱은 위치를 추적하지 않습니다.',
+  'The finished report': '완성된 보고서',
+  'PDF themes': 'PDF 테마',
+  'A summary with the total, then a page for every receipt, in the look you choose.':
+    '합계가 있는 요약에 이어 영수증마다 한 페이지씩, 원하는 모양으로 만듭니다.',
+  'Your own logo': '나만의 로고',
+  "Print your company's logo on the PDF in place of Fareleaf's.": 'PDF에 Fareleaf 로고 대신 회사 로고를 넣을 수 있습니다.',
+  'Reports in other languages': '다른 언어로 된 보고서',
+  'Use the app in one language and send the report in another.': '앱은 한 언어로 쓰고, 보고서는 다른 언어로 보낼 수 있습니다.',
+  'CSV, or copy it across': 'CSV 또는 복사',
+  "Open it in a spreadsheet, or copy each expense into your company's system.":
+    '스프레드시트에서 열거나, 경비를 하나씩 회사 시스템에 복사하세요.',
+  'Your receipts stay with you': '영수증은 내 기기에만 남습니다',
+  'They are read and kept on this device, and never uploaded. The app works with no signal, too.':
+    '이 기기에서 읽고 보관하며, 업로드하지 않습니다. 앱은 신호가 없어도 작동합니다.',
+  "Keep a backup file, so that losing the phone doesn't lose the trip.":
+    '백업 파일을 보관하세요. 휴대폰을 잃어버려도 출장 기록은 남습니다.',
 }

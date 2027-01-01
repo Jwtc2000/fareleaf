@@ -1,33 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { resetFakeIndexedDB } from '../test/idb-reset'
 import { SAMPLE_EXPENSES, SAMPLE_REPORT } from '../test/sampleReport'
 import { formatMoney, formatTotal } from '../types'
 
 // The report screen, rendered whole against a fake IndexedDB holding the
-// invented sample report. Only the edges are replaced: the PDF builder (its
-// own output is pinned in pdf.test.ts) and the share sheet, which is where a
-// file leaves the app. The CSV is built for real.
+// invented sample report. Exporting it is in TripSummary.test.tsx.
 //
 // Selectors go by what a person sees and hears (roles and names), and no test
 // here depends on the order the expenses are listed in, so that a change to
 // how the list is sorted does not break them.
 
-const { exportReportPdf, shareOrDownloadFile } = vi.hoisted(() => ({
-  exportReportPdf: vi.fn(),
-  shareOrDownloadFile: vi.fn(),
-}))
-vi.mock('../pdf', () => ({ exportReportPdf }))
-vi.mock('../share', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../share')>()),
-  shareOrDownloadFile,
-}))
-
 beforeEach(() => {
   resetFakeIndexedDB()
-  exportReportPdf.mockReset().mockResolvedValue(true)
-  shareOrDownloadFile.mockReset().mockResolvedValue(true)
   URL.createObjectURL = vi.fn((b: Blob) => `blob:thumb-${(b as Blob).size}`)
   URL.revokeObjectURL = vi.fn()
 })
@@ -116,64 +102,6 @@ describe('the report screen', () => {
   })
 })
 
-describe('exporting', () => {
-  async function openExportMenu() {
-    fireEvent.click(screen.getByRole('button', { name: 'Export' }))
-    return screen.findByRole('button', { name: 'Export as PDF' })
-  }
-
-  it('builds the PDF from the report and every expense in it', async () => {
-    await renderReport()
-    fireEvent.click(await openExportMenu())
-    await waitFor(() => expect(exportReportPdf).toHaveBeenCalledTimes(1))
-    const [report, expenses] = exportReportPdf.mock.calls[0]
-    expect(report).toMatchObject({ id: SAMPLE_REPORT.id, name: SAMPLE_REPORT.name })
-    expect(expenses.map((e: { id: string }) => e.id).sort()).toEqual(SAMPLE_EXPENSES.map((e) => e.id).sort())
-  })
-
-  it('shows the export is under way, and allows no second one meanwhile', async () => {
-    await renderReport()
-    let finish!: (handedOver: boolean) => void
-    exportReportPdf.mockReturnValue(new Promise((resolve) => (finish = resolve)))
-    fireEvent.click(await openExportMenu())
-    const busy = await screen.findByRole('button', { name: 'Exporting PDF…' })
-    expect(busy).toBeDisabled()
-    await act(async () => finish(true))
-    expect(await screen.findByRole('button', { name: 'Export' })).toBeEnabled()
-  })
-
-  // A swallowed failure looks the same as success.
-  it('says so when the PDF could not be made, until dismissed', async () => {
-    await renderReport()
-    exportReportPdf.mockRejectedValue(new Error('out of memory'))
-    fireEvent.click(await openExportMenu())
-    const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent(/Couldn't create the PDF/)
-    fireEvent.click(within(alert).getByRole('button', { name: 'Dismiss' }))
-    expect(screen.queryByRole('alert')).toBeNull()
-  })
-
-  it('hands a CSV of every expense to the share sheet, named after the report', async () => {
-    await renderReport()
-    await openExportMenu()
-    fireEvent.click(screen.getByRole('button', { name: 'Export as CSV' }))
-    await waitFor(() => expect(shareOrDownloadFile).toHaveBeenCalledTimes(1))
-    const [file] = shareOrDownloadFile.mock.calls[0] as [File]
-    expect(file.name).toBe('Sample_regional_visit.csv')
-    const lines = (await file.text()).replace(/^\uFEFF/, '').split('\r\n')
-    expect(lines).toHaveLength(1 + SAMPLE_EXPENSES.length)
-    expect(lines.some((l) => l.includes('Travel adapter'))).toBe(true)
-  })
-
-  it('says so when the CSV could not be made', async () => {
-    await renderReport()
-    shareOrDownloadFile.mockRejectedValue(new Error('share failed'))
-    await openExportMenu()
-    fireEvent.click(screen.getByRole('button', { name: 'Export as CSV' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(/Couldn't create the CSV/)
-  })
-})
-
 describe('searching the report', () => {
   it('narrows the list to what matches, and says how many', async () => {
     await renderReport()
@@ -217,28 +145,6 @@ describe('renaming the report', () => {
     fireEvent.blur(input)
     expect(await screen.findByRole('heading', { level: 1, name: /^Sample regional visit/ })).toBeInTheDocument()
     expect((await db.getReport(SAMPLE_REPORT.id))?.name).toBe(SAMPLE_REPORT.name)
-  })
-})
-
-describe('a report changed in another tab', () => {
-  // The whole record was written back from this screen's copy, which undid the
-  // other tab's change, or brought back a report deleted there.
-  it('keeps the other change when this tab records an export', async () => {
-    const { db } = await renderReport()
-    await db.updateReport(SAMPLE_REPORT.id, (r) => ({ ...r, name: 'Renamed elsewhere' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Export' }))
-    fireEvent.click(screen.getByRole('button', { name: /export as pdf/i }))
-    await waitFor(async () => expect((await db.getReport(SAMPLE_REPORT.id))?.exportedAt).toBeDefined())
-    expect((await db.getReport(SAMPLE_REPORT.id))?.name).toBe('Renamed elsewhere')
-  })
-
-  it('stays deleted, and this tab goes back to the list', async () => {
-    const { db, props } = await renderReport()
-    await db.deleteReport(SAMPLE_REPORT.id)
-    fireEvent.click(screen.getByRole('button', { name: 'Export' }))
-    fireEvent.click(screen.getByRole('button', { name: /export as pdf/i }))
-    await waitFor(() => expect(props.onBack).toHaveBeenCalled())
-    expect(await db.listReports()).toEqual([])
   })
 })
 

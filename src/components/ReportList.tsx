@@ -96,6 +96,8 @@ interface Props {
   /** Choose many photos or files, each filed by its date. */
   onAddMany?: () => void
   onPasteEmail?: () => void
+  /** Open the page that lists everything the app does. */
+  onIncluded?: () => void
   /** Open the editor on a receipt that wasn't saved. */
   onContinueDraft?: (id: string, reportId?: string) => void
 }
@@ -179,7 +181,7 @@ export function recoveredNote(moved: Expense[], photoLost: Expense[], reportName
   return { text: `${back} ${lost}`, ok: false }
 }
 
-export default function ReportList({ dataVersion, initialSearch = '', onOpenReport, onEditExpense, onScan, onAddMany, onPasteEmail, onContinueDraft }: Props) {
+export default function ReportList({ dataVersion, initialSearch = '', onOpenReport, onEditExpense, onScan, onAddMany, onPasteEmail, onContinueDraft, onIncluded }: Props) {
   const heading = useScreen('')
   const [summaries, setSummaries] = useState<ReportSummary[] | null>(null)
   const [allExpenses, setAllExpenses] = useState<Expense[]>([])
@@ -800,7 +802,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                     <LanguageSelect />
                   </label>
                   <p className="muted">
-                    {t("Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.")}
+                    {t("Changes the app's screens. Exported PDFs and CSVs have their own language, picked when you export a report. Receipts are read as before.")}
                   </p>
                 </DrawerSection>
 
@@ -829,6 +831,12 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
               </DrawerGroup>
 
               <DrawerGroup title={t('Help')}>
+                {onIncluded && (
+                  <button type="button" className="drawer-go" onClick={onIncluded}>
+                    {t('Everything is included')}
+                    <Icon name="chevron-right" size={18} />
+                  </button>
+                )}
                 <DrawerSection title={t('Feedback')}>
                   <p>
                     {t('Something not working, or missing?')}{' '}

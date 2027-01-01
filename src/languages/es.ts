@@ -375,8 +375,8 @@ export const es = {
   'Add': 'Añadir',
   "New reports start on the default and can be switched from the report's own menu.":
     'Los informes nuevos empiezan con el predeterminado, y puedes cambiarlo en el menú de cada informe.',
-  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
-    'Cambia las pantallas de la app. Los PDF y CSV exportados tienen su propio idioma, que se elige en el menú Exportar de un informe. Los recibos se leen igual que antes.',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked when you export a report. Receipts are read as before.":
+    'Cambia las pantallas de la app. Los PDF y CSV exportados tienen su propio idioma, que se elige al exportar un informe. Los recibos se leen igual que antes.',
   'Appearance': 'Aspecto',
   'Light or dark': 'Claro u oscuro',
   'Automatic': 'Automático',
@@ -771,12 +771,6 @@ export const es = {
     'Este PDF tiene {n} páginas, y los recibos admiten {most} páginas por archivo como máximo. Prueba con un documento más corto.',
   'No receipt': 'Sin recibo',
   'No exchange rate': 'Sin tipo de cambio',
-  '{n} expense has no date': '{n} gasto no tiene fecha',
-  '{n} expenses have no date': '{n} gastos no tienen fecha',
-  '{n} expense has an amount of 0': '{n} gasto tiene un importe de 0',
-  '{n} expenses have an amount of 0': '{n} gastos tienen un importe de 0',
-  '{n} expense has no receipt': '{n} gasto no tiene recibo',
-  '{n} expenses have no receipt': '{n} gastos no tienen recibo',
   '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
     '{currencies} no tiene tipo de cambio, así que el total en {home} no incluye {expenses}',
   '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
@@ -805,6 +799,70 @@ export const es = {
   'reports': 'informes',
   'expenses': 'gastos',
   'images': 'imágenes',
+
+  // The trip summary, its finish, and Everything is included
+  'Trip summary': 'Resumen del viaje',
+  '{n} day': '{n} día',
+  '{n} days': '{n} días',
+  '{n} more expense to check': '{n} gasto más por revisar',
+  '{n} more expenses to check': '{n} gastos más por revisar',
+  'By day': 'Por día',
+  'By category': 'Por categoría',
+  'Meal allowance': 'Asignación para comidas',
+  'The look of your PDF': 'El aspecto de tu PDF',
+  '{theme} theme, in {language}': 'Tema: {theme}, idioma: {language}',
+  'Change': 'Cambiar',
+  'Your report is ready': 'Tu informe está listo',
+  '{n} expense in one PDF. The total is {total}.': '{n} gasto en un solo PDF. El total es {total}.',
+  '{n} expenses in one PDF. The total is {total}.': '{n} gastos en un solo PDF. El total es {total}.',
+  '{n} expense in one CSV. The total is {total}.': '{n} gasto en un solo CSV. El total es {total}.',
+  '{n} expenses in one CSV. The total is {total}.': '{n} gastos en un solo CSV. El total es {total}.',
+  'Mark as filed': 'Marcar como presentado',
+  'Filed. The report is now at the bottom of the home screen.':
+    'Presentado. El informe está ahora al final de la pantalla de inicio.',
+  'Export again': 'Exportar de nuevo',
+  'Everything is included': 'Todo está incluido',
+  'Every feature is free, with no account and no ads.':
+    'Todas las funciones son gratis, sin cuenta y sin anuncios.',
+  'Getting receipts in': 'Añadir recibos',
+  'Reads the receipt for you': 'Lee el recibo por ti',
+  'Take a photo, or add a PDF or an email. Check what it filled in, and save.':
+    'Haz una foto o añade un PDF o un correo. Revisa lo que ha rellenado y guarda.',
+  'Adds a whole week at once': 'Añade una semana entera de una vez',
+  'Choose all your photos together. They are sorted by date, and you see which ones need a look.':
+    'Elige todas tus fotos a la vez. Se ordenan por fecha y ves cuáles hay que revisar.',
+  '{n} receipt': '{n} recibo',
+  '{n} receipts': '{n} recibos',
+  'Handles other currencies': 'Admite otras monedas',
+  'Enter a rate, or exactly what your card was charged.':
+    'Introduce un tipo de cambio o el importe exacto que se cargó en tu tarjeta.',
+  'During the trip': 'Durante el viaje',
+  'Meal allowance, day by day': 'Asignación para comidas, día a día',
+  'See what is left each day, without the meals your company skips.':
+    'Consulta lo que te queda cada día, sin las comidas que tu empresa no cubre.',
+  'Hotel bill splitting': 'Dividir la factura del hotel',
+  'Move breakfast or the minibar to its own category. Both keep the receipt.':
+    'Pasa el desayuno o el minibar a su propia categoría. Los dos gastos conservan el recibo.',
+  'Hotel bill': 'Factura del hotel',
+  "Enter the distance and your company's rate. The app never tracks where you are.":
+    'Introduce la distancia y la tarifa de tu empresa. La aplicación nunca rastrea dónde estás.',
+  'The finished report': 'El informe terminado',
+  'PDF themes': 'Temas del PDF',
+  'A summary with the total, then a page for every receipt, in the look you choose.':
+    'Un resumen con el total y una página para cada recibo, con el aspecto que elijas.',
+  'Your own logo': 'Tu propio logotipo',
+  "Print your company's logo on the PDF in place of Fareleaf's.": 'Pon en el PDF el logotipo de tu empresa en lugar del de Fareleaf.',
+  'Reports in other languages': 'Informes en otros idiomas',
+  'Use the app in one language and send the report in another.':
+    'Usa la aplicación en un idioma y envía el informe en otro.',
+  'CSV, or copy it across': 'CSV, o copiar los datos',
+  "Open it in a spreadsheet, or copy each expense into your company's system.":
+    'Ábrelo en una hoja de cálculo o copia cada gasto en el sistema de tu empresa.',
+  'Your receipts stay with you': 'Tus recibos se quedan contigo',
+  'They are read and kept on this device, and never uploaded. The app works with no signal, too.':
+    'Se leen y se guardan en este dispositivo, y nunca se suben. La aplicación también funciona sin cobertura.',
+  "Keep a backup file, so that losing the phone doesn't lose the trip.":
+    'Guarda una copia de seguridad, para que perder el teléfono no sea perder el viaje.',
 }
 
 export type Key = keyof typeof es
