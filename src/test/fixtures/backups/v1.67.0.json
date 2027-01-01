@@ -163,6 +163,12 @@
     },
     "hidePreparedWith": true,
     "pdfTheme": "plain",
+    "logo": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "width": 1,
+      "height": 1,
+      "light": true
+    },
     "homeCurrency": "EUR"
   }
 }

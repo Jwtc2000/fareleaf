@@ -181,6 +181,26 @@ describe('exportReportPdf', () => {
     }
   })
 
+  it("prints a person's own logo in place of Fareleaf's in every theme", async () => {
+    const { exportReportPdf } = await import('./pdf')
+    const { shareOrDownloadFile } = await import('./share')
+    const { getProfile, saveProfile } = await import('./profile')
+    const { PDF_THEME_IDS, withPdfTheme } = await import('./pdfThemes')
+    const image =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+    try {
+      for (const id of PDF_THEME_IDS) {
+        saveProfile({ ...withPdfTheme(getProfile(), id), logo: { image, width: 1, height: 1 } })
+        await exportReportPdf(makeReport(), [makeExpense({ imageId: undefined })])
+        const pdf = await pdfText(vi.mocked(shareOrDownloadFile).mock.lastCall![0] as File)
+        expect(pdf).toMatch(/\/Subtype \/Image/)
+        expect(pdf).not.toMatch(/^f\*$/m)
+      }
+    } finally {
+      localStorage.clear()
+    }
+  })
+
   it('writes a long report name on two lines beside a scene, and shortens it only after that', async () => {
     const { exportReportPdf } = await import('./pdf')
     const { shareOrDownloadFile } = await import('./share')

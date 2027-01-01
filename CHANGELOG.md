@@ -18,6 +18,9 @@ merge to `main` that changes app behavior gets a version bump and a tag.
   and figures. Each has its own colors, with a different one for each day of a trip. Plain is
   gray and has no logo. The words and figures are the same in all of them. The choice is
   part of a backup.
+- Your own logo, added under PDF logo in the menu, is printed in place of the Fareleaf logo
+  in every theme, Plain included. Empty borders are cut off, and it gets a panel behind it
+  where it would not show. It stays on your device and goes into your backups.
 
 ### Changed
 - PDFs no longer say "Prepared with Fareleaf, fareleaf.com" at the bottom of each page. The

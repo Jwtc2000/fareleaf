@@ -131,6 +131,22 @@ describe('the PDF theme', () => {
   })
 })
 
+describe('a logo of one\'s own', () => {
+  it('can be taken off again in the menu, which leaves the theme alone', async () => {
+    const { getProfile, saveProfile } = await import('../profile')
+    const image =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+    saveProfile({ ...getProfile(), pdfTheme: 'ocean', logo: { image, width: 1, height: 1 } })
+    await renderList()
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    expect(screen.getByAltText('Your logo')).toHaveAttribute('src', image)
+    fireEvent.click(screen.getByRole('button', { name: 'Remove', hidden: true }))
+    expect(screen.queryByAltText('Your logo')).toBeNull()
+    expect('logo' in getProfile()).toBe(false)
+    expect(getProfile().pdfTheme).toBe('ocean')
+  })
+})
+
 describe("today's meal allowance", () => {
   const money = (n: number) => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(n)
   const dayFromNow = (days: number) => {

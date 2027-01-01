@@ -3341,6 +3341,43 @@ body {
   outline-offset: 2px;
 }
 
+/* The logo for PDFs, on white as on paper, or on green when it is a pale one. */
+.pdf-logo-shown {
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--field-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.pdf-logo-shown.light {
+  background: var(--header);
+}
+
+.pdf-logo-shown img {
+  display: block;
+  max-width: 100%;
+  max-height: 64px;
+}
+
+.pdf-logo-error {
+  margin: 0;
+  color: var(--danger-text);
+}
+
+.pdf-logo-error:not(:empty) {
+  margin-bottom: 8px;
+}
+
+.pdf-logo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
 /* ---- Expense editor: layout, details, actions, full-size receipt ---- */
 
 .editor-layout {

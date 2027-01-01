@@ -3,6 +3,7 @@ import { rgbToCss } from '../colors'
 import { t } from '../i18n'
 import { PDF_THEME_IDS, PDF_THEMES, themeDayColor, type PdfThemeId } from '../pdfThemes'
 import { bannerArt, ON_SCENE, pageArt, type Shape } from '../pdfArt'
+import { placeOwnLogo, type OwnLogo } from '../ownLogo'
 import { LEAF_PATH, STEM_PATH, VEINS_PATH } from '../pdfLogo'
 
 export function pdfThemeName(id: PdfThemeId): string {
@@ -35,12 +36,13 @@ function Scene({ shapes }: { shapes: Shape[] }) {
 }
 
 /** The first page of a PDF in a theme, very small. Paper is white in dark mode too. */
-const PagePreview = memo(function PagePreview({ id }: { id: PdfThemeId }) {
+const PagePreview = memo(function PagePreview({ id, logo }: { id: PdfThemeId; logo?: OwnLogo }) {
   const theme = PDF_THEMES[id]
   const { scene } = theme
   const main = rgbToCss(theme.main)
   const line = rgbToCss(theme.border)
   const top = 130
+  const own = logo && placeOwnLogo(logo, 564, scene !== undefined, 1.6)
   return (
     <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
       <rect width={W} height={H} fill="#fff" />
@@ -53,7 +55,16 @@ const PagePreview = memo(function PagePreview({ id }: { id: PdfThemeId }) {
         <rect width={W} height="24" fill={main} />
       )}
       <rect x="48" y={scene ? 34 : 62} width="220" height="28" rx="6" fill={rgbToCss(scene ? ON_SCENE : theme.text)} />
-      {theme.logo && (
+      {own && (
+        // Without a scene, below the bar, which is thicker here than in the PDF.
+        <g transform={`translate(0 ${scene ? 0 : 24})`}>
+          {own.panel && (
+            <rect x={own.panel.x} y={own.panel.y} width={own.panel.w} height={own.panel.h} rx="8" fill={own.panel.white ? '#fff' : main} />
+          )}
+          <image href={logo.image} x={own.x} y={own.y} width={own.w} height={own.h} />
+        </g>
+      )}
+      {!own && theme.logo && (
         <g transform={`translate(${scene ? 496 : 470} ${scene ? 0 : 38}) scale(${scene ? 0.16 : 0.22})`} fill="none" strokeLinecap="round">
           <path d={LEAF_PATH} fill={rgbToCss(scene ? ON_SCENE : theme.main)} />
           <path d={VEINS_PATH} stroke={scene ? main : '#fff'} strokeWidth="26" />
@@ -77,14 +88,14 @@ const PagePreview = memo(function PagePreview({ id }: { id: PdfThemeId }) {
 })
 
 /** The look of exported PDFs, each shown as a small page. */
-export default function PdfThemeSelect({ value, onChange }: { value: PdfThemeId; onChange: (theme: PdfThemeId) => void }) {
+export default function PdfThemeSelect({ value, logo, onChange }: { value: PdfThemeId; logo?: OwnLogo; onChange: (theme: PdfThemeId) => void }) {
   return (
     <fieldset className="pdf-themes">
       <legend className="sr-only">{t('PDF theme')}</legend>
       {PDF_THEME_IDS.map((id) => (
         <label key={id} className={id === value ? 'checked' : undefined}>
           <input type="radio" name="pdf-theme" checked={id === value} onChange={() => onChange(id)} />
-          <PagePreview id={id} />
+          <PagePreview id={id} logo={logo} />
           <span>{pdfThemeName(id)}</span>
         </label>
       ))}

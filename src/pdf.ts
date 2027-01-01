@@ -13,6 +13,7 @@ import { expenseInHome, reportTotals } from './reportTotals'
 import { safeFileName, shareOrDownloadFile } from './share'
 import { drawAnyText } from './pdfInk'
 import { currenciesAsCodes, graphemes, isolate, isRightToLeft, pdfCanDraw } from './pdfText'
+import { placeOwnLogo } from './ownLogo'
 import { drawLogo, LOGO_RATIO } from './pdfLogo'
 import { mirrorPage } from './pdfMirror'
 import { bannerArt, drawShapes, ON_SCENE, pageArt } from './pdfArt'
@@ -167,7 +168,14 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   }
   const logoH = 26
   const logoX = mirrored ? MARGIN : RIGHT - logoH * LOGO_RATIO
-  if (theme.logo && scene) drawLogo(doc, logoX, 15, logoH, ON_SCENE, ON_SCENE, MAIN)
+  if (profile.logo) {
+    const { x, y, w, h, panel } = placeOwnLogo(profile.logo, RIGHT, scene !== undefined)
+    if (panel) {
+      doc.setFillColor(...(panel.white ? ON_SCENE : MAIN))
+      doc.roundedRect(panel.x, panel.y, panel.w, panel.h, 5, 5, 'F')
+    }
+    doc.addImage(profile.logo.image, 'PNG', x, y, w, h, undefined, 'FAST')
+  } else if (theme.logo && scene) drawLogo(doc, logoX, 15, logoH, ON_SCENE, ON_SCENE, MAIN)
   else if (theme.logo) drawLogo(doc, logoX, 26, logoH, MAIN, ACCENT)
 
   setType('bold', 10, scene ? ON_SCENE : MAIN)
