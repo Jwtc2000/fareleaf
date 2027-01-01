@@ -8,6 +8,15 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.62.1] - 2027-01-01
+
+### Fixed
+- Emailed receipts, after a test with real ones. A date printed right after an
+  amount is read, also on photos and PDFs. A pasted email that gives the date
+  without a year, or the way airline tickets write it, no longer gets today's date.
+- The merchant of an email that opens with a greeting or a "Printer friendly"
+  link, such as a pasted Uber receipt or a flight itinerary.
+
 ## [1.62.0] - 2027-01-01
 
 ### Added

@@ -98,7 +98,7 @@ function walk(node: Node, out: Collector, look: Look, pre: boolean) {
     }
     if (tag === 'img') {
       // Often the only place the sender's name is written.
-      const alt = tidy(el.getAttribute('alt') ?? '')
+      const alt = tidy(el.getAttribute('alt') ?? '').replace(/(?:^|\s+)logo$/i, '')
       if (alt && alt.length <= 40) out.add(` ${alt} `, look)
       continue
     }

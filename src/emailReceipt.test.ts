@@ -58,6 +58,7 @@ describe('openEmail', () => {
     ['Your receipt from Acme Books, Inc. #1234-5678', 'Acme Books'],
     ['Your order with Taco Palace', 'Taco Palace'],
     ['Receipt from December 2', 'Coastal Air'],
+    ['Your receipt from Apple.', 'Apple'],
   ])('takes the merchant from "%s" when it names one', async (Subject, merchant) => {
     expect((await open(eml({ Subject }, RECEIPT))).fromText.merchant).toContain(merchant)
   })
@@ -75,6 +76,29 @@ describe('openEmail', () => {
   it('does not take a greeting for the merchant', async () => {
     const html = `<p><img alt="Metro Ride"></p><p>December 2, 2026</p><h1>Thanks for riding, Pat</h1><p>Total $9.00</p><p>Metro Ride Inc., 1 Example St, San Francisco, CA 94103</p>`
     expect((await open(new File([html], 'x', { type: 'text/html' }))).fromText.merchant).toBe('Metro Ride')
+  })
+
+  it('names the chain when what was pasted opens with a greeting or a link', async () => {
+    const pasted = async (html: string) => (await open(new File([html], 'Pasted email', { type: 'text/html' }))).fromText
+    const ride = '<p>Thanks for riding, Sam</p><p>Total $16.50</p><p>Uber One credits earned</p><p>Trip fare $16.50</p><p>Uber Cash $16.50</p>'
+    expect((await pasted(ride)).merchant).toBe('Uber')
+    // Once may be the word.
+    expect((await pasted('<p>Hi Sam,</p><p>Enterprise plan $20.00</p><p>Total $20.00</p>')).merchant).not.toBe('Enterprise')
+    const ticket = '<p>Printer Friendly</p><p>Total Amount: 426.80 USD</p><p>SEA-SLC Alaska Airlines 2009</p><p>Issue date 29Dec25</p>'
+    expect(await pasted(ticket)).toMatchObject({ merchant: 'Alaska Airlines', total: 426.8, date: '2025-12-29' })
+  })
+
+  it('works out the year from the weekday', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-01T12:00:00') })
+    try {
+      const on = async (day: string) => (await open(new File([`<p>Date: ${day} 02:45 PM</p><p>Total: $165.30</p>`], 'x', { type: 'text/html' }))).fromText.date
+      expect(await on('Sun Dec 13')).toBe('2026-12-13')
+      // Neither this year nor last, and still to come.
+      expect(await on('Tue Dec 13')).toBeUndefined()
+      expect(await on('Mon Feb 1')).toBeUndefined()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('goes by the day it was sent when it gives no date', async () => {

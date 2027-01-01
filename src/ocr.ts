@@ -772,7 +772,9 @@ const DATE_PATTERNS: { re: RegExp; parse: (m: RegExpMatchArray, dayFirst?: boole
     re: /(?:^|[^a-z0-9])(?:(\d{1,2})\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-z])\.?,?\s+(?:(\d{1,2})(?:st|nd|rd|th)?)?,?\s*(\d{4})(?!\d)/gi,
     parse: (m) => {
       const month = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1
-      const day = +(m[1] ?? m[3] ?? 1)
+      // The day after the month when there is one: the number before it is then
+      // something else's, like the cents in "$25.00 December 31, 2026".
+      const day = +(m[3] ?? m[1] ?? 1)
       return buildDate(+m[4], month, day)
     },
   },
