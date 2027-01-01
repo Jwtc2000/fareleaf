@@ -26,6 +26,12 @@ merge to `main` that changes app behavior gets a version bump and a tag.
   time printed right behind them.
 - Where a total is rounded to 5 cents, as in Malaysia, the amount is the rounded
   one. The tax inside a total ("Total included GST") is no longer read as it.
+- A tip written on a signed slip is added to the amount when the total written under
+  it can't be read or was left blank.
+- A date whose last digit reads as a letter ("10/16/202E") is filled in with the latest
+  year it can be.
+- On a Japanese receipt, the heading 領収書 is no longer taken for the merchant, or the
+  shop's opening hours for the time.
 
 ## [1.66.1] - 2027-01-01
 

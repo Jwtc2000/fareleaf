@@ -684,6 +684,31 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
   return { total: fallbackMax > 0 ? fallbackMax : undefined, totalIsLabelled: false }
 }
 
+// "+ Tip: $7.00", a line with nothing else on it, and the line to add it up on.
+const WRITTEN_TIP = /^\W*(?:tip|gratuity)\b[\s:.]*\$?\s?(\d+[.,]\d{2})\W*$/i
+const WRITTEN_TOTAL = /^\W*(?:grand\s+)?total\b/i
+
+/**
+ * On a signed slip, the amount and the tip written under it, when the total
+ * written under both can't be read or was left blank ("Amount $45.00",
+ * "+ Tip: $7.00", "= Total: $5ZLO"). Handwriting reads worse than print.
+ */
+function withWrittenTip(lines: string[], picked: PickedTotal): PickedTotal {
+  const { total } = picked
+  if (total === undefined) return picked
+  for (const [i, line] of lines.entries()) {
+    const tip = parseMoney(line.match(WRITTEN_TIP)?.[1] ?? '0')
+    if (!(tip > 0 && tip <= total)) continue
+    const under = lines.slice(i + 1, i + 3).find((l) => WRITTEN_TOTAL.test(l))
+    // The amount stands right above the tip. Otherwise the tip may be in the
+    // total already ("Subtotal 38.00", "Tip 7.00", "Total 45.00").
+    const above = lines.slice(Math.max(0, i - 2), i).some((l) => !SUBTOTAL_LINE.test(l) && amountsOf(l).some((a) => cents(a) === cents(total)))
+    if (!under || !above || amountsOf(under).some((a) => a >= total)) continue
+    return { total: (cents(total) + cents(tip)) / 100, totalIsLabelled: true }
+  }
+  return picked
+}
+
 /**
  * What was paid on a hotel bill that was settled in full: it ends on a balance
  * of 0.00 and has no total line, and its payments, in parentheses, add up to
@@ -895,7 +920,7 @@ function parseReceipt(
 
   // --- Total ---
   const locale = readLocale(lines)
-  const { total, totalIsLabelled, totalIsConfirmed } = pickTotal(lines, locale)
+  const { total, totalIsLabelled, totalIsConfirmed } = withWrittenTip(lines, pickTotal(lines, locale))
 
   // --- Date: the earliest one on the receipt ---
   // A hotel folio or rental invoice prints the day it was printed at the top
@@ -904,7 +929,7 @@ function parseReceipt(
   // DATE_WINDOW_DAYS before the latest is more likely a misread year (2020
   // for 2026) than a real one, so it is left out.
   const dated = lines.map(plainDates)
-  const { date, otherDate } = pickDate(dated, locale)
+  const { date, otherDate } = pickDateMended(dated, locale)
 
   const merchant = pickMerchant(lines, ocrLines)
   const time = pickTime(dated)
@@ -981,6 +1006,31 @@ function pickDate(lines: string[], locale: ReceiptLocale): { date?: string; othe
   return { date, otherDate: other !== date ? other : undefined }
 }
 
+// A year whose last digit read as a letter: "10/16/202E".
+const YEAR_MISREAD = /(^|[^\d./-])(\d{1,2}[-/.]\d{1,2}[-/.]20\d)[A-Z](?![A-Za-z\d])/g
+
+/**
+ * pickDate, and when that finds nothing, a date with the last digit of its
+ * year misread: the latest year that is not in the future, this one or the
+ * one before.
+ */
+function pickDateMended(lines: string[], locale: ReceiptLocale): { date?: string; otherDate?: string } {
+  const found = pickDate(lines, locale)
+  if (found.date || !lines.some((l) => l.search(YEAR_MISREAD) >= 0)) return found
+  const thisYear = new Date().getFullYear()
+  for (const year of [thisYear, thisYear - 1]) {
+    const mended = pickDate(
+      lines.map((l) => l.replace(YEAR_MISREAD, (whole, before: string, start: string) => (String(year).startsWith(start.slice(-3)) ? `${before}${start}${year % 10}` : whole))),
+      locale,
+    )
+    if (mended.date) return mended
+  }
+  return found
+}
+
+// Opening hours: "(10:00-19:00)", both on the hour or the half.
+const OPENING_HOURS = /\d{1,2}:[03]0\s?[-–~〜～]\s?\d{1,2}:[03]0(?!\d)/g
+
 // A time of day: "14:22", "2:22 PM", "02:22:10pm", "7:05 p.m.". Fenced like
 // the dates above, so the "12:30" inside "Ref 0412:3051" or a dotted phone
 // number is not read as one. A colon is required: "12.30" is an amount.
@@ -996,7 +1046,7 @@ const TIME_RE = /(?:^|[^\d:.])(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([ap])\.?\s?m\
 function pickTime(lines: string[]): string | undefined {
   let first: string | undefined
   for (const raw of lines) {
-    const line = raw.replace(MONTH_GLUED, '$& ')
+    const line = raw.replace(MONTH_GLUED, '$& ').replace(OPENING_HOURS, ' ')
     let found: string | undefined
     for (const m of line.matchAll(TIME_RE)) {
       let hour = +m[1]
@@ -1055,6 +1105,10 @@ const GENERIC_WORDS = new Set(
     'fattura fatura kassabon').split(' '),
 )
 // A line opening with one of these is a till or ticket field ("Check #25 Pat").
+// "領収書", "レシート", "売上票": what the paper is, as a heading over or under
+// the name, also as misread ("领收疑").
+const DOCUMENT_HEADING = /^(?:\p{Script=Han}{1,3}[証證证書书疑票善]|お客[様樣]控え?|レシート|ご利用明細書?.*)$/u
+const EAST_ASIAN = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u
 const FIELD_START =
   /^(?:check|table|order|guest|server|ticket|receipt|invoice|trans(?:action)?|tran|store|terminal|register|cashier|employee|ref(?:erence)?|auth(?:orization)?|card|acct|account|seq(?:uence)?|pump|gallons|mid|tid|aid|guests|seat|member|chk|customer|rental agreement|name and address|guest room|arrival|your guest)\b/i
 // Words a field label is made of, dropped from in front of a colon:
@@ -1193,7 +1247,10 @@ function headerName(line: OcrLine, places: Set<string>): string | undefined {
   // "ur", "wis", "Shes": a scrap of the background. A name this short is
   // printed large, and reads well when it reads at all.
   const letters = words.map((w) => w.text).join('').replace(/[^\p{L}\p{N}]/gu, '')
-  if (letters.length <= 4 && (confidence < SURE_NAME || !/^\P{Ll}/u.test(letters))) return undefined
+  if (DOCUMENT_HEADING.test(letters) || /\d\s?年\s?\d{1,2}\s?月/.test(line.text)) return undefined
+  // Two characters are a full name in Japanese and Chinese.
+  const short = EAST_ASIAN.test(letters) ? 1 : 4
+  if (letters.length <= short && (confidence < SURE_NAME || !/^\P{Ll}/u.test(letters))) return undefined
 
   // A lone digit in front of a longer name is a logo or a fold read as text:
   // "4 Lakeside Inn & Suites".
@@ -1222,6 +1279,8 @@ function headerName(line: OcrLine, places: Set<string>): string | undefined {
     }
     s = before.join(' ')
   }
+  // A pharmacy, 薬局, as misread; 千葉局 is a post office.
+  s = s.replace(/([^千])葉局/g, '$1薬局')
   s = s.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}.)'’]+$/gu, '').replace(/\s+/g, ' ').trim()
   if (FIELD_START.test(s) || !isNameLike(s)) return undefined
   // A store number beside the town ("Millbrook 8521") does not make it a name.

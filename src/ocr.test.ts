@@ -921,3 +921,57 @@ describe('totals on receipts from Portugal and Japan', () => {
     expect(total('2 x ¥150', 'a ¥150', 'b ¥300')).toBe(300)
   })
 })
+
+describe('a tip written on a signed slip', () => {
+  const slip = (...end: string[]) => parseReceiptText(['Corner Grill', 'Subtotal $40.00', 'Tax $3.00', 'Total $43.00', 'Approval Code 11111Z', 'Amount $43.00', ...end].join('\n')).total
+
+  it('is added when the total written under it cannot be read', () => {
+    expect(slip('+ Tip: $6.00', '= Total: $4ZL0', 'Merchant Copy')).toBe(49)
+  })
+
+  it('is added when that total was left blank', () => {
+    expect(slip('Tip 6.00', 'Total ______')).toBe(49)
+  })
+
+  it('leaves a total that can be read, or one without a tip, alone', () => {
+    expect(slip('+ Tip: $6.00', '= Total: $49.00')).toBe(49)
+    expect(slip('+ Tip: ______', '= Total: ______')).toBe(43)
+    expect(slip('Tip: $0.00', 'Total: ______')).toBe(43)
+  })
+
+  it('is not added to a total that has it already', () => {
+    expect(parseReceiptText('Corner Grill\nSubtotal 40.00\nTip 6.00\nTotal 46.00\nVisa 46.00\nThank you').total).toBe(46)
+    expect(slip('20% (Tip $8.00 Total $51.00)', '15% (Tip $6.00 Total $49.00)')).toBe(43)
+  })
+})
+
+describe('a year with its last digit misread', () => {
+  beforeEach(() => void vi.useFakeTimers({ now: new Date(2027, 0, 20) }))
+  afterEach(() => void vi.useRealTimers())
+  const date = (...lines: string[]) => parseReceiptText(['Corner Fuel, Aspen, CO 81611', ...lines, 'Total $20.00'].join('\n')).date
+
+  it('is the latest one that is not in the future', () => {
+    expect(date('11/05/202E 05:52:19')).toBe('2026-11-05')
+    expect(date('01/05/202T 05:52')).toBe('2027-01-05')
+  })
+
+  it('does not stand over a date that reads right, or stretch to another decade', () => {
+    expect(date('11/05/202E', '11/04/2026')).toBe('2026-11-04')
+    expect(date('11/05/201E')).toBeUndefined()
+  })
+})
+
+describe('the header of a Japanese receipt', () => {
+  const read = (...lines: string[]) => parseReceiptText([...lines, '合計 ¥1,200'].join('\n'))
+
+  it('takes the name, not what the paper is called', () => {
+    expect(read('【領収証】', '青空薬局', '東京都港区1-2-3').merchant).toBe('青空薬局')
+    expect(read('收証', '青空葉局').merchant).toBe('青空薬局')
+    expect(read('領収書', '2026年9月6日', '海風ベーカリー').merchant).toBe('海風ベーカリー')
+  })
+
+  it('takes the time behind the date, not the opening hours', () => {
+    expect(read('青空薬局', '2026年09月06日(日)10.45 レジ1', 'TEL 03-0000-0000(10:00-19:00)').time).toBe('10:45')
+    expect(read('青空薬局', '2026年09月06日', '営業時間 10:00-19:00').time).toBeUndefined()
+  })
+})

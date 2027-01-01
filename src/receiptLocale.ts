@@ -318,6 +318,8 @@ export function plainDates(line: string): string {
   return line
     .replace(/(令和|R)?\s?(\d{1,4}|元)\s?[年년]\s?(\d{1,2})\s?[月월]\s?(\d{1,2})\s?[日일]?/g, (_, era: string | undefined, y: string, m: string, d: string) => ` ${fullYear(y, !!era)}-${m}-${d} `)
     .replace(/(\d{1,2})\s?[時时시]\s?(\d{1,2})\s?[分분]/g, (_, h: string, m: string) => ` ${h}:${m.padStart(2, '0')} `)
+    // A time right behind the day of the week, its colon read as a point: "(日)10.45".
+    .replace(/(-\d{1,2} ?\([日月火水木金土±]\)\s?\d{1,2})\.(\d{2})(?![\d.])/g, '$1:$2 ')
     .replace(/(^|[^\d./-])(20\d\d[-/.]\d{1,2}[-/.]\d{2})(?=\d{2}:\d{2}|\d{6}(?!\d))/g, '$1$2 ')
     .replace(/([-/.]20\d\d)(?=\d{1,2}:\d{2})/g, '$1 ')
     .replace(/(^|[^\d./-])(\d{1,2}[-/.]\d{1,2}[-/.]\d{2})(?=\d{2}:\d{2})/g, '$1$2 ')
