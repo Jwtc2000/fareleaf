@@ -1,16 +1,20 @@
 import { DAY_COLORS, dayColor, type Rgb } from './colors'
+import type { SceneId } from './pdfArt'
 import type { Profile } from './profile'
 
 /**
- * The looks an exported PDF can have, picked in the menu. Only colours and the
- * logo differ: the words, figures and layout are the same in all of them.
+ * The looks an exported PDF can have, picked in the menu. Only colours, the logo
+ * and the scenes of pdfArt.ts differ: the words and figures are the same in all
+ * of them.
  */
-export const PDF_THEME_IDS = ['fareleaf', 'ocean', 'autumn', 'blossom', 'lavender', 'plain'] as const
+export const PDF_THEME_IDS = ['fareleaf', 'forest', 'ocean', 'autumn', 'blossom', 'lavender', 'plain'] as const
 export type PdfThemeId = (typeof PDF_THEME_IDS)[number]
 
 export interface PdfTheme {
   /** The Fareleaf logo on the first page. Nothing else in a PDF names the app. */
   logo: boolean
+  /** Drawn on the pages, by pdfArt.ts. */
+  scene?: SceneId
   /** Headings, totals, lines and the logo's leaf. */
   main: Rgb
   /** Behind the table's headings. */
@@ -39,9 +43,30 @@ export const PDF_THEMES: Record<PdfThemeId, PdfTheme> = {
     border: [230, 223, 209], // #e6dfd1
     days: DAY_COLORS,
   },
+  // Pine, moss, lake, bark, fern and dusk.
+  forest: {
+    logo: true,
+    scene: 'forest',
+    main: [18, 78, 56], // #124e38
+    pale: [224, 240, 228], // #e0f0e4
+    panel: [244, 249, 243], // #f4f9f3
+    accent: [160, 82, 10], // #a0520a
+    text: [24, 38, 32], // #182620
+    muted: [84, 100, 90], // #54645a
+    border: [212, 226, 214], // #d4e2d6
+    days: [
+      [18, 78, 56], // #124e38
+      [88, 92, 24], // #585c18
+      [34, 84, 104], // #225468
+      [104, 74, 44], // #684a2c
+      [44, 98, 50], // #2c6232
+      [76, 70, 112], // #4c4670
+    ],
+  },
   // Deep water, lagoon, dusk, kelp, storm and driftwood.
   ocean: {
     logo: true,
+    scene: 'ocean',
     main: [15, 61, 94], // #0f3d5e
     pale: [225, 236, 244], // #e1ecf4
     panel: [243, 247, 250], // #f3f7fa
@@ -61,6 +86,7 @@ export const PDF_THEMES: Record<PdfThemeId, PdfTheme> = {
   // Rust, moss, ochre, cranberry, bark and the last green.
   autumn: {
     logo: true,
+    scene: 'autumn',
     main: [124, 52, 16], // #7c3410
     pale: [247, 231, 216], // #f7e7d8
     panel: [252, 246, 237], // #fcf6ed
@@ -80,6 +106,7 @@ export const PDF_THEMES: Record<PdfThemeId, PdfTheme> = {
   // Cherry blossom, leaf, branch, wisteria, pond and honey.
   blossom: {
     logo: true,
+    scene: 'blossom',
     main: [134, 44, 86], // #862c56
     pale: [250, 230, 239], // #fae6ef
     panel: [253, 246, 249], // #fdf6f9
@@ -99,6 +126,7 @@ export const PDF_THEMES: Record<PdfThemeId, PdfTheme> = {
   // Lavender, sage, evening sky, heather, stone and pine.
   lavender: {
     logo: true,
+    scene: 'lavender',
     main: [74, 56, 124], // #4a387c
     pale: [235, 230, 246], // #ebe6f6
     panel: [248, 246, 252], // #f8f6fc

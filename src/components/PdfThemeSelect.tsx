@@ -1,12 +1,16 @@
+import { memo } from 'react'
 import { rgbToCss } from '../colors'
 import { t } from '../i18n'
 import { PDF_THEME_IDS, PDF_THEMES, themeDayColor, type PdfThemeId } from '../pdfThemes'
+import { BANNER_H, bannerArt, ON_SCENE, pageArt, type Shape } from '../pdfArt'
 import { LEAF_PATH, STEM_PATH, VEINS_PATH } from '../pdfLogo'
 
 export function pdfThemeName(id: PdfThemeId): string {
   switch (id) {
     case 'fareleaf':
       return 'Fareleaf'
+    case 'forest':
+      return t('Forest')
     case 'ocean':
       return t('Ocean')
     case 'autumn':
@@ -20,38 +24,57 @@ export function pdfThemeName(id: PdfThemeId): string {
   }
 }
 
+const W = 612
+const H = 740
+
+/** The same drawing as in the PDF. */
+function Scene({ shapes }: { shapes: Shape[] }) {
+  return shapes.map(({ path, fill, stroke, width }, i) => (
+    <path key={i} d={path} fill={fill ? rgbToCss(fill) : 'none'} stroke={stroke && rgbToCss(stroke)} strokeWidth={width} strokeLinecap="round" />
+  ))
+}
+
 /** The first page of a PDF in a theme, very small. Paper is white in dark mode too. */
-function PagePreview({ id }: { id: PdfThemeId }) {
+const PagePreview = memo(function PagePreview({ id }: { id: PdfThemeId }) {
   const theme = PDF_THEMES[id]
+  const { scene } = theme
   const main = rgbToCss(theme.main)
   const line = rgbToCss(theme.border)
+  const top = scene ? BANNER_H + 20 : 130
   return (
-    <svg viewBox="0 0 80 96" aria-hidden="true" focusable="false">
-      <rect width="80" height="96" fill="#fff" />
-      <rect width="80" height="3" fill={main} />
-      <rect x="8" y="10" width="30" height="4" rx="1" fill={rgbToCss(theme.text)} />
+    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+      <rect width={W} height={H} fill="#fff" />
+      {scene ? (
+        <>
+          <Scene shapes={pageArt(scene, 1, W, H)} />
+          <Scene shapes={bannerArt(scene, W)} />
+        </>
+      ) : (
+        <rect width={W} height="24" fill={main} />
+      )}
+      <rect x="48" y="62" width="220" height="28" rx="6" fill={rgbToCss(scene ? ON_SCENE : theme.text)} />
       {theme.logo && (
-        <g transform="translate(58 5) scale(0.032)" fill="none" strokeLinecap="round">
-          <path d={LEAF_PATH} fill={main} />
-          <path d={VEINS_PATH} stroke="#fff" strokeWidth="26" />
-          <path d={STEM_PATH} stroke={rgbToCss(theme.accent)} strokeWidth="30" />
+        <g transform={`translate(${scene ? 496 : 470} ${scene ? 0 : 38}) scale(${scene ? 0.16 : 0.22})`} fill="none" strokeLinecap="round">
+          <path d={LEAF_PATH} fill={rgbToCss(scene ? ON_SCENE : theme.main)} />
+          <path d={VEINS_PATH} stroke={scene ? main : '#fff'} strokeWidth="26" />
+          <path d={STEM_PATH} stroke={rgbToCss(scene ? ON_SCENE : theme.accent)} strokeWidth="30" />
         </g>
       )}
-      <rect x="8" y="22" width="64" height="13" rx="2" fill={rgbToCss(theme.panel)} />
-      <rect x="48" y="26" width="20" height="5" rx="1" fill={main} />
+      <rect x="48" y={top} width="516" height="84" rx="12" fill={rgbToCss(theme.panel)} />
+      <rect x="392" y={top + 26} width="146" height="32" rx="6" fill={main} />
       {[1, 2, 3].map((day) => {
-        const y = 24 + day * 16
+        const y = top + 110 + (day - 1) * 124
         return (
           <g key={day}>
-            <rect x="8" y={y} width="64" height="6" fill={rgbToCss(themeDayColor(theme, day))} />
-            <rect x="8" y={y + 9} width="38" height="2" fill={line} />
-            <rect x="58" y={y + 9} width="14" height="2" fill={line} />
+            <rect x="48" y={y} width="516" height="44" fill={rgbToCss(themeDayColor(theme, day))} />
+            <rect x="48" y={y + 68} width="300" height="16" fill={line} />
+            <rect x="454" y={y + 68} width="110" height="16" fill={line} />
           </g>
         )
       })}
     </svg>
   )
-}
+})
 
 /** The look of exported PDFs, each shown as a small page. */
 export default function PdfThemeSelect({ value, onChange }: { value: PdfThemeId; onChange: (theme: PdfThemeId) => void }) {

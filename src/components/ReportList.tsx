@@ -761,7 +761,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                 <DrawerSection title={t('PDF theme')} value={pdfThemeName(pdfThemeOf(profile))}>
                   <PdfThemeSelect value={pdfThemeOf(profile)} onChange={(theme) => updateProfile(withPdfTheme(profile, theme))} />
                   <p className="muted">
-                    {t('Sets the colors of the PDFs you export. Plain has no Fareleaf logo.')}
+                    {t('Sets the look of the PDFs you export. Plain has no Fareleaf logo.')}
                   </p>
                 </DrawerSection>
               </DrawerGroup>

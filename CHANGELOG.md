@@ -12,9 +12,12 @@ merge to `main` that changes app behavior gets a version bump and a tag.
 
 ### Added
 - Exported PDFs have themes, picked under PDF theme in the menu: Fareleaf, as before, and
-  Ocean, Autumn, Blossom, Lavender and Plain. Each has its own colors, with a different one
-  for each day of a trip. Plain is gray and has no logo. The words and figures are the same
-  in all of them. The choice is part of a backup.
+  Forest, Ocean, Autumn, Blossom, Lavender and Plain. Five of them have a scene across the
+  first page, such as leaves on the wind over pines or a sail on the waves, and leaves,
+  fish, petals or butterflies drifting down the margins of every page, clear of the receipts
+  and figures. Each has its own colors, with a different one for each day of a trip. Plain is
+  gray and has no logo. The words and figures are the same in all of them. The choice is
+  part of a backup.
 
 ### Changed
 - PDFs no longer say "Prepared with Fareleaf, fareleaf.com" at the bottom of each page. The

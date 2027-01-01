@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dayColor, type Rgb } from './colors'
+import { bannerArt, footColors, mix, ON_SCENE, pageArt, SCENES, type SceneId } from './pdfArt'
 import { PDF_THEME_IDS, PDF_THEMES, themeDayColor } from './pdfThemes'
 
 const luminance = (color: Rgb) => {
@@ -33,4 +34,33 @@ describe.each(PDF_THEME_IDS)('the %s PDF theme', (id) => {
 
 it('keeps the days of the first theme the same as in the app', () => {
   for (let day = -3; day <= 9; day++) expect(themeDayColor(PDF_THEMES.fareleaf, day)).toEqual(dayColor(day))
+})
+
+describe.each(Object.keys(SCENES) as SceneId[])('the %s scene', (id) => {
+  const points = (path: string) => [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])])
+
+  it('keeps what is written on it readable', () => {
+    const { sky } = SCENES[id]
+    // The date, the lowest line in the scene, ends 99 points down of 146.
+    for (const share of [0, 0.5, 0.7]) expect(contrast(mix(sky[0], sky[1], share), ON_SCENE)).toBeGreaterThanOrEqual(4.5)
+    for (const color of footColors(id)) expect(contrast(color, PDF_THEMES[id].muted)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('stays in the margins and at the foot of a page', () => {
+    for (const [w, h] of [[612, 792], [595.28, 841.89]]) {
+      for (let page = 1; page <= 40; page++) {
+        for (const { path, width = 0 } of pageArt(id, page, w, h)) {
+          const clear = points(path).every(([x, y]) => x + width < 48 || x - width > w - 48 || y - width > h - 52)
+          expect(clear).toBe(true)
+        }
+      }
+    }
+  })
+
+  it('is the same every time, in path commands the PDF can draw', () => {
+    expect(bannerArt(id, 612)).toEqual(bannerArt(id, 612))
+    for (const { path } of [...bannerArt(id, 612), ...pageArt(id, 2, 612, 792)]) {
+      expect(path).toMatch(/^M[-\d. MLCZ]+$/)
+    }
+  })
 })

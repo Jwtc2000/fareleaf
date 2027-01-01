@@ -3324,7 +3324,8 @@ body {
 }
 
 .pdf-themes svg {
-  width: 66px;
+  width: 100%;
+  max-width: 88px;
   height: auto;
   border: 1px solid var(--field-border);
   border-radius: 4px;

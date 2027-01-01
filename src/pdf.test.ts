@@ -178,6 +178,12 @@ describe('exportReportPdf', () => {
     try {
       const seen: string[] = []
       let words: string[] | undefined
+      // Every line in the file. A scene takes room, so a line can be on a later page.
+      const linesOf = async (file: File) => {
+        const raw = new TextDecoder('windows-1252').decode(await file.arrayBuffer())
+        const lines = [...raw.matchAll(/\(((?:\\.|[^()\\])*)\) Tj/g)].map((m) => m[1])
+        return [...new Set(lines)].filter((line) => !/^Page \d+ of/.test(line)).sort()
+      }
       for (const id of PDF_THEME_IDS) {
         saveProfile(withPdfTheme(getProfile(), id))
         const file = await exported()
@@ -185,8 +191,9 @@ describe('exportReportPdf', () => {
         // Only the logo is filled even-odd, for the holes in its letters.
         expect(/^f\*$/m.test(pdf)).toBe(PDF_THEMES[id].logo)
         expect(pdf).not.toContain('Prepared with')
-        words ??= await summaryPageStrings(file)
-        expect(await summaryPageStrings(file)).toEqual(words)
+        words ??= await linesOf(file)
+        expect(words.length).toBeGreaterThan(50)
+        expect(await linesOf(file)).toEqual(words)
         seen.push([...fills(pdf)].sort().join())
       }
       expect(new Set(seen).size).toBe(PDF_THEME_IDS.length)
@@ -197,6 +204,21 @@ describe('exportReportPdf', () => {
     } finally {
       localStorage.clear()
     }
+  })
+
+  it('writes a long report name on two lines beside a scene, and shortens it only after that', async () => {
+    const { exportReportPdf } = await import('./pdf')
+    const { shareOrDownloadFile } = await import('./share')
+    const { getProfile, saveProfile } = await import('./profile')
+    const { withPdfTheme } = await import('./pdfThemes')
+    saveProfile(withPdfTheme(getProfile(), 'forest'))
+    try {
+      await exportReportPdf(makeReport({ name: 'Northern regional planning offsite and customer visits in the spring' }), [makeExpense()])
+    } finally {
+      localStorage.clear()
+    }
+    const lines = (await summaryPageStrings(vi.mocked(shareOrDownloadFile).mock.lastCall![0] as File)).slice(1, 3)
+    expect(lines.join(' ')).toBe('Northern regional planning offsite and customer visits in the spring')
   })
 
   it('shows how a drive was worked out instead of a missing receipt', async () => {
