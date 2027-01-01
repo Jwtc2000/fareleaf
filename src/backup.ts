@@ -1,9 +1,10 @@
-import type { Report, Expense, ReceiptImage } from './types'
+import type { Report, Expense, Mileage, ReceiptImage } from './types'
 import { listReports, listAllExpenses, importBackupData, readEverything } from './db'
-import { getProfile, saveProfile, MAX_PROJECTS, normalizeProjects, type Profile } from './profile'
-import { isTimeOfDay, todayIso } from './types'
+import { cleanExpenseSystem, getProfile, saveProfile, MAX_PROJECTS, normalizeProjects, type Profile } from './profile'
+import { isTimeOfDay, MEALS, todayIso } from './types'
 import { blobToDataURL } from './image'
 import { shareOrDownloadFile } from './share'
+import { isAndroid } from './welcome'
 import { t } from './i18n'
 
 // The app's name before it became Fareleaf in 1.27.0, kept on purpose: this is
@@ -157,6 +158,10 @@ export function isValidReport(v: unknown): v is FileReport {
       (isFiniteNumber(v.dailyMealAllowance) && v.dailyMealAllowance >= 0)) &&
     // Added in 1.31.0.
     (v.mealAllowanceCurrency === undefined || typeof v.mealAllowanceCurrency === 'string') &&
+    // Added in 1.62.0. pickReport keeps only the meals this version knows.
+    (v.firstDayMealsOff === undefined || Array.isArray(v.firstDayMealsOff)) &&
+    (v.lastDayMealsOff === undefined || Array.isArray(v.lastDayMealsOff)) &&
+    (v.mealAmounts === undefined || isPlainObject(v.mealAmounts)) &&
     (v.projectNumber === undefined || typeof v.projectNumber === 'string') &&
     // Keyed by whatever an expense's currency field held, so only the rates
     // themselves are checked: see the list at the top of this section. A key
@@ -198,8 +203,18 @@ export function isValidExpense(v: unknown): v is FileExpense {
     isFiniteNumber(v.createdAt) &&
     isPersonalAmount(v.personalAmount, v.amount) &&
     // Added in 1.35.0: what the card was charged, in US dollars.
-    (v.chargedUsd === undefined || isFiniteNumber(v.chargedUsd))
+    (v.chargedUsd === undefined || isFiniteNumber(v.chargedUsd)) &&
+    // Added in 1.57.0.
+    (v.mileage === undefined || isMileage(v.mileage)) &&
+    // Added in 1.58.0: a fingerprint, set when it was marked as entered.
+    (v.enteredContent === undefined || typeof v.enteredContent === 'string') &&
+    // Added in 1.59.0: the expense this one was split off.
+    (v.billId === undefined || typeof v.billId === 'string')
   )
+}
+
+function isMileage(v: unknown): v is Mileage {
+  return isPlainObject(v) && isFiniteNumber(v.distance) && isFiniteNumber(v.rate) && (v.unit === 'mi' || v.unit === 'km')
 }
 
 /**
@@ -242,6 +257,11 @@ function isDateOrBlank(v: unknown): v is string {
 // pick below, and the newest file in src/test/fixtures/backups/ (a new file,
 // never an edit to an old one). Left out of the pick, a restore drops the
 // field without a word.
+function pickMealAmounts(amounts: NonNullable<Report['mealAmounts']>): Report['mealAmounts'] {
+  const usable = MEALS.filter((m) => isFiniteNumber(amounts[m]) && amounts[m] >= 0)
+  return Object.fromEntries(usable.map((m) => [m, amounts[m]]))
+}
+
 export function pickReport(r: FileReport): Report {
   return {
     id: r.id,
@@ -254,6 +274,13 @@ export function pickReport(r: FileReport): Report {
     // says so (counts.clearedAllowances).
     ...(isFiniteNumber(r.dailyMealAllowance) ? { dailyMealAllowance: r.dailyMealAllowance } : {}),
     ...(r.mealAllowanceCurrency !== undefined ? { mealAllowanceCurrency: r.mealAllowanceCurrency } : {}),
+    ...(r.firstDayMealsOff !== undefined
+      ? { firstDayMealsOff: MEALS.filter((m) => r.firstDayMealsOff!.includes(m)) }
+      : {}),
+    ...(r.lastDayMealsOff !== undefined
+      ? { lastDayMealsOff: MEALS.filter((m) => r.lastDayMealsOff!.includes(m)) }
+      : {}),
+    ...(r.mealAmounts !== undefined ? { mealAmounts: pickMealAmounts(r.mealAmounts) } : {}),
     ...(r.projectNumber !== undefined ? { projectNumber: r.projectNumber } : {}),
     ...(r.exchangeRates !== undefined ? { exchangeRates: { ...r.exchangeRates } } : {}),
     ...(r.exportedAt !== undefined ? { exportedAt: r.exportedAt } : {}),
@@ -284,16 +311,27 @@ export function pickExpense(e: FileExpense): Expense {
     ...(e.extraImageIds !== undefined ? { extraImageIds: [...e.extraImageIds] } : {}),
     ...(personalAmount !== undefined ? { personalAmount } : {}),
     ...(e.chargedUsd !== undefined ? { chargedUsd: e.chargedUsd } : {}),
+    ...(e.mileage !== undefined
+      ? { mileage: { distance: e.mileage.distance, unit: e.mileage.unit, rate: e.mileage.rate } }
+      : {}),
+    ...(e.enteredContent !== undefined ? { enteredContent: e.enteredContent } : {}),
+    ...(e.billId !== undefined ? { billId: e.billId } : {}),
   }
 }
 
 export function pickProfile(p: Profile): Profile {
+  // Added in 1.58.0. Only names to copy, so what can't be used is left out
+  // rather than the file refused.
+  const expenseSystem = cleanExpenseSystem(p.expenseSystem)
   return {
     name: p.name,
     employeeId: p.employeeId,
     costCenter: p.costCenter,
     projectNumber: p.projectNumber.trim(),
     projects: normalizeProjects([p.projectNumber, ...p.projects]),
+    ...(expenseSystem ? { expenseSystem } : {}),
+    // Added in 1.61.0. Anything but true is left out rather than the file refused.
+    ...(p.hidePreparedWith === true ? { hidePreparedWith: true } : {}),
   }
 }
 
@@ -584,7 +622,15 @@ export async function commitBackup(plan: BackupPlan): Promise<CommitResult> {
   await importBackupData(plan.reports, plan.expenses, plan.images)
   if (!plan.profile) return { profile: 'none' }
   try {
-    saveProfile(plan.profile)
+    // A file from before 1.58.0 says nothing about the expense system, and one
+    // says something about the PDF footer only when that was turned off (1.61.0),
+    // so what was chosen on this device stays.
+    const { expenseSystem, hidePreparedWith } = getProfile()
+    saveProfile({
+      ...(expenseSystem ? { expenseSystem } : {}),
+      ...(hidePreparedWith ? { hidePreparedWith } : {}),
+      ...plan.profile,
+    })
     return { profile: 'restored' }
   } catch {
     return { profile: 'failed' }
@@ -694,7 +740,9 @@ async function buildBackupBlob(): Promise<{ blob: Blob; unreadable: string[] }> 
   const profile = getProfile()
   const hasProfile =
     Boolean(profile.name || profile.employeeId || profile.costCenter || profile.projectNumber) ||
-    profile.projects.length > 0
+    profile.projects.length > 0 ||
+    profile.expenseSystem !== undefined ||
+    profile.hidePreparedWith === true
   const backup: BackupFile = {
     app: APP_ID,
     version: 1,
@@ -707,19 +755,37 @@ async function buildBackupBlob(): Promise<{ blob: Blob; unreadable: string[] }> 
   return { blob: new Blob([JSON.stringify(backup)], { type: 'application/json' }), unreadable }
 }
 
+/** What became of a backup that was handed over. */
+export interface BackupDone {
+  /** The expenses whose photo could not be put in the file. */
+  unreadable: string[]
+  /** The file, when it was downloaded rather than shared, so it is on this device only. */
+  downloaded?: File
+}
+
+const SHARE_TITLE = 'Fareleaf backup'
+
 /**
  * Export everything to a single backup file. On mobile this opens the
  * share sheet (save to Files, Drive, Dropbox, …); elsewhere it downloads.
- * Returns false if the user cancelled; otherwise the backup was handed off,
- * and `unreadable` names the expenses whose photo could not be put in it.
+ * Returns false if the user cancelled.
  */
-export async function exportBackup(): Promise<false | { unreadable: string[] }> {
+export async function exportBackup(): Promise<false | BackupDone> {
   const { blob, unreadable } = await buildBackupBlob()
   // The local date, as everywhere else in the app. The UTC date named an
   // evening backup west of Greenwich after tomorrow.
-  const name = `fareleaf-backup-${todayIso()}.json`
-  const file = new File([blob], name, { type: 'application/json' })
-  const handedOff = await shareOrDownloadFile(file, 'Fareleaf backup')
+  const name = `fareleaf-backup-${todayIso()}`
+  // Chrome on Android refuses to share a .json file, though canShare() says it
+  // will, and the backup was downloaded onto the phone it is meant to outlive.
+  // It shares .txt (kPermittedExtensions in Chromium's ShareServiceImpl.java).
+  // Same contents, and a restore goes by those.
+  const file = isAndroid()
+    ? new File([blob], `${name}.txt`, { type: 'text/plain' })
+    : new File([blob], `${name}.json`, { type: 'application/json' })
+  let downloaded = false
+  const handedOff = await shareOrDownloadFile(file, SHARE_TITLE, () => {
+    downloaded = true
+  })
   if (!handedOff) return false
   // Not counted as a backup while a photo is missing from it, so the reminder
   // to back up stays.
@@ -729,12 +795,33 @@ export async function exportBackup(): Promise<false | { unreadable: string[] }> 
     // Optional because the backup tests run without a browser window.
     globalThis.dispatchEvent?.(new Event(BACKED_UP_EVENT))
   }
-  return { unreadable }
+  return downloaded ? { unreadable, downloaded: file } : { unreadable }
+}
+
+/**
+ * Offer a backup that was already made to the share sheet. The sheet needs a
+ * recent tap, and a large backup can take longer to build than that lasts.
+ * False when it was cancelled or refused, which leaves the download as it was.
+ */
+export async function shareBackupAgain(file: File): Promise<boolean> {
+  try {
+    await navigator.share({ files: [file], title: SHARE_TITLE })
+    return true
+  } catch {
+    return false
+  }
 }
 
 /** What to say once a backup was handed over, and whether all of it is in there. */
-export function backupResult({ unreadable }: { unreadable: string[] }): { text: string; ok: boolean } {
-  if (unreadable.length === 0) return { text: t('Backup file created — check it saved'), ok: true }
+export function backupResult({ unreadable, downloaded }: BackupDone): { text: string; ok: boolean } {
+  if (unreadable.length === 0) {
+    return {
+      text: downloaded
+        ? t('The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.')
+        : t('Backup file created — check it saved'),
+      ok: true,
+    }
+  }
   const shown = unreadable.slice(0, 3).map((t) => `"${t.length > 40 ? `${t.slice(0, 40)}…` : t}"`)
   const more = unreadable.length - shown.length
   const titles = more > 0 ? t('{list} and {n} more', { list: shown.join(', '), n: more }) : shown.join(', ')

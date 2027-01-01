@@ -17,6 +17,24 @@ export interface Profile {
    * `projectNumber` when that's set.
    */
   projects: string[]
+  /**
+   * Leave "Prepared with Fareleaf, fareleaf.com" off the foot of exported PDF
+   * pages. Set only when it was turned off. Added in 1.61.0.
+   */
+  hidePreparedWith?: true
+  /** How the expense system at work writes things, for copying expenses into it. Added in 1.58.0. */
+  expenseSystem?: ExpenseSystem
+}
+
+/** Ways to write a date: 12/31/2026, 31/12/2026, 31.12.2026, 2026-12-31, 31-Dec-2026. */
+export const DATE_STYLES = ['mdy', 'dmy', 'dots', 'ymd', 'month'] as const
+export type DateStyle = (typeof DATE_STYLES)[number]
+
+export interface ExpenseSystem {
+  /** Its name for each of this app's categories: `{ Lodging: 'Hotel' }`. */
+  types: Record<string, string>
+  /** Unset, dates are written the way the device's region does. */
+  dateStyle?: DateStyle
 }
 
 const PROFILE_KEY = 'br.profile'
@@ -38,6 +56,24 @@ const emptyProfile: Profile = {
 
 function str(v: unknown): string {
   return typeof v === 'string' ? v : ''
+}
+
+/** Far longer than any name in a list of expense types. */
+export const MAX_TYPE_NAME = 200
+/** More categories than any report has; keeps a damaged file from ballooning. */
+const MAX_TYPE_NAMES = 100
+
+/** What can be used of a stored or restored `expenseSystem`; undefined when that is nothing. */
+export function cleanExpenseSystem(v: unknown): ExpenseSystem | undefined {
+  if (!v || typeof v !== 'object') return undefined
+  const { types, dateStyle } = v as Record<string, unknown>
+  const names = Object.entries(types && typeof types === 'object' ? types : {})
+    .filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim() !== '')
+    .slice(0, MAX_TYPE_NAMES)
+    .map(([category, name]) => [category, name.slice(0, MAX_TYPE_NAME)])
+  const style = DATE_STYLES.find((s) => s === dateStyle)
+  if (names.length === 0 && !style) return undefined
+  return { types: Object.fromEntries(names), ...(style ? { dateStyle: style } : {}) }
 }
 
 /** Trim, drop blanks, de-duplicate (case-insensitively) and cap the list. */
@@ -63,6 +99,7 @@ export function getProfile(): Profile {
     const parsed = JSON.parse(raw)
     const projectNumber = str(parsed.projectNumber)
     const stored = Array.isArray(parsed.projects) ? parsed.projects.map(str) : []
+    const expenseSystem = cleanExpenseSystem(parsed.expenseSystem)
     // Profiles saved before project lists existed only have the single
     // `projectNumber`; seed the list from it so it shows up as a choice.
     return {
@@ -71,6 +108,8 @@ export function getProfile(): Profile {
       costCenter: str(parsed.costCenter),
       projectNumber: projectNumber.trim(),
       projects: normalizeProjects([projectNumber, ...stored]),
+      ...(parsed.hidePreparedWith === true ? { hidePreparedWith: true } : {}),
+      ...(expenseSystem ? { expenseSystem } : {}),
     }
   } catch {
     return { ...emptyProfile, projects: [] }
@@ -104,13 +143,18 @@ export function removeProject(profile: Profile, code: string): Profile {
   }
 }
 
+/** The project a report is charged to: its own, or the profile's default. */
+export function projectOf(profile: Profile, reportProjectNumber?: string): string {
+  return (reportProjectNumber ?? '').trim() || profile.projectNumber.trim()
+}
+
 /**
  * The non-empty attributes, as "Label: value" pairs for the PDF, in a fixed display
  * order. `reportProjectNumber` — the project a single report is charged to
  * — takes precedence over the profile's default for that report's export.
  */
 export function profileSummaryLines(profile: Profile, reportProjectNumber?: string): string[] {
-  const projectNumber = (reportProjectNumber ?? '').trim() || profile.projectNumber.trim()
+  const projectNumber = projectOf(profile, reportProjectNumber)
   return [
     profile.name.trim() && `${t('Name', undefined, 'report')}: ${profile.name.trim()}`,
     profile.employeeId.trim() && `${t('Employee ID', undefined, 'report')}: ${profile.employeeId.trim()}`,

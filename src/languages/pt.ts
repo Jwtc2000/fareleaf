@@ -2,6 +2,38 @@ import type { Key } from './es'
 
 /** Portuguese as written in Brazil, with "você". Also shown for Portugal. {names} and <marks> stay as they are in the key. */
 export const pt: Record<Key, string> = {
+  'Paste an email': 'Colar um e-mail',
+  'Add a receipt from an email': 'Adicionar um recibo de um e-mail',
+  'Open the email, select all of its text and copy it.': 'Abra o e-mail, selecione todo o texto e copie.',
+  'Come back here and paste it into the box.': 'Volte aqui e cole no quadro.',
+  'Paste the email here': 'Cole o e-mail aqui',
+  'Touch and hold here, then tap Paste': 'Mantenha o dedo aqui e toque em Colar',
+  'Click here and paste': 'Clique aqui e cole',
+  'Read on this device. Pictures in the email are left out.':
+    'Lido neste aparelho. As imagens do e-mail ficam de fora.',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    'O recibo está anexado ao e-mail em PDF ou foto? Salve-o neste aparelho e depois escolha o arquivo.',
+  'Choose a file': 'Escolher um arquivo',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    'Não há nenhum valor no que você colou. Copie o e-mail inteiro e cole de novo. Se o recibo estiver anexado, salve o anexo e adicione-o.',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    'Seu app de e-mail não entregou o e-mail. Copie o texto e cole aqui, ou salve o e-mail primeiro e adicione o arquivo.',
+  'Wait until these receipts are read, then add more.':
+    'Espere a leitura destes recibos e depois adicione mais.',
+  'One receipt at a time here. To add several, go back and use Add many.':
+    'Aqui é um recibo por vez. Para adicionar vários, volte e use Adicionar vários.',
+  'Drop to add': 'Solte para adicionar',
+  'Details read from the email. Check them below.': 'Dados lidos do e-mail. Confira abaixo.',
+  'No amount found in the email. Enter it below.': 'Nenhum valor encontrado no e-mail. Digite-o abaixo.',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'O Fareleaf não consegue abrir este tipo de arquivo do Outlook. Abra o e-mail, copie todo o texto e cole.',
+  "Couldn't read that email. Copy its text and paste it instead.":
+    'Não foi possível ler esse e-mail. Copie o texto e cole.',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    'Este e-mail tem {n} recibos. Volte e use Adicionar vários para adicionar todos.',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    'Não há texto nesse e-mail. Se o recibo estiver anexado, salve o anexo e adicione-o.',
+  'Pasted email': 'E-mail colado',
   'Language': 'Idioma',
   'Same as this device': 'O mesmo do aparelho',
   "Couldn't load that language. Connect to the internet and try again.":
@@ -47,6 +79,8 @@ export const pt: Record<Key, string> = {
   'Backup profile has more than {most} project numbers': 'O perfil do backup tem mais de {most} números de projeto',
   'Untitled expense': 'Despesa sem título',
   'Backup file created — check it saved': 'Arquivo de backup criado. Confira se ele foi salvo',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'O arquivo de backup está nos downloads deste aparelho. Salve também uma cópia em outro lugar, como o iCloud Drive ou o Google Drive.',
   '{list} and {n} more': '{list} e mais {n}',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'O arquivo de backup foi criado, mas este navegador não conseguiu ler a foto do recibo de {titles}, então ela não está no arquivo. Todo o resto está. Adicione a foto de novo e faça outro backup.',
@@ -131,6 +165,17 @@ export const pt: Record<Key, string> = {
   'Receipt, page {n}': 'Recibo, página {n}',
   'Show the receipt full size': 'Mostrar o recibo em tamanho real',
   '{n} pages': '{n} páginas',
+  'Split this bill': 'Dividir esta conta',
+  'Is there food or anything else on this bill? Split it, and each item becomes its own expense with the same receipt.': 'Há comida ou outra coisa nesta conta? Divida-a e cada item vira uma despesa própria com o mesmo recibo.',
+  'Add another item': 'Adicionar outro item',
+  'Item {n}': 'Item {n}',
+  '{amount} stays on this expense.': '{amount} ficam nesta despesa.',
+  '{amount} of this bill is already split into other expenses.': '{amount} desta conta já estão em outras despesas.',
+  'This was split off "{name}". If you change or delete it, check the amount there too.': 'Esta despesa foi separada de "{name}". Se você a alterar ou excluir, confira também o valor daquela.',
+  'Enter an amount for each item, more than zero.': 'Informe um valor maior que zero para cada item.',
+  'Enter a date for each item.': 'Informe uma data para cada item.',
+  'The items come to {items}. That has to be less than the whole bill, {amount}.': 'Os itens somam {items}. Precisa ser menos que a conta inteira, {amount}.',
+  'Itemize this expense into the lines below. They add up to its amount.': 'Detalhe esta despesa nas linhas abaixo. Juntas, elas somam o valor dela.',
   'Rotate': 'Girar',
   'Retake': 'Refazer foto',
   'Replace': 'Substituir',
@@ -156,6 +201,22 @@ export const pt: Record<Key, string> = {
   'Report': 'Relatório',
   'New report': 'Novo relatório',
   'Amount': 'Valor',
+  'Mileage': 'Quilometragem',
+  'Add a receipt instead': 'Adicionar um recibo em vez disso',
+  'Distance': 'Distância',
+  'Measured in': 'Medida em',
+  'Miles': 'Milhas',
+  'Kilometers': 'Quilômetros',
+  'Rate per mile': 'Valor por milha',
+  'Rate per kilometer': 'Valor por quilômetro',
+  'The rate your company pays.': 'O valor que sua empresa paga.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'Digite a distância como um número maior que zero, com no máximo {n} casas decimais.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'Digite o valor por unidade como um número maior que zero, com no máximo {n} casas decimais.',
+  'Enter a title before saving, such as where you drove.':
+    'Digite um título antes de salvar, como o trajeto que você fez.',
+  'e.g. Home to the airport': 'ex.: De casa ao aeroporto',
   'Currency': 'Moeda',
   'Recent currencies': 'Moedas recentes',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -277,10 +338,12 @@ export const pt: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '{n} despesa adicionada desde o último backup, em {date}.',
   '{n} expenses added since your last backup on {date}.': '{n} despesas adicionadas desde o último backup, em {date}.',
   'No backup yet.': 'Nenhum backup ainda.',
-  'A backup file keeps a copy if you lose or change this device.':
-    'Um arquivo de backup guarda uma cópia se você perder ou trocar este aparelho.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'Salve o arquivo de backup no iCloud Drive ou no Google Drive e você ainda terá seus recibos se perder ou trocar este aparelho.',
   'Last backup {date}': 'Último backup em {date}',
-  'Backs up all reports and receipt photos to a file': 'Salva todos os relatórios e fotos de recibos em um arquivo',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'Salva todos os relatórios e fotos de recibos em um arquivo. Aparelho novo? Toque em Restaurar e escolha esse arquivo.',
+  'Save a copy elsewhere': 'Salvar uma cópia em outro lugar',
   'Not now': 'Agora não',
   'Restore': 'Restaurar',
   'Close search': 'Fechar busca',
@@ -315,6 +378,10 @@ export const pt: Record<Key, string> = {
   'Light': 'Claro',
   'Dark': 'Escuro',
   'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '"Automático" segue a configuração do seu aparelho. Os PDFs exportados sempre têm páginas brancas.',
+  'Print "Prepared with Fareleaf" at the bottom of PDF pages': 'Imprimir "Prepared with Fareleaf" no rodapé das páginas do PDF',
+  'PDF footer': 'Rodapé do PDF',
+  'Please consider leaving this on. It supports the project by helping other people find Fareleaf.':
+    'Se puder, deixe esta opção ativada. Ela apoia o projeto, ajudando outras pessoas a descobrir o Fareleaf.',
   'Holiday decorations': 'Decoração de fim de ano',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     'Luzes, neve e uma saudação nas telas do app de 15 de novembro a 6 de janeiro. Os PDFs exportados nunca mostram isso.',
@@ -381,6 +448,13 @@ export const pt: Record<Key, string> = {
   'Trip end': 'Fim da viagem',
   'Daily meal allowance': 'Diária de alimentação',
   'Allowance currency': 'Moeda da diária',
+  'First day meals': 'Refeições do primeiro dia',
+  'Last day meals': 'Refeições do último dia',
+  'Breakfast amount': 'Valor do café da manhã',
+  'Lunch amount': 'Valor do almoço',
+  'Dinner amount': 'Valor do jantar',
+  "Uncheck a meal your company doesn't pay for on that day of the trip. A third of the daily allowance comes off, or the amount you enter for that meal. This goes by the trip dates you enter.":
+    'Desmarque uma refeição que a sua empresa não paga nesse dia da viagem. É descontado um terço da diária, ou o valor que você informar para essa refeição. Valem as datas da viagem informadas.',
   'Cancel': 'Cancelar',
   'Create': 'Criar',
   'Scan receipt': 'Escanear recibo',
@@ -396,12 +470,13 @@ export const pt: Record<Key, string> = {
   'Exporting CSV…': 'Exportando CSV…',
   'Export': 'Exportar',
   'Before you export': 'Antes de exportar',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'Todas as despesas têm data e valor e, exceto as de quilometragem, recibo.',
   'Every expense has a date, an amount and a receipt.': 'Todas as despesas têm data, valor e recibo.',
   'Export as PDF': 'Exportar como PDF',
   'Export as CSV': 'Exportar como CSV',
   'PDF and CSV language': 'Idioma do PDF e do CSV',
   'Personal Amount': 'Valor pessoal',
-  'Amount in USD': 'Valor em USD',
   'Personal Amount in USD': 'Valor pessoal em USD',
   'Expense Report': 'Relatório de despesas',
   '{start} to {end}': '{start} a {end}',
@@ -425,7 +500,6 @@ export const pt: Record<Key, string> = {
     'Valor em dólares americanos cobrado no cartão, informado pelo funcionário: despesa {numbers}',
   'US dollar amount charged to the card, entered by the employee: expenses {numbers}':
     'Valor em dólares americanos cobrado no cartão, informado pelo funcionário: despesas {numbers}',
-  'Expense {at} of {total}': 'Despesa {at} de {total}',
   'page {page} of {total}': 'página {page} de {total}',
   'Page {page} of {total}': 'Página {page} de {total}',
   "This receipt's photo could not be read": 'Não foi possível ler a foto deste recibo',
@@ -433,6 +507,49 @@ export const pt: Record<Key, string> = {
   '{amount} charged to card': '{amount} cobrados no cartão',
   '{amount} personal': '{amount} pessoais',
   'Prepared with Fareleaf, fareleaf.com': 'Preparado com o Fareleaf, fareleaf.com',
+  'Receipt with expense {n}': 'Recibo na despesa {n}',
+  'The receipt is with expense {n}': 'O recibo está na despesa {n}',
+  'This receipt also covers expense {expenses}': 'Este recibo também cobre a despesa {expenses}',
+  'This receipt also covers expenses {expenses}': 'Este recibo também cobre as despesas {expenses}',
+  'Report Name': 'Nome do relatório',
+  'Exchange Rate to USD': 'Taxa de câmbio para USD',
+  'Distance Unit': 'Unidade de distância',
+  'Rate per Unit': 'Tarifa por unidade',
+  'Copy to expense system': 'Copiar para o sistema de despesas',
+  'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
+    'Toque em uma linha para copiá-la e cole no Oracle ou no sistema que você usa.',
+  'There are no expenses to copy in this report.': 'Não há despesas para copiar neste relatório.',
+  'Every expense is entered. Attach the PDF, then mark the report filed in its menu.':
+    'Todas as despesas foram lançadas. Anexe o PDF e marque o relatório como entregue no menu dele.',
+  'Expense {at} of {total}': 'Despesa {at} de {total}',
+  'Entered': 'Lançada',
+  'Changed since you entered it': 'Alterada depois de lançada',
+  '{n} expense left to enter': 'Falta lançar {n} despesa',
+  '{n} expenses left to enter': 'Falta lançar {n} despesas',
+  'Expense type': 'Tipo de despesa',
+  'Amount in USD': 'Valor em USD',
+  'Description': 'Descrição',
+  'Copied': 'Copiado',
+  "Couldn't copy. Type it in instead.": 'Não foi possível copiar. Digite à mão.',
+  "Couldn't save that. Please try again.": 'Não foi possível salvar. Tente de novo.',
+  'Your personal part, {amount}, is left out.': 'Sua parte pessoal, {amount}, não está incluída.',
+  'Previous': 'Anterior',
+  'Next': 'Próxima',
+  'Mark entered': 'Marcar como lançada',
+  'Not entered yet': 'Ainda não lançada',
+  'Typing on another computer? Send yourself the list and copy from there.':
+    'Vai digitar em outro computador? Envie a lista para você e copie de lá.',
+  'Send the list': 'Enviar a lista',
+  'List copied. Paste it into an email or a note.': 'Lista copiada. Cole em um e-mail ou uma nota.',
+  "Couldn't copy the list. Export the report as a PDF instead.":
+    'Não foi possível copiar a lista. Exporte o relatório em PDF.',
+  'Match your expense system': 'Adaptar ao seu sistema de despesas',
+  'Type each name as its list of expense types has it. They are kept for every report.':
+    'Digite cada nome como aparece na lista de tipos de despesa dele. Eles ficam salvos para todos os relatórios.',
+  'How it writes dates': 'Como ele escreve as datas',
+  '{n} expense is all personal, so it is not listed here.': '{n} despesa é toda pessoal, por isso não aparece aqui.',
+  '{n} expenses are all personal, so they are not listed here.':
+    '{n} despesas são todas pessoais, por isso não aparecem aqui.',
   'Report menu': 'Menu do relatório',
   'Report Menu': 'Menu do relatório',
   'Exchange rates': 'Taxas de câmbio',
@@ -599,6 +716,8 @@ export const pt: Record<Key, string> = {
   'Food not totalled · no exchange rate for {currencies}': 'Refeições sem total · sem taxa de câmbio para {currencies}',
   'Food {used} used · {rest} over': 'Refeições: {used} usados · {rest} a mais',
   'Food {used} used · {rest} left': 'Refeições: {used} usados · restam {rest}',
+  'Food {used} used of {allowance} · {rest} over': 'Refeições: {used} usados de {allowance} · {rest} a mais',
+  'Food {used} used of {allowance} · {rest} left': 'Refeições: {used} usados de {allowance} · restam {rest}',
   'Mixed currencies': 'Moedas diferentes',
   'No {currencies} rate': 'Sem taxa para {currencies}',
   'Meals today': 'Refeições de hoje',

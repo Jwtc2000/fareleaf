@@ -772,7 +772,9 @@ const DATE_PATTERNS: { re: RegExp; parse: (m: RegExpMatchArray, dayFirst?: boole
     re: /(?:^|[^a-z0-9])(?:(\d{1,2})\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-z])\.?,?\s+(?:(\d{1,2})(?:st|nd|rd|th)?)?,?\s*(\d{4})(?!\d)/gi,
     parse: (m) => {
       const month = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1
-      const day = +(m[1] ?? m[3] ?? 1)
+      // The day after the month when there is one: the number before it is then
+      // something else's, like the cents in "$25.00 December 31, 2026".
+      const day = +(m[3] ?? m[1] ?? 1)
       return buildDate(+m[4], month, day)
     },
   },
@@ -1187,6 +1189,18 @@ function isNameLike(s: string): boolean {
     .toLowerCase()
     .split(/\s+/)
     .some((w) => /\p{L}/u.test(w) && !/\d/.test(w) && !GENERIC_WORDS.has(w.replace(/[^\p{L}-]/gu, '')))
+}
+
+/** The merchant in a name someone gives themselves, such as an email's sender: "Coastal Air Receipts". */
+export function merchantFromName(name: string): string | undefined {
+  const chain = brandIn(name, true)
+  if (chain) return chain
+  let s = name.split(/\s+via\s+|\s*[(<[@|#]|\s+-\s+/i)[0].replace(/["“”]/g, '').trim()
+  for (let last = ''; last !== s; ) {
+    last = s
+    s = s.replace(SENDER_SUFFIX, '')
+  }
+  return isNameLike(s) ? tidyMerchant(s) : undefined
 }
 
 function tidyMerchant(line: string): string {

@@ -101,7 +101,7 @@ describe('restoring a backup', () => {
     const { readFileSync } = await import('node:fs')
     const { join } = await import('node:path')
     const text = readFileSync(join(__dirname, '../test/fixtures/backups/v1.23.0.json'), 'utf8')
-    const input = document.querySelector('input[accept="application/json,.json"]') as HTMLInputElement
+    const input = document.querySelector('input[accept="application/json,text/plain,.json,.txt"]') as HTMLInputElement
     fireEvent.change(input, { target: { files: [new File([text], 'backup.json', { type: 'application/json' })] } })
     return screen.findByRole('dialog', { name: 'Restore this backup?' })
   }

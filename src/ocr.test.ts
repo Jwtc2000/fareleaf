@@ -71,6 +71,7 @@ describe('parseReceiptText dates', () => {
     ['two-digit year', 'Store\n07-18-26', '2026-07-18'],
     ['month name first', 'Store\nJul 18, 2026', '2026-07-18'],
     ['day first with a month name', 'Store\n18 July 2026', '2026-07-18'],
+    ['month name first, after an amount', 'Store\n$25.12 July 18, 2026', '2026-07-18'],
   ])('reads a %s date', (_label, text, expected) => {
     expect(parseReceiptText(text).date).toBe(expected)
   })

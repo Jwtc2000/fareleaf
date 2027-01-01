@@ -1,7 +1,7 @@
 {
   "name": "receipts-express",
   "private": true,
-  "version": "1.56.0",
+  "version": "1.62.1",
   "description": "Scan receipts, organize expense reports, export polished PDFs.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
@@ -43,7 +43,8 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "4.177.0"
   },
   "overrides": {
     "dompurify": "^3.5.1",
@@ -51,6 +52,7 @@
     "filelist": {
       "brace-expansion": "^2.1.8"
     },
-    "glob": "^15.0.14"
+    "glob": "^15.0.14",
+    "ws": "^8.23.4"
   }
 }

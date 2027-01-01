@@ -202,6 +202,9 @@ describe('legal pages', () => {
     endDate: 'trip start/end dates',
     dailyMealAllowance: 'daily meal allowance',
     mealAllowanceCurrency: 'allowance and its currency',
+    firstDayMealsOff: "the meals left out of it on the trip's first",
+    lastDayMealsOff: 'first and last day',
+    mealAmounts: 'any amounts you entered for them',
     projectNumber: 'project number',
     exchangeRates: 'currency exchange rates',
     exportedAt: 'when you last exported the report',
@@ -225,6 +228,9 @@ describe('legal pages', () => {
     createdAt: 'when the expense was added',
     personalAmount: 'personal-portion amount',
     chargedUsd: 'the US dollar amount your card was charged',
+    mileage: 'the distance and the rate of a drive',
+    enteredContent: 'once you mark it as entered in your expense system',
+    billId: 'the expense it was split off',
   }
 
   it('the privacy policy describes every field stored with a report and an expense', () => {

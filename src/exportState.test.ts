@@ -30,10 +30,16 @@ describe('changedSinceExport', () => {
     ['notes', { notes: 'Something new' }],
     ['personal amount', { personalAmount: 1.23 }],
     ['card charge', { chargedUsd: 4.56 }],
+    ['mileage', { mileage: { distance: 10, unit: 'mi', rate: 0.7 } }],
     ['photo', { imageId: 'new-photo' }],
     ['extra pages', { extraImageIds: ['new-page'] }],
   ])('notices a changed %s', (_, change) => {
     expect(changedSinceExport(exported, withFirst(change))).toBe(true)
+  })
+
+  it('matches again once every meal is ticked again', () => {
+    const report = { ...exported, firstDayMealsOff: [], lastDayMealsOff: [], mealAmounts: { breakfast: 12 } }
+    expect(changedSinceExport(report, SAMPLE_EXPENSES)).toBe(false)
   })
 
   it.each<[string, Partial<Report>]>([
@@ -42,6 +48,8 @@ describe('changedSinceExport', () => {
     ['last day', { endDate: '2026-09-30' }],
     ['allowance', { dailyMealAllowance: 51 }],
     ['allowance currency', { mealAllowanceCurrency: 'CAD' }],
+    ['meal on the first day', { firstDayMealsOff: ['breakfast'] }],
+    ['meal on the last day', { lastDayMealsOff: ['dinner'] }],
     ['project number', { projectNumber: 'PRJ-SAMPLE-8' }],
     ['exchange rate', { exchangeRates: { GBP: 1.5 } }],
   ])('notices a changed %s', (_, change) => {

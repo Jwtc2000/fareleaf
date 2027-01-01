@@ -1,5 +1,9 @@
 import { currentLanguage, localeOf, t, tn, type Key, type Out, runsRightToLeft } from './i18n'
 
+/** The meals an allowance is made up of, as they are stored. */
+export const MEALS = ['breakfast', 'lunch', 'dinner'] as const
+export type Meal = (typeof MEALS)[number]
+
 export interface Report {
   id: string
   name: string
@@ -17,6 +21,19 @@ export interface Report {
    * as being in whatever currency a day's meals are in.
    */
   mealAllowanceCurrency?: string
+  /**
+   * Meals the company does not pay for on `startDate`, such as breakfast on the
+   * day out. Each comes off that day's allowance. Added in 1.62.0. Unset, as in
+   * every earlier report, the day has the whole daily allowance.
+   */
+  firstDayMealsOff?: Meal[]
+  /** The same for `endDate`, such as dinner on the day home. */
+  lastDayMealsOff?: Meal[]
+  /**
+   * What a meal comes to in the daily allowance, in its currency, where someone
+   * entered it. A meal with no amount here is a third of `dailyMealAllowance`.
+   */
+  mealAmounts?: Partial<Record<Meal, number>>
   /**
    * Project number this report is charged to, picked from the saved list in
    * the profile. Unset falls back to the profile's default project number.
@@ -46,6 +63,14 @@ export interface Report {
    * (ms since the epoch). Unset while the report is still open. Added in 1.25.0.
    */
   filedAt?: number
+}
+
+/** A drive in the person's own car. The expense's `amount` is `distance` times `rate`. */
+export interface Mileage {
+  distance: number
+  unit: 'mi' | 'km'
+  /** Paid per mile or kilometer, in the expense's currency. Typed by the person. */
+  rate: number
 }
 
 export interface Expense {
@@ -83,6 +108,23 @@ export interface Expense {
    * expense from before 1.35.0, the rate applies.
    */
   chargedUsd?: number
+  /**
+   * Set on an expense for driving, which needs no receipt. `amount` already
+   * holds what it comes to, so every total counts it like any other expense.
+   * Added in 1.57.0.
+   */
+  mileage?: Mileage
+  /**
+   * A fingerprint of what this expense held when it was marked as entered in
+   * an expense system (see entry.ts), to tell whether it has changed since.
+   * Unset while it is not marked. Added in 1.58.0.
+   */
+  enteredContent?: string
+  /**
+   * The expense this one was split off (see bill.ts): its receipt is this
+   * one's too, as long as this one has none of its own. Added in 1.59.0.
+   */
+  billId?: string
 }
 
 export interface ReceiptImage {
@@ -108,7 +150,7 @@ export function currencyOf(currency: string): string {
 const currencyDigits = new Map<string, number>()
 
 /** How many decimals a currency is shown with: 2 for USD, 0 for JPY, 3 for KWD. */
-function displayDecimals(currency: string): number {
+export function displayDecimals(currency: string): number {
   let digits = currencyDigits.get(currency)
   if (digits === undefined) {
     try {
@@ -140,11 +182,17 @@ export function roundMoney(amount: number, decimals: number): number {
   return (Math.sign(amount) * Math.round(withoutNoise(Math.abs(amount) * scale))) / scale || 0
 }
 
-export function formatMoney(amount: number, currency: string, out?: Out): string {
+/** An amount as it is shown. `most` allows more decimals than the currency has, for a rate such as $0.725. */
+export function formatMoney(amount: number, currency: string, out?: Out, most = 0): string {
   const code = currencyOf(currency)
-  const rounded = roundMoney(amount, displayDecimals(code))
+  const decimals = Math.max(displayDecimals(code), most)
+  const rounded = roundMoney(amount, decimals)
   try {
-    const format = new Intl.NumberFormat(localeOf(out), { style: 'currency', currency: code })
+    const format = new Intl.NumberFormat(localeOf(out), {
+      style: 'currency',
+      currency: code,
+      ...(most ? { maximumFractionDigits: decimals } : {}),
+    })
     if (!runsRightToLeft(out ?? 'screen')) return format.format(rounded)
     // On a page of a PDF an amount is often drawn by itself, from left to right.
     // Written the way it is to look, and kept so among Arabic words.
@@ -160,7 +208,7 @@ export function formatMoney(amount: number, currency: string, out?: Out): string
       .map((part) => (part.type === 'currency' ? `\u2068${part.value}\u2069` : part.value))
       .join('')
   } catch {
-    return `${code} ${rounded.toFixed(2)}`
+    return `${code} ${most ? rounded : rounded.toFixed(2)}`
   }
 }
 

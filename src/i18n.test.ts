@@ -218,7 +218,7 @@ describe('text', () => {
 describe('what leaves the app', () => {
   const report = { ...SAMPLE_REPORT, exchangeRates: {} }
   const exported = () => ({
-    csv: buildExpenseCsv(SAMPLE_REPORT, SAMPLE_EXPENSES),
+    csv: buildExpenseCsv(SAMPLE_REPORT, SAMPLE_EXPENSES, ''),
     totals: reportTotals(SAMPLE_REPORT, SAMPLE_EXPENSES),
     withoutRates: reportTotals(report, SAMPLE_EXPENSES),
     leftOut: usdTotal(SAMPLE_EXPENSES, {}, 'report').leftOut,
@@ -252,7 +252,7 @@ describe('what leaves the app', () => {
 
 describe('the language of exported files', () => {
   const codes = Object.keys(CATALOGS) as (keyof typeof CATALOGS)[]
-  const csv = () => buildExpenseCsv(SAMPLE_REPORT, SAMPLE_EXPENSES).split('\r\n')
+  const csv = () => buildExpenseCsv(SAMPLE_REPORT, SAMPLE_EXPENSES, 'PRJ-1').split('\r\n')
 
   afterEach(async () => {
     setExportLanguage('en')
@@ -276,7 +276,7 @@ describe('the language of exported files', () => {
     const [headings, ...rows] = csv()
     const text = CATALOGS[code]
     expect(headings.split(',')).toEqual(
-      (['Date', 'Title', 'Merchant', 'Category', 'Amount', 'Personal Amount', 'Currency', 'Notes', 'Amount in USD', 'Personal Amount in USD'] as const).map((h) => text[h]),
+      (['Date', 'Title', 'Merchant', 'Category', 'Amount', 'Personal Amount', 'Currency', 'Notes', 'Amount in USD', 'Personal Amount in USD', 'Report Name', 'Project Number', 'Exchange Rate to USD'] as const).map((h) => text[h]),
     )
     expect(rows).toEqual(
       english.map((row, i) => row.replace(`,${SAMPLE_EXPENSES[i].category},`, `,${text[SAMPLE_EXPENSES[i].category as 'Meals']},`)),
