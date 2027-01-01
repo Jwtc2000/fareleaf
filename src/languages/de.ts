@@ -378,8 +378,8 @@ export const de: Record<Key, string> = {
   'Add': 'Hinzufügen',
   "New reports start on the default and can be switched from the report's own menu.":
     'Neue Abrechnungen beginnen mit dem Standard. Sie können das im Menü der jeweiligen Abrechnung ändern.',
-  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
-    'Ändert die Bildschirme der App. Exportierte PDFs und CSVs haben ihre eigene Sprache, die Sie im Menü „Exportieren“ einer Abrechnung wählen. Belege werden wie bisher gelesen.',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked when you export a report. Receipts are read as before.":
+    'Ändert die Bildschirme der App. Exportierte PDFs und CSVs haben ihre eigene Sprache, die Sie beim Exportieren einer Abrechnung wählen. Belege werden wie bisher gelesen.',
   'Appearance': 'Darstellung',
   'Light or dark': 'Hell oder dunkel',
   'Automatic': 'Automatisch',
@@ -770,12 +770,6 @@ export const de: Record<Key, string> = {
     'Diese PDF hat {n} Seiten. Belege dürfen höchstens {most} Seiten pro Datei haben. Versuchen Sie ein kürzeres Dokument.',
   'No receipt': 'Kein Beleg',
   'No exchange rate': 'Kein Wechselkurs',
-  '{n} expense has no date': '{n} Ausgabe hat kein Datum',
-  '{n} expenses have no date': '{n} Ausgaben haben kein Datum',
-  '{n} expense has an amount of 0': '{n} Ausgabe hat den Betrag 0',
-  '{n} expenses have an amount of 0': '{n} Ausgaben haben den Betrag 0',
-  '{n} expense has no receipt': '{n} Ausgabe hat keinen Beleg',
-  '{n} expenses have no receipt': '{n} Ausgaben haben keinen Beleg',
   '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
     'Für {currencies} gibt es keinen Wechselkurs. In der Summe in {home} fehlen daher {expenses}',
   '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
@@ -804,4 +798,68 @@ export const de: Record<Key, string> = {
   'reports': 'Abrechnungen',
   'expenses': 'Ausgaben',
   'images': 'Bilder',
+
+  // The trip summary, its finish, and Everything is included
+  'Trip summary': 'Reiseübersicht',
+  '{n} day': '{n} Tag',
+  '{n} days': '{n} Tage',
+  '{n} more expense to check': '{n} weitere Ausgabe zu prüfen',
+  '{n} more expenses to check': '{n} weitere Ausgaben zu prüfen',
+  'By day': 'Nach Tag',
+  'By category': 'Nach Kategorie',
+  'Meal allowance': 'Verpflegungspauschale',
+  'The look of your PDF': 'Aussehen Ihres PDFs',
+  '{theme} theme, in {language}': 'Design: {theme}, Sprache: {language}',
+  'Change': 'Ändern',
+  'Your report is ready': 'Ihre Abrechnung ist fertig',
+  '{n} expense in one PDF. The total is {total}.': '{n} Ausgabe in einem PDF. Die Summe beträgt {total}.',
+  '{n} expenses in one PDF. The total is {total}.': '{n} Ausgaben in einem PDF. Die Summe beträgt {total}.',
+  '{n} expense in one CSV. The total is {total}.': '{n} Ausgabe in einem CSV. Die Summe beträgt {total}.',
+  '{n} expenses in one CSV. The total is {total}.': '{n} Ausgaben in einem CSV. Die Summe beträgt {total}.',
+  'Mark as filed': 'Als eingereicht markieren',
+  'Filed. The report is now at the bottom of the home screen.':
+    'Eingereicht. Die Abrechnung steht jetzt unten auf dem Startbildschirm.',
+  'Export again': 'Erneut exportieren',
+  'Everything is included': 'Alles ist inklusive',
+  'Every feature is free, with no account and no ads.':
+    'Jede Funktion ist kostenlos, ohne Konto und ohne Werbung.',
+  'Getting receipts in': 'Belege erfassen',
+  'Reads the receipt for you': 'Liest den Beleg für Sie',
+  'Take a photo, or add a PDF or an email. Check what it filled in, and save.':
+    'Machen Sie ein Foto oder fügen Sie ein PDF oder eine E-Mail hinzu. Prüfen Sie die ausgefüllten Angaben und speichern Sie.',
+  'Adds a whole week at once': 'Erfasst eine ganze Woche auf einmal',
+  'Choose all your photos together. They are sorted by date, and you see which ones need a look.':
+    'Wählen Sie alle Fotos zusammen aus. Sie werden nach Datum sortiert, und Sie sehen, welche Sie prüfen sollten.',
+  '{n} receipt': '{n} Beleg',
+  '{n} receipts': '{n} Belege',
+  'Handles other currencies': 'Kommt mit anderen Währungen zurecht',
+  'Enter a rate, or exactly what your card was charged.':
+    'Geben Sie einen Kurs ein oder genau den Betrag, mit dem Ihre Karte belastet wurde.',
+  'During the trip': 'Während der Reise',
+  'Meal allowance, day by day': 'Verpflegungspauschale, Tag für Tag',
+  'See what is left each day, without the meals your company skips.':
+    'Sehen Sie, was jeden Tag übrig ist, ohne die Mahlzeiten, die Ihre Firma nicht zahlt.',
+  'Hotel bill splitting': 'Hotelrechnung aufteilen',
+  'Move breakfast or the minibar to its own category. Both keep the receipt.':
+    'Verschieben Sie Frühstück oder Minibar in eine eigene Kategorie. Beide behalten den Beleg.',
+  'Hotel bill': 'Hotelrechnung',
+  "Enter the distance and your company's rate. The app never tracks where you are.":
+    'Geben Sie die Strecke und den Satz Ihrer Firma ein. Die App verfolgt nie, wo Sie sind.',
+  'The finished report': 'Die fertige Abrechnung',
+  'PDF themes': 'PDF-Designs',
+  'A summary with the total, then a page for every receipt, in the look you choose.':
+    'Eine Übersicht mit der Summe, dann eine Seite für jeden Beleg, im Design Ihrer Wahl.',
+  'Your own logo': 'Ihr eigenes Logo',
+  "Print your company's logo on the PDF in place of Fareleaf's.": 'Drucken Sie das Logo Ihrer Firma auf das PDF statt das von Fareleaf.',
+  'Reports in other languages': 'Abrechnungen in anderen Sprachen',
+  'Use the app in one language and send the report in another.':
+    'Nutzen Sie die App in einer Sprache und senden Sie die Abrechnung in einer anderen.',
+  'CSV, or copy it across': 'CSV, oder direkt kopieren',
+  "Open it in a spreadsheet, or copy each expense into your company's system.":
+    'Öffnen Sie die Datei in einer Tabelle, oder kopieren Sie jede Ausgabe in das System Ihrer Firma.',
+  'Your receipts stay with you': 'Ihre Belege bleiben bei Ihnen',
+  'They are read and kept on this device, and never uploaded. The app works with no signal, too.':
+    'Sie werden auf diesem Gerät gelesen und aufbewahrt und nie hochgeladen. Die App funktioniert auch ohne Empfang.',
+  "Keep a backup file, so that losing the phone doesn't lose the trip.":
+    'Bewahren Sie eine Sicherungsdatei auf, damit mit dem Handy nicht auch die Reise verloren geht.',
 }

@@ -11,7 +11,7 @@ import { prefersReducedMotion } from './hooks/usePresence'
  *
  * Records are stored as they always were (a category stays "Meals"). Exported
  * PDFs and CSVs have a language of their own, English unless another is picked
- * in the Export menu, because whoever approves one may not read the language of
+ * in the trip summary, because whoever approves one may not read the language of
  * the person who made it. Text for a file is asked for with 'report' as its `Out`.
  */
 export const LANGUAGES = {

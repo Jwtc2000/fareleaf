@@ -356,8 +356,8 @@ export const ptPT: Record<Key, string> = {
   'Add': 'Adicionar',
   "New reports start on the default and can be switched from the report's own menu.":
     'Os novos relatórios começam com o predefinido. Pode mudá-lo no menu de cada relatório.',
-  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
-    'Muda os ecrãs da app. Os PDF e CSV exportados têm o seu próprio idioma, escolhido no menu Exportar de um relatório. Os recibos são lidos como antes.',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked when you export a report. Receipts are read as before.":
+    'Muda os ecrãs da app. Os PDF e CSV exportados têm o seu próprio idioma, escolhido ao exportar um relatório. Os recibos são lidos como antes.',
   'Appearance': 'Aspeto',
   'Light or dark': 'Claro ou escuro',
   'Automatic': 'Automático',
@@ -742,12 +742,6 @@ export const ptPT: Record<Key, string> = {
     'Este PDF tem {n} páginas. Os recibos podem ter no máximo {most} páginas por ficheiro. Experimente um documento mais pequeno.',
   'No receipt': 'Sem recibo',
   'No exchange rate': 'Sem taxa de câmbio',
-  '{n} expense has no date': '{n} despesa não tem data',
-  '{n} expenses have no date': '{n} despesas não têm data',
-  '{n} expense has an amount of 0': '{n} despesa tem montante 0',
-  '{n} expenses have an amount of 0': '{n} despesas têm montante 0',
-  '{n} expense has no receipt': '{n} despesa não tem recibo',
-  '{n} expenses have no receipt': '{n} despesas não têm recibo',
   '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
     '{currencies} não tem taxa de câmbio, por isso o total em {home} não inclui {expenses}',
   '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
@@ -774,4 +768,68 @@ export const ptPT: Record<Key, string> = {
   'reports': 'relatórios',
   'expenses': 'despesas',
   'images': 'imagens',
+
+  // The trip summary, its finish, and Everything is included
+  'Trip summary': 'Resumo da viagem',
+  '{n} day': '{n} dia',
+  '{n} days': '{n} dias',
+  '{n} more expense to check': 'Mais {n} despesa por verificar',
+  '{n} more expenses to check': 'Mais {n} despesas por verificar',
+  'By day': 'Por dia',
+  'By category': 'Por categoria',
+  'Meal allowance': 'Subsídio de refeição',
+  'The look of your PDF': 'O aspeto do seu PDF',
+  '{theme} theme, in {language}': 'Tema: {theme}, idioma: {language}',
+  'Change': 'Alterar',
+  'Your report is ready': 'O seu relatório está pronto',
+  '{n} expense in one PDF. The total is {total}.': '{n} despesa num só PDF. O total é {total}.',
+  '{n} expenses in one PDF. The total is {total}.': '{n} despesas num só PDF. O total é {total}.',
+  '{n} expense in one CSV. The total is {total}.': '{n} despesa num só CSV. O total é {total}.',
+  '{n} expenses in one CSV. The total is {total}.': '{n} despesas num só CSV. O total é {total}.',
+  'Mark as filed': 'Marcar como entregue',
+  'Filed. The report is now at the bottom of the home screen.':
+    'Entregue. O relatório está agora no fim do ecrã inicial.',
+  'Export again': 'Exportar novamente',
+  'Everything is included': 'Está tudo incluído',
+  'Every feature is free, with no account and no ads.':
+    'Todas as funcionalidades são gratuitas, sem conta e sem anúncios.',
+  'Getting receipts in': 'Adicionar recibos',
+  'Reads the receipt for you': 'Lê o recibo por si',
+  'Take a photo, or add a PDF or an email. Check what it filled in, and save.':
+    'Tire uma fotografia ou adicione um PDF ou e-mail. Verifique o que foi preenchido e guarde.',
+  'Adds a whole week at once': 'Adiciona uma semana inteira de uma vez',
+  'Choose all your photos together. They are sorted by date, and you see which ones need a look.':
+    'Escolha todas as fotografias em conjunto. São ordenadas por data, e vê quais precisam de verificação.',
+  '{n} receipt': '{n} recibo',
+  '{n} receipts': '{n} recibos',
+  'Handles other currencies': 'Aceita outras moedas',
+  'Enter a rate, or exactly what your card was charged.':
+    'Introduza uma taxa de câmbio ou o montante exato cobrado no seu cartão.',
+  'During the trip': 'Durante a viagem',
+  'Meal allowance, day by day': 'Subsídio de refeição, dia a dia',
+  'See what is left each day, without the meals your company skips.':
+    'Veja quanto resta em cada dia, sem as refeições que a sua empresa não cobre.',
+  'Hotel bill splitting': 'Divisão da conta do hotel',
+  'Move breakfast or the minibar to its own category. Both keep the receipt.':
+    'Passe o pequeno-almoço ou o minibar para a categoria certa. As duas despesas mantêm o recibo.',
+  'Hotel bill': 'Conta do hotel',
+  "Enter the distance and your company's rate. The app never tracks where you are.":
+    'Introduza a distância e a taxa da sua empresa. A aplicação nunca regista onde está.',
+  'The finished report': 'O relatório final',
+  'PDF themes': 'Temas do PDF',
+  'A summary with the total, then a page for every receipt, in the look you choose.':
+    'Um resumo com o total e depois uma página para cada recibo, com o aspeto que escolher.',
+  'Your own logo': 'O seu próprio logótipo',
+  "Print your company's logo on the PDF in place of Fareleaf's.": 'Coloque no PDF o logótipo da sua empresa em vez do logótipo do Fareleaf.',
+  'Reports in other languages': 'Relatórios noutros idiomas',
+  'Use the app in one language and send the report in another.':
+    'Use a aplicação num idioma e envie o relatório noutro.',
+  'CSV, or copy it across': 'CSV, ou copie os dados',
+  "Open it in a spreadsheet, or copy each expense into your company's system.":
+    'Abra numa folha de cálculo ou copie cada despesa para o sistema da sua empresa.',
+  'Your receipts stay with you': 'Os seus recibos ficam consigo',
+  'They are read and kept on this device, and never uploaded. The app works with no signal, too.':
+    'São lidos e guardados neste dispositivo e nunca são enviados. A aplicação também funciona sem rede.',
+  "Keep a backup file, so that losing the phone doesn't lose the trip.":
+    'Guarde um ficheiro de cópia de segurança, para que perder o telemóvel não signifique perder a viagem.',
 }

@@ -4,16 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { resetFakeIndexedDB } from '../test/idb-reset'
 import { SAMPLE_EXPENSES, SAMPLE_REPORT } from '../test/sampleReport'
 
-const { shareOrDownloadFile } = vi.hoisted(() => ({ shareOrDownloadFile: vi.fn() }))
-vi.mock('../share', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../share')>()),
-  shareOrDownloadFile,
-}))
-
 beforeEach(() => {
   resetFakeIndexedDB()
-  shareOrDownloadFile.mockReset()
-  shareOrDownloadFile.mockResolvedValue(true)
 })
 
 afterEach(() => {
@@ -35,6 +27,14 @@ async function renderReport(overrides: { onEditExpense?: () => void; onDeleted?:
   render(<ReportView {...props} />)
   await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
   return { db, props }
+}
+
+/** What an export leaves on the report; TripSummary.test.tsx has the export itself. */
+async function recordExport(db: typeof import('../db')) {
+  const { contentFingerprint } = await import('../exportState')
+  const report = (await db.getReport(SAMPLE_REPORT.id))!
+  const exportedContent = contentFingerprint(report, await db.listExpenses(SAMPLE_REPORT.id))
+  await db.updateReport(SAMPLE_REPORT.id, (r) => ({ ...r, exportedAt: Date.now(), exportedContent }))
 }
 
 const cardTitles = () =>
@@ -93,22 +93,9 @@ describe('the report screen', () => {
     expect(document.querySelector('.usd-line')).toHaveTextContent('USD total needs a rate for GBP')
   })
 
-  it('lists what is missing before export, and records the export once the file is handed over', async () => {
-    const { db } = await renderReport()
-    fireEvent.click(screen.getByRole('button', { name: 'Export' }))
-    expect(screen.getByText('Before you export')).toBeInTheDocument()
-    expect(screen.getByText('1 expense has no date')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Export as CSV' }))
-    await waitFor(() => expect(shareOrDownloadFile).toHaveBeenCalled())
-    await waitFor(async () => expect((await db.getReport(SAMPLE_REPORT.id))?.exportedAt).toEqual(expect.any(Number)))
-    expect(await screen.findByText(/^Exported /)).toBeInTheDocument()
-  })
-
   it('never says an unchanged report has changed while it opens', async () => {
     const { db } = await renderReport()
-    fireEvent.click(await screen.findByRole('button', { name: 'Export' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Export as CSV' }))
-    await screen.findByText(/^Exported /)
+    await recordExport(db)
     cleanup()
 
     let seen = false
@@ -131,12 +118,7 @@ describe('the report screen', () => {
 
   it('says when the report has changed since its export, until it is exported again', async () => {
     const { db } = await renderReport()
-    const exportCsv = () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Export' }))
-      fireEvent.click(screen.getByRole('button', { name: 'Export as CSV' }))
-    }
-    exportCsv()
-    await screen.findByText(/^Exported /)
+    await recordExport(db)
     cleanup()
 
     await db.saveExpense({ ...SAMPLE_EXPENSES[0], amount: SAMPLE_EXPENSES[0].amount + 1 })
@@ -148,17 +130,11 @@ describe('the report screen', () => {
     const { default: ReportView } = await import('./ReportView')
     render(<ReportView reportId={SAMPLE_REPORT.id} onBack={vi.fn()} onAddExpense={vi.fn()} onEditExpense={vi.fn()} onDeleted={vi.fn()} />)
     expect(await screen.findByText('Changed since export')).toHaveClass('due')
-    exportCsv()
-    expect(await screen.findByText(/^Exported /)).not.toHaveClass('due')
-  })
+    cleanup()
 
-  it('does not record an export the person cancelled', async () => {
-    shareOrDownloadFile.mockResolvedValue(false)
-    const { db } = await renderReport()
-    fireEvent.click(screen.getByRole('button', { name: 'Export' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Export as CSV' }))
-    await waitFor(() => expect(shareOrDownloadFile).toHaveBeenCalled())
-    expect((await db.getReport(SAMPLE_REPORT.id))?.exportedAt).toBeUndefined()
+    await recordExport(db)
+    render(<ReportView reportId={SAMPLE_REPORT.id} onBack={vi.fn()} onAddExpense={vi.fn()} onEditExpense={vi.fn()} onDeleted={vi.fn()} />)
+    expect(await screen.findByText(/^Exported /)).not.toHaveClass('due')
   })
 
   it('marks the report filed from its menu', async () => {

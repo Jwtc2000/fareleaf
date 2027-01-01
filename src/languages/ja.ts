@@ -336,8 +336,8 @@ export const ja: Record<Key, string> = {
   'Add': '追加',
   "New reports start on the default and can be switched from the report's own menu.":
     '新しいレポートにはデフォルトが使われます。レポートのメニューで変更できます。',
-  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
-    'アプリの画面の言語を変えます。書き出すPDFとCSVの言語は、レポートの「書き出す」メニューで別に選べます。領収書の読み取りは変わりません。',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked when you export a report. Receipts are read as before.":
+    'アプリの画面の言語を変えます。書き出すPDFとCSVの言語は、レポートを書き出すときに別に選べます。領収書の読み取りは変わりません。',
   'Appearance': '外観',
   'Light or dark': 'ライトまたはダーク',
   'Automatic': '自動',
@@ -710,12 +710,6 @@ export const ja: Record<Key, string> = {
     'このPDFは{n}ページあります。領収書は1ファイル{most}ページまでです。短い文書をお試しください。',
   'No receipt': '領収書なし',
   'No exchange rate': '為替レートなし',
-  '{n} expense has no date': '日付のない経費が{n}件あります',
-  '{n} expenses have no date': '日付のない経費が{n}件あります',
-  '{n} expense has an amount of 0': '金額が0の経費が{n}件あります',
-  '{n} expenses have an amount of 0': '金額が0の経費が{n}件あります',
-  '{n} expense has no receipt': '領収書のない経費が{n}件あります',
-  '{n} expenses have no receipt': '領収書のない経費が{n}件あります',
   '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
     '{currencies}の為替レートがないため、{home}の合計に{expenses}は含まれません',
   '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
@@ -739,4 +733,63 @@ export const ja: Record<Key, string> = {
   'reports': 'レポート',
   'expenses': '経費',
   'images': '画像',
+
+  // The trip summary, its finish, and Everything is included
+  'Trip summary': '出張のまとめ',
+  '{n} day': '{n}日',
+  '{n} days': '{n}日',
+  '{n} more expense to check': '確認が必要な経費があと{n}件',
+  '{n} more expenses to check': '確認が必要な経費があと{n}件',
+  'By day': '日別',
+  'By category': 'カテゴリ別',
+  'Meal allowance': '食事手当',
+  'The look of your PDF': 'PDFの見た目',
+  '{theme} theme, in {language}': 'テーマ：{theme}、言語：{language}',
+  'Change': '変更',
+  'Your report is ready': 'レポートができました',
+  '{n} expense in one PDF. The total is {total}.': '経費{n}件を1つのPDFにまとめました。合計は{total}です。',
+  '{n} expenses in one PDF. The total is {total}.': '経費{n}件を1つのPDFにまとめました。合計は{total}です。',
+  '{n} expense in one CSV. The total is {total}.': '経費{n}件を1つのCSVにまとめました。合計は{total}です。',
+  '{n} expenses in one CSV. The total is {total}.': '経費{n}件を1つのCSVにまとめました。合計は{total}です。',
+  'Mark as filed': '提出済みにする',
+  'Filed. The report is now at the bottom of the home screen.': '提出済みにしました。レポートはホーム画面の下にあります。',
+  'Export again': 'もう一度書き出す',
+  'Everything is included': 'すべての機能が使えます',
+  'Every feature is free, with no account and no ads.': 'どの機能も無料です。アカウントも広告もありません。',
+  'Getting receipts in': '領収書を取り込む',
+  'Reads the receipt for you': '領収書を自動で読み取る',
+  'Take a photo, or add a PDF or an email. Check what it filled in, and save.':
+    '写真を撮るか、PDFやメールを追加します。入力された内容を確認して保存するだけです。',
+  'Adds a whole week at once': '1週間分をまとめて追加',
+  'Choose all your photos together. They are sorted by date, and you see which ones need a look.':
+    '写真をまとめて選びます。日付順に並び、確認が必要なものがわかります。',
+  '{n} receipt': '領収書{n}枚',
+  '{n} receipts': '領収書{n}枚',
+  'Handles other currencies': '外貨にも対応',
+  'Enter a rate, or exactly what your card was charged.': '為替レートか、カードに請求された正確な金額を入力します。',
+  'During the trip': '出張中',
+  'Meal allowance, day by day': '1日ごとの食事手当',
+  'See what is left each day, without the meals your company skips.': '会社の対象外の食事を除いて、毎日の残りがわかります。',
+  'Hotel bill splitting': 'ホテル代の内訳分け',
+  'Move breakfast or the minibar to its own category. Both keep the receipt.':
+    '朝食やミニバーを別のカテゴリに分けられます。領収書は両方に残ります。',
+  'Hotel bill': 'ホテルの請求書',
+  "Enter the distance and your company's rate. The app never tracks where you are.":
+    '距離と会社の単価を入力します。アプリが位置を追跡することはありません。',
+  'The finished report': '完成したレポート',
+  'PDF themes': 'PDFのテーマ',
+  'A summary with the total, then a page for every receipt, in the look you choose.':
+    '合計入りのまとめのあとに、領収書が1枚ずつ続きます。見た目は選べます。',
+  'Your own logo': '自分のロゴ',
+  "Print your company's logo on the PDF in place of Fareleaf's.": 'PDFに、Fareleafのロゴの代わりに会社のロゴを入れられます。',
+  'Reports in other languages': 'ほかの言語のレポート',
+  'Use the app in one language and send the report in another.': 'アプリとは別の言語でレポートを作成できます。',
+  'CSV, or copy it across': 'CSV、またはコピー',
+  "Open it in a spreadsheet, or copy each expense into your company's system.":
+    '表計算ソフトで開くか、経費を1件ずつ会社のシステムにコピーできます。',
+  'Your receipts stay with you': '領収書は手元に残ります',
+  'They are read and kept on this device, and never uploaded. The app works with no signal, too.':
+    '読み取りも保存もこの端末で行い、アップロードはしません。電波がなくても使えます。',
+  "Keep a backup file, so that losing the phone doesn't lose the trip.":
+    'バックアップファイルがあれば、スマートフォンをなくしても出張の記録は残ります。',
 }

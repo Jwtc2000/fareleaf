@@ -43,6 +43,7 @@
   --fab-shadow: 0 6px 20px rgba(20, 83, 45, 0.35);
   --fab-shadow-raised: 0 10px 28px rgba(20, 83, 45, 0.42);
   --thumb-filter: none;
+  --day-filter: none; /* a day's colour on a card, without white text on it */
   /* Form fields, calendars and scroll bars the browser draws itself. */
   color-scheme: light;
   --radius: 14px;
@@ -114,6 +115,7 @@
     --fab-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
     --fab-shadow-raised: 0 6px 18px rgba(0, 0, 0, 0.6);
     --thumb-filter: brightness(0.78);
+    --day-filter: brightness(1.8);
     --shadow: 0 0 0 1px #3b4940, 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
     --shadow-raised: 0 0 0 1px #55655b, 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px -6px rgba(0, 0, 0, 0.55);
     --shadow-float: 0 4px 10px rgba(0, 0, 0, 0.45), 0 18px 44px -8px rgba(0, 0, 0, 0.7);
@@ -158,6 +160,7 @@
   --fab-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
   --fab-shadow-raised: 0 6px 18px rgba(0, 0, 0, 0.6);
   --thumb-filter: brightness(0.78);
+  --day-filter: brightness(1.8);
   --shadow: 0 0 0 1px #3b4940, 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
   --shadow-raised: 0 0 0 1px #55655b, 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px -6px rgba(0, 0, 0, 0.55);
   --shadow-float: 0 4px 10px rgba(0, 0, 0, 0.45), 0 18px 44px -8px rgba(0, 0, 0, 0.7);
@@ -1744,70 +1747,7 @@ body {
   gap: 8px;
 }
 
-/* ---- Export menu ---- */
-
-.export-menu-wrap {
-  position: relative;
-}
-
-.export-menu-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-}
-
-.export-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  inset-inline-end: 0;
-  z-index: 31;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 6px;
-  box-shadow: var(--shadow-float);
-  min-width: 180px;
-  /* The menu button and the page's edge are to its right. With large text it
-     ran off the other side of the screen, where nothing could bring it back. */
-  max-width: calc(var(--clear-width) - 84px);
-  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 96px);
-  overflow-y: auto;
-  transform-origin: top right;
-}
-
-.export-check {
-  width: 19em;
-  max-width: 100%;
-  padding: 8px 10px 10px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.82rem;
-  color: var(--text);
-  text-shadow: none;
-}
-
-.export-check.ok {
-  color: var(--green-dark);
-}
-
-.export-check-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 700;
-  color: var(--accent-text);
-  margin-bottom: 4px;
-}
-
-.export-check ul {
-  padding-inline-start: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
+/* ---- Language of exported files ---- */
 
 .export-language {
   display: flex;
@@ -1829,59 +1769,6 @@ body {
   /* Below 16px, an iPhone zooms the page in when the field is tapped. */
   font: inherit;
   font-size: 1rem;
-}
-
-.export-menu .btn {
-  text-align: start;
-  min-height: 44px;
-  border-color: transparent;
-}
-
-@media (hover: hover) {
-  .export-menu .btn:not(:disabled):hover {
-    background: var(--green-light);
-  }
-}
-
-/* Grows out of the Export button it hangs from, and shrinks back into it. */
-@media (prefers-reduced-motion: no-preference) {
-  .export-menu {
-    animation: popover-in 0.22s var(--ease-out);
-  }
-
-  .export-menu .btn {
-    animation: fade-in 0.24s ease-out backwards;
-  }
-
-  .export-menu .btn:nth-child(2) {
-    animation-delay: 0.04s;
-  }
-
-  .export-menu.is-closing {
-    animation: popover-out 0.13s var(--ease-in) forwards;
-  }
-}
-
-@keyframes popover-in {
-  from {
-    transform: translateY(-6px) scale(0.92);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-@keyframes popover-out {
-  from {
-    transform: none;
-    opacity: 1;
-  }
-  to {
-    transform: translateY(-4px) scale(0.95);
-    opacity: 0;
-  }
 }
 
 /* ---- Search bar ---- */
@@ -4123,6 +4010,626 @@ body {
   flex-shrink: 0;
 }
 
+/* ---- Trip summary, its finish, and Everything included ---- */
+
+/* A scene stands at the foot of the cover, and the words above it. */
+.cover {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) var(--gutter-right) 112px var(--gutter-left);
+}
+
+/* Words that reach across stay clear of what is adrift over the scene. */
+.cover.tall {
+  padding-bottom: 156px;
+}
+
+.cover.bare {
+  padding-bottom: 44px;
+}
+
+.cover-art {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 146px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cover-edge {
+  fill: var(--bg);
+}
+
+.cover > .icon-btn {
+  position: relative;
+  margin-inline-start: -12px;
+  color: #fff;
+}
+
+.cover-words {
+  position: relative;
+  padding-top: 4px;
+}
+
+.cover h1 {
+  max-width: 20em;
+  font-size: 1.6rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.cover p {
+  margin-top: 5px;
+}
+
+.cover .cover-total {
+  margin-top: 16px;
+  font-size: min(2.6rem, 13vw);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* "$484.96 + €211.00 + £4.50" */
+.cover .cover-total.long {
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+
+.cover :focus-visible,
+.finish :focus-visible {
+  outline-color: #fff;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 8px;
+  padding-bottom: 20px;
+}
+
+/* What a key moves to stops above the bar, not behind it. */
+.summary :is(button, input, select) {
+  scroll-margin-bottom: 200px;
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.summary-card h2 {
+  font-size: 1.06rem;
+  letter-spacing: -0.01em;
+}
+
+.summary-card .export-language {
+  padding: 0;
+}
+
+.summary-check {
+  border-radius: var(--radius);
+  background: var(--accent-light);
+  color: var(--accent-text);
+  overflow: hidden;
+}
+
+.summary-check h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 4px;
+  font-size: 0.95rem;
+}
+
+.summary-check ul {
+  list-style: none;
+  padding-bottom: 6px;
+}
+
+.summary-check li > span,
+.summary-check li > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.summary-check li > button {
+  cursor: pointer;
+}
+
+.summary-check li > button > span {
+  min-width: 0;
+}
+
+.summary-check strong,
+.summary-check small {
+  display: block;
+  font-size: inherit;
+}
+
+.summary-check .icon-back {
+  flex-shrink: 0;
+}
+
+.summary-ok {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--good);
+  color: var(--good-text);
+  font-size: 0.9rem;
+}
+
+/* Bars as rows: a name, a bar and a figure. */
+.bars {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 6.4em) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar-name {
+  overflow-wrap: anywhere;
+}
+
+.bar-figure {
+  font-weight: 600;
+  text-align: end;
+}
+
+.bar-figure.over {
+  color: var(--accent-text);
+}
+
+.bar {
+  display: block;
+  height: 10px;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  width: calc(var(--share) * 100%);
+  background: var(--day, var(--green));
+  filter: var(--day-filter);
+  border-start-end-radius: 5px;
+  border-end-end-radius: 5px;
+}
+
+.bars.plain .bar > span,
+.specimen .bar > span {
+  filter: none;
+}
+
+/* A bar that is a share of something: the meal allowance. */
+.bar.of {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.bar.of > span {
+  border-radius: 0;
+}
+
+.bar.of.over > span {
+  background: var(--accent);
+}
+
+/* The same as columns, for a trip short enough. */
+.bars.columns {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.bars.columns li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 6px;
+  text-align: center;
+}
+
+.bars.columns .bar {
+  order: 1;
+  height: max(4px, calc(var(--share) * 84px));
+}
+
+.bars.columns .bar > span {
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+}
+
+/* A share of something stays lying down, and fills up along its length. */
+.bars.columns .bar.of {
+  order: 0;
+  height: 8px;
+}
+
+.bars.columns .bar.of > span {
+  width: calc(var(--share) * 100%);
+  border-radius: 4px;
+}
+
+.bars.columns .bar-name {
+  order: 2;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.bars.columns .bar-figure {
+  text-align: center;
+}
+
+.bar-weekday {
+  display: block;
+}
+
+.summary-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px var(--gutter-right) calc(env(safe-area-inset-bottom, 0px) + 14px) var(--gutter-left);
+  background: var(--card);
+  border-top: 1px solid var(--border);
+}
+
+/* Always in reach. On a short screen only as far as Export as PDF: the rest
+   of it follows at the end of the page, or when a key gets there. Not at all
+   in a window so low that it would cover what it is about. */
+@media (min-height: 24em) {
+  .summary-bar {
+    position: sticky;
+    bottom: calc(-58px - env(safe-area-inset-bottom, 0px));
+    z-index: 5;
+  }
+
+  .summary-bar:has(.summary-others :focus-visible) {
+    bottom: 0;
+  }
+}
+
+@media (min-height: 660px) {
+  .summary-bar {
+    bottom: 0;
+  }
+}
+
+.summary-look {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -8px 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.summary-look button {
+  flex-shrink: 0;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.summary-bar .btn.primary {
+  min-height: 52px;
+  font-size: 1.06rem;
+}
+
+.summary-others {
+  display: flex;
+  gap: 10px;
+}
+
+.summary-others .btn {
+  flex: 1 1 auto;
+  min-height: 46px;
+  padding-inline: 10px;
+  justify-content: center;
+}
+
+/* The finish: the PDF's own first page, over the scene it has. */
+.finish {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #fff;
+  text-align: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) var(--gutter-right) calc(env(safe-area-inset-bottom, 0px) + 22px)
+    var(--gutter-left);
+}
+
+.finish-sun,
+.finish-drift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.finish > .icon-btn {
+  position: relative;
+  align-self: flex-end;
+  margin-inline-end: -8px;
+  color: #fff;
+}
+
+.finish-page {
+  position: relative;
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 20px 0 36px;
+}
+
+.finish-page svg {
+  width: min(210px, 46vw);
+  max-height: 46vh;
+  border-radius: 4px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  rotate: -3deg;
+}
+
+.finish-words {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.finish h1 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.finish-words p {
+  margin-top: 10px;
+  text-wrap: balance;
+}
+
+.finish-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.finish-actions .btn {
+  flex: 1 1 40%;
+  justify-content: center;
+  min-height: 46px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: none;
+  box-shadow: none;
+  color: #fff;
+}
+
+.finish-actions .btn.primary {
+  flex-basis: 100%;
+  min-height: 52px;
+  border-color: #fff;
+  background: #fff;
+  color: #1c2620;
+  font-size: 1.06rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .finish-page svg {
+    animation: finish-page 0.7s var(--ease-out) backwards;
+  }
+
+  .finish-drift {
+    animation: finish-drift 1.4s var(--ease-out) backwards;
+  }
+}
+
+@keyframes finish-page {
+  from {
+    transform: translateY(70px) rotate(5deg);
+    opacity: 0;
+  }
+}
+
+@keyframes finish-drift {
+  from {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+}
+
+.included {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-top: 8px;
+  padding-bottom: 32px;
+}
+
+.included h2 {
+  margin-bottom: 12px;
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+  color: var(--green-dark);
+}
+
+.included-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+}
+
+.included-item h3 {
+  font-size: 1rem;
+}
+
+.included-item p {
+  margin-top: 3px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* What a feature gives, shown rather than told. */
+.specimen {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.specimen > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.specimen .lead :last-child {
+  font-weight: 600;
+}
+
+.specimen .part {
+  color: var(--muted);
+}
+
+.specimen .look {
+  color: var(--accent-text);
+}
+
+.specimen-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.7rem, 1fr));
+  gap: 10px;
+  list-style: none;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.specimen-pages svg {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.specimen-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  list-style: none;
+  font-size: 0.94rem;
+}
+
+.included-privacy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--radius);
+  background: var(--green-light);
+}
+
+.included-privacy h2 {
+  margin: 0;
+}
+
+.drawer-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.drawer-go svg {
+  color: var(--muted);
+}
+
+@media (min-width: 641px) {
+  /* Scoped under .app, as the other bands are. */
+  .app .cover,
+  .app .summary-bar,
+  .app .finish {
+    margin-inline: calc(50% - 50vw);
+    padding-left: max(calc(50vw - 50% + 16px), var(--inset-left));
+    padding-right: max(calc(50vw - 50% + 16px), var(--inset-right));
+  }
+}
+
+@media (max-width: 19em) {
+  .bars:not(.columns) li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .bars:not(.columns) .bar {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+}
+
 /* ---- Right to left (Arabic) ----
 
    The page mirrors by itself: rows run from the right, and the rules above
@@ -4153,10 +4660,6 @@ body {
   text-align: right;
 }
 
-:root[dir='rtl'] .export-menu {
-  transform-origin: top left;
-}
-
 :root[dir='rtl'] .welcome-sample {
   border-radius: 4px 36px 4px 36px;
 }
@@ -4168,6 +4671,7 @@ body {
 
 /* The back arrow and the row of planes in the header turn round, with the way they move. */
 :root[dir='rtl'] .icon-back,
+:root[dir='rtl'] .cover-art,
 :root[dir='rtl'] .topbar-planes {
   scale: -1 1;
 }

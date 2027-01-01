@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react'
 
 /**
  * How long each surface takes to leave. These match the exit animations in
- * styles.css (drawer-out, popover-out); the CSS runs a little shorter so the
+ * styles.css (drawer-out); the CSS runs a little shorter so the
  * last frame is never cut off.
  */
 export const DRAWER_EXIT_MS = 220
-export const POPOVER_EXIT_MS = 140
 
 /**
  * Whether the person has asked for less motion. Read at the moment it is

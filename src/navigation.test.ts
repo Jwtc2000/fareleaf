@@ -5,6 +5,8 @@ describe('screens in the address bar', () => {
   const views: View[] = [
     { name: 'reports' },
     { name: 'report', reportId: 'r-1' },
+    { name: 'summary', reportId: 'r-1' },
+    { name: 'included' },
     { name: 'entry', reportId: 'r-1' },
     { name: 'expense', reportId: 'r-1', expenseId: 'e-2' },
     { name: 'expense', reportId: 'r-1' },
@@ -23,6 +25,8 @@ describe('screens in the address bar', () => {
 
   it('goes up one level at a time', () => {
     expect(parentView({ name: 'expense', reportId: 'r-1', expenseId: 'e-2' })).toEqual({ name: 'report', reportId: 'r-1' })
+    expect(parentView({ name: 'summary', reportId: 'r-1' })).toEqual({ name: 'report', reportId: 'r-1' })
+    expect(parentView({ name: 'included' })).toEqual({ name: 'reports' })
     expect(parentView({ name: 'expense' })).toEqual({ name: 'reports' })
     expect(parentView({ name: 'report', reportId: 'r-1' })).toEqual({ name: 'reports' })
   })

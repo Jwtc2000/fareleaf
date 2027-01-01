@@ -26,29 +26,22 @@ export function expenseIssues(expense: Expense, report: HomeFields, expenses: Ex
 }
 
 /**
- * The report's issues as lines for the export menu: "2 expenses have no
- * receipt", "CAD has no exchange rate". Advice only; an export is never
- * refused for them, since some expenses (a parking meter, a toll) have no
- * receipt to give.
+ * What is missing in the report's own settings, rather than in one expense: a
+ * rate, or the allowance's currency. Advice only, like the issues above; an
+ * export is never refused for them, since some expenses (a parking meter, a
+ * toll) have no receipt to give.
  */
-export function reportIssueLines(
+export function rateIssueLines(
   report: Pick<Report, 'dailyMealAllowance' | 'mealAllowanceCurrency'> & HomeFields,
-   expenses: Expense[],
+  expenses: Expense[],
 ): string[] {
   const home = homeOf(report)
-  const counts = new Map<ExpenseIssue, number>()
-  const unrated = new Set<string>()
-  for (const e of expenses) {
-    for (const issue of expenseIssues(e, report, expenses)) {
-      counts.set(issue, (counts.get(issue) ?? 0) + 1)
-      if (issue === 'no-rate') unrated.add(code(e.currency))
-    }
-  }
-  const n = (issue: ExpenseIssue) => counts.get(issue) ?? 0
   const lines: string[] = []
-  if (n('no-date')) lines.push(tn(n('no-date'), '{n} expense has no date', '{n} expenses have no date'))
-  if (n('no-amount')) lines.push(tn(n('no-amount'), '{n} expense has an amount of 0', '{n} expenses have an amount of 0'))
-  if (n('no-receipt')) lines.push(tn(n('no-receipt'), '{n} expense has no receipt', '{n} expenses have no receipt'))
+  const unrated = new Set(
+    expenses
+      .filter((e) => rateOf(report, code(e.currency)) === null && cardCharge(e, home) === null)
+      .map((e) => code(e.currency)),
+  )
   if (unrated.size) {
     const list = [...unrated].sort().join(', ')
     const leftOut = homeTotal(expenses, report).leftOut.join(', ')

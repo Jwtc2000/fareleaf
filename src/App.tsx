@@ -4,6 +4,8 @@ import ReportList from './components/ReportList'
 import ReportView from './components/ReportView'
 import ExpenseEditor, { type SavedTo } from './components/ExpenseEditor'
 import EntryScreen from './components/EntryScreen'
+import TripSummary from './components/TripSummary'
+import IncludedScreen from './components/IncludedScreen'
 import ImportScreen from './components/ImportScreen'
 import UndoToast, { UNDO_MS, type Toast } from './components/UndoToast'
 import { prefersReducedMotion } from './hooks/usePresence'
@@ -306,9 +308,11 @@ export default function App() {
     [show, fromScreenEntry],
   )
 
-  /** Leave an expense: back to the list of receipts just added when it was opened from there. */
-  const leaveExpense = (target?: View) =>
-    up(viewBefore()?.name === 'import' ? { name: 'import' } : target)
+  /** Leave an expense: back to the list of receipts just added, or the trip summary, when it was opened from there. */
+  const leaveExpense = (target?: View) => {
+    const before = viewBefore()
+    up(before?.name === 'import' || before?.name === 'summary' ? before : target)
+  }
 
   /** Swap this screen for another without a history entry of its own. */
   const replace = useCallback(
@@ -454,7 +458,7 @@ export default function App() {
     const receipts = await receiptFiles(arrival.files)
     setPasteOpen(false)
     if (on.name !== 'expense') {
-      addFilesRef.current(receipts, on.name === 'report' || on.name === 'entry' ? on.reportId : undefined)
+      addFilesRef.current(receipts, on.name === 'report' || on.name === 'entry' || on.name === 'summary' ? on.reportId : undefined)
     } else if (receipts.length === 1) {
       setPending({ file: receipts[0], forKey: editorKey })
     } else {
@@ -566,8 +570,10 @@ export default function App() {
           onScan={startScanFromHome}
           onAddMany={() => openMany()}
           onPasteEmail={openPaste}
+          onIncluded={() => go({ name: 'included' })}
         />
       )}
+      {view.name === 'included' && <IncludedScreen onBack={() => up()} />}
       {view.name === 'import' && batch.state && (
         <ImportScreen
           batch={batch.state}
@@ -595,7 +601,7 @@ export default function App() {
             go({ name: 'expense', reportId: view.reportId })
           }}
           onAddMany={() => openMany(view.reportId)}
-          onCopy={() => go({ name: 'entry', reportId: view.reportId })}
+          onExport={() => go({ name: 'summary', reportId: view.reportId })}
           onEditExpense={(expenseId) => {
             freshEditor()
             go({ name: 'expense', reportId: view.reportId, expenseId })
@@ -607,7 +613,26 @@ export default function App() {
         />
       )}
       {view.name === 'entry' && (
-        <EntryScreen key={`${view.reportId}:${dataVersion}`} reportId={view.reportId} onBack={() => up()} />
+        <EntryScreen
+          key={`${view.reportId}:${dataVersion}`}
+          reportId={view.reportId}
+          onBack={() => {
+            const before = viewBefore()
+            up(before?.name === 'summary' ? before : undefined)
+          }}
+        />
+      )}
+      {view.name === 'summary' && (
+        <TripSummary
+          key={`${view.reportId}:${dataVersion}`}
+          reportId={view.reportId}
+          onBack={() => up()}
+          onCopy={() => go({ name: 'entry', reportId: view.reportId })}
+          onEditExpense={(expenseId) => {
+            freshEditor()
+            go({ name: 'expense', reportId: view.reportId, expenseId })
+          }}
+        />
       )}
       {view.name === 'expense' && (
         <ExpenseEditor

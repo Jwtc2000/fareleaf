@@ -8,6 +8,23 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.69.0] - 2027-01-01
+
+### Added
+- Export opens a trip summary: the total over the scene of your PDF theme, what is still
+  missing, and what you spent by day and by category, with each day's meals against the
+  allowance. Tap an expense that is missing something to fix it, and come back to the
+  summary. The PDF theme and the language of the files can be picked there too.
+- After an export, "Your report is ready" shows the first page in your theme, and lets you
+  mark the report filed, export it again, or get the other kind of file.
+- "Everything is included", in the menu under Help, shows each thing the app does with an
+  example. All of it is free, as before.
+
+### Changed
+- The trip summary replaces the small Export menu. Export as PDF, Export as CSV and Copy to
+  expense system are at the bottom of it, so an export takes as many taps as it did. The
+  files themselves are the same.
+
 ## [1.68.0] - 2027-01-01
 
 ### Added

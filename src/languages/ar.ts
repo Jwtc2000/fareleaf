@@ -366,8 +366,8 @@ export const ar: Record<Key, string> = {
   'Add': 'إضافة',
   "New reports start on the default and can be switched from the report's own menu.":
     'تبدأ التقارير الجديدة بالرقم الافتراضي، ويمكن تغييره من قائمة كل تقرير.',
-  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
-    'يغيّر لغة شاشات التطبيق. لملفات PDF و CSV المصدَّرة لغة خاصة بها تختارها من قائمة التصدير في التقرير. وتُقرأ الإيصالات كما كانت.',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked when you export a report. Receipts are read as before.":
+    'يغيّر لغة شاشات التطبيق. لملفات PDF و CSV المصدَّرة لغة خاصة بها تختارها عند تصدير التقرير. وتُقرأ الإيصالات كما كانت.',
   'Appearance': 'المظهر',
   'Light or dark': 'فاتح أو داكن',
   'Automatic': 'تلقائي',
@@ -754,14 +754,6 @@ export const ar: Record<Key, string> = {
     'عدد صفحات ملف PDF هذا {n}، والحد الأقصى لصفحات ملف الإيصال هو {most}. جرّب مستندًا أقصر.',
   'No receipt': 'بلا إيصال',
   'No exchange rate': 'بلا سعر صرف',
-  '{n} expense has no date': 'مصروف واحد بلا تاريخ',
-  '{n} expenses have no date':
-    'مصروفان بلا تاريخ | {n} مصروفات بلا تاريخ | {n} مصروفًا بلا تاريخ | {n} مصروف بلا تاريخ',
-  '{n} expense has an amount of 0': 'مصروف واحد بمبلغ 0',
-  '{n} expenses have an amount of 0': 'مصروفان بمبلغ 0 | {n} مصروفات بمبلغ 0 | {n} مصروفًا بمبلغ 0 | {n} مصروف بمبلغ 0',
-  '{n} expense has no receipt': 'مصروف واحد بلا إيصال',
-  '{n} expenses have no receipt':
-    'مصروفان بلا إيصال | {n} مصروفات بلا إيصال | {n} مصروفًا بلا إيصال | {n} مصروف بلا إيصال',
   '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
     'لا يوجد سعر صرف لعملة {currencies}، لذلك لا يشمل الإجمالي بعملة {home} ما يلي: {expenses}',
   '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
@@ -791,4 +783,70 @@ export const ar: Record<Key, string> = {
   'reports': 'التقارير',
   'expenses': 'المصروفات',
   'images': 'الصور',
+
+  // The trip summary, its finish, and Everything is included
+  'Trip summary': 'ملخص الرحلة',
+  '{n} day': 'يوم واحد',
+  '{n} days': 'يومان | {n} أيام | {n} يومًا | {n} يوم',
+  '{n} more expense to check': 'مصروف آخر يحتاج إلى مراجعة',
+  '{n} more expenses to check':
+    'مصروفان آخران يحتاجان إلى مراجعة | {n} مصروفات أخرى تحتاج إلى مراجعة | {n} مصروفًا آخر يحتاج إلى مراجعة | {n} مصروف آخر يحتاج إلى مراجعة',
+  'By day': 'حسب اليوم',
+  'By category': 'حسب الفئة',
+  'Meal allowance': 'بدل الوجبات',
+  'The look of your PDF': 'شكل ملف PDF',
+  '{theme} theme, in {language}': 'السمة: {theme}، اللغة: {language}',
+  'Change': 'تغيير',
+  'Your report is ready': 'تقريرك جاهز',
+  '{n} expense in one PDF. The total is {total}.': 'مصروف واحد في ملف PDF واحد. الإجمالي هو {total}.',
+  '{n} expenses in one PDF. The total is {total}.':
+    'مصروفان في ملف PDF واحد. الإجمالي هو {total}. | {n} مصروفات في ملف PDF واحد. الإجمالي هو {total}. | {n} مصروفًا في ملف PDF واحد. الإجمالي هو {total}. | {n} مصروف في ملف PDF واحد. الإجمالي هو {total}.',
+  '{n} expense in one CSV. The total is {total}.': 'مصروف واحد في ملف CSV واحد. الإجمالي هو {total}.',
+  '{n} expenses in one CSV. The total is {total}.':
+    'مصروفان في ملف CSV واحد. الإجمالي هو {total}. | {n} مصروفات في ملف CSV واحد. الإجمالي هو {total}. | {n} مصروفًا في ملف CSV واحد. الإجمالي هو {total}. | {n} مصروف في ملف CSV واحد. الإجمالي هو {total}.',
+  'Mark as filed': 'وضع علامة "مقدَّم"',
+  'Filed. The report is now at the bottom of the home screen.':
+    'تم التقديم. أصبح التقرير في أسفل الشاشة الرئيسية.',
+  'Export again': 'التصدير مرة أخرى',
+  'Everything is included': 'كل شيء متاح لك',
+  'Every feature is free, with no account and no ads.': 'كل الميزات مجانية، من دون حساب ومن دون إعلانات.',
+  'Getting receipts in': 'إضافة الإيصالات',
+  'Reads the receipt for you': 'يقرأ الإيصال نيابةً عنك',
+  'Take a photo, or add a PDF or an email. Check what it filled in, and save.':
+    'التقط صورة، أو أضف ملف PDF أو رسالة بريد إلكتروني. راجع ما مُلئ، ثم احفظ.',
+  'Adds a whole week at once': 'يضيف أسبوعًا كاملًا دفعة واحدة',
+  'Choose all your photos together. They are sorted by date, and you see which ones need a look.':
+    'اختر كل صورك معًا. تُرتَّب حسب التاريخ، وترى ما يحتاج منها إلى مراجعة.',
+  '{n} receipt': 'إيصال واحد',
+  '{n} receipts': 'إيصالان | {n} إيصالات | {n} إيصالًا | {n} إيصال',
+  'Handles other currencies': 'يتعامل مع العملات الأخرى',
+  'Enter a rate, or exactly what your card was charged.':
+    'أدخل سعر صرف، أو المبلغ الذي خُصم من بطاقتك بالضبط.',
+  'During the trip': 'أثناء الرحلة',
+  'Meal allowance, day by day': 'بدل الوجبات يومًا بيوم',
+  'See what is left each day, without the meals your company skips.':
+    'اعرف ما تبقّى لك كل يوم، من دون الوجبات التي لا تغطيها شركتك.',
+  'Hotel bill splitting': 'تقسيم فاتورة الفندق',
+  'Move breakfast or the minibar to its own category. Both keep the receipt.':
+    'انقل الإفطار أو الميني بار إلى فئة خاصة به. يبقى الإيصال مع كليهما.',
+  'Hotel bill': 'فاتورة الفندق',
+  "Enter the distance and your company's rate. The app never tracks where you are.":
+    'أدخل المسافة والسعر الذي تعتمده شركتك. لا يتتبّع التطبيق مكانك أبدًا.',
+  'The finished report': 'التقرير النهائي',
+  'PDF themes': 'سمات PDF',
+  'A summary with the total, then a page for every receipt, in the look you choose.':
+    'ملخص بالإجمالي، ثم صفحة لكل إيصال، بالشكل الذي تختاره.',
+  'Your own logo': 'شعارك الخاص',
+  "Print your company's logo on the PDF in place of Fareleaf's.": 'اطبع شعار شركتك على ملف PDF بدلًا من شعار Fareleaf.',
+  'Reports in other languages': 'تقارير بلغات أخرى',
+  'Use the app in one language and send the report in another.':
+    'استخدم التطبيق بلغة وأرسل التقرير بلغة أخرى.',
+  'CSV, or copy it across': 'ملف CSV، أو النسخ مباشرةً',
+  "Open it in a spreadsheet, or copy each expense into your company's system.":
+    'افتحه في جدول بيانات، أو انسخ كل مصروف إلى نظام شركتك.',
+  'Your receipts stay with you': 'إيصالاتك تبقى معك',
+  'They are read and kept on this device, and never uploaded. The app works with no signal, too.':
+    'تُقرأ وتُحفظ على هذا الجهاز، ولا تُرفع إلى أي مكان. ويعمل التطبيق أيضًا من دون اتصال.',
+  "Keep a backup file, so that losing the phone doesn't lose the trip.":
+    'احتفظ بملف نسخة احتياطية، حتى لا تضيع الرحلة إذا ضاع الهاتف.',
 }

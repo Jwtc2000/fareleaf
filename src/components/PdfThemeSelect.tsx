@@ -29,14 +29,14 @@ const W = 612
 const H = 740
 
 /** The same drawing as in the PDF. */
-function Scene({ shapes }: { shapes: Shape[] }) {
+export function Scene({ shapes }: { shapes: Shape[] }) {
   return shapes.map(({ path, fill, stroke, width }, i) => (
     <path key={i} d={path} fill={fill ? rgbToCss(fill) : 'none'} stroke={stroke && rgbToCss(stroke)} strokeWidth={width} strokeLinecap="round" />
   ))
 }
 
 /** The first page of a PDF in a theme, very small. Paper is white in dark mode too. */
-const PagePreview = memo(function PagePreview({ id, logo }: { id: PdfThemeId; logo?: OwnLogo }) {
+export const PagePreview = memo(function PagePreview({ id, logo }: { id: PdfThemeId; logo?: OwnLogo }) {
   const theme = PDF_THEMES[id]
   const { scene } = theme
   const main = rgbToCss(theme.main)

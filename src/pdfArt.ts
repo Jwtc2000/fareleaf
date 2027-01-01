@@ -28,7 +28,7 @@ export interface Shape {
  */
 export const BANNER_H = 106
 /** Scenes are drawn this tall, and then made smaller to fit. */
-const DRAWN_H = 146
+export const DRAWN_H = 146
 /** What is written in the scene, and the logo in it. */
 export const ON_SCENE: Rgb = [255, 255, 255]
 
@@ -223,7 +223,25 @@ export function bannerArt(id: SceneId, w: number): Shape[] {
   return [...fitted, { path: `M0 ${BANNER_H}L${n(w)} ${BANNER_H}L${n(w)} ${BANNER_H + 20}L0 ${BANNER_H + 20}Z`, fill: WHITE }]
 }
 
-function sceneArt(id: SceneId, w: number): Shape[] {
+/**
+ * The scene for the foot of a cover in the app, with a report's name and total
+ * above it: nothing flies over where they are written.
+ */
+export function coverArt(id: SceneId, w: number): Shape[] {
+  return sceneArt(id, w, true)
+}
+
+/** What flies in a scene, scattered over a space of any size, clear of the middle. */
+export function driftArt(id: SceneId, w: number, h: number): Shape[] {
+  const { sky, bright } = SCENES[id]
+  const roll = dice(id.length * 17 + 5)
+  const at: [number, number, number][] = [
+    [0.1, 0.15, 24], [0.24, 0.07, 17], [0.63, 0.05, 15], [0.83, 0.1, 25], [0.92, 0.26, 19], [0.06, 0.33, 19], [0.9, 0.44, 16], [0.11, 0.5, 17],
+  ]
+  return at.flatMap(([x, y, size], i) => drifter(id, w * x, h * y, size, roll() * 360, bright[i % bright.length], sky[0]))
+}
+
+function sceneArt(id: SceneId, w: number, cover = false): Shape[] {
   const { sky, disc, ground, bright } = SCENES[id]
   const roll = dice(id.length * 31 + id.charCodeAt(0))
   const shapes: Shape[] = []
@@ -318,9 +336,11 @@ function sceneArt(id: SceneId, w: number): Shape[] {
     }
   }
 
-  breeze(w * 0.3, 30, 92, -4)
-  breeze(w * 0.5, 48, 74, -2)
-  breeze(w * 0.52, 20, 60, 3)
+  if (!cover) {
+    breeze(w * 0.3, 30, 92, -4)
+    breeze(w * 0.5, 48, 74, -2)
+    breeze(w * 0.52, 20, 60, 3)
+  }
   // On the wind: larger near the right, smaller as they go. None over the words on the left.
   const flying: [number, number, number][] = [
     [0.05, 16, 9], [0.14, 9, 6], [0.22, 14, 10], [0.3, 28, 9], [0.36, 36, 11], [0.4, 15, 13], [0.46, 36, 15], [0.6, 70, 12],
@@ -330,6 +350,7 @@ function sceneArt(id: SceneId, w: number): Shape[] {
   for (const [i, [x, y, size]] of flying.entries()) {
     // Fewer butterflies than leaves.
     if (id === 'lavender' && i % 2) continue
+    if (cover && x < 0.56 && y < 90) continue
     shapes.push(...drifter(id, w * x, y, size, roll() * 360, bright[i % bright.length], sky[0]))
   }
   return shapes

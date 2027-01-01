@@ -32,26 +32,9 @@ const NATIVE_POPUP_CONTROLS =
 let scrollLocks = 0
 let scrollLockRestore = ''
 
-export interface ModalOptions {
-  /**
-   * Whether the surface takes the page over. True for the drawers: they cover
-   * the app, so focus is contained inside them and the page behind is stopped
-   * from scrolling.
-   *
-   * False for a popover anchored to its own trigger — the export menu. It is
-   * two buttons in a box, and it was getting the full treatment: Tab could not
-   * leave it, which is worse than a menu Tab walks straight out of, and the
-   * scroll lock made the page jump as the scrollbar came and went. Escape,
-   * the focus move and the focus return still apply; outside clicks are the
-   * caller's backdrop either way.
-   */
-  modal?: boolean
-}
-
 /**
- * Escape-to-close, Back-to-close and focus handling for a surface layered over the app — the
- * two menu drawers and the export popover. Drawers additionally contain focus
- * and lock the page scroll; see ModalOptions.modal.
+ * Escape-to-close, Back-to-close and focus handling for a surface layered over the app, such as
+ * the two menu drawers. Focus stays in it, and the page behind does not scroll.
  *
  * Attach the returned ref to the panel itself, not to the backdrop: the trap
  * cycles focus within that element, and a backdrop would wrongly include
@@ -64,7 +47,6 @@ export interface ModalOptions {
 export function useModal<T extends HTMLElement = HTMLElement>(
   open: boolean,
   onClose: () => void,
-  { modal = true }: ModalOptions = {},
 ) {
   // Return type is inferred rather than annotated. React 18 types this as
   // RefObject<T> and React 19 as RefObject<T | null>, and the two are not
@@ -116,19 +98,17 @@ export function useModal<T extends HTMLElement = HTMLElement>(
       // on: the close button, the backdrop, and Escape from anywhere else in
       // the drawer all still work, whereas a dismissed drawer cannot be got
       // back without reopening it.
-      // A popover is different: it is one tap to open again and holds nothing
-      // typed, so there Escape always closes it.
       const target = event.target
-      if (modal && target instanceof Element && target.closest(NATIVE_POPUP_CONTROLS)) return
+      if (target instanceof Element && target.closest(NATIVE_POPUP_CONTROLS)) return
       onCloseRef.current()
     }
 
     document.addEventListener('keydown', onEscape)
     return () => document.removeEventListener('keydown', onEscape)
-  }, [open, modal])
+  }, [open])
 
   useEffect(() => {
-    if (!open || !modal) return
+    if (!open) return
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return
@@ -156,10 +136,10 @@ export function useModal<T extends HTMLElement = HTMLElement>(
     // its own meaning for Tab, and containment fails open if one ever does.
     document.addEventListener('keydown', onKeyDown, true)
     return () => document.removeEventListener('keydown', onKeyDown, true)
-  }, [open, modal])
+  }, [open])
 
   useEffect(() => {
-    if (!open || !modal) return
+    if (!open) return
     const target = scrollLockTarget()
     if (scrollLocks === 0) {
       scrollLockRestore = target.style.overflow
@@ -170,7 +150,7 @@ export function useModal<T extends HTMLElement = HTMLElement>(
       scrollLocks--
       if (scrollLocks === 0) target.style.overflow = scrollLockRestore
     }
-  }, [open, modal])
+  }, [open])
 
   return ref
 }
