@@ -7,6 +7,7 @@ import { blobToDataURL, imageDimensions } from './image'
 import { getProfile, profileSummaryLines } from './profile'
 import { contrastText, dayColor, type Rgb } from './colors'
 import { formatFoodBalance, personalPortion, reportFoodBalance } from './mealAllowance'
+import { formatMileage } from './mileage'
 import { expenseUsd, reportTotals } from './reportTotals'
 import { safeFileName, shareOrDownloadFile } from './share'
 import { drawAnyText } from './pdfInk'
@@ -116,6 +117,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   }
   const readable = currenciesAsCodes(['USD', ...[report.mealAllowanceCurrency, ...expenses.map((e) => e.currency)].map((c) => currencyOf(c ?? ''))])
   const formatMoney = (amount: number, currency: string) => readable(formatLocalMoney(amount, currency, 'report'))
+  const mileageOf = (e: Expense) => (e.mileage ? readable(formatMileage(e.mileage, e.currency, 'report')) : '')
   const usdOf = (e: Expense) => {
     const usd = expenseUsd(e, report)
     return usd && readable(usd)
@@ -236,11 +238,13 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   const dayNumberByDate = dayNumbersByDate(expenses, report.startDate)
   expenses.forEach((e, i) => {
     const opensGroup = i === 0 || e.date !== expenses[i - 1].date
-    // What the row says under its title: who was paid, and a missing receipt.
+    // What the row says under its title: who was paid, how a
+    // drive was worked out, and a missing receipt.
     const title = e.title || e.merchant || 'Untitled expense'
     const bill = billFor(e, expenses)
-    const receipt = e.imageId ? '' : bill ? `Receipt with expense ${expenses.indexOf(bill) + 1}` : 'No receipt'
-    const under = [e.merchant && e.merchant !== title ? isolate(e.merchant) : '', receipt]
+    const receipt =
+      e.imageId || e.mileage ? '' : bill ? `Receipt with expense ${expenses.indexOf(bill) + 1}` : 'No receipt'
+    const under = [e.merchant && e.merchant !== title ? isolate(e.merchant) : '', mileageOf(e), receipt]
       .filter(Boolean)
       .join(' · ')
     const rowH = under ? 28 : 20
@@ -294,7 +298,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     setType('bold', 9, TEXT)
     doc.text(fitLine(doc, title, titleW), cols.title, y)
     if (under) {
-      setType('normal', 7.5, e.imageId || bill ? MUTED : ACCENT)
+      setType('normal', 7.5, e.imageId || e.mileage || bill ? MUTED : ACCENT)
       doc.text(fitLine(doc, under, titleW), cols.title, y + 10)
     }
     y += rowH
@@ -429,10 +433,17 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
       } else {
         const centerX = PAGE_W / 2
         const centerY = imgArea.y + imgArea.h / 2 - 24
-        drawNoReceiptIcon(doc, centerX, centerY, 36)
-        setType('normal', 12, MUTED)
-        const missing = bill ? `The receipt is with expense ${expenses.indexOf(bill) + 1}` : 'No receipt image'
-        doc.text(stored ? "This receipt's photo could not be read" : missing, centerX, centerY + 56, { align: 'center' })
+        if (expense.mileage && !stored) {
+          setType('bold', 14, GREEN)
+          doc.text('Mileage', centerX, centerY, { align: 'center' })
+          setType('normal', 12, TEXT)
+          doc.text(`${mileageOf(expense)} = ${formatMoney(expense.amount, expense.currency)}`, centerX, centerY + 22, { align: 'center' })
+        } else {
+          drawNoReceiptIcon(doc, centerX, centerY, 36)
+          setType('normal', 12, MUTED)
+          const missing = bill ? `The receipt is with expense ${expenses.indexOf(bill) + 1}` : 'No receipt image'
+          doc.text(stored ? "This receipt's photo could not be read" : missing, centerX, centerY + 56, { align: 'center' })
+        }
       }
 
       if (!isLastPage) continue

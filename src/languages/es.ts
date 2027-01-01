@@ -52,6 +52,8 @@ export const es = {
     'El perfil de la copia tiene más de {most} números de proyecto',
   'Untitled expense': 'Gasto sin título',
   'Backup file created — check it saved': 'Archivo de copia creado. Comprueba que se guardó',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'El archivo de copia está en las descargas de este dispositivo. Guarda también una copia en otro lugar, como iCloud Drive o Google Drive.',
   '{list} and {n} more': '{list} y {n} más',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'Se creó el archivo de copia, pero este navegador no pudo leer la foto del recibo de {titles}, así que no está en el archivo. Todo lo demás sí. Vuelve a añadir la foto y haz la copia otra vez.',
@@ -171,6 +173,22 @@ export const es = {
   'Report': 'Informe',
   'New report': 'Nuevo informe',
   'Amount': 'Importe',
+  'Mileage': 'Kilometraje',
+  'Add a receipt instead': 'Añadir un recibo en su lugar',
+  'Distance': 'Distancia',
+  'Measured in': 'Medida en',
+  'Miles': 'Millas',
+  'Kilometers': 'Kilómetros',
+  'Rate per mile': 'Tarifa por milla',
+  'Rate per kilometer': 'Tarifa por kilómetro',
+  'The rate your company pays.': 'La tarifa que paga tu empresa.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'Escribe la distancia como un número mayor que cero, con {n} decimales como máximo.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'Escribe la tarifa como un número mayor que cero, con {n} decimales como máximo.',
+  'Enter a title before saving, such as where you drove.':
+    'Escribe un título antes de guardar, por ejemplo adónde condujiste.',
+  'e.g. Home to the airport': 'p. ej. De casa al aeropuerto',
   'Currency': 'Moneda',
   'Recent currencies': 'Monedas recientes',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -293,11 +311,12 @@ export const es = {
   '{n} expense added since your last backup on {date}.': '{n} gasto añadido desde tu última copia, el {date}.',
   '{n} expenses added since your last backup on {date}.': '{n} gastos añadidos desde tu última copia, el {date}.',
   'No backup yet.': 'Aún no hay ninguna copia.',
-  'A backup file keeps a copy if you lose or change this device.':
-    'Un archivo de copia conserva tus datos si pierdes o cambias este dispositivo.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'Guarda el archivo de copia en iCloud Drive o Google Drive y seguirás teniendo tus recibos si pierdes o cambias este dispositivo.',
   'Last backup {date}': 'Última copia: {date}',
-  'Backs up all reports and receipt photos to a file':
-    'Guarda todos los informes y fotos de recibos en un archivo',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'Guarda todos los informes y fotos de recibos en un archivo. ¿Dispositivo nuevo? Toca Restaurar y elige ese archivo.',
+  'Save a copy elsewhere': 'Guardar una copia en otro lugar',
   'Not now': 'Ahora no',
   'Restore': 'Restaurar',
   'Close search': 'Cerrar búsqueda',
@@ -415,6 +434,8 @@ export const es = {
   'Exporting CSV…': 'Exportando CSV…',
   'Export': 'Exportar',
   'Before you export': 'Antes de exportar',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'Todos los gastos tienen fecha e importe, y todos menos el kilometraje tienen recibo.',
   'Every expense has a date, an amount and a receipt.': 'Todos los gastos tienen fecha, importe y recibo.',
   'Export as PDF': 'Exportar como PDF',
   'Export as CSV': 'Exportar como CSV',

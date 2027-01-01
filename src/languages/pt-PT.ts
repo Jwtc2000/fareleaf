@@ -44,6 +44,8 @@ export const ptPT: Record<Key, string> = {
   'Backup profile has more than {most} project numbers': 'O perfil da cópia de segurança tem mais de {most} números de projeto',
   'Untitled expense': 'Despesa sem título',
   'Backup file created — check it saved': 'Ficheiro de cópia de segurança criado. Verifique se ficou guardado',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'O ficheiro de cópia de segurança está nas transferências deste dispositivo. Guarde também uma cópia noutro local, como o iCloud Drive ou o Google Drive.',
   '{list} and {n} more': '{list} e mais {n}',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'O ficheiro de cópia de segurança foi criado, mas este navegador não conseguiu ler a fotografia do recibo de {titles}, por isso não está no ficheiro. Tudo o resto está. Adicione novamente a fotografia e faça outra cópia de segurança.',
@@ -159,6 +161,22 @@ export const ptPT: Record<Key, string> = {
   'Report': 'Relatório',
   'New report': 'Novo relatório',
   'Amount': 'Montante',
+  'Mileage': 'Quilometragem',
+  'Add a receipt instead': 'Adicionar antes um recibo',
+  'Distance': 'Distância',
+  'Measured in': 'Medida em',
+  'Miles': 'Milhas',
+  'Kilometers': 'Quilómetros',
+  'Rate per mile': 'Valor por milha',
+  'Rate per kilometer': 'Valor por quilómetro',
+  'The rate your company pays.': 'O valor que a sua empresa paga.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'Introduza a distância como um número superior a zero, com {n} casas decimais no máximo.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'Introduza o valor por unidade como um número superior a zero, com {n} casas decimais no máximo.',
+  'Enter a title before saving, such as where you drove.':
+    'Introduza um título antes de guardar, como o trajeto que fez.',
+  'e.g. Home to the airport': 'p. ex. De casa ao aeroporto',
   'Currency': 'Moeda',
   'Recent currencies': 'Moedas recentes',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -274,10 +292,12 @@ export const ptPT: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '{n} despesa adicionada desde a última cópia de segurança, a {date}.',
   '{n} expenses added since your last backup on {date}.': '{n} despesas adicionadas desde a última cópia de segurança, a {date}.',
   'No backup yet.': 'Ainda não há nenhuma cópia de segurança.',
-  'A backup file keeps a copy if you lose or change this device.':
-    'Um ficheiro de cópia de segurança conserva os seus dados se perder ou trocar este dispositivo.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'Guarde o ficheiro de cópia de segurança no iCloud Drive ou no Google Drive e continuará a ter os seus recibos se perder ou trocar este dispositivo.',
   'Last backup {date}': 'Última cópia de segurança a {date}',
-  'Backs up all reports and receipt photos to a file': 'Guarda todos os relatórios e fotografias de recibos num ficheiro',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'Guarda todos os relatórios e fotografias de recibos num ficheiro. Dispositivo novo? Toque em Restaurar e escolha esse ficheiro.',
+  'Save a copy elsewhere': 'Guardar uma cópia noutro local',
   'Not now': 'Agora não',
   'Restore': 'Restaurar',
   'Close search': 'Fechar pesquisa',
@@ -390,6 +410,8 @@ export const ptPT: Record<Key, string> = {
   'Exporting CSV…': 'A exportar CSV…',
   'Export': 'Exportar',
   'Before you export': 'Antes de exportar',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'Todas as despesas têm data e montante e, exceto as de quilometragem, recibo.',
   'Every expense has a date, an amount and a receipt.': 'Todas as despesas têm data, montante e recibo.',
   'Export as PDF': 'Exportar como PDF',
   'Export as CSV': 'Exportar como CSV',

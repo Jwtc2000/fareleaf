@@ -15,7 +15,7 @@ export interface Profile {
    * `projectNumber` when that's set.
    */
   projects: string[]
-  /** How the expense system at work writes things, for copying expenses into it. Added in 1.56.0. */
+  /** How the expense system at work writes things, for copying expenses into it. Added in 1.58.0. */
   expenseSystem?: ExpenseSystem
 }
 

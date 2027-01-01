@@ -42,6 +42,9 @@ export function contentFingerprint(report: Report, expenses: Expense[]): string 
         e.chargedUsd ?? null,
         // A replaced photo is saved under a new id.
         [e.imageId || '', ...(e.extraImageIds ?? [])],
+        // Only where there is some, so that a report without any keeps the
+        // fingerprint it was exported with.
+        ...(e.mileage ? [[e.mileage.distance, e.mileage.unit, e.mileage.rate]] : []),
       ]),
   ]
   return KIND + hash(JSON.stringify(content))

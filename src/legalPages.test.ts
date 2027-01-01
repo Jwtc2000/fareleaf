@@ -225,6 +225,7 @@ describe('legal pages', () => {
     createdAt: 'when the expense was added',
     personalAmount: 'personal-portion amount',
     chargedUsd: 'the US dollar amount your card was charged',
+    mileage: 'the distance and the rate of a drive',
     enteredContent: 'once you mark it as entered in your expense system',
     billId: 'the expense it was split off',
   }

@@ -48,6 +48,14 @@ export interface Report {
   filedAt?: number
 }
 
+/** A drive in the person's own car. The expense's `amount` is `distance` times `rate`. */
+export interface Mileage {
+  distance: number
+  unit: 'mi' | 'km'
+  /** Paid per mile or kilometer, in the expense's currency. Typed by the person. */
+  rate: number
+}
+
 export interface Expense {
   id: string
   reportId: string
@@ -84,14 +92,20 @@ export interface Expense {
    */
   chargedUsd?: number
   /**
+   * Set on an expense for driving, which needs no receipt. `amount` already
+   * holds what it comes to, so every total counts it like any other expense.
+   * Added in 1.57.0.
+   */
+  mileage?: Mileage
+  /**
    * A fingerprint of what this expense held when it was marked as entered in
    * an expense system (see entry.ts), to tell whether it has changed since.
-   * Unset while it is not marked. Added in 1.56.0.
+   * Unset while it is not marked. Added in 1.58.0.
    */
   enteredContent?: string
   /**
    * The expense this one was split off (see bill.ts): its receipt is this
-   * one's too, as long as this one has none of its own. Added in 1.57.0.
+   * one's too, as long as this one has none of its own. Added in 1.59.0.
    */
   billId?: string
 }
@@ -151,11 +165,17 @@ export function roundMoney(amount: number, decimals: number): number {
   return (Math.sign(amount) * Math.round(withoutNoise(Math.abs(amount) * scale))) / scale || 0
 }
 
-export function formatMoney(amount: number, currency: string, out?: Out): string {
+/** An amount as it is shown. `most` allows more decimals than the currency has, for a rate such as $0.725. */
+export function formatMoney(amount: number, currency: string, out?: Out, most = 0): string {
   const code = currencyOf(currency)
-  const rounded = roundMoney(amount, displayDecimals(code))
+  const decimals = Math.max(displayDecimals(code), most)
+  const rounded = roundMoney(amount, decimals)
   try {
-    const format = new Intl.NumberFormat(localeOf(out), { style: 'currency', currency: code })
+    const format = new Intl.NumberFormat(localeOf(out), {
+      style: 'currency',
+      currency: code,
+      ...(most ? { maximumFractionDigits: decimals } : {}),
+    })
     if (out === 'report' || currentLanguage() !== 'ar') return format.format(rounded)
     // Among Arabic, "US$" set out from right to left reads "$US".
     return format
@@ -163,7 +183,7 @@ export function formatMoney(amount: number, currency: string, out?: Out): string
       .map((part) => (part.type === 'currency' ? `\u2068${part.value}\u2069` : part.value))
       .join('')
   } catch {
-    return `${code} ${rounded.toFixed(2)}`
+    return `${code} ${most ? rounded : rounded.toFixed(2)}`
   }
 }
 

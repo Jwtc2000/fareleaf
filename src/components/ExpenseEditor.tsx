@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import type { Expense, Report } from '../types'
-import { CATEGORIES, formatMoney, formatTotal, CURRENCY_CODE_MESSAGE, ENTRY_YEAR_MESSAGE, currencyOf, formatDate, isCurrencyCode, isEntryDate, isTimeOfDay, moneyDecimals, newId, roundMoney, todayIso } from '../types'
+import type { Expense, Mileage, Report } from '../types'
+import { CATEGORIES, CURRENCY_CODE_MESSAGE, ENTRY_YEAR_MESSAGE, currencyOf, formatDate, formatMoney, formatTotal, isCurrencyCode, isEntryDate, isTimeOfDay, moneyDecimals, newId, roundMoney, todayIso } from '../types'
 import {
   getExpense,
   getReport,
@@ -23,6 +23,7 @@ import { isPdfFile } from '../pdfDetect'
 import { captureErrorMessage, categoryUsedAt, currencyUsedIn, openReceiptFile, readDetails, type CapturedFile } from '../capture'
 import { isReaderLoaded, type ExtractedReceipt } from '../ocr'
 import { guessCategory } from '../categoryGuess'
+import { DISTANCE_DECIMALS, RATE_DECIMALS, formatMileage, lastMileage, mileageAmount, typedQuantity, usualUnit } from '../mileage'
 import { asksAboutDate } from '../receiptLocale'
 import { draftPages, dropDraft, holdDraft, keepDraft, listDrafts } from '../draftStore'
 import { setHasUnsavedWork, confirmDiscard, isDiscardConfirmed, noteEdit } from '../unsavedWork'
@@ -69,6 +70,10 @@ interface Draft {
   notes: string
   personalAmount: string
   chargedUsd: string
+  /** Blank for a receipt; for a drive, what its distance is in. */
+  distanceUnit: '' | Mileage['unit']
+  distance: string
+  rate: string
 }
 
 /** An item being split off a bill. */
@@ -81,7 +86,7 @@ interface ItemDraft {
 }
 
 /** The fields save() can reject, and so the fields it can send focus back to. */
-type InvalidField = 'title' | 'amount' | 'currency' | 'date' | 'time' | 'personalAmount' | 'chargedUsd' | 'items'
+type InvalidField = 'title' | 'amount' | 'currency' | 'date' | 'time' | 'personalAmount' | 'chargedUsd' | 'distance' | 'rate' | 'items'
 
 /**
  * Longest text any free-text field here may hold: MAX_STRING_LENGTH in
@@ -110,6 +115,9 @@ const emptyDraft: Draft = {
   notes: '',
   personalAmount: '',
   chargedUsd: '',
+  distanceUnit: '',
+  distance: '',
+  rate: '',
 }
 
 export default function ExpenseEditor({
@@ -187,10 +195,13 @@ export default function ExpenseEditor({
   const moreDetails = useRef<HTMLDetailsElement>(null)
   const personalAmountInput = useRef<HTMLInputElement>(null)
   const chargedUsdInput = useRef<HTMLInputElement>(null)
+  const distanceInput = useRef<HTMLInputElement>(null)
+  const rateInput = useRef<HTMLInputElement>(null)
   const errorId = useId()
   const dateQuestionId = useId()
   const chargeId = useId()
   const chargeHintId = useId()
+  const rateHintId = useId()
   // Bumped on every pick; a still-in-flight pick whose generation no longer
   // matches when it resolves has been superseded by a newer one and must
   // not overwrite whatever the newer pick already applied.
@@ -256,6 +267,9 @@ export default function ExpenseEditor({
         notes: expense.notes,
         personalAmount: expense.personalAmount ? String(expense.personalAmount) : '',
         chargedUsd: expense.chargedUsd !== undefined ? String(expense.chargedUsd) : '',
+        distanceUnit: expense.mileage?.unit ?? '',
+        distance: expense.mileage ? String(expense.mileage.distance) : '',
+        rate: expense.mileage ? String(expense.mileage.rate) : '',
       })
       if (expense.imageId) {
         const img = await getImage(expense.imageId)
@@ -301,6 +315,7 @@ export default function ExpenseEditor({
   // person types a currency themselves.
   useEffect(() => {
     if (expenseId || typedRef.current.has('currency') || scannedCurrencyRef.current) return
+    if (draftRef.current.distanceUnit) return
     const currency = currencyUsedIn(allExpenses, reportChoice, dollarSignRef.current)
     if (currency && isCurrencyCode(currency)) setDraft((d) => ({ ...d, currency }))
   }, [reportChoice, allExpenses, expenseId])
@@ -511,6 +526,8 @@ export default function ExpenseEditor({
       time: timeInput,
       personalAmount: personalAmountInput,
       chargedUsd: chargedUsdInput,
+      distance: distanceInput,
+      rate: rateInput,
     }
     if (invalid.field === 'items') {
       itemsBox.current?.querySelector('input')?.focus()
@@ -557,12 +574,56 @@ export default function ExpenseEditor({
         }
     setDraft((d) => {
       const next = { ...d }
-      for (const key of keys) if (d[key] === scanned[key]) next[key] = blank[key]
+      for (const key of keys) if (d[key] === scanned[key]) Object.assign(next, { [key]: blank[key] })
       return next
     })
     if (keys.includes('date') && !givenReportId && !reportTouchedRef.current) {
       setReportChoice(pickReportFor(reportsRef.current, allExpensesRef.current, blank.date))
     }
+  }
+
+  /** The rate last paid in a unit, unless the person has typed one. */
+  const rateFor = (unit: Mileage['unit']): Partial<Draft> => {
+    if (typedRef.current.has('rate')) return {}
+    const last = lastMileage(allExpensesRef.current, unit)
+    return {
+      rate: last ? String(last.mileage.rate) : '',
+      ...(last && !typedRef.current.has('currency') ? { currency: currencyOf(last.currency) } : {}),
+    }
+  }
+
+  /** Enter a drive instead of a receipt, starting from the last one. */
+  const startMileage = () => {
+    const unit = lastMileage(allExpensesRef.current)?.mileage.unit ?? usualUnit()
+    if (expenseId) {
+      setDirty(true)
+      noteEdit()
+    }
+    setInvalid(null)
+    setCaptureError(null)
+    setDraft((d) => ({
+      ...d,
+      distanceUnit: unit,
+      ...rateFor(unit),
+      ...(typedRef.current.has('category') || expenseId ? {} : { category: 'Transport' }),
+    }))
+  }
+
+  const stopMileage = () => {
+    if (expenseId) {
+      setDirty(true)
+      noteEdit()
+    }
+    setInvalid(null)
+    const typed = typedRef.current
+    setDraft((d) => ({
+      ...d,
+      distanceUnit: '',
+      ...(typed.has('category') || expenseId ? {} : { category: emptyDraft.category }),
+      ...(typed.has('currency') || expenseId
+        ? {}
+        : { currency: currencyUsedIn(allExpensesRef.current, reportChoiceRef.current) ?? emptyDraft.currency }),
+    }))
   }
 
   const onImagePicked = async (file: File | undefined) => {
@@ -793,9 +854,28 @@ export default function ExpenseEditor({
     personalAmount: number
     time: string
     chargedUsd: number | undefined
+    mileage: Mileage | undefined
     split: BillItem[]
   } | null => {
-    const amount = parseFloat(draft.amount)
+    let mileage: Mileage | undefined
+    if (draft.distanceUnit) {
+      const distance = typedQuantity(draft.distance, DISTANCE_DECIMALS)
+      if (distance === null) {
+        setInvalid({ field: 'distance', message: t('Enter the distance as a number more than zero, with {n} decimal places at most.', { n: DISTANCE_DECIMALS }) })
+        return null
+      }
+      const rate = typedQuantity(draft.rate, RATE_DECIMALS)
+      if (rate === null) {
+        setInvalid({ field: 'rate', message: t('Enter the rate as a number more than zero, with {n} decimal places at most.', { n: RATE_DECIMALS }) })
+        return null
+      }
+      if (!draft.title.trim() && !draft.merchant.trim()) {
+        setInvalid({ field: 'title', message: t('Enter a title before saving, such as where you drove.') })
+        return null
+      }
+      mileage = { distance, unit: draft.distanceUnit, rate }
+    }
+    const amount = mileage ? mileageAmount(mileage.distance, mileage.rate, draft.currency) : parseFloat(draft.amount)
     // Number.isFinite rather than isNaN: a number input accepts "1e999", which
     // parses to Infinity. That saves, then fails the importer's Number.isFinite
     // check when the user restores their own backup.
@@ -818,7 +898,7 @@ export default function ExpenseEditor({
     // saving while its amount is left alone. Refusing it meant a typo in its
     // notes could not be fixed without first deciding what the refund should
     // have been.
-    const savedRefund = !!existing && existing.amount < 0 && amount === existing.amount
+    const savedRefund = !mileage && !!existing && existing.amount < 0 && amount === existing.amount
     if (amount < 0 && !savedRefund) {
       setInvalid({
         field: 'amount',
@@ -915,11 +995,11 @@ export default function ExpenseEditor({
       return null
     }
     // Left out for an expense in dollars, where the field is not shown.
-    const typedCharge = currency === 'USD' ? '' : draft.chargedUsd.trim()
+    const typedCharge = currency === 'USD' || mileage ? '' : draft.chargedUsd.trim()
     const chargedUsd = typedCharge ? parseFloat(typedCharge) : undefined
     // Text a number field cannot read ("1,234.56" in Safari) arrives as blank,
     // and would be saved as no charge without a word.
-    if (currency !== 'USD' && chargedUsdInput.current?.validity.badInput) {
+    if (currency !== 'USD' && !mileage && chargedUsdInput.current?.validity.badInput) {
       setInvalid({ field: 'chargedUsd', message: t('Enter what your card was charged as a plain number, such as 1234.56.') })
       return null
     }
@@ -942,7 +1022,7 @@ export default function ExpenseEditor({
       }
     }
     const split: BillItem[] = []
-    for (const item of items) {
+    for (const item of mileage ? [] : items) {
       const cost = parseFloat(item.amount)
       const problem =
         !Number.isFinite(cost) || cost <= 0
@@ -982,7 +1062,7 @@ export default function ExpenseEditor({
       }
     }
     setInvalid(null)
-    return { amount, currency, personalAmount, time, chargedUsd, split }
+    return { amount, currency, personalAmount, time, chargedUsd, mileage, split }
   }
 
   const save = async (next: 'done' | 'scan-next' = 'done') => {
@@ -993,7 +1073,7 @@ export default function ExpenseEditor({
     if (submittingRef.current) return
     const valid = validate()
     if (!valid) return
-    const { amount, currency, personalAmount, time, chargedUsd, split } = valid
+    const { amount, currency, personalAmount, time, chargedUsd, mileage, split } = valid
     // Opened now, in the tap, while the save runs: a browser opens the camera
     // only in answer to a tap, and an await in between loses it.
     if (next === 'scan-next') onScanNext?.()
@@ -1061,6 +1141,7 @@ export default function ExpenseEditor({
         createdAt: existing?.createdAt ?? Date.now(),
         personalAmount,
         ...(chargedUsd !== undefined ? { chargedUsd } : {}),
+        ...(mileage ? { mileage } : {}),
         // Kept as it is: a change to what was entered shows by not matching it.
         ...(latest?.enteredContent !== undefined ? { enteredContent: latest.enteredContent } : {}),
         ...(existing?.billId ? { billId: existing.billId } : {}),
@@ -1142,7 +1223,9 @@ export default function ExpenseEditor({
   const splitBefore = existing ? allExpenses.filter((e) => parentBill(e, allExpenses)?.id === existing.id) : []
   // Offered on a stay, which is what has to be itemized, and not on an item
   // already split off one.
-  const canSplit = items.length > 0 || (draft.category === 'Lodging' && !existing?.billId && parseFloat(draft.amount) > 0)
+  const canSplit =
+    !draft.distanceUnit &&
+    (items.length > 0 || (draft.category === 'Lodging' && !existing?.billId && parseFloat(draft.amount) > 0))
   const changeItems = (next: ItemDraft[]) => {
     setItems(next)
     setDirty(true)
@@ -1167,7 +1250,14 @@ export default function ExpenseEditor({
   // on a saved expense when there is another report to move it to.
   const showReportPicker = !givenReportId || (!!existing && reports.length > 1)
   // Not while "USD" is still being typed, so the field doesn't come and go.
-  const paidAbroad = !'USD'.startsWith(draft.currency.trim().toUpperCase())
+  const paidAbroad = !draft.distanceUnit && !'USD'.startsWith(draft.currency.trim().toUpperCase())
+
+  // What a drive comes to, once both numbers can be read.
+  const unit = draft.distanceUnit
+  const typedDistance = typedQuantity(draft.distance, DISTANCE_DECIMALS)
+  const typedRate = typedQuantity(draft.rate, RATE_DECIMALS)
+  const drive = unit && typedDistance !== null && typedRate !== null ? { distance: typedDistance, unit, rate: typedRate } : null
+  const driveAmount = drive ? mileageAmount(drive.distance, drive.rate, draft.currency) : null
 
   return (
     <>
@@ -1266,6 +1356,17 @@ export default function ExpenseEditor({
                   </button>
                 </div>
               </div>
+            ) : unit ? (
+              <div className="mileage-panel">
+                <span className="capture-icon">
+                  <Icon name="car" size={32} />
+                </span>
+                <strong>{t('Mileage')}</strong>
+                {drive && <span>{formatMileage(drive, draft.currency)}</span>}
+                <button type="button" className="btn ghost small" onClick={stopMileage}>
+                  {t('Add a receipt instead')}
+                </button>
+              </div>
             ) : (
               <div className="capture-buttons">
                 <button className="capture-btn" disabled={picking} onClick={() => cameraInput.current?.click()}>
@@ -1279,6 +1380,12 @@ export default function ExpenseEditor({
                     <Icon name="file" size={32} />
                   </span>
                   {t('Choose photo or PDF')}
+                </button>
+                <button type="button" className="capture-btn wide" disabled={picking} onClick={startMileage}>
+                  <span className="capture-icon">
+                    <Icon name="car" size={22} />
+                  </span>
+                  {t('Mileage')}
                 </button>
               </div>
             )}
@@ -1376,21 +1483,70 @@ export default function ExpenseEditor({
                   </select>
                 </label>
               )}
-              <label className="field">
-                <span>{t('Amount')}</span>
-                <input
-                  ref={amountInput}
-                  type="number"
-                  inputMode="decimal"
-                  step="0.01"
-                  min="0"
-                  placeholder="0.00"
-                  aria-invalid={invalid?.field === 'amount' || undefined}
-                  aria-describedby={invalid?.field === 'amount' ? errorId : undefined}
-                  value={draft.amount}
-                  onChange={(e) => set({ amount: e.target.value })}
-                />
-              </label>
+              {unit ? (
+                <>
+                  <label className="field">
+                    <span>{t('Distance')}</span>
+                    <input
+                      ref={distanceInput}
+                      type="number"
+                      inputMode="decimal"
+                      step="any"
+                      min="0"
+                      placeholder="0"
+                      aria-invalid={invalid?.field === 'distance' || undefined}
+                      aria-describedby={invalid?.field === 'distance' ? errorId : undefined}
+                      value={draft.distance}
+                      onChange={(e) => set({ distance: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span>{t('Measured in')}</span>
+                    <select
+                      value={unit}
+                      onChange={(e) => {
+                        const next = e.target.value as Mileage['unit']
+                        set({ distanceUnit: next })
+                        setDraft((d) => ({ ...d, ...rateFor(next) }))
+                      }}
+                    >
+                      <option value="mi">{t('Miles')}</option>
+                      <option value="km">{t('Kilometers')}</option>
+                    </select>
+                  </label>
+                  <label className="field">
+                    <span>{unit === 'mi' ? t('Rate per mile') : t('Rate per kilometer')}</span>
+                    <input
+                      ref={rateInput}
+                      type="number"
+                      inputMode="decimal"
+                      step="any"
+                      min="0"
+                      placeholder="0.00"
+                      aria-invalid={invalid?.field === 'rate' || undefined}
+                      aria-describedby={invalid?.field === 'rate' ? `${errorId} ${rateHintId}` : rateHintId}
+                      value={draft.rate}
+                      onChange={(e) => set({ rate: e.target.value })}
+                    />
+                  </label>
+                </>
+              ) : (
+                <label className="field">
+                  <span>{t('Amount')}</span>
+                  <input
+                    ref={amountInput}
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    aria-invalid={invalid?.field === 'amount' || undefined}
+                    aria-describedby={invalid?.field === 'amount' ? errorId : undefined}
+                    value={draft.amount}
+                    onChange={(e) => set({ amount: e.target.value })}
+                  />
+                </label>
+              )}
               <label className="field">
                 <span>{t('Currency')}</span>
                 <input
@@ -1420,6 +1576,18 @@ export default function ExpenseEditor({
                     </button>
                   ))}
                 </div>
+              )}
+              {unit && (
+                <>
+                  {/* Under both fields: inside the rate's own, it pushed the two out of line. */}
+                  <small id={rateHintId} className="field-hint span-2">
+                    {t('The rate your company pays.')}
+                  </small>
+                  <label className="field span-2">
+                    <span>{t('Amount')}</span>
+                    <input readOnly value={driveAmount === null ? '' : formatMoney(driveAmount, draft.currency)} />
+                  </label>
+                </>
               )}
               {askCurrency && (
                 <p className="scan-question" role="status">
@@ -1489,15 +1657,17 @@ export default function ExpenseEditor({
                   </div>
                 </div>
               )}
-              <label className="field span-2">
-                <span>{t('Merchant')}</span>
-                <input
-                  maxLength={MAX_FIELD_LENGTH}
-                  placeholder={t("e.g. Joe's Diner")}
-                  value={draft.merchant}
-                  onChange={(e) => set({ merchant: e.target.value })}
-                />
-              </label>
+              {(!unit || !!draft.merchant || !!existing?.merchant) && (
+                <label className="field span-2">
+                  <span>{t('Merchant')}</span>
+                  <input
+                    maxLength={MAX_FIELD_LENGTH}
+                    placeholder={t("e.g. Joe's Diner")}
+                    value={draft.merchant}
+                    onChange={(e) => set({ merchant: e.target.value })}
+                  />
+                </label>
+              )}
               <label className="field">
                 <span>{t('Category')}</span>
                 <select value={draft.category} onChange={(e) => set({ category: e.target.value })}>
@@ -1513,7 +1683,7 @@ export default function ExpenseEditor({
                 <input
                   ref={titleInput}
                   maxLength={MAX_FIELD_LENGTH}
-                  placeholder={t('e.g. Team lunch')}
+                  placeholder={unit ? t('e.g. Home to the airport') : t('e.g. Team lunch')}
                   aria-invalid={invalid?.field === 'title' || undefined}
                   aria-describedby={invalid?.field === 'title' ? errorId : undefined}
                   value={draft.title}
@@ -1618,7 +1788,7 @@ export default function ExpenseEditor({
                     inputMode="decimal"
                     step="0.01"
                     min="0"
-                    max={draft.amount || undefined}
+                    max={(unit ? driveAmount : draft.amount) || undefined}
                     placeholder="0.00"
                     aria-invalid={invalid?.field === 'personalAmount' || undefined}
                     aria-describedby={invalid?.field === 'personalAmount' ? errorId : undefined}

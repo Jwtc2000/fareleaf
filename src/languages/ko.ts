@@ -40,6 +40,8 @@ export const ko: Record<Key, string> = {
   'Backup profile has more than {most} project numbers': '백업의 프로필에 프로젝트 번호가 {most}개 넘게 있습니다',
   'Untitled expense': '제목 없는 경비',
   'Backup file created — check it saved': '백업 파일을 만들었습니다. 저장되었는지 확인하세요',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    '백업 파일이 이 기기의 다운로드에 있습니다. iCloud Drive나 Google Drive 같은 다른 곳에도 사본을 저장하세요.',
   '{list} and {n} more': '{list} 외 {n}개',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     '백업 파일을 만들었지만 이 브라우저가 {titles}의 영수증 사진을 읽지 못해 파일에 넣지 못했습니다. 나머지는 모두 들어 있습니다. 사진을 다시 추가한 뒤 한 번 더 백업하세요.',
@@ -147,6 +149,21 @@ export const ko: Record<Key, string> = {
   'Report': '보고서',
   'New report': '새 보고서',
   'Amount': '금액',
+  'Mileage': '자가용 이동',
+  'Add a receipt instead': '대신 영수증 추가',
+  'Distance': '거리',
+  'Measured in': '거리 단위',
+  'Miles': '마일',
+  'Kilometers': '킬로미터',
+  'Rate per mile': '마일당 단가',
+  'Rate per kilometer': '킬로미터당 단가',
+  'The rate your company pays.': '회사가 지급하는 단가입니다.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    '거리는 0보다 큰 숫자로, 소수점 이하 {n}자리까지 입력하세요.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    '단가는 0보다 큰 숫자로, 소수점 이하 {n}자리까지 입력하세요.',
+  'Enter a title before saving, such as where you drove.': '저장하기 전에 운전한 구간 등의 제목을 입력하세요.',
+  'e.g. Home to the airport': '예: 집에서 공항까지',
   'Currency': '통화',
   'Recent currencies': '최근 사용한 통화',
   "Couldn't tell the currency from this receipt. Check that it's right.": '이 영수증에서 통화를 알 수 없었습니다. 맞는지 확인하세요.',
@@ -261,9 +278,12 @@ export const ko: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '마지막 백업({date}) 이후 경비 {n}개가 추가되었습니다.',
   '{n} expenses added since your last backup on {date}.': '마지막 백업({date}) 이후 경비 {n}개가 추가되었습니다.',
   'No backup yet.': '아직 백업이 없습니다.',
-  'A backup file keeps a copy if you lose or change this device.': '백업 파일이 있으면 기기를 잃어버리거나 바꿔도 사본이 남습니다.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    '백업 파일을 iCloud Drive나 Google Drive에 저장해 두면 기기를 잃어버리거나 바꿔도 영수증이 남습니다.',
   'Last backup {date}': '마지막 백업: {date}',
-  'Backs up all reports and receipt photos to a file': '모든 보고서와 영수증 사진을 파일로 백업합니다',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    '모든 보고서와 영수증 사진을 파일로 백업합니다. 새 기기인가요? 복원을 누르고 그 파일을 선택하세요.',
+  'Save a copy elsewhere': '다른 곳에 사본 저장',
   'Not now': '나중에',
   'Restore': '복원',
   'Close search': '검색 닫기',
@@ -375,6 +395,8 @@ export const ko: Record<Key, string> = {
   'Exporting CSV…': 'CSV 내보내는 중…',
   'Export': '내보내기',
   'Before you export': '내보내기 전에',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    '모든 경비에 날짜와 금액이 있고, 자가용 이동을 제외한 모든 경비에 영수증이 있습니다.',
   'Every expense has a date, an amount and a receipt.': '모든 경비에 날짜, 금액, 영수증이 있습니다.',
   'Export as PDF': 'PDF로 내보내기',
   'Export as CSV': 'CSV로 내보내기',

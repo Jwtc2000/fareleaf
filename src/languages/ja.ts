@@ -40,6 +40,8 @@ export const ja: Record<Key, string> = {
   'Backup profile has more than {most} project numbers': 'バックアップのプロフィールのプロジェクト番号が{most}件を超えています',
   'Untitled expense': '無題の経費',
   'Backup file created — check it saved': 'バックアップファイルを作成しました。保存されたか確認してください',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'バックアップファイルはこのデバイスのダウンロードにあります。iCloud DriveやGoogle Driveなど、別の場所にもコピーを保存してください。',
   '{list} and {n} more': '{list}、ほか{n}件',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'バックアップファイルを作成しましたが、このブラウザでは{titles}の領収書の写真を読み取れなかったため、ファイルに入っていません。それ以外はすべて入っています。写真を追加し直してから、もう一度バックアップしてください。',
@@ -145,6 +147,21 @@ export const ja: Record<Key, string> = {
   'Report': 'レポート',
   'New report': '新しいレポート',
   'Amount': '金額',
+  'Mileage': '自家用車での移動',
+  'Add a receipt instead': '代わりに領収書を追加',
+  'Distance': '距離',
+  'Measured in': '距離の単位',
+  'Miles': 'マイル',
+  'Kilometers': 'キロメートル',
+  'Rate per mile': '1マイルあたりの単価',
+  'Rate per kilometer': '1キロメートルあたりの単価',
+  'The rate your company pays.': '会社が支払う単価です。',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    '距離は0より大きい数字で、小数点以下{n}桁までで入力してください。',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    '単価は0より大きい数字で、小数点以下{n}桁までで入力してください。',
+  'Enter a title before saving, such as where you drove.': '保存する前に、運転した区間などのタイトルを入力してください。',
+  'e.g. Home to the airport': '例：自宅から空港',
   'Currency': '通貨',
   'Recent currencies': '最近使った通貨',
   "Couldn't tell the currency from this receipt. Check that it's right.": 'この領収書からは通貨を判別できませんでした。正しいか確認してください。',
@@ -259,9 +276,12 @@ export const ja: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '前回のバックアップ（{date}）から経費が{n}件増えています。',
   '{n} expenses added since your last backup on {date}.': '前回のバックアップ（{date}）から経費が{n}件増えています。',
   'No backup yet.': 'まだバックアップがありません。',
-  'A backup file keeps a copy if you lose or change this device.': 'バックアップファイルがあれば、デバイスをなくしたり替えたりしてもコピーが残ります。',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'バックアップファイルをiCloud DriveかGoogle Driveに保存しておけば、デバイスをなくしたり替えたりしても領収書が残ります。',
   'Last backup {date}': '前回のバックアップ：{date}',
-  'Backs up all reports and receipt photos to a file': 'すべてのレポートと領収書の写真をファイルに保存します',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'すべてのレポートと領収書の写真をファイルに保存します。新しいデバイスでは「復元」をタップして、そのファイルを選んでください。',
+  'Save a copy elsewhere': '別の場所にコピーを保存',
   'Not now': 'あとで',
   'Restore': '復元',
   'Close search': '検索を閉じる',
@@ -373,6 +393,8 @@ export const ja: Record<Key, string> = {
   'Exporting CSV…': 'CSVを書き出し中…',
   'Export': '書き出す',
   'Before you export': '書き出す前に',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'すべての経費に日付と金額があり、自家用車での移動以外には領収書があります。',
   'Every expense has a date, an amount and a receipt.': 'すべての経費に日付、金額、領収書があります。',
   'Export as PDF': 'PDFで書き出す',
   'Export as CSV': 'CSVで書き出す',

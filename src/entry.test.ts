@@ -68,6 +68,11 @@ describe('what is copied', () => {
     expect(fields[2].value).toBe('')
   })
 
+  it('shows how a drive was worked out', () => {
+    const drive = expense({ merchant: '', amount: 30.45, mileage: { distance: 42, unit: 'mi', rate: 0.725 } })
+    expect(values(drive)).toMatchObject({ Amount: '30.45', Mileage: '42 mi × $0.725' })
+  })
+
   it("uses the expense system's own name for a category", () => {
     const named = { ...profile, expenseSystem: { types: { Meals: ' Meals-Dinner ' } } }
     expect(values(expense(), named)['Expense type']).toBe('Meals-Dinner')

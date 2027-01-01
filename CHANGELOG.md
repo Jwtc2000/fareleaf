@@ -8,7 +8,7 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
-## [1.57.0] - 2027-01-01
+## [1.59.0] - 2027-01-01
 
 ### Added
 - Split this bill, on an expense in the Lodging category, for a hotel bill with
@@ -23,7 +23,7 @@ merge to `main` that changes app behavior gets a version bump and a tag.
 ### Changed
 - The privacy policy lists what this saves with an expense.
 
-## [1.56.0] - 2027-01-01
+## [1.58.0] - 2027-01-01
 
 ### Added
 - Copy to expense system, in a report's Export menu, for Oracle and other
@@ -40,6 +40,35 @@ merge to `main` that changes app behavior gets a version bump and a tag.
 
 ### Changed
 - The privacy policy lists what this saves on the device.
+
+## [1.57.0] - 2027-01-01
+
+### Added
+- Mileage, for driving your own car. In a report, press Add Expense, then
+  Mileage, and enter how far you drove and the rate your company pays per mile
+  or kilometer. The app works out the amount and remembers the rate for the next
+  drive. It doesn't track where you are, and it doesn't ask for a receipt.
+- The PDF shows how each amount was worked out, such as 42 mi × $0.725. The CSV
+  of a report with mileage has the distance, its unit and the rate as three more
+  columns at the end. Every other report's file stays as it was.
+
+### Changed
+- The privacy policy lists the distance and rate among what an expense holds.
+
+## [1.56.0] - 2027-01-01
+
+### Changed
+- The Backup card says where to keep the file: iCloud Drive or Google Drive, so
+  you still have your receipts if you lose the phone. With nothing saved yet, it
+  says how to bring a backup onto a new device.
+- When a backup only reached this device's downloads, the app says so. On a phone
+  or tablet it offers Save a copy elsewhere, which opens the share sheet.
+
+### Fixed
+- On Android, Back up now opens the share sheet, so the file can go straight to
+  Google Drive. Chrome there refuses to share a .json file, so every backup was
+  downloaded onto the phone itself. The file now ends in .txt on Android, with the
+  same contents. Restore takes both kinds, and every earlier backup.
 
 ## [1.55.0] - 2027-01-01
 

@@ -9,8 +9,11 @@
  * a plain <a download> fires no completion event. So a `true` here means
  * "handed to the browser", not "safely saved". Callers that record a backup as
  * complete (see backup.ts) should treat it as best-effort, not proof.
+ *
+ * `onDownload` is called when the file went to a download, which on a phone
+ * means it is still only on that phone.
  */
-export async function shareOrDownloadFile(file: File, shareTitle: string): Promise<boolean> {
+export async function shareOrDownloadFile(file: File, shareTitle: string, onDownload?: () => void): Promise<boolean> {
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: shareTitle })
@@ -40,6 +43,7 @@ export async function shareOrDownloadFile(file: File, shareTitle: string): Promi
   // Revoking synchronously right after click() can cancel the download before
   // the browser has read the blob (a known footgun on some browsers). Defer it.
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  onDownload?.()
   return true
 }
 

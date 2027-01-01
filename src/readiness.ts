@@ -25,7 +25,8 @@ export function expenseIssues(
   expenses: Expense[] = [],
 ): ExpenseIssue[] {
   const issues: ExpenseIssue[] = []
-  if (!expense.imageId && !billFor(expense, expenses)) issues.push('no-receipt')
+  // A drive has no receipt to give.
+  if (!expense.imageId && !expense.mileage && !billFor(expense, expenses)) issues.push('no-receipt')
   if (!expense.date) issues.push('no-date')
   if (expense.amount === 0) issues.push('no-amount')
   const currency = code(expense.currency)

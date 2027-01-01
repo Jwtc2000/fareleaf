@@ -25,6 +25,7 @@ import { exportReportCsv } from '../csv'
 import { changedSinceExport, contentFingerprint } from '../exportState'
 import { expenseMatches } from '../search'
 import { foodUsedShare, formatFoodBalance, formatFoodShort, formatPersonalTotal, reportFoodBalance } from '../mealAllowance'
+import { formatMileage } from '../mileage'
 import { getProfile, type Profile } from '../profile'
 import { MAX_STRING_LENGTH } from '../backup'
 import { billFor } from '../bill'
@@ -482,7 +483,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                     </ul>
                   </div>
                 ) : (
-                  <p className="export-check ok">{t('Every expense has a date, an amount and a receipt.')}</p>
+                  <p className="export-check ok">{t(expenses.some((e) => e.mileage) ? 'Every expense has a date and an amount, and every one but mileage has a receipt.' : 'Every expense has a date, an amount and a receipt.')}</p>
                 )}
                 <button className="btn ghost small" onClick={() => void doExport('pdf')}>
                   {t('Export as PDF')}
@@ -901,7 +902,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                           <img className="expense-thumb" src={thumb} alt="" />
                         ) : (
                           <div className="expense-thumb placeholder">
-                            <Icon name="receipt" size={22} />
+                            <Icon name={expense.mileage ? 'car' : 'receipt'} size={22} />
                           </div>
                         )}
                         <div className="expense-info">
@@ -912,7 +913,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                               </span>
                             </button>
                           </h3>
-                          <p className="muted">{[time, tMaybe(expense.category)].filter(Boolean).join(' · ')}</p>
+                          <p className="muted">{[time, tMaybe(expense.category), expense.mileage && formatMileage(expense.mileage, expense.currency)].filter(Boolean).join(' · ')}</p>
                           {issues.length > 0 && (
                             <p className="expense-flags">
                               {issues.map((issue) => (

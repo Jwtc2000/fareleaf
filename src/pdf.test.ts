@@ -164,6 +164,21 @@ describe('exportReportPdf', () => {
     ])
   })
 
+  it('shows how a drive was worked out instead of a missing receipt', async () => {
+    const { exportReportPdf } = await import('./pdf')
+    const { shareOrDownloadFile } = await import('./share')
+    vi.mocked(shareOrDownloadFile).mockClear()
+    const drive = makeExpense({ title: 'To the airport', merchant: '', amount: 30.45, mileage: { distance: 42, unit: 'mi', rate: 0.725 } })
+
+    await exportReportPdf(makeReport(), [drive])
+
+    const file = vi.mocked(shareOrDownloadFile).mock.calls[0][0] as File
+    const strings = await summaryPageStrings(file)
+    expect(strings.some((s) => /^42 mi . \$0\.725$/.test(s))).toBe(true)
+    expect(strings.join(' ')).not.toContain('No receipt')
+    expect(await pdfText(file)).not.toContain('No receipt image')
+  })
+
   it('shortens a title too long to fit beside the amount instead of running into it', async () => {
     const { exportReportPdf } = await import('./pdf')
     const { shareOrDownloadFile } = await import('./share')
