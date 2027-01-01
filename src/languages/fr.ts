@@ -162,6 +162,22 @@ export const fr: Record<Key, string> = {
   'Report': 'Rapport',
   'New report': 'Nouveau rapport',
   'Amount': 'Montant',
+  'Mileage': 'Frais kilométriques',
+  'Add a receipt instead': 'Ajouter plutôt un reçu',
+  'Distance': 'Distance',
+  'Measured in': 'Mesurée en',
+  'Miles': 'Miles',
+  'Kilometers': 'Kilomètres',
+  'Rate per mile': 'Taux par mile',
+  'Rate per kilometer': 'Taux par kilomètre',
+  'The rate your company pays.': 'Le taux que paie votre entreprise.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'Saisissez la distance sous forme de nombre supérieur à zéro, avec {n} décimales au maximum.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'Saisissez le taux sous forme de nombre supérieur à zéro, avec {n} décimales au maximum.',
+  'Enter a title before saving, such as where you drove.':
+    "Saisissez un titre avant d'enregistrer, par exemple le trajet effectué.",
+  'e.g. Home to the airport': "p. ex. Du domicile à l'aéroport",
   'Currency': 'Devise',
   'Recent currencies': 'Devises récentes',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -409,6 +425,8 @@ export const fr: Record<Key, string> = {
   'Exporting CSV…': 'Export du CSV…',
   'Export': 'Exporter',
   'Before you export': "Avant d'exporter",
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'Chaque dépense a une date et un montant, et un reçu sauf pour les frais kilométriques.',
   'Every expense has a date, an amount and a receipt.': 'Chaque dépense a une date, un montant et un reçu.',
   'Export as PDF': 'Exporter en PDF',
   'Export as CSV': 'Exporter en CSV',

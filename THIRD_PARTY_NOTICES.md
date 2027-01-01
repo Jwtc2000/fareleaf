@@ -665,7 +665,7 @@ lines.
 The rest of `icons.tsx` is not Feather's, and it splits two ways — a distinction an earlier
 draft blurred by filing all of it under "generic marks":
 
-- **`receipt`, `express-arrow` and `globe` are original.** Neither corresponds to a Feather glyph.
+- **`receipt`, `express-arrow`, `globe` and `car` are original.** None corresponds to a Feather glyph.
   `receipt` is a scalloped-bottom slip with two ruled lines; `express-arrow` is a
   chevron-tipped arrow with two trailing speed lines. Nothing was derived from anything, so
   nothing is owed.

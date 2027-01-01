@@ -160,6 +160,22 @@ export const es = {
   'Report': 'Informe',
   'New report': 'Nuevo informe',
   'Amount': 'Importe',
+  'Mileage': 'Kilometraje',
+  'Add a receipt instead': 'Añadir un recibo en su lugar',
+  'Distance': 'Distancia',
+  'Measured in': 'Medida en',
+  'Miles': 'Millas',
+  'Kilometers': 'Kilómetros',
+  'Rate per mile': 'Tarifa por milla',
+  'Rate per kilometer': 'Tarifa por kilómetro',
+  'The rate your company pays.': 'La tarifa que paga tu empresa.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'Escribe la distancia como un número mayor que cero, con {n} decimales como máximo.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'Escribe la tarifa como un número mayor que cero, con {n} decimales como máximo.',
+  'Enter a title before saving, such as where you drove.':
+    'Escribe un título antes de guardar, por ejemplo adónde condujiste.',
+  'e.g. Home to the airport': 'p. ej. De casa al aeropuerto',
   'Currency': 'Moneda',
   'Recent currencies': 'Monedas recientes',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -404,6 +420,8 @@ export const es = {
   'Exporting CSV…': 'Exportando CSV…',
   'Export': 'Exportar',
   'Before you export': 'Antes de exportar',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'Todos los gastos tienen fecha e importe, y todos menos el kilometraje tienen recibo.',
   'Every expense has a date, an amount and a receipt.': 'Todos los gastos tienen fecha, importe y recibo.',
   'Export as PDF': 'Exportar como PDF',
   'Export as CSV': 'Exportar como CSV',

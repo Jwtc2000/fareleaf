@@ -156,6 +156,22 @@ export const ar: Record<Key, string> = {
   'Report': 'التقرير',
   'New report': 'تقرير جديد',
   'Amount': 'المبلغ',
+  'Mileage': 'التنقل بالسيارة الخاصة',
+  'Add a receipt instead': 'إضافة إيصال بدلًا من ذلك',
+  'Distance': 'المسافة',
+  'Measured in': 'وحدة القياس',
+  'Miles': 'أميال',
+  'Kilometers': 'كيلومترات',
+  'Rate per mile': 'السعر لكل ميل',
+  'Rate per kilometer': 'السعر لكل كيلومتر',
+  'The rate your company pays.': 'السعر الذي تدفعه شركتك.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'أدخل المسافة رقمًا أكبر من الصفر، بعدد منازل عشرية لا يزيد على {n}.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'أدخل السعر رقمًا أكبر من الصفر، بعدد منازل عشرية لا يزيد على {n}.',
+  'Enter a title before saving, such as where you drove.':
+    'أدخل عنوانًا قبل الحفظ، مثل المكان الذي قدت إليه.',
+  'e.g. Home to the airport': 'مثال: من المنزل إلى المطار',
   'Currency': 'العملة',
   'Recent currencies': 'العملات الأخيرة',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -394,6 +410,8 @@ export const ar: Record<Key, string> = {
   'Exporting CSV…': 'جارٍ تصدير CSV…',
   'Export': 'تصدير',
   'Before you export': 'قبل التصدير',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'لكل مصروف تاريخ ومبلغ، ولكل مصروف إيصال ما عدا التنقل بالسيارة الخاصة.',
   'Every expense has a date, an amount and a receipt.': 'لكل مصروف تاريخ ومبلغ وإيصال.',
   'Export as PDF': 'تصدير بصيغة PDF',
   'Export as CSV': 'تصدير بصيغة CSV',

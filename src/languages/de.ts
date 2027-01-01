@@ -161,6 +161,22 @@ export const de: Record<Key, string> = {
   'Report': 'Abrechnung',
   'New report': 'Neue Abrechnung',
   'Amount': 'Betrag',
+  'Mileage': 'Kilometergeld',
+  'Add a receipt instead': 'Stattdessen Beleg hinzufügen',
+  'Distance': 'Strecke',
+  'Measured in': 'Gemessen in',
+  'Miles': 'Meilen',
+  'Kilometers': 'Kilometer',
+  'Rate per mile': 'Satz pro Meile',
+  'Rate per kilometer': 'Satz pro Kilometer',
+  'The rate your company pays.': 'Der Satz, den Ihre Firma zahlt.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'Geben Sie die Strecke als Zahl größer als null mit höchstens {n} Nachkommastellen ein.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'Geben Sie den Satz als Zahl größer als null mit höchstens {n} Nachkommastellen ein.',
+  'Enter a title before saving, such as where you drove.':
+    'Geben Sie vor dem Speichern einen Titel ein, zum Beispiel, wohin Sie gefahren sind.',
+  'e.g. Home to the airport': 'z. B. Von zu Hause zum Flughafen',
   'Currency': 'Währung',
   'Recent currencies': 'Zuletzt verwendete Währungen',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -404,6 +420,8 @@ export const de: Record<Key, string> = {
   'Exporting CSV…': 'CSV wird exportiert…',
   'Export': 'Exportieren',
   'Before you export': 'Vor dem Export',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'Jede Ausgabe hat ein Datum und einen Betrag und, außer beim Kilometergeld, einen Beleg.',
   'Every expense has a date, an amount and a receipt.': 'Jede Ausgabe hat ein Datum, einen Betrag und einen Beleg.',
   'Export as PDF': 'Als PDF exportieren',
   'Export as CSV': 'Als CSV exportieren',
