@@ -177,6 +177,20 @@ export async function saveExpense(expense: Expense): Promise<void> {
   await db.put('expenses', expense)
 }
 
+/** Change one expense as it is stored at that moment; null from `change` leaves it. Undefined when it is gone. */
+export async function updateExpense(
+  id: string,
+  change: (stored: Expense) => Expense | null,
+): Promise<Expense | undefined> {
+  const db = await getDB()
+  const tx = db.transaction('expenses', 'readwrite')
+  const stored = await tx.store.get(id)
+  const updated = stored && change(stored)
+  if (updated) quiet(tx.store.put(updated))
+  await tx.done
+  return updated ?? stored
+}
+
 /** The report an expense was to be saved in is gone: another tab deleted it. */
 export class ReportGoneError extends Error {
   constructor() {

@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import ReportList from './components/ReportList'
 import ReportView from './components/ReportView'
 import ExpenseEditor, { type SavedTo } from './components/ExpenseEditor'
+import EntryScreen from './components/EntryScreen'
 import ImportScreen from './components/ImportScreen'
 import UndoToast, { type Toast } from './components/UndoToast'
 import { prefersReducedMotion } from './hooks/usePresence'
@@ -514,6 +515,7 @@ export default function App() {
             go({ name: 'expense', reportId: view.reportId })
           }}
           onAddMany={() => openMany(view.reportId)}
+          onCopy={() => go({ name: 'entry', reportId: view.reportId })}
           onEditExpense={(expenseId) => {
             freshEditor()
             go({ name: 'expense', reportId: view.reportId, expenseId })
@@ -523,6 +525,9 @@ export default function App() {
             notifyUndo(message, undo)
           }}
         />
+      )}
+      {view.name === 'entry' && (
+        <EntryScreen key={`${view.reportId}:${dataVersion}`} reportId={view.reportId} onBack={() => up()} />
       )}
       {view.name === 'expense' && (
         <ExpenseEditor

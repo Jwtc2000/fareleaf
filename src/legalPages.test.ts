@@ -225,6 +225,7 @@ describe('legal pages', () => {
     createdAt: 'when the expense was added',
     personalAmount: 'personal-portion amount',
     chargedUsd: 'the US dollar amount your card was charged',
+    enteredContent: 'once you mark it as entered in your expense system',
   }
 
   it('the privacy policy describes every field stored with a report and an expense', () => {

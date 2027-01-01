@@ -83,6 +83,12 @@ export interface Expense {
    * expense from before 1.35.0, the rate applies.
    */
   chargedUsd?: number
+  /**
+   * A fingerprint of what this expense held when it was marked as entered in
+   * an expense system (see entry.ts), to tell whether it has changed since.
+   * Unset while it is not marked. Added in 1.56.0.
+   */
+  enteredContent?: string
 }
 
 export interface ReceiptImage {
@@ -108,7 +114,7 @@ export function currencyOf(currency: string): string {
 const currencyDigits = new Map<string, number>()
 
 /** How many decimals a currency is shown with: 2 for USD, 0 for JPY, 3 for KWD. */
-function displayDecimals(currency: string): number {
+export function displayDecimals(currency: string): number {
   let digits = currencyDigits.get(currency)
   if (digits === undefined) {
     try {

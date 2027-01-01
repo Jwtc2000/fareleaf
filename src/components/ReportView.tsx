@@ -44,6 +44,8 @@ interface Props {
   onAddExpense: () => void
   /** Choose many photos or files for this report. */
   onAddMany?: () => void
+  /** Open the screen for copying the expenses into an expense system. */
+  onCopy?: () => void
   onEditExpense: (expenseId: string) => void
   /** The report was deleted; `undo` puts it back. */
   onDeleted: (message: string, undo: () => Promise<void>) => void
@@ -54,7 +56,7 @@ const HALF_DATE_MESSAGE = 'Finish the trip date, or clear all of it.' satisfies 
 /** A field holding something it can't read, such as a date with no day. Its value is then blank. */
 const halfTyped = (field: { current: HTMLInputElement | null }) => !!field.current?.validity.badInput
 
-export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, onEditExpense, onDeleted }: Props) {
+export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, onCopy, onEditExpense, onDeleted }: Props) {
   const [report, setReport] = useState<Report | null>(null)
   // Each save replaces the whole record, so two saves started from the same
   // render (a rate and the meal allowance, both committed as the drawer
@@ -486,6 +488,15 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                 </button>
                 <button className="btn ghost small" onClick={() => void doExport('csv')}>
                   {t('Export as CSV')}
+                </button>
+                <button
+                  className="btn ghost small"
+                  onClick={() => {
+                    setExportMenuOpen(false)
+                    onCopy?.()
+                  }}
+                >
+                  {t('Copy to expense system')}
                 </button>
               </div>
             </>

@@ -1,6 +1,6 @@
 import type { Report, Expense, ReceiptImage } from './types'
 import { listReports, listAllExpenses, importBackupData, readEverything } from './db'
-import { getProfile, saveProfile, MAX_PROJECTS, normalizeProjects, type Profile } from './profile'
+import { cleanExpenseSystem, getProfile, saveProfile, MAX_PROJECTS, normalizeProjects, type Profile } from './profile'
 import { isTimeOfDay, todayIso } from './types'
 import { blobToDataURL } from './image'
 import { shareOrDownloadFile } from './share'
@@ -198,7 +198,9 @@ export function isValidExpense(v: unknown): v is FileExpense {
     isFiniteNumber(v.createdAt) &&
     isPersonalAmount(v.personalAmount, v.amount) &&
     // Added in 1.35.0: what the card was charged, in US dollars.
-    (v.chargedUsd === undefined || isFiniteNumber(v.chargedUsd))
+    (v.chargedUsd === undefined || isFiniteNumber(v.chargedUsd)) &&
+    // Added in 1.56.0: a fingerprint, set when it was marked as entered.
+    (v.enteredContent === undefined || typeof v.enteredContent === 'string')
   )
 }
 
@@ -284,16 +286,21 @@ export function pickExpense(e: FileExpense): Expense {
     ...(e.extraImageIds !== undefined ? { extraImageIds: [...e.extraImageIds] } : {}),
     ...(personalAmount !== undefined ? { personalAmount } : {}),
     ...(e.chargedUsd !== undefined ? { chargedUsd: e.chargedUsd } : {}),
+    ...(e.enteredContent !== undefined ? { enteredContent: e.enteredContent } : {}),
   }
 }
 
 export function pickProfile(p: Profile): Profile {
+  // Added in 1.56.0. Only names to copy, so what can't be used is left out
+  // rather than the file refused.
+  const expenseSystem = cleanExpenseSystem(p.expenseSystem)
   return {
     name: p.name,
     employeeId: p.employeeId,
     costCenter: p.costCenter,
     projectNumber: p.projectNumber.trim(),
     projects: normalizeProjects([p.projectNumber, ...p.projects]),
+    ...(expenseSystem ? { expenseSystem } : {}),
   }
 }
 
@@ -584,7 +591,10 @@ export async function commitBackup(plan: BackupPlan): Promise<CommitResult> {
   await importBackupData(plan.reports, plan.expenses, plan.images)
   if (!plan.profile) return { profile: 'none' }
   try {
-    saveProfile(plan.profile)
+    // A file from before 1.56.0 says nothing about the expense system, so the
+    // names set on this device stay.
+    const { expenseSystem } = getProfile()
+    saveProfile({ ...(expenseSystem ? { expenseSystem } : {}), ...plan.profile })
     return { profile: 'restored' }
   } catch {
     return { profile: 'failed' }
@@ -694,7 +704,8 @@ async function buildBackupBlob(): Promise<{ blob: Blob; unreadable: string[] }> 
   const profile = getProfile()
   const hasProfile =
     Boolean(profile.name || profile.employeeId || profile.costCenter || profile.projectNumber) ||
-    profile.projects.length > 0
+    profile.projects.length > 0 ||
+    profile.expenseSystem !== undefined
   const backup: BackupFile = {
     app: APP_ID,
     version: 1,
