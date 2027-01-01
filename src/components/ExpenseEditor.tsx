@@ -28,7 +28,7 @@ import { isReaderLoaded, type ExtractedReceipt } from '../ocr'
 import { guessCategory } from '../categoryGuess'
 import { DISTANCE_DECIMALS, RATE_DECIMALS, formatMileage, lastMileage, mileageAmount, typedQuantity, usualUnit } from '../mileage'
 import { asksAboutDate } from '../receiptLocale'
-import { draftPages, dropDraft, holdDraft, keepDraft, listDrafts } from '../draftStore'
+import { draftPages, dropDraft, holdDraft, keepDraft, listDrafts, type KeptItem as ItemDraft } from '../draftStore'
 import { setHasUnsavedWork, confirmDiscard, isDiscardConfirmed, noteEdit } from '../unsavedWork'
 import { rotateImage } from '../image'
 import Icon from './icons'
@@ -82,15 +82,6 @@ interface Draft {
   distanceUnit: '' | Mileage['unit']
   distance: string
   rate: string
-}
-
-/** An item being split off a bill. */
-interface ItemDraft {
-  key: string
-  title: string
-  date: string
-  category: string
-  amount: string
 }
 
 /** The fields save() can reject, and so the fields it can send focus back to. */
@@ -381,6 +372,7 @@ export default function ExpenseEditor({
         typed: [...typedRef.current],
         scanned: { ...scannedRef.current } as Record<string, string>,
         autoTitle: autoTitleRef.current,
+        ...(items.length > 0 ? { items } : {}),
       },
       pages,
     )
@@ -412,7 +404,7 @@ export default function ExpenseEditor({
       window.removeEventListener('pagehide', onLeaving)
       document.removeEventListener('visibilitychange', onHidden)
     }
-  }, [keeping, draft, reportChoice])
+  }, [keeping, draft, reportChoice, items])
   useEffect(() => {
     if (keeping) return holdDraft(draftIdRef.current)
   }, [keeping])
@@ -449,6 +441,7 @@ export default function ExpenseEditor({
         setReportChoice(picked!)
       }
       setDraft(fields)
+      setItems(kept.items ?? [])
       setDirty(true)
       noteEdit()
       setBroughtBack(true)

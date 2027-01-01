@@ -96,6 +96,12 @@ describe('safeFileName', () => {
     expect(safeFileName('Q3: NYC/Boston?', 'x')).toBe('Q3_NYC_Boston')
   })
 
+  it('is never longer than a device takes, and is not cut inside a letter', () => {
+    expect(safeFileName('a'.repeat(500), 'x')).toBe('a'.repeat(200))
+    expect(safeFileName('出'.repeat(500), 'x')).toBe('出'.repeat(66))
+    expect(safeFileName(`trip${'🎉'.repeat(200)}`, 'x')).toBe(`trip${'🎉'.repeat(49)}`)
+  })
+
   it('falls back when nothing usable is left', () => {
     expect(safeFileName('???', 'expense_report')).toBe('expense_report')
   })

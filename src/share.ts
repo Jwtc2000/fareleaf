@@ -50,12 +50,23 @@ export async function shareOrDownloadFile(file: File, onDownload?: () => void): 
   return true
 }
 
-/** Characters that cannot appear in a file name on one platform or another. */
+// Devices allow 255 bytes for a whole name, and a Japanese letter takes three.
+const MAX_NAME_BYTES = 200
+
+/** A file name without the characters that one platform or another can't have in one. */
 export function safeFileName(name: string, fallback: string): string {
   // Letters in any script are kept. Stripping to ASCII turned a report named
   // in Japanese or Greek into "_".
   const cleaned = name.replace(/[\s\/\\:*?"<>|\u0000-\u001f]+/g, '_').replace(/^[._]+|[._]+$/g, '')
-  return /[\p{L}\p{N}]/u.test(cleaned) ? cleaned : fallback
+  // Cut between letters: half an emoji is no letter at all.
+  let kept = ''
+  let size = 0
+  for (const letter of cleaned) {
+    size += new TextEncoder().encode(letter).length
+    if (size > MAX_NAME_BYTES) break
+    kept += letter
+  }
+  return /[\p{L}\p{N}]/u.test(kept) ? kept : fallback
 }
 
 /** Put text on the clipboard. False when the browser would not. */

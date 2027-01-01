@@ -583,6 +583,25 @@ describe('A new receipt that was not saved', () => {
     expect(await listDrafts()).toEqual([])
   })
 
+  it('comes back with the items being split off a hotel bill', async () => {
+    window.history.replaceState(null, '', '/#/new')
+    const db = await renderApp()
+    await fill()
+    fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Lodging' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Split this bill' }))
+    fireEvent.change(within(screen.getByRole('group', { name: 'Item 1' })).getByLabelText('Amount'), { target: { value: '4' } })
+    const { listDrafts } = await import('./draftStore')
+    await waitFor(async () => expect((await listDrafts())[0]?.items?.[0].amount).toBe('4'))
+    cleanup()
+    const { default: App } = await import('./App')
+    render(<App />)
+    expect(within(await screen.findByRole('group', { name: 'Item 1' })).getByLabelText('Amount')).toHaveValue(4)
+    fireEvent.click(screen.getByRole('button', { name: /^save expense$/i }))
+    await waitFor(async () =>
+      expect((await db.listAllExpenses()).filter((e) => e.merchant === 'Sample Cafe').map((e) => e.amount).sort()).toEqual([4, 8.5]),
+    )
+  })
+
   it('comes back by itself after a reload, and is let go when discarded', async () => {
     window.history.replaceState(null, '', '/#/new')
     await renderApp()

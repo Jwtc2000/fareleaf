@@ -9,6 +9,15 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
  * Nothing here is in a report, an export or a backup.
  */
 
+/** An item being split off a bill, as typed in the editor. */
+export interface KeptItem {
+  key: string
+  title: string
+  date: string
+  category: string
+  amount: string
+}
+
 export interface KeptFields {
   /** The report the editor was opened for; absent from the home screen. */
   reportId?: string
@@ -20,6 +29,8 @@ export interface KeptFields {
   /** What a scan filled in, by field. */
   scanned: Record<string, string>
   autoTitle: string | null
+  /** What was being split off a hotel bill. Added in 1.69.1. */
+  items?: KeptItem[]
 }
 
 export interface KeptDraft extends KeptFields {

@@ -139,6 +139,13 @@ describe('reading a damaged backup', () => {
     expect(plan.counts.missingImages).toBe(2)
   })
 
+  it("keeps the profile when it holds an expense system's own names", async () => {
+    const profile = { ...PROFILE, expenseSystem: { types: { Lodging: 'Hotel' }, dateStyle: 'iso' } }
+    const plan = (await salvage(JSON.stringify({ ...backup, profile }).replace('"id":"e1"', '"id":e1"')))!
+    expect(plan.profile).toMatchObject({ name: 'Example Person', expenseSystem: { types: { Lodging: 'Hotel' } } })
+    expect(plan.damage!.profileLost).toBe(false)
+  })
+
   it('drops an image that is an address, and never fetches it', async () => {
     const plan = (await salvage(TEXT.replace(image(1).dataUrl, 'https://example.com/a.png')))!
     expect(ids(plan.images)).toEqual(['p2', 'p3', 'p4'])
@@ -163,7 +170,7 @@ describe('reading a damaged backup', () => {
   // followed to the end of the file.
   it('gives up quickly on a file made to be slow', async () => {
     const head = TEXT.slice(0, TEXT.indexOf('"reports":[') + 11)
-    for (const piece of ['{"a":', '{"', '{":', '{"a":{"b":1},', '{"a":"', '{"a":[', '{   ', '"a":{"b":"\\\\"},']) {
+    for (const piece of ['{"a":', '{"a":{"b":{"c":', '{"', '{":', '{"a":{"b":1},', '{"a":"', '{"a":[', '{   ', '"a":{"b":"\\\\"},']) {
       expect(await salvage(head + piece.repeat(1_000_000 / piece.length)), piece).toBeNull()
     }
   }, 10_000)

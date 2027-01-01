@@ -8,6 +8,20 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.69.1] - 2027-01-01
+
+### Fixed
+- A receipt kept after a reload or a crash brings back the items you were splitting off a
+  hotel bill. Before, they were gone without a word.
+- A double tap on Mark entered no longer also marks the next expense, one you had not
+  entered yet, or takes the mark off the last one again.
+- Splitting a bill with a card charge in yen, won or another currency without cents shares
+  the charge out in whole amounts, so the lines of the PDF add up to its total.
+- What can be read from a damaged backup includes your profile, project numbers and logo
+  again when you had matched the names of your expense system.
+- A very long report name no longer makes a file name longer than a device allows.
+- The text reader is not stopped in the middle of a receipt when two scans overlap.
+
 ## [1.69.0] - 2027-01-01
 
 ### Added
