@@ -82,6 +82,10 @@ const FIXTURES: Record<string, { sha256: string; expected: Expected }> = {
     sha256: '67bdebe99cad11d146aa0a053fdae4e5d276b96c2efe57b0871d141fe25e28c0',
     expected: { reports: 2, expenses: 5, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
   },
+  'v1.62.0.json': {
+    sha256: '477c10685367b44fb082b873bd70f2389f639d9f491df06b5b6c2cae1f41f9ba',
+    expected: { reports: 2, expenses: 5, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
+  },
 }
 
 const { shareOrDownloadFile } = vi.hoisted(() => ({ shareOrDownloadFile: vi.fn() }))
@@ -234,6 +238,9 @@ const EVERY_REPORT_FIELD: Required<Report> = {
   endDate: '2026-11-19',
   dailyMealAllowance: 60,
   mealAllowanceCurrency: 'USD',
+  firstDayMealsOff: ['breakfast'],
+  lastDayMealsOff: ['lunch', 'dinner'],
+  mealAmounts: { breakfast: 12.5, dinner: 0 },
   projectNumber: 'PRJ-SAMPLE-4',
   exchangeRates: { GBP: 1.27 },
   exportedAt: 1796900000000,

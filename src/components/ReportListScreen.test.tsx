@@ -279,6 +279,28 @@ describe('creating a report', () => {
     expect(saved).toMatchObject({ name: 'Example conference', startDate: '2026-10-05', endDate: '2026-10-08', dailyMealAllowance: 55.5, mealAllowanceCurrency: 'USD' })
   })
 
+  it("suggests $75 a day for someone's first report only", async () => {
+    await renderList({ reports: [], expenses: [] })
+    await startNewReport()
+    expect(screen.getByLabelText('Daily meal allowance')).toHaveValue(75)
+  })
+
+  it('suggests none to someone whose reports have none', async () => {
+    await renderList({ reports: [{ ...OTHER_REPORT, dailyMealAllowance: 0 }], expenses: [] })
+    await startNewReport()
+    expect(screen.getByLabelText('Daily meal allowance')).toHaveValue(null)
+    expect(screen.queryByRole('group', { name: 'First day meals' })).toBeNull()
+  })
+
+  it('starts with the meals and amounts of the last report', async () => {
+    const mealsOff: Partial<Report> = { firstDayMealsOff: ['breakfast'], lastDayMealsOff: ['dinner'], mealAmounts: { breakfast: 15 } }
+    const { db, props } = await renderList({ reports: [{ ...OTHER_REPORT, dailyMealAllowance: 75, ...mealsOff }], expenses: [] })
+    fireEvent.change(await startNewReport(), { target: { value: 'Next trip' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }))
+    await waitFor(() => expect(props.onOpenReport).toHaveBeenCalled())
+    expect(await db.getReport(props.onOpenReport.mock.calls[0][0])).toMatchObject({ dailyMealAllowance: 75, ...mealsOff })
+  })
+
   it('moves the end up to a later start', async () => {
     await renderList()
     await startNewReport()

@@ -1,7 +1,7 @@
 import type { Report, Expense, Mileage, ReceiptImage } from './types'
 import { listReports, listAllExpenses, importBackupData, readEverything } from './db'
 import { cleanExpenseSystem, getProfile, saveProfile, MAX_PROJECTS, normalizeProjects, type Profile } from './profile'
-import { isTimeOfDay, todayIso } from './types'
+import { isTimeOfDay, MEALS, todayIso } from './types'
 import { blobToDataURL } from './image'
 import { shareOrDownloadFile } from './share'
 import { isAndroid } from './welcome'
@@ -158,6 +158,10 @@ export function isValidReport(v: unknown): v is FileReport {
       (isFiniteNumber(v.dailyMealAllowance) && v.dailyMealAllowance >= 0)) &&
     // Added in 1.31.0.
     (v.mealAllowanceCurrency === undefined || typeof v.mealAllowanceCurrency === 'string') &&
+    // Added in 1.62.0. pickReport keeps only the meals this version knows.
+    (v.firstDayMealsOff === undefined || Array.isArray(v.firstDayMealsOff)) &&
+    (v.lastDayMealsOff === undefined || Array.isArray(v.lastDayMealsOff)) &&
+    (v.mealAmounts === undefined || isPlainObject(v.mealAmounts)) &&
     (v.projectNumber === undefined || typeof v.projectNumber === 'string') &&
     // Keyed by whatever an expense's currency field held, so only the rates
     // themselves are checked: see the list at the top of this section. A key
@@ -253,6 +257,11 @@ function isDateOrBlank(v: unknown): v is string {
 // pick below, and the newest file in src/test/fixtures/backups/ (a new file,
 // never an edit to an old one). Left out of the pick, a restore drops the
 // field without a word.
+function pickMealAmounts(amounts: NonNullable<Report['mealAmounts']>): Report['mealAmounts'] {
+  const usable = MEALS.filter((m) => isFiniteNumber(amounts[m]) && amounts[m] >= 0)
+  return Object.fromEntries(usable.map((m) => [m, amounts[m]]))
+}
+
 export function pickReport(r: FileReport): Report {
   return {
     id: r.id,
@@ -265,6 +274,13 @@ export function pickReport(r: FileReport): Report {
     // says so (counts.clearedAllowances).
     ...(isFiniteNumber(r.dailyMealAllowance) ? { dailyMealAllowance: r.dailyMealAllowance } : {}),
     ...(r.mealAllowanceCurrency !== undefined ? { mealAllowanceCurrency: r.mealAllowanceCurrency } : {}),
+    ...(r.firstDayMealsOff !== undefined
+      ? { firstDayMealsOff: MEALS.filter((m) => r.firstDayMealsOff!.includes(m)) }
+      : {}),
+    ...(r.lastDayMealsOff !== undefined
+      ? { lastDayMealsOff: MEALS.filter((m) => r.lastDayMealsOff!.includes(m)) }
+      : {}),
+    ...(r.mealAmounts !== undefined ? { mealAmounts: pickMealAmounts(r.mealAmounts) } : {}),
     ...(r.projectNumber !== undefined ? { projectNumber: r.projectNumber } : {}),
     ...(r.exchangeRates !== undefined ? { exchangeRates: { ...r.exchangeRates } } : {}),
     ...(r.exportedAt !== undefined ? { exportedAt: r.exportedAt } : {}),

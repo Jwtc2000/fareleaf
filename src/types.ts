@@ -1,5 +1,9 @@
 import { currentLanguage, localeOf, t, tn, type Key, type Out } from './i18n'
 
+/** The meals an allowance is made up of, as they are stored. */
+export const MEALS = ['breakfast', 'lunch', 'dinner'] as const
+export type Meal = (typeof MEALS)[number]
+
 export interface Report {
   id: string
   name: string
@@ -17,6 +21,19 @@ export interface Report {
    * as being in whatever currency a day's meals are in.
    */
   mealAllowanceCurrency?: string
+  /**
+   * Meals the company does not pay for on `startDate`, such as breakfast on the
+   * day out. Each comes off that day's allowance. Added in 1.62.0. Unset, as in
+   * every earlier report, the day has the whole daily allowance.
+   */
+  firstDayMealsOff?: Meal[]
+  /** The same for `endDate`, such as dinner on the day home. */
+  lastDayMealsOff?: Meal[]
+  /**
+   * What a meal comes to in the daily allowance, in its currency, where someone
+   * entered it. A meal with no amount here is a third of `dailyMealAllowance`.
+   */
+  mealAmounts?: Partial<Record<Meal, number>>
   /**
    * Project number this report is charged to, picked from the saved list in
    * the profile. Unset falls back to the profile's default project number.
