@@ -40,6 +40,8 @@ export const ko: Record<Key, string> = {
   'Backup profile has more than {most} project numbers': '백업의 프로필에 프로젝트 번호가 {most}개 넘게 있습니다',
   'Untitled expense': '제목 없는 경비',
   'Backup file created — check it saved': '백업 파일을 만들었습니다. 저장되었는지 확인하세요',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    '백업 파일이 이 기기의 다운로드에 있습니다. iCloud Drive나 Google Drive 같은 다른 곳에도 사본을 저장하세요.',
   '{list} and {n} more': '{list} 외 {n}개',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     '백업 파일을 만들었지만 이 브라우저가 {titles}의 영수증 사진을 읽지 못해 파일에 넣지 못했습니다. 나머지는 모두 들어 있습니다. 사진을 다시 추가한 뒤 한 번 더 백업하세요.',
@@ -265,9 +267,12 @@ export const ko: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '마지막 백업({date}) 이후 경비 {n}개가 추가되었습니다.',
   '{n} expenses added since your last backup on {date}.': '마지막 백업({date}) 이후 경비 {n}개가 추가되었습니다.',
   'No backup yet.': '아직 백업이 없습니다.',
-  'A backup file keeps a copy if you lose or change this device.': '백업 파일이 있으면 기기를 잃어버리거나 바꿔도 사본이 남습니다.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    '백업 파일을 iCloud Drive나 Google Drive에 저장해 두면 기기를 잃어버리거나 바꿔도 영수증이 남습니다.',
   'Last backup {date}': '마지막 백업: {date}',
-  'Backs up all reports and receipt photos to a file': '모든 보고서와 영수증 사진을 파일로 백업합니다',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    '모든 보고서와 영수증 사진을 파일로 백업합니다. 새 기기인가요? 복원을 누르고 그 파일을 선택하세요.',
+  'Save a copy elsewhere': '다른 곳에 사본 저장',
   'Not now': '나중에',
   'Restore': '복원',
   'Close search': '검색 닫기',

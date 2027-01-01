@@ -50,6 +50,8 @@ export const de: Record<Key, string> = {
     'Das Profil in der Sicherung hat mehr als {most} Projektnummern',
   'Untitled expense': 'Ausgabe ohne Titel',
   'Backup file created — check it saved': 'Sicherungsdatei erstellt. Prüfen Sie, ob sie gespeichert wurde',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'Die Sicherungsdatei liegt in den Downloads auf diesem Gerät. Speichern Sie auch anderswo eine Kopie, zum Beispiel in iCloud Drive oder Google Drive.',
   '{list} and {n} more': '{list} und {n} weitere',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'Die Sicherungsdatei wurde erstellt, aber dieser Browser konnte das Belegfoto für {titles} nicht lesen, daher fehlt es in der Datei. Alles andere ist enthalten. Fügen Sie das Foto erneut hinzu und sichern Sie dann noch einmal.',
@@ -300,10 +302,12 @@ export const de: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '{n} neue Ausgabe seit der letzten Sicherung am {date}.',
   '{n} expenses added since your last backup on {date}.': '{n} neue Ausgaben seit der letzten Sicherung am {date}.',
   'No backup yet.': 'Noch keine Sicherung.',
-  'A backup file keeps a copy if you lose or change this device.':
-    'Mit einer Sicherungsdatei haben Sie eine Kopie, falls Sie dieses Gerät verlieren oder wechseln.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'Speichern Sie die Sicherungsdatei in iCloud Drive oder Google Drive. Dann haben Sie Ihre Belege auch noch, wenn Sie dieses Gerät verlieren oder wechseln.',
   'Last backup {date}': 'Letzte Sicherung am {date}',
-  'Backs up all reports and receipt photos to a file': 'Sichert alle Abrechnungen und Belegfotos in einer Datei',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'Sichert alle Abrechnungen und Belegfotos in einer Datei. Neues Gerät? Tippen Sie auf „Wiederherstellen“ und wählen Sie diese Datei.',
+  'Save a copy elsewhere': 'Kopie anderswo speichern',
   'Not now': 'Nicht jetzt',
   'Restore': 'Wiederherstellen',
   'Close search': 'Suche schließen',

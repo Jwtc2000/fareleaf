@@ -94,7 +94,7 @@ export interface Expense {
   /**
    * Set on an expense for driving, which needs no receipt. `amount` already
    * holds what it comes to, so every total counts it like any other expense.
-   * Added in 1.56.0.
+   * Added in 1.57.0.
    */
   mileage?: Mileage
 }
