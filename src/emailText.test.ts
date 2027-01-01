@@ -39,6 +39,7 @@ describe('linesOfHtml', () => {
 
   it("has a logo's name, and never makes an element of the page", () => {
     expect(text('<img alt="Coastal Air" src="https://example.com/open.gif"><p>Hi</p>')).toEqual(['Coastal Air', 'Hi'])
+    expect(text('<img alt="Coastal Air logo"><img alt="Logo">')).toEqual(['Coastal Air'])
     expect(document.querySelector('img')).toBeNull()
   })
 })

@@ -3,7 +3,8 @@ import { linesOfHtml, linesOfText, textOfLines, type EmailLine } from './emailTe
 import { drawEmail } from './emailPage'
 import { merchantFromName, parseReceiptText, receiptFromText, type ExtractedReceipt } from './ocr'
 import { isPdfFile } from './pdfDetect'
-import { daysBetween } from './types'
+import { brandIn } from './merchantBrands'
+import { daysBetween, todayIso } from './types'
 import { t } from './i18n'
 
 /**
@@ -113,7 +114,8 @@ const A_DAY = /^(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|today|yesterday|(?
 
 function merchantOf(email: Email): string | undefined {
   if (FORWARDED.test(email.subject)) return undefined
-  const named = IN_SUBJECT.exec(email.subject)?.[1]
+  // "Your receipt from Acme." ends a sentence; "Acme Inc." an abbreviation.
+  const named = IN_SUBJECT.exec(email.subject)?.[1].replace(/(\S{4})\.\s*$/, '$1')
   if (named && !A_DAY.test(named) && !/^(?:you|your|our|us|the|this|a)\b/i.test(named)) {
     const merchant = merchantFromName(named)
     if (merchant) return merchant
@@ -128,6 +130,52 @@ function merchantOf(email: Email): string | undefined {
 const GREETING =
   /^(?:thanks|thank you|hi|hello|hey|dear|good (?:morning|afternoon|evening)|welcome|we hope|here(?:'|’)?s|here is|guten (?:tag|morgen|abend)|hallo|liebe[r]?|sehr geehrte|vielen dank|bonjour|bonsoir|cher|chère|merci|hola|buenos d[ií]as|estimad[oa]|gracias|ciao|buongiorno|gentile|grazie|ol[aá]|prezad[oa]|car[oa]|obrigad[oa]|beste|geachte|bedankt)(?![\p{L}])/iu
 
+// Nor is a link above the email itself.
+const LINK = /^(?:printer[ -]friendly|view (?:(?:this|the) )?(?:e-?mail |message |receipt )?(?:in|online|as)|open in|having trouble|trouble viewing|can(?:'|’)?t see)\b/i
+const notAName = (line: string) => GREETING.test(line) || LINK.test(line)
+
+/** A chain named in an email that opens with neither its name nor another. */
+function chainIn(lines: string[], clear: boolean): string | undefined {
+  const seen = new Set<string>()
+  for (const line of lines) {
+    const chain = brandIn(line, !clear)
+    if (!chain) continue
+    // "Uber" can be a word. At the start of two lines it is the sender's name.
+    if (clear || seen.has(chain)) return chain
+    seen.add(chain)
+  }
+  return undefined
+}
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+const MONTH = `(${MONTHS.join('|')})[a-z]*`
+// "Sun Dec 13 02:45 PM": the weekday says which year.
+const NO_YEAR = new RegExp(`\\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*,?\\s+${MONTH}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?!,?\\s+\\d{4}\\b)`, 'i')
+// "29Dec26": the day an airline ticket was issued.
+const TICKETED = new RegExp(`\\b(\\d{2})(${MONTHS.join('|')})(\\d{2})\\b`, 'i')
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+
+/** A date written as receipts on paper rarely are, for an email that says no other. */
+function unusualDate(text: string, today = todayIso()): string | undefined {
+  const iso = (year: number, month: string, day: string) =>
+    `${year}-${String(MONTHS.indexOf(month.toLowerCase()) + 1).padStart(2, '0')}-${day.padStart(2, '0')}`
+  const weekdayOf = (date: string) => {
+    const d = new Date(`${date}T12:00:00Z`)
+    // February 30 would run on into March.
+    return !isNaN(d.getTime()) && d.toISOString().startsWith(date) ? WEEKDAYS[d.getUTCDay()] : undefined
+  }
+  const issued = TICKETED.exec(text)
+  if (issued) {
+    const date = iso(2000 + +issued[3], issued[2], issued[1])
+    if (weekdayOf(date) && date <= today) return date
+  }
+  const m = NO_YEAR.exec(text)
+  if (!m) return undefined
+  // This year or last: further back, the same weekday comes round by chance.
+  const year = +today.slice(0, 4)
+  return [year, year - 1].map((y) => iso(y, m[2], m[3])).find((date) => date <= today && weekdayOf(date) === m[1].toLowerCase())
+}
+
 const ADDRESS = /\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b/
 
 function detailsOf({ email, lines, found }: Contents): ExtractedReceipt {
@@ -137,12 +185,16 @@ function detailsOf({ email, lines, found }: Contents): ExtractedReceipt {
   // printed receipt has its town, which is not taken for a name.
   const body = lines.filter(({ cells }) => !ADDRESS.test(cells.join(' ')))
   details.merchant = parseReceiptText(textOfLines(body)).merchant ?? details.merchant
-  if (details.merchant && GREETING.test(details.merchant)) {
+  if (details.merchant && notAName(details.merchant)) {
+    const all = body.map(({ cells }) => cells.join(' '))
     // Nor is a name likely in a table: "Invoice date" beside the date.
-    const rest = body.filter(({ cells }) => cells.length === 1 && !GREETING.test(cells[0]))
-    details.merchant = parseReceiptText(textOfLines(rest)).merchant
+    const rest = body.filter(({ cells }) => cells.length === 1 && !notAName(cells[0]))
+    details.merchant = chainIn(all, true) ?? parseReceiptText(textOfLines(rest)).merchant ?? chainIn(all, false)
   }
-  if (!email) return details
+  if (!email) {
+    details.date ??= unusualDate(text)
+    return details
+  }
   const merchant = merchantOf(email)
   if (merchant) details.merchant = merchant
   if (email.date && !FORWARDED.test(email.subject)) {
@@ -157,6 +209,7 @@ function detailsOf({ email, lines, found }: Contents): ExtractedReceipt {
       }
     }
   }
+  details.date ??= unusualDate(text)
   return details
 }
 
