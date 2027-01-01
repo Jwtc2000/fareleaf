@@ -177,7 +177,7 @@ describe('Arabic', () => {
 
   it('sets a value apart from the words around it, but not in a name that is kept', () => {
     expect(t('Open {report}', { report: 'Lisbon 2026' })).toBe('فتح \u2068Lisbon 2026\u2069')
-    expect(makeReportFor('2026-12-14').name).not.toMatch(/[\u2066-\u2069]/)
+    expect(makeReportFor('2026-12-14', []).name).not.toMatch(/[\u2066-\u2069]/)
   })
 })
 
@@ -242,7 +242,7 @@ describe('what leaves the app', () => {
   it('a report the app names is named in the language, and known by it', async () => {
     for (const lang of Object.keys(CATALOGS) as (keyof typeof CATALOGS)[]) {
       await setLanguage(lang)
-      const { name } = makeReportFor('2026-12-14')
+      const { name } = makeReportFor('2026-12-14', [])
       if (lang === 'es') expect(name).toBe('Gastos, diciembre de 2026')
       expect(name).toContain('2026')
       expect(name.startsWith(newReportPrefix())).toBe(true)

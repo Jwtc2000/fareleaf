@@ -869,7 +869,7 @@ export default function ExpenseEditor({
     // No report fits this receipt, or there are none yet. Its trip dates
     // are left blank, so the card and the timeline go by the receipts' own
     // dates until someone sets them.
-    const report = makeReportFor(draft.date)
+    const report = makeReportFor(draft.date, await listReports())
     return { to: { id: report.id, name: report.name }, made: report }
   }
 

@@ -57,14 +57,15 @@ import { useModal } from '../hooks/useModal'
 import { useScreen } from '../hooks/useScreen'
 import { usePresence, DRAWER_EXIT_MS } from '../hooks/usePresence'
 import Icon from './icons'
-import DrawerSection from './DrawerSection'
+import DrawerSection, { DrawerGroup } from './DrawerSection'
 import MealsTodayCard from './MealsTodayCard'
 import ProjectSelect from './ProjectSelect'
 import RestoreSheet, { notRecovered } from './RestoreSheet'
-import { ArrowDivider, HeaderPlanes, SeasonGreeting } from './decorative'
+import { HeaderPlanes, SeasonGreeting } from './decorative'
 import { LogoTitle } from './LogoTitle'
 import { applySeason, decorationsOn, setDecorations } from '../season'
-import { localeOf, t, tn } from '../i18n'
+import { currentLanguage, LANGUAGES, localeOf, t, tn } from '../i18n'
+import { chosenTheme } from '../theme'
 import LanguageSelect from './LanguageSelect'
 import ThemeSelect from './ThemeSelect'
 
@@ -227,6 +228,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
   const [focusSearch, setFocusSearch] = useState(false)
   const [profile, setProfile] = useState<Profile>(() => getProfile())
   const [newProject, setNewProject] = useState('')
+  const [theme, setThemeShown] = useState(chosenTheme)
   const [decorations, setDecorationsShown] = useState(decorationsOn)
   const [newReportProject, setNewReportProject] = useState('')
   // Expenses stored without a report, and what came of bringing them back.
@@ -654,255 +656,247 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
             </div>
 
             <div className="drawer-section">
-              <DrawerSection title={t('Profile')}>
-                <p className="muted">
-                  {t("Optional — fill in what applies and it'll appear on the summary page of your PDF exports.")}
-                </p>
-                <div className="field-grid">
-                  <label className="field span-2">
-                    <span>{t('Name')}</span>
-                    {/* maxLength on every free-text field here, and on the
-                        report name below: MAX_STRING_LENGTH is the app's limit
-                        on typed text, kept below what a restore accepts, so
-                        whatever is typed here can be restored. */}
-                    <input
-                      maxLength={MAX_STRING_LENGTH}
-                      placeholder="Jane Doe"
-                      value={profile.name}
-                      onChange={(e) => setProfileField({ name: e.target.value })}
-                      onBlur={persistProfile}
-                    />
-                  </label>
-                  <label className="field">
-                    <span>{t('Employee ID')}</span>
-                    <input
-                      maxLength={MAX_STRING_LENGTH}
-                      placeholder="E12345"
-                      value={profile.employeeId}
-                      onChange={(e) => setProfileField({ employeeId: e.target.value })}
-                      onBlur={persistProfile}
-                    />
-                  </label>
-                  <label className="field">
-                    <span>{t('Cost Center')}</span>
-                    <input
-                      maxLength={MAX_STRING_LENGTH}
-                      placeholder="CC-100"
-                      value={profile.costCenter}
-                      onChange={(e) => setProfileField({ costCenter: e.target.value })}
-                      onBlur={persistProfile}
-                    />
-                  </label>
-                </div>
-              </DrawerSection>
-
-              <ArrowDivider />
-
-              <DrawerSection title={t('Project Numbers')}>
-                <p className="muted">
-                  {t("Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.")}
-                </p>
-                {profile.projects.length > 0 && (
-                  <ul className="project-list">
-                    {profile.projects.map((code) => (
-                      <li key={code} className={code === profile.projectNumber ? 'is-default' : ''}>
-                        <span className="project-code">{code}</span>
-                        {code === profile.projectNumber ? (
-                          <span className="project-default-tag">{t('Default')}</span>
-                        ) : (
-                          <button
-                            className="btn ghost small"
-                            onClick={() => updateProfile({ ...profile, projectNumber: code })}
-                          >
-                            {t('Make default')}
-                          </button>
-                        )}
-                        <button
-                          className="icon-btn danger"
-                          aria-label={t('Remove project {project}', { project: code })}
-                          onClick={() => updateProfile(removeProject(profile, code))}
-                        >
-                          <Icon name="trash" size={16} />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <form
-                  className="project-add"
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    if (!newProject.trim()) return
-                    updateProfile(addProject(profile, newProject))
-                    setNewProject('')
-                  }}
-                >
-                  <input
-                    aria-label={t('Project number to add')}
-                    maxLength={MAX_STRING_LENGTH}
-                    placeholder="PRJ-42"
-                    value={newProject}
-                    onChange={(e) => setNewProject(e.target.value)}
-                  />
-                  <button type="submit" className="btn primary small" disabled={!newProject.trim()}>
-                    {t('Add')}
-                  </button>
-                </form>
-                {profile.projects.length > 0 && (
+              <DrawerGroup title={t('Printed on reports')}>
+                <DrawerSection title={t('Profile')} value={profile.name || t('Add')}>
                   <p className="muted">
-                    {t("New reports start on the default and can be switched from the report's own menu.")}
+                    {t("Optional — fill in what applies and it'll appear on the summary page of your PDF exports.")}
                   </p>
-                )}
-              </DrawerSection>
+                  <div className="field-grid">
+                    <label className="field span-2">
+                      <span>{t('Name')}</span>
+                      {/* maxLength on every free-text field here, and on the
+                          report name below: MAX_STRING_LENGTH is the app's limit
+                          on typed text, kept below what a restore accepts, so
+                          whatever is typed here can be restored. */}
+                      <input
+                        maxLength={MAX_STRING_LENGTH}
+                        placeholder="Jane Doe"
+                        value={profile.name}
+                        onChange={(e) => setProfileField({ name: e.target.value })}
+                        onBlur={persistProfile}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>{t('Employee ID')}</span>
+                      <input
+                        maxLength={MAX_STRING_LENGTH}
+                        placeholder="E12345"
+                        value={profile.employeeId}
+                        onChange={(e) => setProfileField({ employeeId: e.target.value })}
+                        onBlur={persistProfile}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>{t('Cost Center')}</span>
+                      <input
+                        maxLength={MAX_STRING_LENGTH}
+                        placeholder="CC-100"
+                        value={profile.costCenter}
+                        onChange={(e) => setProfileField({ costCenter: e.target.value })}
+                        onBlur={persistProfile}
+                      />
+                    </label>
+                  </div>
+                </DrawerSection>
 
-              <ArrowDivider />
+                <DrawerSection title={t('Project Numbers')} value={profile.projectNumber || (profile.projects.length ? undefined : t('Add'))}>
+                  <p className="muted">
+                    {t("Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.")}
+                  </p>
+                  {profile.projects.length > 0 && (
+                    <ul className="project-list">
+                      {profile.projects.map((code) => (
+                        <li key={code} className={code === profile.projectNumber ? 'is-default' : ''}>
+                          <span className="project-code">{code}</span>
+                          {code === profile.projectNumber ? (
+                            <span className="project-default-tag">{t('Default')}</span>
+                          ) : (
+                            <button
+                              className="btn ghost small"
+                              onClick={() => updateProfile({ ...profile, projectNumber: code })}
+                            >
+                              {t('Make default')}
+                            </button>
+                          )}
+                          <button
+                            className="icon-btn danger"
+                            aria-label={t('Remove project {project}', { project: code })}
+                            onClick={() => updateProfile(removeProject(profile, code))}
+                          >
+                            <Icon name="trash" size={16} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <form
+                    className="project-add"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      if (!newProject.trim()) return
+                      updateProfile(addProject(profile, newProject))
+                      setNewProject('')
+                    }}
+                  >
+                    <input
+                      aria-label={t('Project number to add')}
+                      maxLength={MAX_STRING_LENGTH}
+                      placeholder="PRJ-42"
+                      value={newProject}
+                      onChange={(e) => setNewProject(e.target.value)}
+                    />
+                    <button type="submit" className="btn primary small" disabled={!newProject.trim()}>
+                      {t('Add')}
+                    </button>
+                  </form>
+                  {profile.projects.length > 0 && (
+                    <p className="muted">
+                      {t("New reports start on the default and can be switched from the report's own menu.")}
+                    </p>
+                  )}
+                </DrawerSection>
 
-              <DrawerSection title={t('Home currency')}>
-                <p className="muted">
-                  {t('New reports give their totals in this currency. To change a report you already have, use its own menu.')}
-                </p>
-                <CurrencySelect
-                  value={homeOf(profile)}
-                  onChange={(next) => {
-                    const { homeCurrency: _old, ...rest } = profile
-                    updateProfile(next === 'USD' ? rest : { ...rest, homeCurrency: next })
-                    setNewAllowanceCurrency(next)
-                  }}
-                />
-              </DrawerSection>
+                <DrawerSection title={t('PDF footer')} value={profile.hidePreparedWith ? t('Off') : t('On')}>
+                  <label className="toggle-row">
+                    <input
+                      type="checkbox"
+                      checked={!profile.hidePreparedWith}
+                      onChange={(e) => {
+                        const { hidePreparedWith: _, ...rest } = profile
+                        updateProfile(e.target.checked ? rest : { ...rest, hidePreparedWith: true })
+                      }}
+                    />
+                    {t('Print "Prepared with Fareleaf" at the bottom of PDF pages')}
+                  </label>
+                  <p className="muted">
+                    {t('Please consider leaving this on. It supports the project by helping other people find Fareleaf.')}
+                  </p>
+                </DrawerSection>
+              </DrawerGroup>
 
-              <ArrowDivider />
-
-              <DrawerSection title={t('Language')}>
-                <label className="field">
-                  <LanguageSelect />
-                </label>
-                <p className="muted">
-                  {t("Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.")}
-                </p>
-              </DrawerSection>
-
-              <ArrowDivider />
-
-              <DrawerSection title={t('Appearance')}>
-                <ThemeSelect />
-                <p className="muted">
-                  {t('Automatic goes by your device\'s own setting. Exported PDFs always have white pages.')}
-                </p>
-                <label className="toggle-row">
-                  <input
-                    type="checkbox"
-                    checked={decorations}
-                    onChange={(e) => {
-                      const on = e.target.checked
-                      setDecorations(on)
-                      applySeason(document, new Date(), on)
-                      setDecorationsShown(on)
+              <DrawerGroup title={t('App')}>
+                <DrawerSection title={t('Home currency')} value={homeOf(profile)}>
+                  <p className="muted">
+                    {t('New reports give their totals in this currency. To change a report you already have, use its own menu.')}
+                  </p>
+                  <CurrencySelect
+                    value={homeOf(profile)}
+                    onChange={(next) => {
+                      const { homeCurrency: _old, ...rest } = profile
+                      updateProfile(next === 'USD' ? rest : { ...rest, homeCurrency: next })
+                      setNewAllowanceCurrency(next)
                     }}
                   />
-                  {t('Holiday decorations')}
-                </label>
-                <p className="muted">
-                  {t("Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.")}
-                </p>
-              </DrawerSection>
+                </DrawerSection>
 
-              <ArrowDivider />
+                <DrawerSection title={t('Language')} value={LANGUAGES[currentLanguage()]}>
+                  <label className="field">
+                    <LanguageSelect />
+                  </label>
+                  <p className="muted">
+                    {t("Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.")}
+                  </p>
+                </DrawerSection>
 
-              <DrawerSection title={t('PDF footer')}>
-                <label className="toggle-row">
-                  <input
-                    type="checkbox"
-                    checked={!profile.hidePreparedWith}
-                    onChange={(e) => {
-                      const { hidePreparedWith: _, ...rest } = profile
-                      updateProfile(e.target.checked ? rest : { ...rest, hidePreparedWith: true })
-                    }}
-                  />
-                  {t('Print "Prepared with Fareleaf" at the bottom of PDF pages')}
-                </label>
-                <p className="muted">
-                  {t('Please consider leaving this on. It supports the project by helping other people find Fareleaf.')}
-                </p>
-              </DrawerSection>
+                <DrawerSection title={t('Appearance')} value={theme === 'light' ? t('Light') : theme === 'dark' ? t('Dark') : t('Automatic')}>
+                  <ThemeSelect onChange={() => setThemeShown(chosenTheme())} />
+                  <p className="muted">
+                    {t('Automatic goes by your device\'s own setting. Exported PDFs always have white pages.')}
+                  </p>
+                  <label className="toggle-row">
+                    <input
+                      type="checkbox"
+                      checked={decorations}
+                      onChange={(e) => {
+                        const on = e.target.checked
+                        setDecorations(on)
+                        applySeason(document, new Date(), on)
+                        setDecorationsShown(on)
+                      }}
+                    />
+                    {t('Holiday decorations')}
+                  </label>
+                  <p className="muted">
+                    {t("Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.")}
+                  </p>
+                </DrawerSection>
+              </DrawerGroup>
 
-              <ArrowDivider />
+              <DrawerGroup title={t('Help')}>
+                <DrawerSection title={t('Feedback')}>
+                  <p>
+                    {t('Something not working, or missing?')}{' '}
+                    <a className="drawer-link" href={feedbackHref()}>
+                      {t('Send feedback')}
+                    </a>
+                  </p>
+                  <p className="muted">
+                    {t("Opens an email in your mail app, with the app's version in the subject. Leave out receipts you don't want to share.")}
+                  </p>
+                </DrawerSection>
 
-              <DrawerSection title={t('Feedback')}>
-                <p>
-                  {t('Something not working, or missing?')}{' '}
-                  <a className="drawer-link" href={feedbackHref()}>
-                    {t('Send feedback')}
-                  </a>
-                </p>
-                <p className="muted">
-                  {t("Opens an email in your mail app, with the app's version in the subject. Leave out receipts you don't want to share.")}
-                </p>
-              </DrawerSection>
-
-              <ArrowDivider />
-
-              <DrawerSection title={t('About')}>
-                <p>
-                  {t('Fareleaf scans your receipts with on-device OCR, organizes them into expense reports, and exports polished PDFs.')}
-                </p>
-                <p>
-                  {t('Everything stays on your device — receipts and reports are stored locally and are never uploaded anywhere. Use the Backup card on the home screen to keep an off-device copy.')}
-                </p>
-                <p className="muted">
-                  {t("There is no copy on a server, so back up now and then. Clearing this site's data, deleting the app or changing devices can leave you without your receipts. A browser can also clear saved data to free up space or, in a Safari tab, after about a week without a visit.")}
-                </p>
-                <p>
-                  <a
-                    className="drawer-link"
-                    href="./docs/privacy.html"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('Privacy Policy')}
-                  </a>
-                  <span aria-hidden="true"> · </span>
-                  <a
-                    className="drawer-link"
-                    href="./docs/terms.html"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('Terms of Use')}
-                  </a>
-                </p>
-                {/* Its own link, not folded into the line above: RCW
-                    19.373.020(1)(b) and the Washington AG's guidance call for
-                    a separate and distinct link to the consumer health data
-                    policy, and for an app the "homepage" for that purpose
-                    includes the About screen. */}
-                <p>
-                  <a
-                    className="drawer-link"
-                    href="./docs/consumer-health-data.html"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('Consumer Health Data Privacy Policy')}
-                  </a>
-                </p>
-                <p>
-                  {t('Free, with no ads. The code is public, so anyone can check what the app does.')}{' '}
-                  <a
-                    className="drawer-link"
-                    href="https://github.com/Jwtc2000/fareleaf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('View the source code')}
-                  </a>
-                </p>
-                <p className="muted">{t('Fareleaf was called Receipts Express before version 1.27.0.')}</p>
-                <p className="muted">
-                  {t('Version {version}', { version: __APP_VERSION__ })}{' '}
-                  <span style={{ fontSize: '0.8em', opacity: 0.7 }}>({__COMMIT_HASH__})</span>
-                </p>
-              </DrawerSection>
+                <DrawerSection title={t('About')} value={__APP_VERSION__}>
+                  <p>
+                    {t('Fareleaf scans your receipts with on-device OCR, organizes them into expense reports, and exports polished PDFs.')}
+                  </p>
+                  <p>
+                    {t('Everything stays on your device — receipts and reports are stored locally and are never uploaded anywhere. Use the Backup card on the home screen to keep an off-device copy.')}
+                  </p>
+                  <p className="muted">
+                    {t("There is no copy on a server, so back up now and then. Clearing this site's data, deleting the app or changing devices can leave you without your receipts. A browser can also clear saved data to free up space or, in a Safari tab, after about a week without a visit.")}
+                  </p>
+                  <p>
+                    <a
+                      className="drawer-link"
+                      href="./docs/privacy.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t('Privacy Policy')}
+                    </a>
+                    <span aria-hidden="true"> · </span>
+                    <a
+                      className="drawer-link"
+                      href="./docs/terms.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t('Terms of Use')}
+                    </a>
+                  </p>
+                  {/* Its own link, not folded into the line above: RCW
+                      19.373.020(1)(b) and the Washington AG's guidance call for
+                      a separate and distinct link to the consumer health data
+                      policy, and for an app the "homepage" for that purpose
+                      includes the About screen. */}
+                  <p>
+                    <a
+                      className="drawer-link"
+                      href="./docs/consumer-health-data.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t('Consumer Health Data Privacy Policy')}
+                    </a>
+                  </p>
+                  <p>
+                    {t('Free, with no ads. The code is public, so anyone can check what the app does.')}{' '}
+                    <a
+                      className="drawer-link"
+                      href="https://github.com/Jwtc2000/fareleaf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t('View the source code')}
+                    </a>
+                  </p>
+                  <p className="muted">{t('Fareleaf was called Receipts Express before version 1.27.0.')}</p>
+                  <p className="muted">
+                    {t('Version {version}', { version: __APP_VERSION__ })}{' '}
+                    <span style={{ fontSize: '0.8em', opacity: 0.7 }}>({__COMMIT_HASH__})</span>
+                  </p>
+                </DrawerSection>
+              </DrawerGroup>
             </div>
 
             <footer className="drawer-footer">

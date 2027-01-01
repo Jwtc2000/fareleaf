@@ -40,7 +40,7 @@ import { useScreen } from '../hooks/useScreen'
 import { usePresence, DRAWER_EXIT_MS, POPOVER_EXIT_MS } from '../hooks/usePresence'
 import Icon from './icons'
 import CurrencySelect from './CurrencySelect'
-import DrawerSection from './DrawerSection'
+import DrawerSection, { DrawerGroup, revealField } from './DrawerSection'
 import ProjectSelect from './ProjectSelect'
 import { HeaderPlanes } from './decorative'
 import { contrastText, dayColor, rgbToCss } from '../colors'
@@ -96,6 +96,8 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
+  /** What the menu opens onto, when a button on the report asked for it. */
+  const [menuOpenAt, setMenuOpenAt] = useState<'trip' | 'rates' | null>(null)
   const [tripStartDraft, setTripStartDraft] = useState('')
   const [tripEndDraft, setTripEndDraft] = useState('')
   const [mealAllowanceDraft, setMealAllowanceDraft] = useState('')
@@ -137,7 +139,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
       )
       if (!close) {
         setTripDateError(t(ENTRY_YEAR_MESSAGE))
-        ;(startOk ? tripEndInput : tripStartInput).current?.focus()
+        revealField((startOk ? tripEndInput : tripStartInput).current)
         return
       }
     }
@@ -149,7 +151,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
       const why = unread ? t("One of the fields has something in it that can't be read.") : t(CURRENCY_CODE_MESSAGE)
       if (!window.confirm(`${why} ${t('Close the menu and keep what was already saved?')}`)) {
         if (!unread) setAllowanceCurrencyBad(true)
-        ;(unread ?? allowanceCurrencyInput.current)?.focus()
+        revealField(unread ?? allowanceCurrencyInput.current)
         return
       }
     }
@@ -288,7 +290,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     setRenaming(false)
   }
 
-  const openMenu = async () => {
+  const openMenu = async (at: typeof menuOpenAt = null) => {
     // Read again: the fields save as a set when the menu closes, so filled from
     // what this screen last read they put back whatever another tab changed.
     const report = await getReport(reportId)
@@ -312,6 +314,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     // Re-read in case the saved project list was edited since this screen opened.
     setProfile(getProfile())
     setExchangeRateDrafts({})
+    setMenuOpenAt(at)
     setMenuOpen(true)
   }
 
@@ -432,17 +435,16 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
 
   const range = tripRange(report, expenses)
   const issueLines = reportIssueLines(report, expenses)
+  // An allowance from before 1.31.0 has no currency (see mealAllowance.ts),
+  // so it is shown as the plain number that was typed.
+  const allowance = !report.dailyMealAllowance
+    ? ''
+    : report.mealAllowanceCurrency
+      ? formatMoney(report.dailyMealAllowance, report.mealAllowanceCurrency)
+      : report.dailyMealAllowance.toLocaleString(localeOf())
   const details = [
     formatTripRange(range.start, range.end),
-    // An allowance from before 1.31.0 has no currency (see mealAllowance.ts),
-    // so it is shown as the plain number that was typed.
-    report.dailyMealAllowance
-      ? t('Meals {amount}/day', {
-          amount: report.mealAllowanceCurrency
-            ? formatMoney(report.dailyMealAllowance, report.mealAllowanceCurrency)
-            : report.dailyMealAllowance.toLocaleString(localeOf()),
-        })
-      : '',
+    allowance && t('Meals {amount}/day', { amount: allowance }),
     report.projectNumber ?? '',
   ].filter(Boolean)
   const changed = changedSinceExport(report, expenses)
@@ -530,7 +532,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
             </>
           )}
         </div>
-        <button className="icon-btn" aria-label={t('Report menu')} onClick={openMenu}>
+        <button className="icon-btn" aria-label={t('Report settings')} onClick={() => void openMenu()}>
           <Icon name="menu" size={20} />
         </button>
       </header>
@@ -547,206 +549,232 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
             onClick={(e) => e.stopPropagation()}
           >
             <div className="drawer-header">
-              <h2 id="report-menu-title">{t('Report Menu')}</h2>
+              <h2 id="report-menu-title">{t('Report settings')}</h2>
               <button className="icon-btn" aria-label={t('Close menu')} onClick={closeMenu}>
                 <Icon name="close" />
               </button>
             </div>
 
             <div className="drawer-section">
-              <DrawerSection title={t('Home currency')}>
-                <p className="muted">
-                  {t("The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.")}
-                </p>
-                <CurrencySelect value={home} onChange={(next) => void saveHome(next)} />
-              </DrawerSection>
-              {rateCurrencies.length > 0 && (
-                <DrawerSection title={t('Exchange rates')}>
+              <DrawerGroup title={t('Trip')}>
+                <DrawerSection title={t('Trip Dates')} value={formatTripRange(report.startDate ?? '', report.endDate ?? '') || t('Add')} open={menuOpenAt === 'trip'}>
                   <p className="muted">
-                    {t("1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.", { currency: home })}
+                    {t("Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.")}
                   </p>
-                  <div className="usd-total-display">
-                    <strong>{formatMoney(converted.total, home)}</strong>
-                    {converted.missingRates.length > 0 && (
-                      <span className="usd-total-note">
-                        {t('excludes {currencies} — no rate set', { currencies: converted.leftOut.join(', ') })}
-                      </span>
-                    )}
-                  </div>
                   <div className="field-grid">
-                    {rateCurrencies.map((currency) => (
-                      <label className="field" key={currency}>
-                        <span>1 {currency} =</span>
-                        <input
-                          type="number"
-                          inputMode="decimal"
-                          step="0.0001"
-                          min="0"
-                          placeholder={t('e.g. 1.08')}
-                          // The stored rate until one is typed: shown blank, it
-                          // was deleted when the field was left.
-                          value={exchangeRateDrafts[currency] ?? String(rateOf(report, currency) ?? '')}
-                          onChange={(e) => {
-                            // Read now: React may run the function below after
-                            // it has put the field's old value back.
-                            const { value } = e.target
-                            setExchangeRateDrafts((d) => ({ ...d, [currency]: value }))
-                          }}
-                          onBlur={(e) => void saveExchangeRate(currency, e.target)}
-                        />
-                      </label>
-                    ))}
+                    <label className="field">
+                      <span>{t('Trip start')}</span>
+                      <input
+                        ref={tripStartInput}
+                        type="date"
+                        aria-invalid={tripStartBad || undefined}
+                        aria-describedby={tripStartBad ? tripDateErrorId : undefined}
+                        value={tripStartDraft}
+                        onChange={(e) => {
+                          setTripStartDraft(e.target.value)
+                          // As on save: an end saved with a mistyped year by an
+                          // earlier version is not moved along with the start.
+                          const start = e.target.value
+                          if (isEntryDate(start) && isEntryDate(tripEndDraft) && tripEndDraft < start) {
+                            setTripEndDraft(start)
+                          }
+                        }}
+                        onBlur={() => void saveTripSettings()}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>{t('Trip end')}</span>
+                      <input
+                        ref={tripEndInput}
+                        type="date"
+                        min={tripStartDraft || undefined}
+                        aria-invalid={tripEndBad || undefined}
+                        aria-describedby={tripEndBad ? tripDateErrorId : undefined}
+                        value={tripEndDraft}
+                        onChange={(e) => setTripEndDraft(e.target.value)}
+                        onBlur={() => void saveTripSettings()}
+                      />
+                    </label>
                   </div>
+                  {tripDateError && (
+                    <div className="scan-banner warn" role="alert" id={tripDateErrorId}>
+                      {tripDateError}
+                    </div>
+                  )}
                 </DrawerSection>
-              )}
-              <DrawerSection title={t('Trip Dates')}>
-                <p className="muted">
-                  {t("Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.")}
-                </p>
-                <div className="field-grid">
-                  <label className="field">
-                    <span>{t('Trip start')}</span>
-                    <input
-                      ref={tripStartInput}
-                      type="date"
-                      aria-invalid={tripStartBad || undefined}
-                      aria-describedby={tripStartBad ? tripDateErrorId : undefined}
-                      value={tripStartDraft}
-                      onChange={(e) => {
-                        setTripStartDraft(e.target.value)
-                        // As on save: an end saved with a mistyped year by an
-                        // earlier version is not moved along with the start.
-                        const start = e.target.value
-                        if (isEntryDate(start) && isEntryDate(tripEndDraft) && tripEndDraft < start) {
-                          setTripEndDraft(start)
-                        }
-                      }}
-                      onBlur={() => void saveTripSettings()}
-                    />
-                  </label>
-                  <label className="field">
-                    <span>{t('Trip end')}</span>
-                    <input
-                      ref={tripEndInput}
-                      type="date"
-                      min={tripStartDraft || undefined}
-                      aria-invalid={tripEndBad || undefined}
-                      aria-describedby={tripEndBad ? tripDateErrorId : undefined}
-                      value={tripEndDraft}
-                      onChange={(e) => setTripEndDraft(e.target.value)}
-                      onBlur={() => void saveTripSettings()}
-                    />
-                  </label>
-                  <label className="field">
-                    <span>{t('Daily meal allowance')}</span>
-                    <input
-                      ref={allowanceInput}
-                      type="number"
-                      inputMode="decimal"
-                      step="0.01"
-                      min="0"
-                      placeholder="0.00"
-                      value={mealAllowanceDraft}
-                      onChange={(e) => setMealAllowanceDraft(e.target.value)}
-                      onBlur={() => void saveTripSettings()}
-                    />
-                  </label>
-                  <label className="field">
-                    <span>{t('Allowance currency')}</span>
-                    <input
-                      ref={allowanceCurrencyInput}
-                      maxLength={3}
-                      autoCapitalize="characters"
-                      autoCorrect="off"
-                      placeholder={t('Not set')}
-                      aria-invalid={allowanceCurrencyBad || undefined}
-                      aria-describedby={allowanceCurrencyBad ? allowanceCurrencyErrorId : undefined}
-                      value={allowanceCurrencyDraft}
-                      onChange={(e) => setAllowanceCurrencyDraft(e.target.value.toUpperCase())}
-                      onBlur={() => void saveTripSettings()}
-                    />
-                  </label>
-                  <TripDayMeals
-                    daily={mealAllowanceDraft}
-                    currency={allowanceCurrencyDraft}
-                    firstOff={report.firstDayMealsOff ?? []}
-                    lastOff={report.lastDayMealsOff ?? []}
-                    amounts={mealAmountDrafts}
-                    onFirstOff={(change) =>
-                      void updateReport((latest) => ({ ...latest, firstDayMealsOff: change(latest.firstDayMealsOff ?? []) }))
-                    }
-                    onLastOff={(change) =>
-                      void updateReport((latest) => ({ ...latest, lastDayMealsOff: change(latest.lastDayMealsOff ?? []) }))
-                    }
-                    onAmount={(meal, value) => setMealAmountDrafts((drafts) => ({ ...drafts, [meal]: value }))}
-                    onAmountBlur={(meal, input) => void saveMealAmount(meal, input)}
-                  />
-                </div>
-                {allowanceCurrencyBad && (
-                  <div className="scan-banner warn" role="alert" id={allowanceCurrencyErrorId}>
-                    {t(CURRENCY_CODE_MESSAGE)}
-                  </div>
-                )}
-                {tripDateError && (
-                  <div className="scan-banner warn" role="alert" id={tripDateErrorId}>
-                    {tripDateError}
-                  </div>
-                )}
-              </DrawerSection>
 
-              <DrawerSection title={t('Project Number')}>
-                <p className="muted">
-                  {profile.projects.length > 0
-                    ? t("Which project this report is charged to — it's printed on the PDF summary page.")
-                    : t('Save project numbers in the home screen menu to charge reports to different projects.')}
-                </p>
-                {/* Also when the list is empty but this report still has a
-                    number, so it can be changed or cleared. */}
-                {(profile.projects.length > 0 || !!report.projectNumber) && (
+                <DrawerSection
+                  title={t('Daily meal allowance')}
+                  value={allowance || t('Add')}
+                  open={menuOpenAt === 'trip'}
+                >
                   <div className="field-grid">
-                    <ProjectSelect
-                      value={report.projectNumber ?? ''}
-                      projects={
-                        report.projectNumber && !profile.projects.includes(report.projectNumber)
-                          ? [...profile.projects, report.projectNumber]
-                          : profile.projects
+                    <label className="field">
+                      <span>{t('Daily meal allowance')}</span>
+                      <input
+                        ref={allowanceInput}
+                        type="number"
+                        inputMode="decimal"
+                        step="0.01"
+                        min="0"
+                        placeholder="0.00"
+                        value={mealAllowanceDraft}
+                        onChange={(e) => setMealAllowanceDraft(e.target.value)}
+                        onBlur={() => void saveTripSettings()}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>{t('Allowance currency')}</span>
+                      <input
+                        ref={allowanceCurrencyInput}
+                        maxLength={3}
+                        autoCapitalize="characters"
+                        autoCorrect="off"
+                        placeholder={t('Not set')}
+                        aria-invalid={allowanceCurrencyBad || undefined}
+                        aria-describedby={allowanceCurrencyBad ? allowanceCurrencyErrorId : undefined}
+                        value={allowanceCurrencyDraft}
+                        onChange={(e) => setAllowanceCurrencyDraft(e.target.value.toUpperCase())}
+                        onBlur={() => void saveTripSettings()}
+                      />
+                    </label>
+                    <TripDayMeals
+                      daily={mealAllowanceDraft}
+                      currency={allowanceCurrencyDraft}
+                      firstOff={report.firstDayMealsOff ?? []}
+                      lastOff={report.lastDayMealsOff ?? []}
+                      amounts={mealAmountDrafts}
+                      onFirstOff={(change) =>
+                        void updateReport((latest) => ({ ...latest, firstDayMealsOff: change(latest.firstDayMealsOff ?? []) }))
                       }
-                      defaultProject={profile.projectNumber}
-                      onChange={(value) => void saveProjectNumber(value)}
-                      label={t('Charge to')}
+                      onLastOff={(change) =>
+                        void updateReport((latest) => ({ ...latest, lastDayMealsOff: change(latest.lastDayMealsOff ?? []) }))
+                      }
+                      onAmount={(meal, value) => setMealAmountDrafts((drafts) => ({ ...drafts, [meal]: value }))}
+                      onAmountBlur={(meal, input) => void saveMealAmount(meal, input)}
                     />
                   </div>
+                  {allowanceCurrencyBad && (
+                    <div className="scan-banner warn" role="alert" id={allowanceCurrencyErrorId}>
+                      {t(CURRENCY_CODE_MESSAGE)}
+                    </div>
+                  )}
+                </DrawerSection>
+
+                <DrawerSection title={t('Project Number')} value={report.projectNumber || (profile.projects.length > 0 ? t('Add') : undefined)}>
+                  <p className="muted">
+                    {profile.projects.length > 0
+                      ? t("Which project this report is charged to — it's printed on the PDF summary page.")
+                      : t('Save project numbers in the home screen menu to charge reports to different projects.')}
+                  </p>
+                  {/* Also when the list is empty but this report still has a
+                      number, so it can be changed or cleared. */}
+                  {(profile.projects.length > 0 || !!report.projectNumber) && (
+                    <div className="field-grid">
+                      <ProjectSelect
+                        value={report.projectNumber ?? ''}
+                        projects={
+                          report.projectNumber && !profile.projects.includes(report.projectNumber)
+                            ? [...profile.projects, report.projectNumber]
+                            : profile.projects
+                        }
+                        defaultProject={profile.projectNumber}
+                        onChange={(value) => void saveProjectNumber(value)}
+                        label={t('Charge to')}
+                      />
+                    </div>
+                  )}
+                </DrawerSection>
+              </DrawerGroup>
+
+              <DrawerGroup title={t('Money')}>
+                <DrawerSection title={t('Home currency')} value={home}>
+                  <p className="muted">
+                    {t("The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.")}
+                  </p>
+                  <CurrencySelect value={home} onChange={(next) => void saveHome(next)} />
+                </DrawerSection>
+
+                {rateCurrencies.length > 0 && (
+                  <DrawerSection
+                    title={t('Exchange rates')}
+                    value={
+                      converted.missingRates.length > 0
+                        ? t('Missing: {currencies}', { currencies: converted.missingRates.join(', ') })
+                        : formatMoney(converted.total, home)
+                    }
+                    due={converted.missingRates.length > 0}
+                    open={menuOpenAt === 'rates'}
+                  >
+                    <p className="muted">
+                      {t("1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.", { currency: home })}
+                    </p>
+                    <div className="usd-total-display">
+                      <strong>{formatMoney(converted.total, home)}</strong>
+                      {converted.missingRates.length > 0 && (
+                        <span className="usd-total-note">
+                          {t('excludes {currencies} — no rate set', { currencies: converted.leftOut.join(', ') })}
+                        </span>
+                      )}
+                    </div>
+                    <div className="field-grid">
+                      {rateCurrencies.map((currency) => (
+                        <label className="field" key={currency}>
+                          <span>1 {currency} =</span>
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            step="0.0001"
+                            min="0"
+                            placeholder={t('e.g. 1.08')}
+                            // The stored rate until one is typed: shown blank, it
+                            // was deleted when the field was left.
+                            value={exchangeRateDrafts[currency] ?? String(rateOf(report, currency) ?? '')}
+                            onChange={(e) => {
+                              // Read now: React may run the function below after
+                              // it has put the field's old value back.
+                              const { value } = e.target
+                              setExchangeRateDrafts((d) => ({ ...d, [currency]: value }))
+                            }}
+                            onBlur={(e) => void saveExchangeRate(currency, e.target)}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  </DrawerSection>
                 )}
-              </DrawerSection>
+              </DrawerGroup>
 
-              <DrawerSection title={t('Status')}>
-                <p className="muted">
-                  {report.exportedAt
-                    ? [
-                        t('Last exported {when}.', {
-                          when: new Date(report.exportedAt).toLocaleString(localeOf(), { dateStyle: 'medium', timeStyle: 'short' }),
-                        }),
-                        changed && t('The report has changed since, so export it again to include that.'),
-                      ]
-                        .filter(Boolean)
-                        .join(' ')
-                    : t('Not exported yet.')}{' '}
-                  {t("Mark the report filed once it's in your expense system. Filed reports move to the bottom of the home screen.")}
-                </p>
-                <label className="toggle-row">
-                  <input type="checkbox" checked={!!report.filedAt} onChange={(e) => void setFiled(e.target.checked)} />
-                  <span>{t('Filed')}</span>
-                </label>
-              </DrawerSection>
+              <DrawerGroup title={t('Report')}>
+                <DrawerSection title={t('Status')} value={report.filedAt ? t('Filed {date}', { date: formatShortDate(isoDateOf(report.filedAt)) }) : t('Not filed')}>
+                  <p className="muted">
+                    {report.exportedAt
+                      ? [
+                          t('Last exported {when}.', {
+                            when: new Date(report.exportedAt).toLocaleString(localeOf(), { dateStyle: 'medium', timeStyle: 'short' }),
+                          }),
+                          changed && t('The report has changed since, so export it again to include that.'),
+                        ]
+                          .filter(Boolean)
+                          .join(' ')
+                      : t('Not exported yet.')}{' '}
+                    {t("Mark the report filed once it's in your expense system. Filed reports move to the bottom of the home screen.")}
+                  </p>
+                  <label className="toggle-row">
+                    <input type="checkbox" checked={!!report.filedAt} onChange={(e) => void setFiled(e.target.checked)} />
+                    <span>{t('Filed')}</span>
+                  </label>
+                </DrawerSection>
 
-              <DrawerSection title={t('Delete')}>
-                <p className="muted">
-                  {t("Removes this report with all its expenses and receipts. You can undo it for a few seconds afterwards; after that it's gone unless you have a backup.")}
-                </p>
-                <button type="button" className="btn ghost small danger-btn" onClick={() => void removeReport()}>
-                  <Icon name="trash" size={16} /> {t('Delete report')}
-                </button>
-              </DrawerSection>
+                <DrawerSection title={t('Delete')}>
+                  <p className="muted">
+                    {t("Removes this report with all its expenses and receipts. You can undo it for a few seconds afterwards; after that it's gone unless you have a backup.")}
+                  </p>
+                  <button type="button" className="btn ghost small danger-btn" onClick={() => void removeReport()}>
+                    <Icon name="trash" size={16} /> {t('Delete report')}
+                  </button>
+                </DrawerSection>
+              </DrawerGroup>
             </div>
           </aside>
         </div>
@@ -810,9 +838,16 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
           </h1>
         )}
         {(details.length > 0 || status) && (
-          <button type="button" className="report-details" onClick={openMenu}>
+          <button type="button" className="report-details" onClick={() => void openMenu()}>
             {details.join(' · ')}
             {status && <span className={`status-chip${report.filedAt ? ' filed' : changed ? ' due' : ''}`}>{status}</span>}
+          </button>
+        )}
+        {/* A report made by a scan starts with neither, and nothing said that
+            either could be set. */}
+        {!report.startDate && !report.dailyMealAllowance && !report.filedAt && (
+          <button type="button" className="report-add-trip" onClick={() => void openMenu('trip')}>
+            <Icon name="plus" size={16} /> {t('Add trip dates and meal allowance')}
           </button>
         )}
       </section>
@@ -829,7 +864,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
               currency. It was only inside the menu, so a report in pounds and
               dollars showed "£14.20 + $0.00" here and nothing in dollars. */}
           {foreignCurrencies.length > 0 && (
-            <button type="button" className="usd-line" onClick={openMenu}>
+            <button type="button" className="usd-line" onClick={() => void openMenu('rates')}>
               {converted.missingRates.length > 0
                 ? t('{home} total needs a rate for {currencies}', { home, currencies: converted.missingRates.join(', ') })
                 : t('{amount} in {currency}', { amount: formatMoney(converted.total, home), currency: home })}

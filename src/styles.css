@@ -1146,6 +1146,8 @@ body {
 }
 
 .drawer-header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 1.2rem;
   letter-spacing: -0.01em;
 }
@@ -1171,54 +1173,112 @@ body {
   margin-bottom: 12px;
 }
 
-/* Fallback spacing for any two drawer-subsections that aren't separated by
-   an explicit <ArrowDivider> — the selector doesn't match when a divider
-   sits between them, so this never doubles up with .drawer-arrow-divider's
-   own margin. */
-.drawer-subsection + .drawer-subsection {
-  margin-top: 20px;
+/* A heading over a few rows, each one setting. A row says what the setting is
+   now and opens onto its fields. */
+.drawer-group + .drawer-group {
+  margin-top: 24px;
 }
 
-.drawer-arrow-divider {
+.drawer-section .drawer-group > h3 {
+  margin-bottom: 4px;
+}
+
+.drawer-row {
+  border-bottom: 1px solid var(--border);
+}
+
+.drawer-row > summary {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 20px 0;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 0;
+  cursor: pointer;
+  list-style: none;
 }
 
-.drawer-arrow-divider-line {
+.drawer-row > summary::-webkit-details-marker {
+  display: none;
+}
+
+.drawer-row > summary > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.drawer-row[open] > summary > svg {
+  transform: rotate(180deg);
+}
+
+/* The value goes under the title when there isn't room beside it. */
+.drawer-row-text {
   flex: 1;
-  height: 1px;
-  background: var(--border);
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
 }
 
-.drawer-arrow-icon {
-  display: inline-flex;
-  color: var(--accent);
+.drawer-row-title {
+  font-weight: 600;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .drawer-arrow-icon {
-    animation: arrow-flow 1.6s ease-in-out infinite;
-  }
+.drawer-row-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 
-@keyframes arrow-flow {
-  0% {
-    transform: translateX(-4px);
-    opacity: 0.45;
-  }
-  50% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(4px);
-    opacity: 0.45;
-  }
+.drawer-row-value.due {
+  color: var(--accent-text);
+  font-weight: 600;
 }
 
-.drawer-subsection .field-grid {
+.drawer-row-body {
+  padding: 4px 0 16px;
+}
+
+.drawer-row-body > :last-child {
+  margin-bottom: 0;
+}
+
+.drawer-row .field-grid {
   gap: 12px;
+}
+
+.more-details .field-grid {
+  margin-top: 0;
+}
+
+.field-grid > .more-details {
+  grid-column: 1 / -1;
+}
+
+.field-grid > .more-details > summary {
+  justify-content: space-between;
+}
+
+.field-grid > .more-details[open] > summary > svg {
+  transform: rotate(180deg);
+}
+
+.report-add-trip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--green);
+  text-align: start;
+  cursor: pointer;
 }
 
 /* ---- Saved project numbers ---- */
@@ -2690,8 +2750,7 @@ img.expense-thumb {
    depends on the motion alone.
 
    The .topbar-plane glyphs are handled separately further up: they are pure
-   decoration and are hidden outright, and .drawer-arrow-icon only animates
-   under a `no-preference` query, so neither needs anything here. */
+   decoration and are hidden outright, so they need nothing here. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -3244,6 +3303,45 @@ body {
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+}
+
+/* On a phone the photo stands beside its buttons. Across the whole width it
+   pushed the amount, the figure to check, off the first screen. */
+@media (max-width: 559px) {
+  .receipt-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .receipt-preview-main {
+    flex: 0 0 40%;
+  }
+
+  .receipt-preview-main img {
+    display: block;
+    max-height: 200px;
+  }
+
+  .receipt-pages {
+    order: 1;
+    flex: 1 0 100%;
+    margin-top: 0;
+  }
+
+  .receipt-preview .preview-actions {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin-top: 0;
+  }
+
+  .preview-actions .btn {
+    min-height: 44px;
+  }
 }
 
 /* Side by side once there is room for both, so the receipt stays in view while
@@ -3979,10 +4077,8 @@ body {
   left: max(8px, var(--inset-left));
 }
 
-/* The back arrow, the arrow between menu sections and the row of planes in
-   the header turn round, with the way they move. */
+/* The back arrow and the row of planes in the header turn round, with the way they move. */
 :root[dir='rtl'] .icon-back,
-:root[dir='rtl'] .drawer-arrow-icon,
 :root[dir='rtl'] .topbar-planes {
   scale: -1 1;
 }

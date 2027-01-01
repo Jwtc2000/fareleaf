@@ -163,7 +163,7 @@ describe('the report screen', () => {
 
   it('marks the report filed from its menu', async () => {
     const { db } = await renderReport()
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
     fireEvent.click(await screen.findByRole('checkbox', { name: 'Filed' }))
     await waitFor(async () => expect((await db.getReport(SAMPLE_REPORT.id))?.filedAt).toEqual(expect.any(Number)))
   })
@@ -172,7 +172,7 @@ describe('the report screen', () => {
     const onDeleted = vi.fn()
     const confirm = vi.spyOn(window, 'confirm')
     const { db } = await renderReport({ onDeleted })
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
     fireEvent.click(await screen.findByRole('button', { name: /delete report/i }))
     await waitFor(() => expect(onDeleted).toHaveBeenCalled())
     expect(confirm).not.toHaveBeenCalled()
@@ -192,7 +192,7 @@ describe('the report screen', () => {
     await db.saveReport({ ...SAMPLE_REPORT, startDate: '', endDate: '' })
     const { default: ReportView } = await import('./ReportView')
     render(<ReportView reportId={SAMPLE_REPORT.id} onBack={vi.fn()} onAddExpense={vi.fn()} onEditExpense={vi.fn()} onDeleted={vi.fn()} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Report menu' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Report settings' }))
     expect(await screen.findByLabelText('Trip start')).toHaveValue('')
     fireEvent.blur(screen.getByLabelText('Trip start'))
     await new Promise((r) => setTimeout(r, 20))

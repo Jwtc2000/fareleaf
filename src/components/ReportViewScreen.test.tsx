@@ -57,7 +57,7 @@ async function renderReport({ reports = [SAMPLE_REPORT], expenses = SAMPLE_EXPEN
 /** The parts of a mixed-currency total, in an order that doesn't depend on the list's. */
 const totalParts = (total: string) => total.split(' + ').sort()
 const shownTotal = () => totalParts(document.querySelector('.report-summary-bar strong')?.textContent ?? '')
-const menuButton = () => screen.getByRole('button', { name: /^(report )?menu$/i })
+const menuButton = () => screen.getByRole('button', { name: /^(menu|report settings)$/i })
 
 describe('the report screen', () => {
   it("shows the report's name, how many expenses it has and their total", async () => {
@@ -245,9 +245,77 @@ describe('a report changed in another tab', () => {
 describe('the report menu', () => {
   async function openMenu() {
     fireEvent.click(menuButton())
-    return screen.findByRole('dialog', { name: 'Report Menu' })
+    return screen.findByRole('dialog', { name: 'Report settings' })
   }
   const stored = async (db: typeof import('../db')) => (await db.getReport(SAMPLE_REPORT.id))!
+
+  const row = (menu: HTMLElement, title: string) =>
+    [...menu.querySelectorAll<HTMLDetailsElement>('.drawer-row')].find((r) => r.querySelector('.drawer-row-title')?.textContent === title)!
+
+  it('lists each setting with what it is now, all folded away', async () => {
+    await renderReport()
+    const menu = await openMenu()
+    expect([...menu.querySelectorAll('details.drawer-row[open]')]).toEqual([])
+    expect(row(menu, 'Exchange rates').querySelector('summary')).toHaveTextContent('Missing: GBP')
+    expect(row(menu, 'Home currency').querySelector('summary')).toHaveTextContent('USD')
+    expect(row(menu, 'Status').querySelector('summary')).toHaveTextContent('Not filed')
+  })
+
+  it('opens onto the rates from the line that asks for one', async () => {
+    await renderReport()
+    fireEvent.click(screen.getByRole('button', { name: 'USD total needs a rate for GBP' }))
+    const menu = await screen.findByRole('dialog', { name: 'Report settings' })
+    expect(row(menu, 'Exchange rates').open).toBe(true)
+    expect(row(menu, 'Trip Dates').open).toBe(false)
+  })
+
+  it('asks for trip dates and a meal allowance on a report with neither, and stops once one is set', async () => {
+    const { startDate: _s, endDate: _e, dailyMealAllowance: _d, ...bare } = SAMPLE_REPORT
+    await renderReport({ reports: [bare] })
+    fireEvent.click(screen.getByRole('button', { name: 'Add trip dates and meal allowance' }))
+    const menu = await screen.findByRole('dialog', { name: 'Report settings' })
+    expect(row(menu, 'Trip Dates').open).toBe(true)
+    expect(row(menu, 'Daily meal allowance').open).toBe(true)
+    const daily = within(menu).getByLabelText('Daily meal allowance')
+    fireEvent.change(daily, { target: { value: '60' } })
+    fireEvent.blur(daily)
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Add trip dates and meal allowance' })).toBeNull())
+    expect(row(menu, 'Daily meal allowance').querySelector('summary')).toHaveTextContent('$60.00')
+  })
+
+  it('unfolds the row of a field it cannot save, when asked to stay', async () => {
+    await renderReport()
+    const menu = await openMenu()
+    const start = within(menu).getByLabelText('Trip start')
+    fireEvent.change(start, { target: { value: '20266-09-14' } })
+    expect(row(menu, 'Trip Dates').open).toBe(false)
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    fireEvent.click(within(menu).getByRole('button', { name: 'Close menu' }))
+    expect(row(menu, 'Trip Dates').open).toBe(true)
+    expect(start).toHaveFocus()
+  })
+
+  it('saves a field whose row is folded while it is typed in', async () => {
+    const { db } = await renderReport()
+    const menu = await openMenu()
+    const daily = within(menu).getByLabelText('Daily meal allowance')
+    row(menu, 'Daily meal allowance').open = true
+    daily.focus()
+    fireEvent.change(daily, { target: { value: '61' } })
+    fireEvent.click(row(menu, 'Daily meal allowance').querySelector('summary')!)
+    await waitFor(async () => expect((await stored(db)).dailyMealAllowance).toBe(61))
+  })
+
+  it('keeps Tab in the menu, going round its rows and not the fields folded away', async () => {
+    await renderReport()
+    const menu = await openMenu()
+    const close = within(menu).getByRole('button', { name: 'Close menu' })
+    close.focus()
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
+    expect(row(menu, 'Delete').querySelector('summary')).toHaveFocus()
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab' })
+    expect(close).toHaveFocus()
+  })
 
   it('saves an exchange rate when the field is left, and shows the USD total with it', async () => {
     const { db } = await renderReport()
@@ -387,12 +455,12 @@ describe('the report menu', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     fireEvent.click(within(menu).getByRole('button', { name: 'Close menu' }))
     expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/keep the trip dates already saved/))
-    expect(screen.getByRole('dialog', { name: 'Report Menu' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Report settings' })).toBeInTheDocument()
     expect(within(menu).getByRole('alert')).toBeInTheDocument()
 
     confirm.mockReturnValue(true)
     fireEvent.click(within(menu).getByRole('button', { name: 'Close menu' }))
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report Menu' })).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report settings' })).toBeNull())
   })
 
   // A field that can't read what is in it gives its value as blank, which used

@@ -8,6 +8,24 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.66.0] - 2027-01-01
+
+### Added
+- A report with no trip dates and no meal allowance, such as one made by a scan, has a
+  button under its name to add them.
+- A report made by a scan takes its daily meal allowance, and the meals left out of the
+  first and last day, from your newest report that has one. With none set, or with the
+  last one turned off, it starts without.
+
+### Changed
+- Both menus are now short lists. Each setting is a row that says what it is now, and
+  opens when you tap it. The report's menu is called Report settings, starts with the
+  trip, and has a row of its own for the meal allowance.
+- The button that says a total needs an exchange rate opens the menu at the rates.
+- The meals of a trip's first and last day fold away until you need them.
+- On a phone, a receipt's photo is smaller and stands beside its buttons, so the amount
+  is on the screen with it. Tap the photo to see it full size, as before.
+
 ## [1.65.0] - 2027-01-01
 
 ### Added

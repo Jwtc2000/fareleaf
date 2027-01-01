@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { MEALS, currencyOf, formatMoney, type Meal, type Report } from '../types'
 import { mealsOffAllowance } from '../mealAllowance'
 import { t, type Key } from '../i18n'
+import Icon from './icons'
 
 const NAME = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' } satisfies Record<Meal, Key>
 const AMOUNT = {
@@ -42,6 +44,9 @@ interface Props {
  */
 export default function TripDayMeals(props: Props) {
   const { currency, firstOff, lastOff, amounts } = props
+  // Folded away for the many whose days all count. Only from the start, so
+  // that checking the last meal again doesn't close it under the finger.
+  const [open] = useState(firstOff.length > 0 || lastOff.length > 0)
   const daily = parseFloat(props.daily)
   if (!(daily > 0)) return null
   const off = MEALS.filter((meal) => firstOff.includes(meal) || lastOff.includes(meal))
@@ -67,29 +72,34 @@ export default function TripDayMeals(props: Props) {
     </fieldset>
   )
   return (
-    <>
-      {day(t('First day meals'), firstOff, props.onFirstOff)}
-      {day(t('Last day meals'), lastOff, props.onLastOff)}
-      {off.map((meal) => (
-        <label className="field" key={meal}>
-          <span>{t(AMOUNT[meal])}</span>
-          <input
-            type="number"
-            inputMode="decimal"
-            step="0.01"
-            min="0"
-            placeholder={(daily / 3).toFixed(2)}
-            value={amounts[meal] ?? ''}
-            onChange={(e) => props.onAmount(meal, e.target.value)}
-            onBlur={(e) => props.onAmountBlur?.(meal, e.target)}
-          />
-        </label>
-      ))}
-      <p className="muted field-note">
-        {t(
-          "Uncheck a meal your company doesn't pay for on that day of the trip. A third of the daily allowance comes off, or the amount you enter for that meal. This goes by the trip dates you enter.",
-        )}
-      </p>
-    </>
+    <details className="more-details" open={open}>
+      <summary>
+        {t('First and last day')} <Icon name="chevron-down" size={18} />
+      </summary>
+      <div className="field-grid">
+        {day(t('First day meals'), firstOff, props.onFirstOff)}
+        {day(t('Last day meals'), lastOff, props.onLastOff)}
+        {off.map((meal) => (
+          <label className="field" key={meal}>
+            <span>{t(AMOUNT[meal])}</span>
+            <input
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min="0"
+              placeholder={(daily / 3).toFixed(2)}
+              value={amounts[meal] ?? ''}
+              onChange={(e) => props.onAmount(meal, e.target.value)}
+              onBlur={(e) => props.onAmountBlur?.(meal, e.target)}
+            />
+          </label>
+        ))}
+        <p className="muted field-note">
+          {t(
+            "Uncheck a meal your company doesn't pay for on that day of the trip. A third of the daily allowance comes off, or the amount you enter for that meal. This goes by the trip dates you enter.",
+          )}
+        </p>
+      </div>
+    </details>
   )
 }

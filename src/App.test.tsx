@@ -156,10 +156,10 @@ describe('Back over something open on the screen', () => {
 
   it("closes the report's menu first, and leaves the report on the next one", async () => {
     await openReport()
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
-    await screen.findByRole('dialog', { name: 'Report Menu' })
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
+    await screen.findByRole('dialog', { name: 'Report settings' })
     await browserBack()
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report Menu' })).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report settings' })).toBeNull())
     expect(window.location.hash).toBe(`#/report/${SAMPLE_REPORT.id}`)
     await browserBack()
     expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
@@ -168,10 +168,10 @@ describe('Back over something open on the screen', () => {
   it('needs one Back, not two, once the menu was closed by its own button', async () => {
     await openReport()
     for (let i = 0; i < 2; i++) {
-      fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
-      const menu = await screen.findByRole('dialog', { name: 'Report Menu' })
+      fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
+      const menu = await screen.findByRole('dialog', { name: 'Report settings' })
       fireEvent.click(within(menu).getByRole('button', { name: /close/i }))
-      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report Menu' })).toBeNull())
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report settings' })).toBeNull())
     }
     await browserBack()
     expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
@@ -180,8 +180,8 @@ describe('Back over something open on the screen', () => {
 
   it('leaves no trace of a menu on the way to the next screen and back', async () => {
     await openReport()
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
-    const menu = await screen.findByRole('dialog', { name: 'Report Menu' })
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
+    const menu = await screen.findByRole('dialog', { name: 'Report settings' })
     fireEvent.click(within(menu).getByRole('button', { name: /close/i }))
     fireEvent.click(await screen.findByRole('button', { name: /add expense/i }))
     await screen.findByLabelText('Amount')
@@ -195,7 +195,7 @@ describe('Back over something open on the screen', () => {
     window.history.replaceState(null, '', `/#/report/${SAMPLE_REPORT.id}`)
     await renderApp()
     await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Delete report' }))
     expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
     await settle()
@@ -204,14 +204,14 @@ describe('Back over something open on the screen', () => {
 
   it('keeps the menu open over a trip date that cannot be saved, and asks again next time', async () => {
     await openReport()
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
-    const menu = await screen.findByRole('dialog', { name: 'Report Menu' })
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
+    const menu = await screen.findByRole('dialog', { name: 'Report settings' })
     fireEvent.change(within(menu).getAllByLabelText(/start|from/i)[0], { target: { value: '0026-07-01' } })
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     await browserBack()
     await browserBack()
     expect(confirm).toHaveBeenCalledTimes(2)
-    expect(screen.getByRole('dialog', { name: 'Report Menu' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Report settings' })).toBeInTheDocument()
     expect(window.location.hash).toBe(`#/report/${SAMPLE_REPORT.id}`)
   })
 })
@@ -445,7 +445,7 @@ describe('Undo after a delete', () => {
     const db = await renderApp()
     fireEvent.click(await screen.findByText(SAMPLE_REPORT.name))
     await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
     const button = await screen.findByRole('button', { name: /delete report/i })
     tapAgainOnceDeleted(button, 'reports')
     fireEvent.click(button)
@@ -475,7 +475,7 @@ describe('Undo after a delete', () => {
     await renderApp()
     fireEvent.click(await screen.findByText(SAMPLE_REPORT.name))
     await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
     fireEvent.click(await screen.findByRole('button', { name: /delete report/i }))
     await screen.findByRole('button', { name: 'Undo' })
     fireEvent.click(await screen.findByRole('button', { name: /new report/i }))
@@ -491,7 +491,7 @@ describe('Leaving a screen part-way through something', () => {
     const db = await renderApp()
     fireEvent.click(await screen.findByText(SAMPLE_REPORT.name))
     await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
     const allowance = await screen.findByLabelText('Daily meal allowance')
     // Opening the drawer moves focus into it just after it is drawn. Wait for
     // that, or it can take the focus back from the field.
