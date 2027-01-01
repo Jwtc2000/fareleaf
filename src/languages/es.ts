@@ -428,6 +428,42 @@ export const es = {
   'Every expense has a date, an amount and a receipt.': 'Todos los gastos tienen fecha, importe y recibo.',
   'Export as PDF': 'Exportar como PDF',
   'Export as CSV': 'Exportar como CSV',
+  'Copy to expense system': 'Copiar al sistema de gastos',
+  'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
+    'Toca una línea para copiarla y pégala en Oracle o en el sistema que uses.',
+  'There are no expenses to copy in this report.': 'No hay gastos que copiar en este informe.',
+  'Every expense is entered. Attach the PDF, then mark the report filed in its menu.':
+    'Todos los gastos están introducidos. Adjunta el PDF y marca el informe como presentado en su menú.',
+  'Expense {at} of {total}': 'Gasto {at} de {total}',
+  'Entered': 'Introducido',
+  'Changed since you entered it': 'Cambiado desde que lo introdujiste',
+  '{n} expense left to enter': 'Queda {n} gasto por introducir',
+  '{n} expenses left to enter': 'Quedan {n} gastos por introducir',
+  'Expense type': 'Tipo de gasto',
+  'Amount in USD': 'Importe en USD',
+  'Description': 'Descripción',
+  'Copied': 'Copiado',
+  "Couldn't copy. Type it in instead.": 'No se pudo copiar. Escríbelo a mano.',
+  "Couldn't save that. Please try again.": 'No se pudo guardar. Inténtalo de nuevo.',
+  'Your personal part, {amount}, is left out.': 'Tu parte personal, {amount}, no está incluida.',
+  'Previous': 'Anterior',
+  'Next': 'Siguiente',
+  'Mark entered': 'Marcar como introducido',
+  'Not entered yet': 'Aún no introducido',
+  'Typing on another computer? Send yourself the list and copy from there.':
+    '¿Escribes en otro ordenador? Envíate la lista y copia desde allí.',
+  'Send the list': 'Enviar la lista',
+  'List copied. Paste it into an email or a note.': 'Lista copiada. Pégala en un correo o una nota.',
+  "Couldn't copy the list. Export the report as a PDF instead.":
+    'No se pudo copiar la lista. Exporta el informe como PDF.',
+  'Match your expense system': 'Adaptar a tu sistema de gastos',
+  'Type each name as its list of expense types has it. They are kept for every report.':
+    'Escribe cada nombre como aparece en su lista de tipos de gasto. Se guardan para todos los informes.',
+  'How it writes dates': 'Cómo escribe las fechas',
+  '{n} expense is all personal, so it is not listed here.':
+    '{n} gasto es totalmente personal, así que no aparece aquí.',
+  '{n} expenses are all personal, so they are not listed here.':
+    '{n} gastos son totalmente personales, así que no aparecen aquí.',
   'Report menu': 'Menú del informe',
   'Report Menu': 'Menú del informe',
   'Exchange rates': 'Tipos de cambio',

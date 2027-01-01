@@ -54,3 +54,13 @@ export function safeFileName(name: string, fallback: string): string {
   const cleaned = name.replace(/[\s\/\\:*?"<>|\u0000-\u001f]+/g, '_').replace(/^[._]+|[._]+$/g, '')
   return /[\p{L}\p{N}]/u.test(cleaned) ? cleaned : fallback
 }
+
+/** Put text on the clipboard. False when the browser would not. */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    return false
+  }
+}

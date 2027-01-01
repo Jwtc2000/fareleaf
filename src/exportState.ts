@@ -51,7 +51,7 @@ export function contentFingerprint(report: Report, expenses: Expense[]): string 
 }
 
 /** 53-bit hash (cyrb53). It only has to notice a change, not resist anyone. */
-function hash(text: string): string {
+export function hash(text: string): string {
   let a = 0xdeadbeef
   let b = 0x41c6ce57
   for (let i = 0; i < text.length; i++) {

@@ -1084,6 +1084,8 @@ export default function ExpenseEditor({
         personalAmount,
         ...(chargedUsd !== undefined ? { chargedUsd } : {}),
         ...(mileage ? { mileage } : {}),
+        // Kept as it is: a change to what was entered shows by not matching it.
+        ...(latest?.enteredContent !== undefined ? { enteredContent: latest.enteredContent } : {}),
       }
       await saveExpenseWithImage(expense, newImages, staleImageIds, made)
       if (keptRef.current) void dropDraft(draftIdRef.current)

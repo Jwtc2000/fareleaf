@@ -433,6 +433,42 @@ export const fr: Record<Key, string> = {
   'Every expense has a date, an amount and a receipt.': 'Chaque dépense a une date, un montant et un reçu.',
   'Export as PDF': 'Exporter en PDF',
   'Export as CSV': 'Exporter en CSV',
+  'Copy to expense system': 'Copier vers le système de frais',
+  'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
+    'Touchez une ligne pour la copier, puis collez-la dans Oracle ou dans le système que vous utilisez.',
+  'There are no expenses to copy in this report.': "Ce rapport n'a aucune dépense à copier.",
+  'Every expense is entered. Attach the PDF, then mark the report filed in its menu.':
+    'Toutes les dépenses sont saisies. Joignez le PDF, puis marquez le rapport comme soumis dans son menu.',
+  'Expense {at} of {total}': 'Dépense {at} sur {total}',
+  'Entered': 'Saisie',
+  'Changed since you entered it': 'Modifiée depuis la saisie',
+  '{n} expense left to enter': '{n} dépense à saisir',
+  '{n} expenses left to enter': '{n} dépenses à saisir',
+  'Expense type': 'Type de dépense',
+  'Amount in USD': 'Montant en USD',
+  'Description': 'Description',
+  'Copied': 'Copié',
+  "Couldn't copy. Type it in instead.": 'Copie impossible. Saisissez la valeur à la main.',
+  "Couldn't save that. Please try again.": "Impossible d'enregistrer. Réessayez.",
+  'Your personal part, {amount}, is left out.': "Votre part personnelle, {amount}, n'est pas comprise.",
+  'Previous': 'Précédente',
+  'Next': 'Suivante',
+  'Mark entered': 'Marquer comme saisie',
+  'Not entered yet': 'Pas encore saisie',
+  'Typing on another computer? Send yourself the list and copy from there.':
+    'Vous saisissez sur un autre ordinateur ? Envoyez-vous la liste et copiez à partir de là.',
+  'Send the list': 'Envoyer la liste',
+  'List copied. Paste it into an email or a note.': 'Liste copiée. Collez-la dans un e-mail ou une note.',
+  "Couldn't copy the list. Export the report as a PDF instead.":
+    'Impossible de copier la liste. Exportez plutôt le rapport en PDF.',
+  'Match your expense system': 'Adapter à votre système de frais',
+  'Type each name as its list of expense types has it. They are kept for every report.':
+    "Écrivez chaque nom tel qu'il figure dans sa liste de types de dépenses. Ils sont conservés pour tous les rapports.",
+  'How it writes dates': 'Comment il écrit les dates',
+  '{n} expense is all personal, so it is not listed here.':
+    "{n} dépense est entièrement personnelle et n'apparaît donc pas ici.",
+  '{n} expenses are all personal, so they are not listed here.':
+    "{n} dépenses sont entièrement personnelles et n'apparaissent donc pas ici.",
   'Report menu': 'Menu du rapport',
   'Report Menu': 'Menu du rapport',
   'Exchange rates': 'Taux de change',

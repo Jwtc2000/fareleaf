@@ -64,7 +64,7 @@ PDF, ready for whatever expense system your work uses. It runs in the browser on
 - **Adds up mileage.** Enter how far you drove and the rate your company pays per mile or kilometer. The report shows
   how the amount was worked out. It doesn't track where you are.
 - **Exports a report people can check.** The PDF opens with a summary and the total, then gives every receipt its own
-  page. There is a CSV for spreadsheets too.
+  page. There is a CSV for spreadsheets too, and a screen for copying each expense into Oracle or another system.
 - **Speaks eleven languages.** The app's screens are in English, Spanish, French, German, Italian, Portuguese (Brazil's
   or Portugal's), Hindi, Japanese, Korean, Chinese (simplified or traditional) or Arabic. Exported reports stay in English.
   [Help improve the translations](./translations/README.md).

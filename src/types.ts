@@ -97,6 +97,12 @@ export interface Expense {
    * Added in 1.57.0.
    */
   mileage?: Mileage
+  /**
+   * A fingerprint of what this expense held when it was marked as entered in
+   * an expense system (see entry.ts), to tell whether it has changed since.
+   * Unset while it is not marked. Added in 1.58.0.
+   */
+  enteredContent?: string
 }
 
 export interface ReceiptImage {

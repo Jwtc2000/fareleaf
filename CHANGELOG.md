@@ -8,6 +8,24 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.58.0] - 2027-01-01
+
+### Added
+- Copy to expense system, in a report's Export menu, for Oracle and other
+  systems that take expenses one at a time by hand. It shows each expense with
+  its date, type, amount, currency and the rest in the order Oracle asks for
+  them. Tap a line to copy it, and mark the expense entered to go on to the next.
+  Personal amounts are already taken off. An expense you change after marking it
+  says so.
+- The same screen can hold the names your expense system uses for each type of
+  expense, and the way it writes dates. "Send the list" shares everything as
+  plain text, for when you type on another computer.
+- Backups include the marks and those names. A backup from an earlier version
+  leaves the names set on the device as they are.
+
+### Changed
+- The privacy policy lists what this saves on the device.
+
 ## [1.57.0] - 2027-01-01
 
 ### Added

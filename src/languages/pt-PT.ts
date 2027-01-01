@@ -404,6 +404,42 @@ export const ptPT: Record<Key, string> = {
   'Every expense has a date, an amount and a receipt.': 'Todas as despesas têm data, montante e recibo.',
   'Export as PDF': 'Exportar como PDF',
   'Export as CSV': 'Exportar como CSV',
+  'Copy to expense system': 'Copiar para o sistema de despesas',
+  'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
+    'Toque numa linha para a copiar e cole-a no Oracle ou no sistema que utiliza.',
+  'There are no expenses to copy in this report.': 'Não há despesas para copiar neste relatório.',
+  'Every expense is entered. Attach the PDF, then mark the report filed in its menu.':
+    'Todas as despesas foram introduzidas. Anexe o PDF e marque o relatório como entregue no respetivo menu.',
+  'Expense {at} of {total}': 'Despesa {at} de {total}',
+  'Entered': 'Introduzida',
+  'Changed since you entered it': 'Alterada depois de introduzida',
+  '{n} expense left to enter': 'Falta introduzir {n} despesa',
+  '{n} expenses left to enter': 'Falta introduzir {n} despesas',
+  'Expense type': 'Tipo de despesa',
+  'Amount in USD': 'Montante em USD',
+  'Description': 'Descrição',
+  'Copied': 'Copiado',
+  "Couldn't copy. Type it in instead.": 'Não foi possível copiar. Escreva à mão.',
+  "Couldn't save that. Please try again.": 'Não foi possível guardar. Tente novamente.',
+  'Your personal part, {amount}, is left out.': 'A sua parte pessoal, {amount}, não está incluída.',
+  'Previous': 'Anterior',
+  'Next': 'Seguinte',
+  'Mark entered': 'Marcar como introduzida',
+  'Not entered yet': 'Ainda não introduzida',
+  'Typing on another computer? Send yourself the list and copy from there.':
+    'Vai escrever noutro computador? Envie a lista a si próprio e copie a partir daí.',
+  'Send the list': 'Enviar a lista',
+  'List copied. Paste it into an email or a note.': 'Lista copiada. Cole-a num e-mail ou numa nota.',
+  "Couldn't copy the list. Export the report as a PDF instead.":
+    'Não foi possível copiar a lista. Exporte antes o relatório em PDF.',
+  'Match your expense system': 'Adaptar ao seu sistema de despesas',
+  'Type each name as its list of expense types has it. They are kept for every report.':
+    'Escreva cada nome tal como aparece na respetiva lista de tipos de despesa. Ficam guardados para todos os relatórios.',
+  'How it writes dates': 'Como escreve as datas',
+  '{n} expense is all personal, so it is not listed here.':
+    '{n} despesa é totalmente pessoal, por isso não aparece aqui.',
+  '{n} expenses are all personal, so they are not listed here.':
+    '{n} despesas são totalmente pessoais, por isso não aparecem aqui.',
   'Report menu': 'Menu do relatório',
   'Report Menu': 'Menu do relatório',
   'Exchange rates': 'Taxas de câmbio',

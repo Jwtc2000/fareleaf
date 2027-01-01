@@ -419,6 +419,42 @@ export const ar: Record<Key, string> = {
   'Every expense has a date, an amount and a receipt.': 'لكل مصروف تاريخ ومبلغ وإيصال.',
   'Export as PDF': 'تصدير بصيغة PDF',
   'Export as CSV': 'تصدير بصيغة CSV',
+  'Copy to expense system': 'النسخ إلى نظام المصروفات',
+  'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
+    'اضغط على سطر لنسخه، ثم الصقه في Oracle أو في النظام الذي تستخدمه.',
+  'There are no expenses to copy in this report.': 'لا توجد مصروفات لنسخها في هذا التقرير.',
+  'Every expense is entered. Attach the PDF, then mark the report filed in its menu.':
+    'أُدخلت كل المصروفات. أرفق ملف PDF، ثم ضع علامة "مقدَّم" على التقرير من قائمته.',
+  'Expense {at} of {total}': 'المصروف {at} من {total}',
+  'Entered': 'تم الإدخال',
+  'Changed since you entered it': 'تغيّر بعد إدخاله',
+  '{n} expense left to enter': 'بقي مصروف واحد لإدخاله',
+  '{n} expenses left to enter':
+    'بقي مصروفان لإدخالهما | بقيت {n} مصروفات لإدخالها | بقي {n} مصروفًا لإدخالها | بقي {n} مصروف لإدخالها',
+  'Expense type': 'نوع المصروف',
+  'Amount in USD': 'المبلغ بالدولار الأمريكي',
+  'Description': 'الوصف',
+  'Copied': 'تم النسخ',
+  "Couldn't copy. Type it in instead.": 'تعذّر النسخ. اكتب القيمة يدويًا.',
+  "Couldn't save that. Please try again.": 'تعذّر الحفظ. حاول مرة أخرى.',
+  'Your personal part, {amount}, is left out.': 'لا يشمل المبلغ حصتك الشخصية، وهي {amount}.',
+  'Previous': 'السابق',
+  'Next': 'التالي',
+  'Mark entered': 'وضع علامة "تم الإدخال"',
+  'Not entered yet': 'لم يُدخَل بعد',
+  'Typing on another computer? Send yourself the list and copy from there.':
+    'هل تكتب على كمبيوتر آخر؟ أرسل القائمة إلى نفسك وانسخ منها هناك.',
+  'Send the list': 'إرسال القائمة',
+  'List copied. Paste it into an email or a note.': 'نُسخت القائمة. الصقها في رسالة بريد إلكتروني أو ملاحظة.',
+  "Couldn't copy the list. Export the report as a PDF instead.":
+    'تعذّر نسخ القائمة. صدّر التقرير بصيغة PDF بدلًا من ذلك.',
+  'Match your expense system': 'المطابقة مع نظام المصروفات لديك',
+  'Type each name as its list of expense types has it. They are kept for every report.':
+    'اكتب كل اسم كما يظهر في قائمة أنواع المصروفات في ذلك النظام. تُحفظ الأسماء لكل التقارير.',
+  'How it writes dates': 'طريقة كتابته للتواريخ',
+  '{n} expense is all personal, so it is not listed here.': 'مصروف واحد شخصي بالكامل، لذلك لا يظهر هنا.',
+  '{n} expenses are all personal, so they are not listed here.':
+    'مصروفان شخصيان بالكامل، لذلك لا يظهران هنا | {n} مصروفات شخصية بالكامل، لذلك لا تظهر هنا | {n} مصروفًا شخصيًا بالكامل، لذلك لا تظهر هنا | {n} مصروف شخصي بالكامل، لذلك لا تظهر هنا',
   'Report menu': 'قائمة التقرير',
   'Report Menu': 'قائمة التقرير',
   'Exchange rates': 'أسعار الصرف',
