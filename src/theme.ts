@@ -3,10 +3,17 @@
  * own setting, and follows it when it changes. A choice made in the menu marks
  * the page with data-theme, which wins over the device.
  *
- * public/theme.js puts a saved choice on the page before it is first drawn.
+ * public/theme.js marks the page, at a choice here and, with a saved one,
+ * before the page is first drawn.
  * Exported PDFs are always for white paper.
  */
 export type Theme = 'light' | 'dark'
+
+declare global {
+  interface Window {
+    showTheme?: (theme: Theme | null) => void
+  }
+}
 
 const THEME_KEY = 'br.theme'
 
@@ -21,9 +28,8 @@ export function chosenTheme(): Theme | null {
 }
 
 /** Show a theme, and remember it on this device. It is not part of a backup. */
-export function setTheme(theme: Theme | null, doc: Document = document): void {
-  if (theme) doc.documentElement.dataset.theme = theme
-  else delete doc.documentElement.dataset.theme
+export function setTheme(theme: Theme | null): void {
+  window.showTheme?.(theme)
   try {
     if (theme) localStorage.setItem(THEME_KEY, theme)
     else localStorage.removeItem(THEME_KEY)

@@ -19,8 +19,7 @@
   /* Filled things with white on them. The same green as links and selected
      things in the light colours; in the dark ones those turn pale. */
   --button: #166534;
-  /* The header. The same in the light and the dark colours. */
-  --header: #14532d;
+  /* What is drawn on the header. */
   --on-header: #e6f0e8;
   --over: #fee2e2; /* past the meal allowance */
   --over-text: #991b1b;
@@ -37,6 +36,13 @@
   --toast: #1c2620;
   --second: #ffffff; /* the second of two floating buttons */
   --shade: 15, 23, 42; /* laid over the page behind a menu */
+  --header: #14532d;
+  --header-button: #ffffff;
+  --header-button-text: #14532d;
+  --input-border: #e6dfd1;
+  --fab-shadow: 0 6px 20px rgba(20, 83, 45, 0.35);
+  --fab-shadow-raised: 0 10px 28px rgba(20, 83, 45, 0.42);
+  --thumb-filter: none;
   /* Form fields, calendars and scroll bars the browser draws itself. */
   color-scheme: light;
   --radius: 14px;
@@ -79,10 +85,10 @@
     --accent-light: #3d2b16;
     --accent-text: #f5c792;
     --bg: #111713;
-    --card: #1b231e;
+    --card: #222d26;
     --text: #e9ede7;
     --muted: #a5b0a8;
-    --border: #333f37;
+    --border: #3b4940;
     --field-border: #7f8c83;
     --danger: #f87171;
     --button: #1f7a43;
@@ -98,11 +104,18 @@
     --hover: rgba(255, 255, 255, 0.08);
     --picture: #7fb893;
     --picture-faint: #5d8069;
-    --toast: #36433b;
-    --second: #2b3830;
+    --toast: #3d4c43;
+    --second: #34433a;
     --shade: 0, 0, 0;
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
-    --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px -6px rgba(0, 0, 0, 0.55);
+    --header: #0e3a20;
+    --header-button: #1f7a43;
+    --header-button-text: #ffffff;
+    --input-border: #7f8c83;
+    --fab-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+    --fab-shadow-raised: 0 6px 18px rgba(0, 0, 0, 0.6);
+    --thumb-filter: brightness(0.78);
+    --shadow: 0 0 0 1px #3b4940, 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
+    --shadow-raised: 0 0 0 1px #55655b, 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px -6px rgba(0, 0, 0, 0.55);
     --shadow-float: 0 4px 10px rgba(0, 0, 0, 0.45), 0 18px 44px -8px rgba(0, 0, 0, 0.7);
     color-scheme: dark;
   }
@@ -116,10 +129,10 @@
   --accent-light: #3d2b16;
   --accent-text: #f5c792;
   --bg: #111713;
-  --card: #1b231e;
+  --card: #222d26;
   --text: #e9ede7;
   --muted: #a5b0a8;
-  --border: #333f37;
+  --border: #3b4940;
   --field-border: #7f8c83;
   --danger: #f87171;
   --button: #1f7a43;
@@ -135,11 +148,18 @@
   --hover: rgba(255, 255, 255, 0.08);
   --picture: #7fb893;
   --picture-faint: #5d8069;
-  --toast: #36433b;
-  --second: #2b3830;
+  --toast: #3d4c43;
+  --second: #34433a;
   --shade: 0, 0, 0;
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
-  --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px -6px rgba(0, 0, 0, 0.55);
+  --header: #0e3a20;
+  --header-button: #1f7a43;
+  --header-button-text: #ffffff;
+  --input-border: #7f8c83;
+  --fab-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+  --fab-shadow-raised: 0 6px 18px rgba(0, 0, 0, 0.6);
+  --thumb-filter: brightness(0.78);
+  --shadow: 0 0 0 1px #3b4940, 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-raised: 0 0 0 1px #55655b, 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px -6px rgba(0, 0, 0, 0.55);
   --shadow-float: 0 4px 10px rgba(0, 0, 0, 0.45), 0 18px 44px -8px rgba(0, 0, 0, 0.7);
   color-scheme: dark;
 }
@@ -167,7 +187,7 @@
 .fab:focus-visible {
   box-shadow:
     0 0 0 4px var(--accent),
-    0 6px 20px rgba(20, 83, 45, 0.35);
+    var(--fab-shadow);
 }
 
 /* The page's canvas, behind the body, takes the header's colour. iPhone Duo
@@ -472,8 +492,8 @@ body {
 }
 
 .topbar .btn.primary {
-  background: #fff;
-  color: var(--header);
+  background: var(--header-button);
+  color: var(--header-button-text);
 }
 
 .btn.ghost {
@@ -563,7 +583,7 @@ body {
   font-size: 1rem;
   font-weight: 700;
   padding: 14px 26px;
-  box-shadow: 0 6px 20px rgba(20, 83, 45, 0.35);
+  box-shadow: var(--fab-shadow);
   cursor: pointer;
   transition:
     transform 0.2s var(--ease-out),
@@ -618,7 +638,7 @@ body {
 @media (hover: hover) {
   .fab:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 28px rgba(20, 83, 45, 0.42);
+    box-shadow: var(--fab-shadow-raised);
   }
 }
 
@@ -2031,6 +2051,11 @@ body {
   flex-shrink: 0;
 }
 
+/* A white receipt glares in a dark list. The expense itself shows it as it is. */
+img.expense-thumb {
+  filter: var(--thumb-filter);
+}
+
 .expense-thumb.placeholder {
   display: flex;
   align-items: center;
@@ -2334,7 +2359,7 @@ body {
   font-size: 1rem;
   font-family: inherit;
   padding: 11px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--input-border);
   border-radius: 10px;
   background: var(--card);
   color: var(--text);
@@ -2975,6 +3000,65 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Light, Dark and Automatic, side by side. */
+.theme-select {
+  border: 0;
+  margin-bottom: 10px;
+}
+
+.theme-select legend {
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.theme-options {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--field-border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.theme-options label {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* Over the whole button, so that a tap and a screen reader find it there. */
+.theme-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.theme-options label.checked {
+  background: var(--button);
+  color: #fff;
+}
+
+.theme-options label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* ---- Expense editor: layout, details, actions, full-size receipt ---- */

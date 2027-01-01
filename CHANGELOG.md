@@ -12,9 +12,10 @@ merge to `main` that changes app behavior gets a version bump and a tag.
 
 ### Added
 - Dark mode. The app follows your device's light or dark setting, and the menu,
-  under Appearance, has a choice of Light, Dark or Automatic. The header and the
-  color of each day stay the same. Exported PDFs always have white pages, and
-  the privacy policy and terms pages stay light.
+  under Appearance, has a choice of Light, Dark or Automatic. The color of
+  each day stays the same. Receipt photos are a little dimmer in a report's list
+  and as they are in the expense itself. Exported PDFs always have white pages,
+  and the privacy policy and terms pages stay light.
 
 ### Changed
 - The privacy policy lists the one new setting this saves on the device.

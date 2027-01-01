@@ -106,10 +106,10 @@ describe('one palette everywhere', () => {
     expect(lines(":root:not([data-theme='light'])")).toEqual(lines(DARK))
   })
 
-  it('the dark colours replace every colour but the header', () => {
+  it('the dark colours replace every colour but what is drawn on the header', () => {
     const light = Object.keys(tokens('src/styles.css'))
     const dark = Object.keys(tokens('src/styles.css', DARK))
-    expect(light.filter((name) => !dark.includes(name))).toEqual(['header', 'on-header'])
+    expect(light.filter((name) => !dark.includes(name))).toEqual(['on-header'])
   })
 
   it.each([':root', DARK])('every text and background pairing is readable in %s (WCAG AA)', (selector) => {
@@ -123,13 +123,17 @@ describe('one palette everywhere', () => {
       return (hi + 0.05) / (lo + 0.05)
     }
     const t: Record<string, string> = { ...tokens('src/styles.css'), ...tokens('src/styles.css', selector), white: '#ffffff' }
-    expect(t.header).toBe(GREEN)
+    if (selector === ':root') expect(t.header).toBe(GREEN)
+    // The light colours keep a fainter edge on the fields of a form.
+    else expect(contrast(t['input-border'], t.card)).toBeGreaterThanOrEqual(3)
     const text: [string, string][] = [
       ['white', 'button'],
       ['white', 'header'],
       ['white', 'toast'],
       ['green-dark', 'second'],
-      ['header', 'white'], // buttons in the header
+      ['header-button-text', 'header-button'],
+      ['header', 'white'], // the welcome page's button
+      ['muted', 'green-light'],
       ['over-text', 'over'],
       ['over-text', 'card'],
       ['over-text', 'bg'],

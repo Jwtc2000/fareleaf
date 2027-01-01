@@ -4,22 +4,31 @@ import { chosenTheme, setTheme, type Theme } from '../theme'
 
 /** Light, dark, or whichever the device is set to. */
 export default function ThemeSelect() {
-  const [choice, setChoice] = useState<Theme | ''>(() => chosenTheme() ?? '')
+  const [choice, setChoice] = useState<Theme | null>(chosenTheme)
+  const options: [Theme | null, string][] = [
+    ['light', t('Light')],
+    ['dark', t('Dark')],
+    [null, t('Automatic')],
+  ]
   return (
-    <label className="field">
-      <span>{t('Light or dark')}</span>
-      <select
-        value={choice}
-        onChange={(e) => {
-          const next = e.target.value as Theme | ''
-          setChoice(next)
-          setTheme(next || null)
-        }}
-      >
-        <option value="">{t('Automatic')}</option>
-        <option value="light">{t('Light')}</option>
-        <option value="dark">{t('Dark')}</option>
-      </select>
-    </label>
+    <fieldset className="theme-select">
+      <legend>{t('Light or dark')}</legend>
+      <div className="theme-options">
+        {options.map(([theme, label]) => (
+          <label key={label} className={choice === theme ? 'checked' : undefined}>
+            <input
+              type="radio"
+              name="theme"
+              checked={choice === theme}
+              onChange={() => {
+                setChoice(theme)
+                setTheme(theme)
+              }}
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )
 }
