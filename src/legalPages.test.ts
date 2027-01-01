@@ -346,7 +346,8 @@ describe('legal pages', () => {
   it('nothing in the repository calls Fareleaf open source', () => {
     const files = repoFiles()
       .filter((f) => /\.(md|html|tsx?|m?js|json|css|svg|txt|ya?ml|jsonc)$/.test(f))
-      .filter((f) => f !== 'src/legalPages.test.ts' && f !== 'package-lock.json')
+      // third-party/ holds other projects' own license texts, word for word.
+      .filter((f) => f !== 'src/legalPages.test.ts' && f !== 'package-lock.json' && !f.startsWith('third-party/'))
     expect(files).toContain('src/components/Welcome.tsx')
 
     const claims = files.flatMap((file) => {
