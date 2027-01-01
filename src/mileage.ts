@@ -1,6 +1,6 @@
 import type { Expense, Mileage } from './types'
 import { currencyOf, displayDecimals, formatMoney, roundMoney } from './types'
-import { currentLanguage, localeOf, type Out } from './i18n'
+import { localeOf, runsRightToLeft, type Out } from './i18n'
 
 /** Decimals a distance and a rate may be typed with, so that what a report prints multiplies out to its amount. */
 export const DISTANCE_DECIMALS = 2
@@ -27,7 +27,7 @@ export function formatMileage({ distance, unit, rate }: Mileage, currency: strin
   }).format(distance)
   const each = formatMoney(rate, currency, out, RATE_DECIMALS)
   // Each part keeps its own direction among Arabic.
-  return out !== 'report' && currentLanguage() === 'ar' ? `\u2068${far}\u2069 × \u2068${each}\u2069` : `${far} × ${each}`
+  return runsRightToLeft(out ?? 'screen') ? `\u2068${far}\u2069 × \u2068${each}\u2069` : `${far} × ${each}`
 }
 
 /** The newest mileage expense, or the newest in one unit: its rate is the one to offer again. */

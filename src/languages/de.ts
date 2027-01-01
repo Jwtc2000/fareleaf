@@ -378,8 +378,8 @@ export const de: Record<Key, string> = {
   'Add': 'Hinzufügen',
   "New reports start on the default and can be switched from the report's own menu.":
     'Neue Abrechnungen beginnen mit dem Standard. Sie können das im Menü der jeweiligen Abrechnung ändern.',
-  "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
-    'Ändert die Bildschirme der App. Exportierte PDFs und CSVs bleiben auf Englisch, und Belege werden wie bisher gelesen.',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
+    'Ändert die Bildschirme der App. Exportierte PDFs und CSVs haben ihre eigene Sprache, die Sie im Menü „Exportieren“ einer Abrechnung wählen. Belege werden wie bisher gelesen.',
   'Appearance': 'Darstellung',
   'Light or dark': 'Hell oder dunkel',
   'Automatic': 'Automatisch',
@@ -485,6 +485,52 @@ export const de: Record<Key, string> = {
   'Every expense has a date, an amount and a receipt.': 'Jede Ausgabe hat ein Datum, einen Betrag und einen Beleg.',
   'Export as PDF': 'Als PDF exportieren',
   'Export as CSV': 'Als CSV exportieren',
+  'PDF and CSV language': 'Sprache von PDF und CSV',
+  'Personal Amount': 'Privater Betrag',
+  'Personal Amount in {currency}': 'Privater Betrag in {currency}',
+  'Expense Report': 'Spesenabrechnung',
+  '{start} to {end}': '{start} bis {end}',
+  'Expenses': 'Ausgaben',
+  'Prepared': 'Erstellt am',
+  'Business total': 'Firmenanteil gesamt',
+  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
+    'Beträge und Daten wurden von Hand eingegeben oder automatisch aus Belegbildern ausgelesen und nicht unabhängig geprüft. Bitte mit den Originalbelegen abgleichen.',
+  'Expense': 'Ausgabe',
+  'Personal': 'Privat',
+  'In {currency}': 'In {currency}',
+  'No rate': 'Kein Kurs',
+  'Total spent': 'Gesamtausgaben',
+  'Total spent in US dollars': 'Gesamtausgaben in US-Dollar',
+  'Less personal charges, paid by the employee': 'Abzüglich privater Ausgaben, vom Mitarbeiter bezahlt',
+  'In US dollars without {currencies}: {amount}': 'In US-Dollar ohne {currencies}: {amount}',
+  'No exchange rate set for {currencies}, so the total is given in each currency.':
+    'Für {currencies} ist kein Wechselkurs angegeben, daher steht die Summe in jeder Währung.',
+  'Exchange rates entered by the employee: {rates}': 'Vom Mitarbeiter eingegebene Wechselkurse: {rates}',
+  'US dollar amount charged to the card, entered by the employee: expense {numbers}':
+    'Vom Mitarbeiter eingegebene Kartenbelastung in US-Dollar: Ausgabe {numbers}',
+  'US dollar amount charged to the card, entered by the employee: expenses {numbers}':
+    'Vom Mitarbeiter eingegebene Kartenbelastung in US-Dollar: Ausgaben {numbers}',
+  'page {page} of {total}': 'Seite {page} von {total}',
+  'Page {page} of {total}': 'Seite {page} von {total}',
+  "This receipt's photo could not be read": 'Das Foto dieses Belegs konnte nicht gelesen werden',
+  'No receipt image': 'Kein Belegbild',
+  '{amount} charged to card': 'Karte: {amount}',
+  '{amount} personal': '{amount} privat',
+  'Prepared with Fareleaf, fareleaf.com': 'Erstellt mit Fareleaf, fareleaf.com',
+  'Receipt with expense {n}': 'Beleg bei Ausgabe {n}',
+  'The receipt is with expense {n}': 'Der Beleg ist bei Ausgabe {n}',
+  'This receipt also covers expense {expenses}': 'Dieser Beleg gilt auch für Ausgabe {expenses}',
+  'This receipt also covers expenses {expenses}': 'Dieser Beleg gilt auch für die Ausgaben {expenses}',
+  'Report Name': 'Name der Abrechnung',
+  'Exchange Rate to {currency}': 'Wechselkurs in {currency}',
+  'Distance Unit': 'Entfernungseinheit',
+  'Rate per Unit': 'Satz pro Einheit',
+  'Total spent in {currency}': 'Gesamtausgaben in {currency}',
+  'In {currency} without {currencies}: {amount}': 'In {currency} ohne {currencies}: {amount}',
+  '{currency} amount charged to the card, entered by the employee: expense {numbers}':
+    'Vom Mitarbeiter eingegebene Kartenbelastung in {currency}: Ausgabe {numbers}',
+  '{currency} amount charged to the card, entered by the employee: expenses {numbers}':
+    'Vom Mitarbeiter eingegebene Kartenbelastung in {currency}: Ausgaben {numbers}',
   'Copy to expense system': 'Ins Spesensystem kopieren',
   'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
     'Tippen Sie auf eine Zeile, um sie zu kopieren, und fügen Sie sie in Oracle oder Ihr eigenes System ein.',

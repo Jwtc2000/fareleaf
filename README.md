@@ -68,7 +68,8 @@ PDF, ready for whatever expense system your work uses. It runs in the browser on
 - **Exports a report people can check.** The PDF opens with a summary and the total, then gives every receipt its own
   page. There is a CSV for spreadsheets too, and a screen for copying each expense into Oracle or another system.
 - **Speaks eleven languages.** The app's screens are in English, Spanish, French, German, Italian, Portuguese (Brazil's
-  or Portugal's), Hindi, Japanese, Korean, Chinese (simplified or traditional) or Arabic. Exported reports stay in English.
+  or Portugal's), Hindi, Japanese, Korean, Chinese (simplified or traditional) or Arabic. Exported reports
+  are in English or any of the others, whichever you pick.
   [Help improve the translations](./translations/README.md).
 - **Works offline.** The app opens and shows your reports with no connection. Reading photos works offline once the text
   reader has downloaded, which starts by itself a few seconds after you first accept the terms. PDFs work offline after

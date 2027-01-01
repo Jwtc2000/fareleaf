@@ -33,7 +33,7 @@ Fareleaf erledigt das unterwegs. Fotografieren Sie jeden Beleg, sobald Sie ihn b
 - **Die Reise ordnen.** Ausgaben werden nach Datum und Uhrzeit sortiert, Tag für Tag.
 - **Die Verpflegung im Blick behalten.** Legen Sie eine tägliche Verpflegungspauschale fest, und jeder Tag zeigt, was davon übrig ist.
 - **Belege aus anderen Ländern lesen.** Auf Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch und Niederländisch. Sie können einen Wechselkurs eingeben oder genau den Betrag, der Ihrer Karte belastet wurde.
-- **Eine Abrechnung exportieren, die man prüfen kann.** Das PDF beginnt mit einer Übersicht und der Summe, danach hat jeder Beleg seine eigene Seite. Für Tabellen gibt es auch eine CSV. Exportierte Abrechnungen sind auf Englisch.
+- **Eine Abrechnung exportieren, die man prüfen kann.** Das PDF beginnt mit einer Übersicht und der Summe, danach hat jeder Beleg seine eigene Seite. Für Tabellen gibt es auch eine CSV. Exportierte Abrechnungen sind auf Englisch oder in einer anderen Sprache der App, die Sie wählen.
 - **Offline arbeiten**, sobald die Texterkennung heruntergeladen ist.
 
 ## Ihre Belege bleiben bei Ihnen

@@ -9,10 +9,10 @@ import { prefersReducedMotion } from './hooks/usePresence'
  * text and the key its translations are filed under (src/languages/). Every
  * catalog has to hold every key, or the type check fails.
  *
- * Only what is on screen changes. Records are stored as they always were (a
- * category stays "Meals"), and an exported PDF or CSV stays in English,
- * because whoever approves it may not read the language of the person who made
- * it. Text shared by both takes an `Out` saying which one it is for.
+ * Records are stored as they always were (a category stays "Meals"). Exported
+ * PDFs and CSVs have a language of their own, English unless another is picked
+ * in the Export menu, because whoever approves one may not read the language of
+ * the person who made it. Text for a file is asked for with 'report' as its `Out`.
  */
 export const LANGUAGES = {
   en: 'English',
@@ -59,10 +59,17 @@ const CATALOGS: Record<Exclude<Language, 'en'>, () => Promise<Record<Key, string
 }
 
 const LANGUAGE_KEY = 'br.language'
+const EXPORT_LANGUAGE_KEY = 'br.exportLanguage'
 
 let language: Language = 'en'
 let catalog: Record<Key, string> | null = null
 let locale: string | undefined
+// The same three for an exported file, as loadExportLanguage last left them.
+let exported: { language: Language; catalog: Record<Key, string> | null; locale: string | undefined } = {
+  language: 'en',
+  catalog: null,
+  locale: undefined,
+}
 const listeners = new Set<() => void>()
 
 const isLanguage = (v: string | null | undefined): v is Language => !!v && Object.prototype.hasOwnProperty.call(LANGUAGES, v)
@@ -182,9 +189,57 @@ export async function setLanguage(choice: Language | null): Promise<void> {
   }
 }
 
-/** The locale to give Intl. A report's figures and dates keep to the device's own. */
+// Kept here too, for a browser that won't store it.
+let exportChoice: Language | undefined
+
+/** The language picked for exported PDFs and CSVs. English until one is. */
+export function exportLanguage(): Language {
+  if (exportChoice) return exportChoice
+  try {
+    const stored = localStorage.getItem(EXPORT_LANGUAGE_KEY)
+    return isLanguage(stored) ? stored : 'en'
+  } catch {
+    return 'en'
+  }
+}
+
+/** Pick the language of exported files and remember it on this device. Not part of a backup. */
+export function setExportLanguage(choice: Language): void {
+  exportChoice = choice
+  try {
+    if (choice === 'en') localStorage.removeItem(EXPORT_LANGUAGE_KEY)
+    else localStorage.setItem(EXPORT_LANGUAGE_KEY, choice)
+  } catch {
+    // The choice lasts until the next reload.
+  }
+}
+
+/**
+ * Get the text for 'report' ready in the language picked for it. Every export
+ * waits for this first. Rejects when it can't be loaded, so that nobody is
+ * handed a file in another language than the one they picked.
+ */
+export async function loadExportLanguage(): Promise<void> {
+  const lang = exportLanguage()
+  exported = {
+    language: lang,
+    catalog: lang === 'en' ? null : await CATALOGS[lang](),
+    // In English, dates and amounts keep to the device's own way, as they always have.
+    locale: lang === 'en' ? undefined : localeFor(lang, true),
+  }
+}
+
+/** The language of a screen or an exported file, and whether it runs from right to left. */
+export const languageOf = (out: Out): Language => (out === 'screen' ? language : exported.language)
+export const runsRightToLeft = (out: Out): boolean => RIGHT_TO_LEFT.has(languageOf(out))
+/** The code of that language as the web writes it, which tells Chinese characters from Japanese ones. */
+export const languageTag = (out: Out): string => PAGE_TAG[languageOf(out)] ?? languageOf(out)
+
+const catalogOf = (out: Out) => (out === 'screen' ? catalog : exported.catalog)
+
+/** The locale to give Intl. */
 export function localeOf(out: Out = 'screen'): string | undefined {
-  return out === 'screen' ? locale : undefined
+  return out === 'screen' ? locale : exported.locale
 }
 
 // One pass, so a report named "{n}" is shown as it is.
@@ -199,17 +254,16 @@ const STORED: Key = 'Expenses, {month}'
  * invisible marks (Unicode's isolates): without them "Lisbon 2026" or an
  * amount pulls the words and full stops beside it to its own other side.
  */
-export function setApart(params?: Params, key?: Key): Params | undefined {
-  if (!params || !RIGHT_TO_LEFT.has(language) || key === STORED) return params
+export function setApart(params?: Params, key?: Key, out: Out = 'screen'): Params | undefined {
+  if (!params || !runsRightToLeft(out) || key === STORED) return params
   return Object.fromEntries(
     Object.entries(params).map(([name, value]) => [name, typeof value === 'string' ? `\u2068${value}\u2069` : value]),
   )
 }
 
-/** `key` in the app's language, with each {name} in it replaced from `params`. */
+/** `key` in the language of `out`, with each {name} in it replaced from `params`. */
 export function t(key: Key, params?: Params, out: Out = 'screen'): string {
-  if (out === 'report') return fill(key, params)
-  return fill(catalog?.[key] || key, setApart(params, key))
+  return fill(catalogOf(out)?.[key] || key, setApart(params, key, out))
 }
 
 // The forms a translation of `many` may hold, split by " | ".
@@ -221,17 +275,17 @@ const FORMS: Intl.LDMLPluralRule[] = ['two', 'few', 'many', 'other']
  * to 99 and for 100, so its text for `many` may hold those four in turn.
  */
 export function tn(n: number, one: Key, many: Key, params?: Params, out: Out = 'screen'): string {
-  const lang = out === 'screen' ? language : 'en'
-  const rule = new Intl.PluralRules(lang).select(n)
+  const rule = new Intl.PluralRules(languageOf(out)).select(n)
   const values = { n, ...params }
-  const forms = rule === 'one' || out === 'report' ? undefined : catalog?.[many].split(' | ')
+  const forms = rule === 'one' ? undefined : catalogOf(out)?.[many].split(' | ')
   if (!forms || forms.length === 1) return t(rule === 'one' ? one : many, values, out)
-  return fill(forms[FORMS.indexOf(rule)] ?? forms[forms.length - 1], setApart(values, many))
+  return fill(forms[FORMS.indexOf(rule)] ?? forms[forms.length - 1], setApart(values, many, out))
 }
 
 /** Text that may or may not be the app's own, such as a category from an old backup: translated if it is. */
-export function tMaybe(text: string): string {
-  return catalog && Object.prototype.hasOwnProperty.call(catalog, text) ? catalog[text as Key] : text
+export function tMaybe(text: string, out: Out = 'screen'): string {
+  const from = catalogOf(out)
+  return from && Object.prototype.hasOwnProperty.call(from, text) ? from[text as Key] : text
 }
 
 /** Draw again when the language changes, and say which it is now. */

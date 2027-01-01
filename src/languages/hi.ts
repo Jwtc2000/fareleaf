@@ -364,8 +364,8 @@ export const hi: Record<Key, string> = {
   'Add': 'जोड़ें',
   "New reports start on the default and can be switched from the report's own menu.":
     'नई रिपोर्ट डिफ़ॉल्ट से शुरू होती हैं। इसे हर रिपोर्ट के मेन्यू से बदला जा सकता है।',
-  "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
-    'ऐप की स्क्रीन की भाषा बदलता है। एक्सपोर्ट की गई PDF और CSV अंग्रेज़ी में ही रहती हैं, और रसीदें पहले की तरह पढ़ी जाती हैं।',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
+    'ऐप की स्क्रीन की भाषा बदलता है। एक्सपोर्ट की गई PDF और CSV की भाषा अलग होती है, जिसे रिपोर्ट के एक्सपोर्ट मेन्यू में चुना जाता है। रसीदें पहले की तरह पढ़ी जाती हैं।',
   'Appearance': 'दिखावट',
   'Light or dark': 'लाइट या डार्क',
   'Automatic': 'ऑटोमैटिक',
@@ -469,6 +469,52 @@ export const hi: Record<Key, string> = {
   'Every expense has a date, an amount and a receipt.': 'हर खर्च में तारीख, रकम और रसीद है।',
   'Export as PDF': 'PDF में एक्सपोर्ट करें',
   'Export as CSV': 'CSV में एक्सपोर्ट करें',
+  'PDF and CSV language': 'PDF और CSV की भाषा',
+  'Personal Amount': 'निजी रकम',
+  'Personal Amount in {currency}': '{currency} में निजी रकम',
+  'Expense Report': 'खर्च रिपोर्ट',
+  '{start} to {end}': '{start} से {end}',
+  'Expenses': 'खर्च',
+  'Prepared': 'तैयार करने की तारीख',
+  'Business total': 'कंपनी का कुल खर्च',
+  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
+    'रकम और तारीखें उपयोगकर्ता ने भरी हैं या रसीद की तस्वीरों से मशीन ने पढ़ी हैं, और इनकी स्वतंत्र जाँच नहीं हुई है। मूल रसीदों से मिलान करें।',
+  'Expense': 'खर्च',
+  'Personal': 'निजी',
+  'In {currency}': '{currency} में',
+  'No rate': 'दर नहीं',
+  'Total spent': 'कुल खर्च',
+  'Total spent in US dollars': 'कुल खर्च अमेरिकी डॉलर में',
+  'Less personal charges, paid by the employee': 'घटाएँ: निजी खर्च, जो कर्मचारी देगा',
+  'In US dollars without {currencies}: {amount}': '{currencies} को छोड़कर अमेरिकी डॉलर में: {amount}',
+  'No exchange rate set for {currencies}, so the total is given in each currency.':
+    '{currencies} की विनिमय दर नहीं दी गई है, इसलिए कुल रकम हर मुद्रा में अलग दी गई है।',
+  'Exchange rates entered by the employee: {rates}': 'कर्मचारी की भरी हुई विनिमय दरें: {rates}',
+  'US dollar amount charged to the card, entered by the employee: expense {numbers}':
+    'कार्ड से अमेरिकी डॉलर में कटी रकम, कर्मचारी की भरी हुई: खर्च {numbers}',
+  'US dollar amount charged to the card, entered by the employee: expenses {numbers}':
+    'कार्ड से अमेरिकी डॉलर में कटी रकम, कर्मचारी की भरी हुई: खर्च {numbers}',
+  'page {page} of {total}': '{total} में से पेज {page}',
+  'Page {page} of {total}': '{total} में से पेज {page}',
+  "This receipt's photo could not be read": 'इस रसीद की फ़ोटो पढ़ी नहीं जा सकी',
+  'No receipt image': 'रसीद की तस्वीर नहीं है',
+  '{amount} charged to card': 'कार्ड से {amount} कटे',
+  '{amount} personal': '{amount} निजी',
+  'Prepared with Fareleaf, fareleaf.com': 'Fareleaf से तैयार, fareleaf.com',
+  'Receipt with expense {n}': 'रसीद खर्च {n} के साथ है',
+  'The receipt is with expense {n}': 'इसकी रसीद खर्च {n} के साथ है',
+  'This receipt also covers expense {expenses}': 'इस रसीद में खर्च {expenses} भी शामिल है',
+  'This receipt also covers expenses {expenses}': 'इस रसीद में खर्च {expenses} भी शामिल हैं',
+  'Report Name': 'रिपोर्ट का नाम',
+  'Exchange Rate to {currency}': '{currency} में विनिमय दर',
+  'Distance Unit': 'दूरी की इकाई',
+  'Rate per Unit': 'प्रति इकाई दर',
+  'Total spent in {currency}': 'कुल खर्च {currency} में',
+  'In {currency} without {currencies}: {amount}': '{currencies} को छोड़कर {currency} में: {amount}',
+  '{currency} amount charged to the card, entered by the employee: expense {numbers}':
+    'कार्ड से {currency} में कटी रकम, कर्मचारी की भरी हुई: खर्च {numbers}',
+  '{currency} amount charged to the card, entered by the employee: expenses {numbers}':
+    'कार्ड से {currency} में कटी रकम, कर्मचारी की भरी हुई: खर्च {numbers}',
   'Copy to expense system': 'खर्च सिस्टम में कॉपी करें',
   'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
     'कॉपी करने के लिए किसी पंक्ति पर टैप करें, फिर उसे Oracle या अपने सिस्टम में पेस्ट करें।',

@@ -1,6 +1,7 @@
 import type { Report, Expense } from './types'
 import { cardCharge, currencyOf, homeOf, inHome, moneyDecimals, rateOf, roundMoney, type HomeFields } from './types'
 import { personalPortion } from './mealAllowance'
+import { loadExportLanguage, t, tMaybe, type Key } from './i18n'
 import { getProfile, projectOf } from './profile'
 import { safeFileName, shareOrDownloadFile } from './share'
 
@@ -8,7 +9,7 @@ import { safeFileName, shareOrDownloadFile } from './share'
 // US dollars unless the report says otherwise, and the last three in 1.61.0): a
 // spreadsheet or an import that goes by position still finds the others where
 // they were.
-const headers = (home: string) => [
+const HEADERS = [
   'Date',
   'Title',
   'Merchant',
@@ -17,16 +18,16 @@ const headers = (home: string) => [
   'Personal Amount',
   'Currency',
   'Notes',
-  `Amount in ${home}`,
-  `Personal Amount in ${home}`,
+  'Amount in {currency}',
+  'Personal Amount in {currency}',
   'Report Name',
   'Project Number',
-  `Exchange Rate to ${home}`,
-]
+  'Exchange Rate to {currency}',
+] satisfies Key[]
 
 // After those, and only for a report with a drive in it, so that the file of
 // any other report stays as it was.
-const MILEAGE_HEADERS = ['Distance', 'Distance Unit', 'Rate per Unit']
+const MILEAGE_HEADERS = ['Distance', 'Distance Unit', 'Rate per Unit'] satisfies Key[]
 
 // Prepended to the CSV text so Excel on Windows reads non-ASCII
 // merchant/title text as UTF-8 instead of guessing the wrong encoding.
@@ -82,17 +83,22 @@ function csvRate(e: Expense, report: HomeFields): string {
 /** Plain, tabular CSV — no title or grand-total row, and the report's name on
  * every line — so it opens directly in Excel/Sheets/accounting tools without
  * extra parsing, and files from several reports can be put together.
- * `project` is the one the report is charged to. */
+ * `project` is the one the report is charged to. The export language changes
+ * the headings and the app's own categories. Dates, amounts, units and currency
+ * codes are the same in every language, for whatever reads them. */
 export function buildExpenseCsv(report: Pick<Report, 'name'> & HomeFields, expenses: Expense[], project: string): string {
   const home = homeOf(report)
   const hasMileage = expenses.some((e) => e.mileage)
   const rows = [
-    (hasMileage ? [...headers(home), ...MILEAGE_HEADERS] : headers(home)).map(neutralizeFormula),
+    (hasMileage ? [...HEADERS, ...MILEAGE_HEADERS] : HEADERS).map((header) =>
+      // Without the invisible marks an Arabic sentence gets around a name: this is data.
+      neutralizeFormula(t(header, { currency: home }, 'report').replace(/[\u2068\u2069]/g, '')),
+    ),
     ...expenses.map((e) => [
       neutralizeFormula(e.date),
       neutralizeFormula(e.title),
       neutralizeFormula(e.merchant),
-      neutralizeFormula(e.category),
+      neutralizeFormula(tMaybe(e.category, 'report')),
       csvAmount(e.amount, e.currency),
       csvAmount(personalPortion(e), e.currency),
       neutralizeFormula(currencyOf(e.currency)),
@@ -113,6 +119,7 @@ export function buildExpenseCsv(report: Pick<Report, 'name'> & HomeFields, expen
  * elsewhere it downloads.
  */
 export async function exportReportCsv(report: Report, expenses: Expense[]): Promise<boolean> {
+  await loadExportLanguage()
   const csv = UTF8_BOM + buildExpenseCsv(report, expenses, projectOf(getProfile(), report.projectNumber))
   const safeName = safeFileName(report.name, 'expense_report')
   const file = new File([csv], `${safeName}.csv`, { type: 'text/csv;charset=utf-8' })

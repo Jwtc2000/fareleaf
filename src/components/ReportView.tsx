@@ -23,6 +23,7 @@ import {
   tripRange,
 } from '../types'
 import { getReport, updateReport as updateStoredReport, listExpenses, deleteReport, getImage, snapshotReport, restoreSnapshot } from '../db'
+import ExportLanguageSelect from './ExportLanguageSelect'
 import { exportReportPdf } from '../pdf'
 import { exportReportCsv } from '../csv'
 import { changedSinceExport, contentFingerprint } from '../exportState'
@@ -505,6 +506,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                 ) : (
                   <p className="export-check ok">{t(expenses.some((e) => e.mileage) ? 'Every expense has a date and an amount, and every one but mileage has a receipt.' : 'Every expense has a date, an amount and a receipt.')}</p>
                 )}
+                <ExportLanguageSelect />
                 <button className="btn ghost small" onClick={() => void doExport('pdf')}>
                   {t('Export as PDF')}
                 </button>

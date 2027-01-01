@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { chosenLanguage, deviceLanguage, LANGUAGES, localeFor, setLanguage, startLanguage, t, tMaybe, tn } from './i18n'
+import { chosenLanguage, deviceLanguage, exportLanguage, LANGUAGES, loadExportLanguage, localeFor, setExportLanguage, setLanguage, startLanguage, t, tMaybe, tn } from './i18n'
 import { ar } from './languages/ar'
 import { de } from './languages/de'
 import { es } from './languages/es'
@@ -208,7 +208,7 @@ describe('text', () => {
 
   it("translates the app's own categories and leaves any other alone", async () => {
     await setLanguage('es')
-    expect(CATEGORIES.map(tMaybe)).toEqual(CATEGORIES.map((c) => es[c]))
+    expect(CATEGORIES.map((c) => tMaybe(c))).toEqual(CATEGORIES.map((c) => es[c]))
     expect(tMaybe('Kilometraje')).toBe('Kilometraje')
     expect(tMaybe('constructor')).toBe('constructor')
   })
@@ -247,5 +247,59 @@ describe('what leaves the app', () => {
       expect(name).toContain('2026')
       expect(name.startsWith(newReportPrefix())).toBe(true)
     }
+  })
+})
+
+describe('the language of exported files', () => {
+  const codes = Object.keys(CATALOGS) as (keyof typeof CATALOGS)[]
+  const csv = () => buildExpenseCsv(SAMPLE_REPORT, SAMPLE_EXPENSES, 'PRJ-1').split('\r\n')
+
+  afterEach(async () => {
+    setExportLanguage('en')
+    await loadExportLanguage()
+  })
+
+  it('is English until another is picked, whatever the app is in, and is remembered', async () => {
+    await setLanguage('de')
+    expect(exportLanguage()).toBe('en')
+    setExportLanguage('fr')
+    expect(exportLanguage()).toBe('fr')
+    expect(localStorage.getItem('br.exportLanguage')).toBe('fr')
+    setExportLanguage('en')
+    expect(localStorage.getItem('br.exportLanguage')).toBeNull()
+  })
+
+  it.each(codes)('in %s changes the headings and categories of a CSV, and nothing else', async (code) => {
+    const [, ...english] = csv()
+    setExportLanguage(code)
+    await loadExportLanguage()
+    const [headings, ...rows] = csv()
+    const text = CATALOGS[code]
+    expect(headings.split(',')).toEqual(
+      (['Date', 'Title', 'Merchant', 'Category', 'Amount', 'Personal Amount', 'Currency', 'Notes', 'Amount in {currency}', 'Personal Amount in {currency}', 'Report Name', 'Project Number', 'Exchange Rate to {currency}'] as const).map((h) => text[h].replace('{currency}', 'USD')),
+    )
+    expect(rows).toEqual(
+      english.map((row, i) => row.replace(`,${SAMPLE_EXPENSES[i].category},`, `,${text[SAMPLE_EXPENSES[i].category as 'Meals']},`)),
+    )
+  })
+
+  it.each(codes)('in %s names the home currency in the headings, with no invisible marks', async (code) => {
+    setExportLanguage(code)
+    await loadExportLanguage()
+    const headings = buildExpenseCsv({ ...SAMPLE_REPORT, homeCurrency: 'EUR' }, SAMPLE_EXPENSES, '').split('\r\n')[0]
+    expect(headings.match(/EUR/g)).toHaveLength(3)
+    expect(headings.replace('\ufeff', '')).not.toMatch(/USD|[{}\u2066-\u2069]/)
+  })
+
+  it('leaves the screen alone, and the screen leaves it alone', async () => {
+    setExportLanguage('ar')
+    await loadExportLanguage()
+    expect(t('Day {n}', { n: 2 })).toBe('Day 2')
+    expect(formatMoney(5, 'USD')).toBe('$5.00')
+    await setLanguage('es')
+    expect(dayLabel(2)).toBe('Día 2')
+    expect(dayLabel(2, 'report')).toBe('اليوم 2')
+    // Set down as it is to look, because the PDF often draws an amount by itself.
+    expect(formatMoney(-1234.5, 'USD', 'report').replace(/[\u2066\u2069]/g, '')).toBe('US$\u00a0-1,234.50')
   })
 })

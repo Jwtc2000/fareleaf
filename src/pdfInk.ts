@@ -12,8 +12,9 @@
 // The words go in beside the picture as its "actual text", which is what a PDF
 // viewer uses to search, copy and read aloud.
 import type { jsPDF } from 'jspdf'
-import { isRightToLeft, pdfCanDraw, pdfSafeText, wrapLine } from './pdfText'
+import { forCanvas, isRightToLeft, pdfCanDraw, pdfSafeText, wrapLine } from './pdfText'
 import { encodePng } from './png'
+import { languageOf, languageTag } from './i18n'
 
 /** Canvas pixels per point: 432 dots per inch, so small print stays sharp on paper. */
 const SCALE = 6
@@ -37,7 +38,12 @@ export function drawAnyText(doc: jsPDF): void {
   const nativeText = doc.text.bind(doc) as (text: string | string[], x: number, y: number, options?: object) => jsPDF
   const nativeSplit = doc.splitTextToSize.bind(doc) as (text: string, width: number) => string[]
   const nativeWidth = doc.getTextWidth.bind(doc) as (text: string) => number
-  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  const nativeImage = doc.addImage.bind(doc) as typeof doc.addImage
+  const canvas = document.createElement('canvas')
+  // Chinese and Japanese write some of the same characters differently, and
+  // the browser goes by this to choose.
+  if (languageOf('report') !== 'en') canvas.lang = languageTag('report')
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
   // Puts a raw operator on the page. jsPDF's own plugins use it; its types leave it out.
   const { write } = doc.internal as unknown as { write: (operator: string) => void }
   const pictures = new Map<string, Picture>()
@@ -49,7 +55,7 @@ export function drawAnyText(doc: jsPDF): void {
   const widthOf = (text: string): number => {
     if (!ctx || !isPicture(text)) return nativeWidth(pdfSafeText(text))
     ctx.font = canvasFont()
-    return ctx.measureText(text).width / SCALE
+    return ctx.measureText(forCanvas(text)).width / SCALE
   }
 
   const drawLine = (text: string, x: number, y: number, align: Align): void => {
@@ -70,7 +76,7 @@ export function drawAnyText(doc: jsPDF): void {
     nativeText('.', left, y, { renderingMode: 'invisible' })
     // The key is the picture's name in the file, so a line drawn on every page
     // is stored once.
-    doc.addImage(picture.png, 'PNG', left - picture.left, y - picture.top, picture.width, picture.height, key, 'SLOW')
+    nativeImage(picture.png, 'PNG', left - picture.left, y - picture.top, picture.width, picture.height, key, 'SLOW')
     write('EMC')
   }
 
@@ -110,8 +116,9 @@ function paint(ctx: CanvasRenderingContext2D, text: string, font: string, color:
     ctx.direction = isRightToLeft(text) ? 'rtl' : 'ltr'
     ctx.fillStyle = color
   }
+  const marked = forCanvas(text)
   setUp()
-  const box = ctx.measureText(text)
+  const box = ctx.measureText(marked)
   const left = Math.ceil(Math.max(0, box.actualBoundingBoxLeft)) + PAD
   const top = Math.ceil(Math.max(0, box.actualBoundingBoxAscent)) + PAD
   const width = Math.min(MAX_WIDTH * SCALE, left + Math.ceil(Math.max(box.width, box.actualBoundingBoxRight)) + PAD)
@@ -120,7 +127,7 @@ function paint(ctx: CanvasRenderingContext2D, text: string, font: string, color:
   ctx.canvas.height = height
   // Resizing a canvas clears its settings along with its pixels.
   setUp()
-  ctx.fillText(text, left, top)
+  ctx.fillText(marked, left, top)
   const { data } = ctx.getImageData(0, 0, width, height)
   keepOneColor(data, ctx)
   return {

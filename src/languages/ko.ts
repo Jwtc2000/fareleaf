@@ -338,8 +338,8 @@ export const ko: Record<Key, string> = {
   'Add': '추가',
   "New reports start on the default and can be switched from the report's own menu.":
     '새 보고서에는 기본값이 사용되며, 보고서 메뉴에서 바꿀 수 있습니다.',
-  "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
-    '앱 화면의 언어를 바꿉니다. 내보낸 PDF와 CSV는 영어로 유지되고, 영수증을 읽는 방식도 그대로입니다.',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
+    '앱 화면의 언어를 바꿉니다. 내보내는 PDF와 CSV의 언어는 보고서의 내보내기 메뉴에서 따로 선택합니다. 영수증을 읽는 방식은 그대로입니다.',
   'Appearance': '화면 모양',
   'Light or dark': '라이트 또는 다크',
   'Automatic': '자동',
@@ -440,6 +440,52 @@ export const ko: Record<Key, string> = {
   'Every expense has a date, an amount and a receipt.': '모든 경비에 날짜, 금액, 영수증이 있습니다.',
   'Export as PDF': 'PDF로 내보내기',
   'Export as CSV': 'CSV로 내보내기',
+  'PDF and CSV language': 'PDF 및 CSV 언어',
+  'Personal Amount': '개인 부담 금액',
+  'Personal Amount in {currency}': '개인 부담 금액({currency})',
+  'Expense Report': '경비 보고서',
+  '{start} to {end}': '{start} ~ {end}',
+  'Expenses': '경비 건수',
+  'Prepared': '작성일',
+  'Business total': '회사 부담 합계',
+  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
+    '금액과 날짜는 사용자가 입력했거나 영수증 이미지에서 자동으로 추출한 것이며, 별도로 검증되지 않았습니다. 영수증 원본과 대조하세요.',
+  'Expense': '경비',
+  'Personal': '개인 부담',
+  'In {currency}': '{currency} 환산',
+  'No rate': '환율 없음',
+  'Total spent': '총지출',
+  'Total spent in US dollars': '총지출(미국 달러)',
+  'Less personal charges, paid by the employee': '차감: 개인 부담 금액(직원이 지불)',
+  'In US dollars without {currencies}: {amount}': '{currencies} 제외, 미국 달러 합계: {amount}',
+  'No exchange rate set for {currencies}, so the total is given in each currency.':
+    '{currencies} 환율이 설정되지 않아 합계를 통화별로 표시합니다.',
+  'Exchange rates entered by the employee: {rates}': '직원이 입력한 환율: {rates}',
+  'US dollar amount charged to the card, entered by the employee: expense {numbers}':
+    '카드에 청구된 미국 달러 금액(직원이 입력): 경비 {numbers}',
+  'US dollar amount charged to the card, entered by the employee: expenses {numbers}':
+    '카드에 청구된 미국 달러 금액(직원이 입력): 경비 {numbers}',
+  'page {page} of {total}': '{page}/{total}페이지',
+  'Page {page} of {total}': '{page}/{total}페이지',
+  "This receipt's photo could not be read": '이 영수증 사진을 읽을 수 없습니다',
+  'No receipt image': '영수증 이미지 없음',
+  '{amount} charged to card': '카드 청구 {amount}',
+  '{amount} personal': '개인 부담 {amount}',
+  'Prepared with Fareleaf, fareleaf.com': 'Fareleaf로 작성, fareleaf.com',
+  'Receipt with expense {n}': '영수증은 경비 {n}에 첨부',
+  'The receipt is with expense {n}': '영수증은 경비 {n}에 첨부되어 있습니다',
+  'This receipt also covers expense {expenses}': '이 영수증에는 다음 경비도 포함됩니다: {expenses}',
+  'This receipt also covers expenses {expenses}': '이 영수증에는 다음 경비도 포함됩니다: {expenses}',
+  'Report Name': '보고서 이름',
+  'Exchange Rate to {currency}': '{currency} 환율',
+  'Distance Unit': '거리 단위',
+  'Rate per Unit': '단위당 요율',
+  'Total spent in {currency}': '총지출({currency})',
+  'In {currency} without {currencies}: {amount}': '{currencies} 제외, {currency} 합계: {amount}',
+  '{currency} amount charged to the card, entered by the employee: expense {numbers}':
+    '카드에 청구된 {currency} 금액(직원이 입력): 경비 {numbers}',
+  '{currency} amount charged to the card, entered by the employee: expenses {numbers}':
+    '카드에 청구된 {currency} 금액(직원이 입력): 경비 {numbers}',
   'Copy to expense system': '경비 시스템으로 복사',
   'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
     '줄을 탭해 복사한 다음 Oracle 등 사용하는 시스템에 붙여넣으세요.',

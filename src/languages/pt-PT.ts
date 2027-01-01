@@ -356,8 +356,8 @@ export const ptPT: Record<Key, string> = {
   'Add': 'Adicionar',
   "New reports start on the default and can be switched from the report's own menu.":
     'Os novos relatórios começam com o predefinido. Pode mudá-lo no menu de cada relatório.',
-  "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
-    'Muda os ecrãs da app. Os PDF e CSV exportados continuam em inglês, e os recibos são lidos como antes.',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
+    'Muda os ecrãs da app. Os PDF e CSV exportados têm o seu próprio idioma, escolhido no menu Exportar de um relatório. Os recibos são lidos como antes.',
   'Appearance': 'Aspeto',
   'Light or dark': 'Claro ou escuro',
   'Automatic': 'Automático',
@@ -459,6 +459,52 @@ export const ptPT: Record<Key, string> = {
   'Every expense has a date, an amount and a receipt.': 'Todas as despesas têm data, montante e recibo.',
   'Export as PDF': 'Exportar como PDF',
   'Export as CSV': 'Exportar como CSV',
+  'PDF and CSV language': 'Idioma do PDF e do CSV',
+  'Personal Amount': 'Montante pessoal',
+  'Personal Amount in {currency}': 'Montante pessoal em {currency}',
+  'Expense Report': 'Relatório de despesas',
+  '{start} to {end}': '{start} a {end}',
+  'Expenses': 'Despesas',
+  'Prepared': 'Preparado em',
+  'Business total': 'Total a cargo da empresa',
+  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
+    'Os montantes e as datas foram introduzidos pelo utilizador ou extraídos automaticamente das imagens dos recibos e não foram verificados de forma independente. Confirme com os recibos originais.',
+  'Expense': 'Despesa',
+  'Personal': 'Pessoal',
+  'In {currency}': 'Em {currency}',
+  'No rate': 'Sem taxa',
+  'Total spent': 'Total gasto',
+  'Total spent in US dollars': 'Total gasto em dólares americanos',
+  'Less personal charges, paid by the employee': 'Menos despesas pessoais, pagas pelo colaborador',
+  'In US dollars without {currencies}: {amount}': 'Em dólares americanos, sem {currencies}: {amount}',
+  'No exchange rate set for {currencies}, so the total is given in each currency.':
+    'Não há taxa de câmbio para {currencies}, por isso o total é indicado em cada moeda.',
+  'Exchange rates entered by the employee: {rates}': 'Taxas de câmbio introduzidas pelo colaborador: {rates}',
+  'US dollar amount charged to the card, entered by the employee: expense {numbers}':
+    'Montante em dólares americanos debitado no cartão, introduzido pelo colaborador: despesa {numbers}',
+  'US dollar amount charged to the card, entered by the employee: expenses {numbers}':
+    'Montante em dólares americanos debitado no cartão, introduzido pelo colaborador: despesas {numbers}',
+  'page {page} of {total}': 'página {page} de {total}',
+  'Page {page} of {total}': 'Página {page} de {total}',
+  "This receipt's photo could not be read": 'Não foi possível ler a fotografia deste recibo',
+  'No receipt image': 'Sem imagem do recibo',
+  '{amount} charged to card': '{amount} debitados no cartão',
+  '{amount} personal': '{amount} pessoais',
+  'Prepared with Fareleaf, fareleaf.com': 'Preparado com o Fareleaf, fareleaf.com',
+  'Receipt with expense {n}': 'Recibo na despesa {n}',
+  'The receipt is with expense {n}': 'O recibo está na despesa {n}',
+  'This receipt also covers expense {expenses}': 'Este recibo também cobre a despesa {expenses}',
+  'This receipt also covers expenses {expenses}': 'Este recibo também cobre as despesas {expenses}',
+  'Report Name': 'Nome do relatório',
+  'Exchange Rate to {currency}': 'Taxa de câmbio para {currency}',
+  'Distance Unit': 'Unidade de distância',
+  'Rate per Unit': 'Tarifa por unidade',
+  'Total spent in {currency}': 'Total gasto em {currency}',
+  'In {currency} without {currencies}: {amount}': 'Em {currency}, sem {currencies}: {amount}',
+  '{currency} amount charged to the card, entered by the employee: expense {numbers}':
+    'Montante em {currency} debitado no cartão, introduzido pelo colaborador: despesa {numbers}',
+  '{currency} amount charged to the card, entered by the employee: expenses {numbers}':
+    'Montante em {currency} debitado no cartão, introduzido pelo colaborador: despesas {numbers}',
   'Copy to expense system': 'Copiar para o sistema de despesas',
   'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
     'Toque numa linha para a copiar e cole-a no Oracle ou no sistema que utiliza.',

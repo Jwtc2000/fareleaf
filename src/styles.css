@@ -1738,6 +1738,28 @@ body {
   gap: 2px;
 }
 
+.export-language {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 10px 8px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-shadow: none;
+}
+
+.export-language select {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  /* Below 16px, an iPhone zooms the page in when the field is tapped. */
+  font: inherit;
+  font-size: 1rem;
+}
+
 .export-menu .btn {
   text-align: start;
   border-color: transparent;

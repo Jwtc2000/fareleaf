@@ -33,7 +33,7 @@ Fareleaf hace esa parte mientras viajas. Haz una foto de cada recibo cuando te l
 - **Ordena el viaje.** Los gastos se ordenan por fecha y hora, día a día.
 - **Controla las comidas.** Indica una asignación diaria para comidas y verás cuánto queda cada día.
 - **Entiende recibos de otros países.** Lee recibos en español, inglés, francés, alemán, italiano, portugués y neerlandés. Puedes indicar un tipo de cambio o el importe exacto que se cargó a tu tarjeta.
-- **Exporta un informe fácil de comprobar.** El PDF empieza con un resumen y el total, y cada recibo tiene su propia página. También hay un CSV para hojas de cálculo. Los informes exportados están en inglés.
+- **Exporta un informe fácil de comprobar.** El PDF empieza con un resumen y el total, y cada recibo tiene su propia página. También hay un CSV para hojas de cálculo. Los informes exportados están en inglés o en otro idioma de la app que elijas.
 - **Funciona sin conexión**, una vez que se ha descargado el lector de recibos.
 
 ## Tus recibos se quedan contigo

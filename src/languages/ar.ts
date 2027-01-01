@@ -366,8 +366,8 @@ export const ar: Record<Key, string> = {
   'Add': 'إضافة',
   "New reports start on the default and can be switched from the report's own menu.":
     'تبدأ التقارير الجديدة بالرقم الافتراضي، ويمكن تغييره من قائمة كل تقرير.',
-  "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
-    'يغيّر لغة شاشات التطبيق. تبقى ملفات PDF و CSV المصدَّرة بالإنجليزية، وتُقرأ الإيصالات كما كانت.',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
+    'يغيّر لغة شاشات التطبيق. لملفات PDF و CSV المصدَّرة لغة خاصة بها تختارها من قائمة التصدير في التقرير. وتُقرأ الإيصالات كما كانت.',
   'Appearance': 'المظهر',
   'Light or dark': 'فاتح أو داكن',
   'Automatic': 'تلقائي',
@@ -471,6 +471,52 @@ export const ar: Record<Key, string> = {
   'Every expense has a date, an amount and a receipt.': 'لكل مصروف تاريخ ومبلغ وإيصال.',
   'Export as PDF': 'تصدير بصيغة PDF',
   'Export as CSV': 'تصدير بصيغة CSV',
+  'PDF and CSV language': 'لغة ملفات PDF و CSV',
+  'Personal Amount': 'المبلغ الشخصي',
+  'Personal Amount in {currency}': 'المبلغ الشخصي بعملة {currency}',
+  'Expense Report': 'تقرير المصروفات',
+  '{start} to {end}': 'من {start} إلى {end}',
+  'Expenses': 'المصروفات',
+  'Prepared': 'تاريخ الإعداد',
+  'Business total': 'الإجمالي على الشركة',
+  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
+    'المبالغ والتواريخ أدخلها المستخدم أو استُخرجت آليًا من صور الإيصالات، ولم يتم التحقق منها بشكل مستقل. يُرجى مطابقتها مع الإيصالات الأصلية.',
+  'Expense': 'المصروف',
+  'Personal': 'شخصي',
+  'In {currency}': 'بعملة {currency}',
+  'No rate': 'بلا سعر',
+  'Total spent': 'إجمالي الإنفاق',
+  'Total spent in US dollars': 'إجمالي الإنفاق بالدولار الأمريكي',
+  'Less personal charges, paid by the employee': 'ناقص المبالغ الشخصية التي يدفعها الموظف',
+  'In US dollars without {currencies}: {amount}': 'بالدولار الأمريكي دون {currencies}: {amount}',
+  'No exchange rate set for {currencies}, so the total is given in each currency.':
+    'لم يُحدَّد سعر صرف لعملة {currencies}، لذلك يُذكر الإجمالي بكل عملة على حدة.',
+  'Exchange rates entered by the employee: {rates}': 'أسعار الصرف التي أدخلها الموظف: {rates}',
+  'US dollar amount charged to the card, entered by the employee: expense {numbers}':
+    'المبلغ المخصوم من البطاقة بالدولار الأمريكي كما أدخله الموظف: المصروف {numbers}',
+  'US dollar amount charged to the card, entered by the employee: expenses {numbers}':
+    'المبلغ المخصوم من البطاقة بالدولار الأمريكي كما أدخله الموظف: المصروفات {numbers}',
+  'page {page} of {total}': 'الصفحة {page} من {total}',
+  'Page {page} of {total}': 'الصفحة {page} من {total}',
+  "This receipt's photo could not be read": 'تعذّرت قراءة صورة هذا الإيصال',
+  'No receipt image': 'لا توجد صورة للإيصال',
+  '{amount} charged to card': 'خُصم {amount} من البطاقة',
+  '{amount} personal': '{amount} شخصي',
+  'Prepared with Fareleaf, fareleaf.com': 'أُعدّ باستخدام Fareleaf، fareleaf.com',
+  'Receipt with expense {n}': 'الإيصال مع المصروف {n}',
+  'The receipt is with expense {n}': 'الإيصال مرفق مع المصروف {n}',
+  'This receipt also covers expense {expenses}': 'يشمل هذا الإيصال أيضًا المصروف {expenses}',
+  'This receipt also covers expenses {expenses}': 'يشمل هذا الإيصال أيضًا المصروفات {expenses}',
+  'Report Name': 'اسم التقرير',
+  'Exchange Rate to {currency}': 'سعر الصرف إلى {currency}',
+  'Distance Unit': 'وحدة المسافة',
+  'Rate per Unit': 'السعر لكل وحدة',
+  'Total spent in {currency}': 'إجمالي الإنفاق بعملة {currency}',
+  'In {currency} without {currencies}: {amount}': 'بعملة {currency} دون {currencies}: {amount}',
+  '{currency} amount charged to the card, entered by the employee: expense {numbers}':
+    'المبلغ المخصوم من البطاقة بعملة {currency} كما أدخله الموظف: المصروف {numbers}',
+  '{currency} amount charged to the card, entered by the employee: expenses {numbers}':
+    'المبلغ المخصوم من البطاقة بعملة {currency} كما أدخله الموظف: المصروفات {numbers}',
   'Copy to expense system': 'النسخ إلى نظام المصروفات',
   'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
     'اضغط على سطر لنسخه، ثم الصقه في Oracle أو في النظام الذي تستخدمه.',

@@ -64,8 +64,7 @@ two ways. If you change what one of them says, not only how it says it, change t
   [Privacy Policy](https://fareleaf.com/docs/privacy.html) and
   [Consumer Health Data Privacy Policy](https://fareleaf.com/docs/consumer-health-data.html).** Only the English text is official.
   Where a page here sums one up, that is a courtesy, and the English applies.
-- **Exported PDFs and CSVs**, because the person who approves a report may not read the traveler's language.
-- **What the app stores**, such as category names. They are translated only on screen.
+- **What the app stores**, such as category names. They are translated only on screen and in exported files.
 
 Reading receipts in another language is separate from the app's screens. To help with that, send a made-up receipt on the
 [receipt form](https://github.com/Jwtc2000/fareleaf/issues/new?template=2-receipt.yml).
