@@ -2,8 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TESSERACT_DIR } from './engineDirs'
 
-const { loadReader } = vi.hoisted(() => ({ loadReader: vi.fn().mockResolvedValue(undefined) }))
-vi.mock('./ocr', () => ({ loadReader }))
+const { loadBackupReader, keep, newerKept } = vi.hoisted(() => ({
+  loadBackupReader: vi.fn().mockResolvedValue(undefined),
+  keep: vi.fn().mockResolvedValue(undefined),
+  newerKept: vi.fn(),
+}))
+vi.mock('./ocr', () => ({ loadBackupReader }))
+vi.mock('./reader/files', () => ({ isKept: newerKept, keep }))
 import { fetchReaderEarly } from './readerSetup'
 
 const FILES = ['worker.min.js', 'tesseract-core-simd-lstm.wasm.js', 'eng.traineddata.gz']
@@ -22,7 +27,9 @@ function browser({ saveData = false, onLine = true, controller = {} as object | 
 
 beforeEach(() => {
   kept = []
-  loadReader.mockClear()
+  loadBackupReader.mockClear()
+  keep.mockClear()
+  newerKept.mockResolvedValue(true)
   vi.useFakeTimers()
 })
 afterEach(() => {
@@ -37,7 +44,7 @@ describe('getting the text reader ready', () => {
     browser()
     fetchReaderEarly()
     await wait()
-    expect(loadReader).toHaveBeenCalledOnce()
+    expect(loadBackupReader).toHaveBeenCalledOnce()
   })
 
   it('finishes a download that was cut short, or an older version', async () => {
@@ -45,7 +52,7 @@ describe('getting the text reader ready', () => {
     kept = [...FILES.map((f) => `https://a.test/tesseract/old/${f}`), `https://a.test/${TESSERACT_DIR}/${FILES[0]}`]
     fetchReaderEarly()
     await wait()
-    expect(loadReader).toHaveBeenCalledOnce()
+    expect(loadBackupReader).toHaveBeenCalledOnce()
   })
 
   it.each([
@@ -57,14 +64,25 @@ describe('getting the text reader ready', () => {
     browser(state)
     if (have) kept = FILES.map((f) => `https://a.test/${TESSERACT_DIR}/${f}`)
     fetchReaderEarly()
+    newerKept.mockResolvedValue(have)
     await wait()
-    expect(loadReader).not.toHaveBeenCalled()
+    expect(loadBackupReader).not.toHaveBeenCalled()
+    expect(keep).not.toHaveBeenCalled()
+  })
+
+  it('gets the newer reader after the first one', async () => {
+    browser()
+    newerKept.mockResolvedValue(false)
+    fetchReaderEarly()
+    await wait()
+    expect(keep).toHaveBeenCalledOnce()
+    expect(loadBackupReader.mock.invocationCallOrder[0]).toBeLessThan(keep.mock.invocationCallOrder[0])
   })
 
   it('can be called off', async () => {
     browser()
     fetchReaderEarly()()
     await wait()
-    expect(loadReader).not.toHaveBeenCalled()
+    expect(loadBackupReader).not.toHaveBeenCalled()
   })
 })

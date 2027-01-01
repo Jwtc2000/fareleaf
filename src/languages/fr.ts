@@ -747,8 +747,8 @@ export const fr: Record<Key, string> = {
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'Exportez un rapport avec tous les reçus joints, ou un CSV pour un tableur.',
   'Source code': 'Code source',
-  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
-    'Les reçus sont lus en français, anglais, espagnol, allemand, italien, portugais et néerlandais. Dans les autres langues, vous saisissez presque tout vous-même.',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese, Dutch, Japanese and Chinese. With other languages, expect to type most of it in yourself.':
+    'Les reçus sont lus en français, anglais, espagnol, allemand, italien, portugais, néerlandais, japonais et chinois. Dans les autres langues, vous saisissez presque tout vous-même.',
   'Happy Thanksgiving, and safe travels this holiday.':
     'Joyeux Thanksgiving et bon voyage en cette période de fêtes.',
   'Happy holidays, and safe travels into the new year.': 'Joyeuses fêtes et bons voyages pour la nouvelle année.',

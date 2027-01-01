@@ -60,9 +60,9 @@ PDF, ready for whatever expense system your work uses. It runs in the browser on
   report whose dates cover it.
 - **Tracks meals.** Set a daily allowance, and each day shows what is left of it. Leave out the meals your company
   skips on the first and last day. During a trip, today's figure is at the top of the home screen.
-- **Handles other countries.** It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch, and
-  asks when a date such as 03/11 could mean two things. You can enter an exchange rate, or exactly what your card was
-  charged, and choose the currency your totals are in.
+- **Handles other countries.** It reads receipts in English, French, Spanish, German, Italian, Portuguese, Dutch,
+  Japanese and Chinese, and asks when a date such as 03/11 could mean two things. You can enter an exchange rate, or
+  exactly what your card was charged, and choose the currency your totals are in.
 - **Adds up mileage.** Enter how far you drove and the rate your company pays per mile or kilometer. The report shows
   how the amount was worked out. It doesn't track where you are.
 - **Exports a report people can check.** The PDF opens with a summary and the total, then gives every receipt its own
@@ -110,7 +110,7 @@ Fareleaf is a Progressive Web App: a website that installs and works offline lik
 | Part | Built with |
 | --- | --- |
 | Screens | React 19, TypeScript, Vite |
-| Reading photos | [Tesseract.js](https://github.com/naptha/tesseract.js), text recognition compiled to WebAssembly |
+| Reading photos | [PP-OCRv6](https://github.com/PaddlePaddle/PaddleOCR) on [ONNX Runtime](https://github.com/microsoft/onnxruntime), with [Tesseract.js](https://github.com/naptha/tesseract.js) as the backup, all compiled to WebAssembly |
 | Reading PDFs | [PDF.js](https://github.com/mozilla/pdf.js) |
 | Storage | IndexedDB, the browser's own database |
 | PDF export | [jsPDF](https://github.com/parallax/jsPDF) |
@@ -160,10 +160,10 @@ Requiring both systems is a setting on GitHub, not a file here, so the repositor
 
 <br>
 
-The build copies both readers out of `node_modules` and serves them from the app's own address, never from a content
-delivery network ([text reader](./scripts/copy-tesseract-assets.mjs), [PDF reader](./scripts/copy-pdfjs-assets.mjs)). They are too large to
-download at install, so the service worker saves each one the first time it is used. The text reader is fetched
-early, in the background, unless the connection is set to save data ([`src/readerSetup.ts`](./src/readerSetup.ts)). The text reader includes LZW code from
+The build copies the readers out of `node_modules` and serves them from the app's own address, never from a content
+delivery network ([text reader](./scripts/copy-reader-assets.mjs), [its backup](./scripts/copy-tesseract-assets.mjs), [PDF reader](./scripts/copy-pdfjs-assets.mjs)). They are too large to
+download at install, so each one is saved the first time it is used. The text readers are fetched
+early, in the background, unless the connection is set to save data ([`src/readerSetup.ts`](./src/readerSetup.ts)). The backup includes LZW code from
 libtiff that was developed by the University of California, Berkeley.
 
 </details>

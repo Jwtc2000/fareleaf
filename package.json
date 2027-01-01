@@ -1,7 +1,7 @@
 {
   "name": "receipts-express",
   "private": true,
-  "version": "1.68.0",
+  "version": "1.69.0",
   "description": "Scan receipts, organize expense reports, export polished PDFs.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
@@ -9,7 +9,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "prepare-assets": "node scripts/copy-tesseract-assets.mjs && node scripts/copy-pdfjs-assets.mjs && node scripts/copy-font-assets.mjs",
+    "prepare-assets": "node scripts/copy-tesseract-assets.mjs && node scripts/copy-reader-assets.mjs && node scripts/copy-pdfjs-assets.mjs && node scripts/copy-font-assets.mjs",
     "predev": "npm run prepare-assets",
     "prebuild": "npm run prepare-assets",
     "dev": "vite",
@@ -20,9 +20,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@img-text-selection/model-ppocrv6-small": "1.1.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "idb": "^8.0.4",
     "jspdf": "^4.2.1",
+    "onnxruntime-web": "1.31.1",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

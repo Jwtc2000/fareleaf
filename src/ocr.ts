@@ -1,6 +1,7 @@
 import { createWorker, type Block, type Worker } from 'tesseract.js'
 import { TESSERACT_DIR } from './engineDirs'
 import {
+  afterTotalWord,
   closeNumbers,
   fold,
   hasNoDecimals,
@@ -10,6 +11,7 @@ import {
   isTotalLine,
   NAMED_DATE,
   namedDateParts,
+  plainDates,
   readLocale,
   wholeAmounts,
   withoutCardMask,
@@ -17,6 +19,7 @@ import {
   type ReceiptLocale,
 } from './receiptLocale'
 import { brandIn } from './merchantBrands'
+import { isNewerLoaded, loadNewer, readWithNewer } from './reader'
 
 export interface ExtractedReceipt {
   merchant?: string
@@ -73,14 +76,20 @@ let readerLoaded = false
 
 /** Whether a scan can start at once, with nothing left to load. */
 export function isReaderLoaded(): boolean {
-  return readerLoaded
+  return readerLoaded || isNewerLoaded()
 }
 
 /**
- * Load the text reader ahead of a scan. Rejects when it can't be loaded: the
- * first scan on a device needs a connection to fetch it.
+ * Load the text reader ahead of a scan: the newer one (src/reader) when it is
+ * on the device and runs there, otherwise Tesseract. Rejects when neither can
+ * be loaded: the first scan on a device needs a connection to fetch one.
  */
 export async function loadReader(): Promise<void> {
+  if (!(await loadNewer())) await getWorker()
+}
+
+/** Load Tesseract, which reads when the newer reader can't. */
+export async function loadBackupReader(): Promise<void> {
   await getWorker()
 }
 
@@ -194,9 +203,12 @@ export async function extractReceipt(
   onProgress?: (pct: number) => void,
 ): Promise<ExtractedReceipt> {
   const pages = (Array.isArray(images) ? images : [images]).slice(0, MAX_SCANNED_PAGES)
-  const worker = await getWorker().catch(() => {
-    throw new ReaderUnavailable()
-  })
+  // Found out before the first page: without either reader nothing can be read.
+  const tesseract = () =>
+    getWorker().catch(() => {
+      throw new ReaderUnavailable()
+    })
+  if (!(await loadNewer())) await tesseract()
   // A wrapper of its own, so two scans passing the same function (the editor
   // always passes the same setter) are still told apart below.
   let pageIndex = 0
@@ -211,8 +223,18 @@ export async function extractReceipt(
   progressCallback = mine
   type Reading = { text: string; lines: OcrLine[] }
   const read = async (image: Blob): Promise<Reading> => {
-    const result = await worker.recognize(image, {}, { text: true, blocks: true })
+    const result = await (await tesseract()).recognize(image, {}, { text: true, blocks: true })
     return { text: result.data.text, lines: linesOf(result.data.blocks) }
+  }
+  const readNewer = async (image: Blob): Promise<Reading | null> => {
+    const lines = await readWithNewer(image, mine ?? undefined)
+    if (!lines?.length) return null
+    // Full-width digits and signs, as Japanese tills print them, in the usual form.
+    const plain = lines.map((line) => ({
+      text: line.text.normalize('NFKC'),
+      words: line.words.map((word) => ({ ...word, text: word.text.normalize('NFKC') })),
+    }))
+    return { text: plain.map((line) => line.text).join('\n'), lines: plain }
   }
   // An unsure page is read again from adjusted copies, in turn, until one
   // reads clearly more: see DOTTED_PRINT_CONFIDENCE. A copy that cannot be
@@ -250,10 +272,14 @@ export async function extractReceipt(
     let parsed: Omit<ExtractedReceipt, 'rawText'> = {}
     let totalLabelled = false
     for (; pageIndex < pages.length; pageIndex++) {
+      // The newer reader needs none of the help Tesseract gets: it reads white
+      // on black, dotted and tilted print as they are.
+      const newer = await readNewer(pages[pageIndex])
       const { invertDarkBands } = await import('./ocrPrep')
-      const input = await invertDarkBands(pages[pageIndex])
-      const first = await read(input)
-      const chosen = readingConfidence(first.lines) < DOTTED_PRINT_CONFIDENCE ? await readAgain(input, first) : first
+      const input = newer ? pages[pageIndex] : await invertDarkBands(pages[pageIndex])
+      const first = newer ?? (await read(input))
+      const unsure = !newer && readingConfidence(first.lines) < DOTTED_PRINT_CONFIDENCE
+      const chosen = unsure ? await readAgain(input, first) : first
       used.push(chosen)
       firsts.push(first)
       const parse = (rs: Reading[]) => parseReceipt(rs.map((r) => r.text).join('\n'), rs.flatMap((r) => r.lines))
@@ -427,8 +453,9 @@ const TAX_LINE = /\btax(?:es)?(?![a-z])/i
 // "TOTAL" as OCR misreads it: T0TAL, TOTAI, TOTA1, TOTAS, "Tota]", "ToTA", and
 // "otal:" with its first letter cut off.
 const TOTAL_MISREAD = /\bt[o0]ta(?:[l1is|]\b|[|\])](?=\W|$)|\b(?=\W+\$?\d))|^\W*otal\b/i
-// "Total Qty: 3 12.00", "Total items: 4", and the total before tax.
-const COUNT_TOTAL = /\btotal\s+(?:qty|quantity|items?(?:\(s\))?\s*:|no\b|gst\b)|\btotal\b.*\bexc[lt]/i
+// "Total Qty: 3 12.00", "Total items: 4", the total before tax, and the tax
+// inside it: "Total Included GST @6%: 1.55", "GST @6% included in total 1.54".
+const COUNT_TOTAL = /\btotal\s+(?:qty|quantity|items?(?:\(s\))?\s*:|no\b|gst\b)|\btotal\b.*\bexc[lt]|\btotal\s+included\s+(?:gst|sst|vat|tax)\b|\b(?:gst|sst|vat|tax)\b.*\bincluded\s+in\s+total\b/i
 // Where the total is rounded to the coins there are: "Total after rounding".
 const ROUNDED_TOTAL = /\btotal\b.*\b(?:payable|after\s+(?:rounding|adj))/i
 const TAX_TOTAL = /\bt[o0]ta\S?\s+tax/i
@@ -512,7 +539,10 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
   let taxTotal: number | undefined
   const paid: number[] = []
   let fallbackMax = 0
-  if (hasNoDecimals(locale.currency) || (!locale.us && printsWholeThousands(lines))) return pickWholeTotal(lines)
+  // "¥88" in yuan as well, and "NT$270" or "HK$36", when the receipt prints no
+  // amount with a decimal point.
+  const wholeYuan = ['CNY', 'TWD', 'HKD'].includes(locale.currency ?? '') && !lines.some((l) => /\d\.\d{2}(?!\d)/.test(l))
+  if (hasNoDecimals(locale.currency) || wholeYuan || (!locale.us && printsWholeThousands(lines))) return pickWholeTotal(lines)
   let savingsUntil = -1
   let rounded: number | undefined
   // On a foreign receipt: what was handed over, the change, the totals marked
@@ -603,6 +633,7 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
   const shares = paid.length > 1 ? [paid.reduce((sum, p) => sum + cents(p), 0) / 100] : []
   const checks = [...(settled === undefined ? [] : [settled]), ...shares, ...sums, ...subtotals.flatMap((s) => repeated.map((t) => (cents(s) + cents(t)) / 100)), ...paid]
   const agrees = (n: number) => checks.some((c) => near(n, c))
+  if (!locale.us) rounded ??= roundedToCoins(lines, totals.map((t) => t.value))
   if (rounded !== undefined && totals.some((t) => t.value !== rounded && Math.abs(t.value - rounded!) < 0.06)) {
     return { total: rounded, totalIsLabelled: true, totalIsConfirmed: true }
   }
@@ -654,6 +685,31 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
   return { total: fallbackMax > 0 ? fallbackMax : undefined, totalIsLabelled: false }
 }
 
+// "+ Tip: $7.00", a line with nothing else on it, and the line to add it up on.
+const WRITTEN_TIP = /^\W*(?:tip|gratuity)\b[\s:.]*\$?\s?(\d+[.,]\d{2})\W*$/i
+const WRITTEN_TOTAL = /^\W*(?:grand\s+)?total\b/i
+
+/**
+ * On a signed slip, the amount and the tip written under it, when the total
+ * written under both can't be read or was left blank ("Amount $45.00",
+ * "+ Tip: $7.00", "= Total: $5ZLO"). Handwriting reads worse than print.
+ */
+function withWrittenTip(lines: string[], picked: PickedTotal): PickedTotal {
+  const { total } = picked
+  if (total === undefined) return picked
+  for (const [i, line] of lines.entries()) {
+    const tip = parseMoney(line.match(WRITTEN_TIP)?.[1] ?? '0')
+    if (!(tip > 0 && tip <= total)) continue
+    const under = lines.slice(i + 1, i + 3).find((l) => WRITTEN_TOTAL.test(l))
+    // The amount stands right above the tip. Otherwise the tip may be in the
+    // total already ("Subtotal 38.00", "Tip 7.00", "Total 45.00").
+    const above = lines.slice(Math.max(0, i - 2), i).some((l) => !SUBTOTAL_LINE.test(l) && amountsOf(l).some((a) => cents(a) === cents(total)))
+    if (!under || !above || amountsOf(under).some((a) => a >= total)) continue
+    return { total: (cents(total) + cents(tip)) / 100, totalIsLabelled: true }
+  }
+  return picked
+}
+
 /**
  * What was paid on a hotel bill that was settled in full: it ends on a balance
  * of 0.00 and has no total line, and its payments, in parentheses, add up to
@@ -670,6 +726,22 @@ function settledFolio(lines: string[]): number | undefined {
     sum += cents(parseMoney(misread ? m[2].slice(1) : m[2]))
   }
   return sum > 0 ? sum / 100 : undefined
+}
+
+/**
+ * What was paid where there are no one-cent coins: the amount in steps of 5
+ * cents, at most 2 cents from a total that isn't, on or just under the line
+ * that says it was rounded ("Total 28.02", "Rounding -0.02", "Total 28.00").
+ */
+function roundedToCoins(lines: string[], totals: number[]): number | undefined {
+  const exact = totals.map(cents).filter((t) => t % 5 !== 0)
+  for (const [i, line] of lines.entries()) {
+    if (!/\bround(?:ing|ed)\b/i.test(line)) continue
+    const paid = lines.slice(i, i + 4).flatMap(amountsOf).map(cents)
+    const found = paid.find((p) => p % 5 === 0 && exact.some((t) => Math.abs(t - p) <= 2))
+    if (found !== undefined) return found / 100
+  }
+  return undefined
 }
 
 /** Whether an amount is Japan's tax of 8 or 10% on another, or a mix of the two. */
@@ -718,7 +790,7 @@ function beforeBalance(amounts: number[]): number | undefined {
  */
 function pickWholeTotal(lines: string[]): { total?: number; totalIsLabelled: boolean } {
   const largest = (from: string[]) => Math.max(0, ...from.flatMap(wholeAmounts))
-  const labelled = largest(lines.filter((l) => isTotalLine(l) && !COUNT_TOTAL.test(l)))
+  const labelled = largest(lines.filter((l) => isTotalLine(l) && !COUNT_TOTAL.test(l)).map(afterTotalWord))
   if (labelled > 0) return { total: labelled, totalIsLabelled: true }
   // Only amounts with the currency beside them: without decimals, a phone
   // number or a year looks like any other amount.
@@ -769,7 +841,7 @@ const DATE_PATTERNS: { re: RegExp; parse: (m: RegExpMatchArray, dayFirst?: boole
     // Jul 18, 2026 / 18 July 2026 / Mar 2nd, 2026
     // A whole month word, not three letters inside another word: "Walmart
     // 2041" and "Supermarket 2026" used to read as March of those years.
-    re: /(?:^|[^a-z0-9])(?:(\d{1,2})\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-z])\.?,?\s+(?:(\d{1,2})(?:st|nd|rd|th)?)?,?\s*(\d{4})(?!\d)/gi,
+    re: /(?:^|[^a-z0-9])(?:(\d{1,2})\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-z])\.?,?\s+(?:(\d{1,2})(?:st|nd|rd|th)?)?[.,]?\s*(\d{4})(?!\d)/gi,
     parse: (m) => {
       const month = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1
       // The day after the month when there is one: the number before it is then
@@ -783,6 +855,12 @@ const DATE_PATTERNS: { re: RegExp; parse: (m: RegExpMatchArray, dayFirst?: boole
     // it, "3 Mar 26" elsewhere may be a quantity.
     re: /(?:^|[^a-z0-9])(\d{1,2})[\s-](jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[\s-](\d{2})(?=\s*$|\s+\d{1,2}:\d{2})/gi,
     parse: (m) => buildDate(2000 + +m[3], MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1, +m[1]),
+  },
+  {
+    // Mar 18, 26 05:16 and MAR 18/26 5:16 PM: a year of two digits only with a
+    // time behind it, for the same reason.
+    re: /(?:^|[^a-z0-9])(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)\.?\s?(\d{1,2})[,./]\s?(\d{2})(?=\s+\d{1,2}:\d{2})/gi,
+    parse: (m) => buildDate(2000 + +m[3], MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) + 1, +m[2]),
   },
   {
     // Mar18'26, 18 Mar'26: a till's short form. The apostrophe also reads as a
@@ -843,7 +921,7 @@ function parseReceipt(
 
   // --- Total ---
   const locale = readLocale(lines)
-  const { total, totalIsLabelled, totalIsConfirmed } = pickTotal(lines, locale)
+  const { total, totalIsLabelled, totalIsConfirmed } = withWrittenTip(lines, pickTotal(lines, locale))
 
   // --- Date: the earliest one on the receipt ---
   // A hotel folio or rental invoice prints the day it was printed at the top
@@ -851,10 +929,11 @@ function parseReceipt(
   // began, and on a receipt with one date it is that date. A date more than
   // DATE_WINDOW_DAYS before the latest is more likely a misread year (2020
   // for 2026) than a real one, so it is left out.
-  const { date, otherDate } = pickDate(lines, locale)
+  const dated = lines.map(plainDates)
+  const { date, otherDate } = pickDateMended(dated, locale)
 
   const merchant = pickMerchant(lines, ocrLines)
-  const time = pickTime(lines)
+  const time = pickTime(dated)
 
   return {
     merchant,
@@ -928,6 +1007,31 @@ function pickDate(lines: string[], locale: ReceiptLocale): { date?: string; othe
   return { date, otherDate: other !== date ? other : undefined }
 }
 
+// A year whose last digit read as a letter: "10/16/202E".
+const YEAR_MISREAD = /(^|[^\d./-])(\d{1,2}[-/.]\d{1,2}[-/.]20\d)[A-Z](?![A-Za-z\d])/g
+
+/**
+ * pickDate, and when that finds nothing, a date with the last digit of its
+ * year misread: the latest year that is not in the future, this one or the
+ * one before.
+ */
+function pickDateMended(lines: string[], locale: ReceiptLocale): { date?: string; otherDate?: string } {
+  const found = pickDate(lines, locale)
+  if (found.date || !lines.some((l) => l.search(YEAR_MISREAD) >= 0)) return found
+  const thisYear = new Date().getFullYear()
+  for (const year of [thisYear, thisYear - 1]) {
+    const mended = pickDate(
+      lines.map((l) => l.replace(YEAR_MISREAD, (whole, before: string, start: string) => (String(year).startsWith(start.slice(-3)) ? `${before}${start}${year % 10}` : whole))),
+      locale,
+    )
+    if (mended.date) return mended
+  }
+  return found
+}
+
+// Opening hours: "(10:00-19:00)", both on the hour or the half.
+const OPENING_HOURS = /\d{1,2}:[03]0\s?[-–~〜～]\s?\d{1,2}:[03]0(?!\d)/g
+
 // A time of day: "14:22", "2:22 PM", "02:22:10pm", "7:05 p.m.". Fenced like
 // the dates above, so the "12:30" inside "Ref 0412:3051" or a dotted phone
 // number is not read as one. A colon is required: "12.30" is an amount.
@@ -943,7 +1047,7 @@ const TIME_RE = /(?:^|[^\d:.])(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([ap])\.?\s?m\
 function pickTime(lines: string[]): string | undefined {
   let first: string | undefined
   for (const raw of lines) {
-    const line = raw.replace(MONTH_GLUED, '$& ')
+    const line = raw.replace(MONTH_GLUED, '$& ').replace(OPENING_HOURS, ' ')
     let found: string | undefined
     for (const m of line.matchAll(TIME_RE)) {
       let hour = +m[1]
@@ -1002,6 +1106,10 @@ const GENERIC_WORDS = new Set(
     'fattura fatura kassabon').split(' '),
 )
 // A line opening with one of these is a till or ticket field ("Check #25 Pat").
+// "領収書", "レシート", "売上票": what the paper is, as a heading over or under
+// the name, also as misread ("领收疑").
+const DOCUMENT_HEADING = /^(?:\p{Script=Han}{1,3}[証證证書书疑票善]|お客[様樣]控え?|レシート|ご利用明細書?.*)$/u
+const EAST_ASIAN = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u
 const FIELD_START =
   /^(?:check|table|order|guest|server|ticket|receipt|invoice|trans(?:action)?|tran|store|terminal|register|cashier|employee|ref(?:erence)?|auth(?:orization)?|card|acct|account|seq(?:uence)?|pump|gallons|mid|tid|aid|guests|seat|member|chk|customer|rental agreement|name and address|guest room|arrival|your guest)\b/i
 // Words a field label is made of, dropped from in front of a colon:
@@ -1140,7 +1248,10 @@ function headerName(line: OcrLine, places: Set<string>): string | undefined {
   // "ur", "wis", "Shes": a scrap of the background. A name this short is
   // printed large, and reads well when it reads at all.
   const letters = words.map((w) => w.text).join('').replace(/[^\p{L}\p{N}]/gu, '')
-  if (letters.length <= 4 && (confidence < SURE_NAME || !/^\P{Ll}/u.test(letters))) return undefined
+  if (DOCUMENT_HEADING.test(letters) || /\d\s?年\s?\d{1,2}\s?月/.test(line.text)) return undefined
+  // Two characters are a full name in Japanese and Chinese.
+  const short = EAST_ASIAN.test(letters) ? 1 : 4
+  if (letters.length <= short && (confidence < SURE_NAME || !/^\P{Ll}/u.test(letters))) return undefined
 
   // A lone digit in front of a longer name is a logo or a fold read as text:
   // "4 Lakeside Inn & Suites".
@@ -1169,6 +1280,8 @@ function headerName(line: OcrLine, places: Set<string>): string | undefined {
     }
     s = before.join(' ')
   }
+  // A pharmacy, 薬局, as misread; 千葉局 is a post office.
+  s = s.replace(/([^千])葉局/g, '$1薬局')
   s = s.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}.)'’]+$/gu, '').replace(/\s+/g, ' ').trim()
   if (FIELD_START.test(s) || !isNameLike(s)) return undefined
   // A store number beside the town ("Millbrook 8521") does not make it a name.
