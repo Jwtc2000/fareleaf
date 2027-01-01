@@ -281,7 +281,7 @@ async function place(state: BatchState, added: Expense, images: ReceiptImage[], 
     const usual = [...months.values()].reduce((a, b) => (b.length > a.length ? b : a), [])[0] ?? ''
     // A name someone typed is left alone.
     const named = made && !made.name.startsWith(newReportPrefix())
-    report = made ? { ...made, name: named ? made.name : newReportName(usual) } : makeReportFor(usual)
+    report = made ? { ...made, name: named ? made.name : newReportName(usual) } : makeReportFor(usual, allReports)
   }
 
   const changed: Expense[] = []

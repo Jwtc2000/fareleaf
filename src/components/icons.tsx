@@ -12,7 +12,6 @@ export type IconName =
   | 'menu'
   | 'close'
   | 'warning'
-  | 'express-arrow'
   | 'search'
   | 'rotate'
   | 'backup'
@@ -40,7 +39,7 @@ export type IconName =
  * The wrapper <svg> below follows Feather's convention too: 24x24 viewBox, no fill,
  * currentColor stroke at width 2, round caps and joins.
  *
- * Nothing else here is claimed as Feather's. `receipt`, `express-arrow`, `meal`, `globe`, `car` and `mail` are original.
+ * Nothing else here is claimed as Feather's. `receipt`, `meal`, `globe`, `car` and `mail` are original.
  * `menu`, `close`, `plus` and the three chevrons do share coordinates with Feather's `menu`, `x` and
  * chevrons, but two or three straight strokes on a 24-unit grid is geometry rather than
  * expression — there is no meaningfully different way to draw them at this size, so there is
@@ -112,15 +111,6 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
       <line x1="12" y1="9" x2="12" y2="13" />
       <line x1="12" y1="17" x2="12.01" y2="17" />
-    </>
-  ),
-  // A forward-aiming arrow with trailing speed lines — the "express" mark.
-  'express-arrow': (
-    <>
-      <line x1="4" y1="12" x2="19" y2="12" />
-      <polyline points="13 6 19 12 13 18" />
-      <line x1="1" y1="7" x2="6" y2="7" />
-      <line x1="1" y1="17" x2="6" y2="17" />
     </>
   ),
   rotate: (

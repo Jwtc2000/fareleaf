@@ -10,7 +10,11 @@ import { scrollLockTarget } from '../scroller'
  * deliberately a bespoke trap with different rules (see below).
  */
 const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  'a[href], summary, button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+/** Everything Tab reaches in there now. A folded row's fields are on the page, but can't take the focus. */
+const focusableIn = (surface: HTMLElement) =>
+  Array.from(surface.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !el.closest('details:not([open]) > :not(summary)'))
 
 /**
  * Controls that answer Escape with something of their own: the date/time
@@ -82,7 +86,7 @@ export function useModal<T extends HTMLElement = HTMLElement>(
   useEffect(() => {
     if (!open) return
     const returnFocusTo = document.activeElement as HTMLElement | null
-    ref.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
+    if (ref.current) focusableIn(ref.current)[0]?.focus()
     return () => returnFocusTo?.focus?.()
   }, [open])
 
@@ -131,7 +135,7 @@ export function useModal<T extends HTMLElement = HTMLElement>(
       const surface = ref.current
       if (!surface) return
 
-      const focusable = Array.from(surface.querySelectorAll<HTMLElement>(FOCUSABLE))
+      const focusable = focusableIn(surface)
       if (focusable.length === 0) return
       const first = focusable[0]
       const last = focusable[focusable.length - 1]

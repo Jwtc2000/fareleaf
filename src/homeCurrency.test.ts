@@ -81,12 +81,12 @@ it('a report exported before the choice existed keeps its fingerprint', () => {
 })
 
 it('a new report starts with the one in the profile, and with none for US dollars', () => {
-  expect(makeReportFor('2026-12-14')).not.toHaveProperty('homeCurrency')
+  expect(makeReportFor('2026-12-14', [])).not.toHaveProperty('homeCurrency')
   localStorage.setItem('br.profile', JSON.stringify({ homeCurrency: 'GBP' }))
-  expect(makeReportFor('2026-12-14').homeCurrency).toBe('GBP')
+  expect(makeReportFor('2026-12-14', []).homeCurrency).toBe('GBP')
   expect(makeRecoveredReport().homeCurrency).toBe('GBP')
   localStorage.setItem('br.profile', JSON.stringify({ homeCurrency: 'pounds' }))
-  expect(makeReportFor('2026-12-14')).not.toHaveProperty('homeCurrency')
+  expect(makeReportFor('2026-12-14', [])).not.toHaveProperty('homeCurrency')
 })
 
 it('a bare "$" is in the home currency when that is written so', () => {
