@@ -2197,6 +2197,26 @@ img.expense-thumb {
   cursor: pointer;
 }
 
+/* Mileage, across the full width under the two ways to add a receipt. */
+.capture-btn.wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: center;
+  padding: 14px 12px;
+}
+
+.mileage-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 12px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
 .capture-icon {
   color: var(--green);
   display: inline-flex;
@@ -2354,6 +2374,11 @@ img.expense-thumb {
   color: var(--muted);
 }
 
+.field-hint.span-2 {
+  grid-column: 1 / -1;
+  margin-top: -6px;
+}
+
 .field input,
 .field select,
 .field textarea {
@@ -2365,6 +2390,13 @@ img.expense-thumb {
   background: var(--card);
   color: var(--text);
   width: 100%;
+}
+
+/* Worked out, not typed. */
+.field input[readonly] {
+  background: transparent;
+  border-style: dashed;
+  font-weight: 600;
 }
 
 /* On an iPhone, Safari draws date and time fields as its own button: it adds

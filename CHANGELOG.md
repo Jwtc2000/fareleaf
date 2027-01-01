@@ -8,6 +8,20 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.57.0] - 2027-01-01
+
+### Added
+- Mileage, for driving your own car. In a report, press Add Expense, then
+  Mileage, and enter how far you drove and the rate your company pays per mile
+  or kilometer. The app works out the amount and remembers the rate for the next
+  drive. It doesn't track where you are, and it doesn't ask for a receipt.
+- The PDF shows how each amount was worked out, such as 42 mi × $0.725. The CSV
+  of a report with mileage has the distance, its unit and the rate as three more
+  columns at the end. Every other report's file stays as it was.
+
+### Changed
+- The privacy policy lists the distance and rate among what an expense holds.
+
 ## [1.56.0] - 2027-01-01
 
 ### Changed

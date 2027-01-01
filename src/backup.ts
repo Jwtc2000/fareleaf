@@ -1,4 +1,4 @@
-import type { Report, Expense, ReceiptImage } from './types'
+import type { Report, Expense, Mileage, ReceiptImage } from './types'
 import { listReports, listAllExpenses, importBackupData, readEverything } from './db'
 import { getProfile, saveProfile, MAX_PROJECTS, normalizeProjects, type Profile } from './profile'
 import { isTimeOfDay, todayIso } from './types'
@@ -199,8 +199,14 @@ export function isValidExpense(v: unknown): v is FileExpense {
     isFiniteNumber(v.createdAt) &&
     isPersonalAmount(v.personalAmount, v.amount) &&
     // Added in 1.35.0: what the card was charged, in US dollars.
-    (v.chargedUsd === undefined || isFiniteNumber(v.chargedUsd))
+    (v.chargedUsd === undefined || isFiniteNumber(v.chargedUsd)) &&
+    // Added in 1.57.0.
+    (v.mileage === undefined || isMileage(v.mileage))
   )
+}
+
+function isMileage(v: unknown): v is Mileage {
+  return isPlainObject(v) && isFiniteNumber(v.distance) && isFiniteNumber(v.rate) && (v.unit === 'mi' || v.unit === 'km')
 }
 
 /**
@@ -285,6 +291,9 @@ export function pickExpense(e: FileExpense): Expense {
     ...(e.extraImageIds !== undefined ? { extraImageIds: [...e.extraImageIds] } : {}),
     ...(personalAmount !== undefined ? { personalAmount } : {}),
     ...(e.chargedUsd !== undefined ? { chargedUsd: e.chargedUsd } : {}),
+    ...(e.mileage !== undefined
+      ? { mileage: { distance: e.mileage.distance, unit: e.mileage.unit, rate: e.mileage.rate } }
+      : {}),
   }
 }
 

@@ -158,6 +158,22 @@ export const pt: Record<Key, string> = {
   'Report': 'Relatório',
   'New report': 'Novo relatório',
   'Amount': 'Valor',
+  'Mileage': 'Quilometragem',
+  'Add a receipt instead': 'Adicionar um recibo em vez disso',
+  'Distance': 'Distância',
+  'Measured in': 'Medida em',
+  'Miles': 'Milhas',
+  'Kilometers': 'Quilômetros',
+  'Rate per mile': 'Valor por milha',
+  'Rate per kilometer': 'Valor por quilômetro',
+  'The rate your company pays.': 'O valor que sua empresa paga.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'Digite a distância como um número maior que zero, com no máximo {n} casas decimais.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'Digite o valor por unidade como um número maior que zero, com no máximo {n} casas decimais.',
+  'Enter a title before saving, such as where you drove.':
+    'Digite um título antes de salvar, como o trajeto que você fez.',
+  'e.g. Home to the airport': 'ex.: De casa ao aeroporto',
   'Currency': 'Moeda',
   'Recent currencies': 'Moedas recentes',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -400,6 +416,8 @@ export const pt: Record<Key, string> = {
   'Exporting CSV…': 'Exportando CSV…',
   'Export': 'Exportar',
   'Before you export': 'Antes de exportar',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'Todas as despesas têm data e valor e, exceto as de quilometragem, recibo.',
   'Every expense has a date, an amount and a receipt.': 'Todas as despesas têm data, valor e recibo.',
   'Export as PDF': 'Exportar como PDF',
   'Export as CSV': 'Exportar como CSV',

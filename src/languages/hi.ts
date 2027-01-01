@@ -155,6 +155,22 @@ export const hi: Record<Key, string> = {
   'Report': 'रिपोर्ट',
   'New report': 'नई रिपोर्ट',
   'Amount': 'रकम',
+  'Mileage': 'अपनी गाड़ी से सफ़र',
+  'Add a receipt instead': 'इसके बजाय रसीद जोड़ें',
+  'Distance': 'दूरी',
+  'Measured in': 'किसमें नापी गई',
+  'Miles': 'मील',
+  'Kilometers': 'किलोमीटर',
+  'Rate per mile': 'प्रति मील दर',
+  'Rate per kilometer': 'प्रति किलोमीटर दर',
+  'The rate your company pays.': 'वह दर जो आपकी कंपनी देती है।',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'दूरी शून्य से बड़ी संख्या में भरें, दशमलव के बाद ज़्यादा से ज़्यादा {n} अंक।',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'दर शून्य से बड़ी संख्या में भरें, दशमलव के बाद ज़्यादा से ज़्यादा {n} अंक।',
+  'Enter a title before saving, such as where you drove.':
+    'सेव करने से पहले शीर्षक भरें, जैसे आप गाड़ी से कहाँ गए।',
+  'e.g. Home to the airport': 'जैसे घर से हवाई अड्डा',
   'Currency': 'मुद्रा',
   'Recent currencies': 'हाल की मुद्राएँ',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -395,6 +411,8 @@ export const hi: Record<Key, string> = {
   'Exporting CSV…': 'CSV एक्सपोर्ट हो रही है…',
   'Export': 'एक्सपोर्ट',
   'Before you export': 'एक्सपोर्ट करने से पहले',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'हर खर्च में तारीख और रकम है, और अपनी गाड़ी से सफ़र को छोड़कर हर खर्च में रसीद है।',
   'Every expense has a date, an amount and a receipt.': 'हर खर्च में तारीख, रकम और रसीद है।',
   'Export as PDF': 'PDF में एक्सपोर्ट करें',
   'Export as CSV': 'CSV में एक्सपोर्ट करें',

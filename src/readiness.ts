@@ -20,7 +20,8 @@ function hasRate(report: Pick<Report, 'exchangeRates'>, currency: string): boole
 /** What this expense is missing, in the order a card shows it. */
 export function expenseIssues(expense: Expense, report: Pick<Report, 'exchangeRates'>): ExpenseIssue[] {
   const issues: ExpenseIssue[] = []
-  if (!expense.imageId) issues.push('no-receipt')
+  // A drive has no receipt to give.
+  if (!expense.imageId && !expense.mileage) issues.push('no-receipt')
   if (!expense.date) issues.push('no-date')
   if (expense.amount === 0) issues.push('no-amount')
   const currency = code(expense.currency)
