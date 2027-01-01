@@ -299,7 +299,7 @@
         transmitted anywhere.
       </p>
       <p class="muted">
-        The app creates four IndexedDB databases and seven local storage values, and every one
+        The app creates four IndexedDB databases and eight local storage values, and every one
         of them is described below. Only the first two databases hold anything of yours; the other
         two hold the app's own cache bookkeeping and the text recognition model.
       </p>
@@ -337,7 +337,7 @@
       </p>
 
       <h3>Browser local storage</h3>
-      <p>Seven small values, and nothing else:</p>
+      <p>Eight small values, and nothing else:</p>
       <ul>
         <li><code>br.profile</code> — the optional details you choose to print on exported PDFs: your name, employee ID, cost center, and project numbers. You type these yourself; they are never verified against anything or sent anywhere.</li>
         <li><code>br.lastBackupAt</code> — when you last exported a backup, so the app can remind you.</li>
@@ -345,6 +345,7 @@
         <li><code>br.termsAccepted</code> — the date you acknowledged the Terms of Use and this policy, and which version you saw, so the app doesn't ask again until something material changes.</li>
         <li><code>br.holidayDecorations</code> — whether you turned on the holiday decorations in the menu. Absent unless you did.</li>
         <li><code>br.language</code> — the language you picked for the app's screens. Absent unless you picked one: the app then goes by the languages your browser says you prefer, which it reads on your device.</li>
+        <li><code>br.theme</code> — whether you picked light or dark screens in the menu. Absent unless you picked one: the app then goes by your device's own setting.</li>
       </ul>
 
       <h3>Offline cache</h3>

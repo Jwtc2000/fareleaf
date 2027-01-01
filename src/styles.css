@@ -16,6 +16,29 @@
   /* 4.5:1 on white, so form fields meet the 3:1 for UI edges. */
   --field-border: #6f7a72;
   --danger: #dc2626;
+  /* Filled things with white on them. The same green as links and selected
+     things in the light colours; in the dark ones those turn pale. */
+  --button: #166534;
+  /* The header. The same in the light and the dark colours. */
+  --header: #14532d;
+  --on-header: #e6f0e8;
+  --over: #fee2e2; /* past the meal allowance */
+  --over-text: #991b1b;
+  --good: #dcfce7;
+  --good-text: #166534;
+  --warn: #fef3c7;
+  --warn-text: #92400e;
+  --danger-text: #b91c1c;
+  --danger-border: #fecaca;
+  --danger-hover: #fef2f2;
+  --hover: rgba(15, 23, 42, 0.06);
+  --picture: #5f9674; /* drawings that stand in for a photo */
+  --picture-faint: #9dbfa8;
+  --toast: #1c2620;
+  --second: #ffffff; /* the second of two floating buttons */
+  --shade: 15, 23, 42; /* laid over the page behind a menu */
+  /* Form fields, calendars and scroll bars the browser draws itself. */
+  color-scheme: light;
   --radius: 14px;
   --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.05);
   /* A card that is pointed at lifts a little further off the page. */
@@ -42,6 +65,83 @@
   /* Which way "on" is, for what slides: 1 is right, -1 left in Arabic. */
   --forward: 1;
   --clear-width: calc(100vw - var(--inset-left) - var(--inset-right));
+}
+
+/* The dark colours, for a device set to dark and for someone who picked Dark
+   in the menu (src/theme.ts). CSS can't share one block between the two, so
+   they are written twice; src/colors.test.ts checks that they are the same. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --green: #7ccf98;
+    --green-dark: #a5dbb6;
+    --green-light: #1e3728;
+    --accent: #f0a35e;
+    --accent-light: #3d2b16;
+    --accent-text: #f5c792;
+    --bg: #111713;
+    --card: #1b231e;
+    --text: #e9ede7;
+    --muted: #a5b0a8;
+    --border: #333f37;
+    --field-border: #7f8c83;
+    --danger: #f87171;
+    --button: #1f7a43;
+    --over: #4a1f1f;
+    --over-text: #fecaca;
+    --good: #17402a;
+    --good-text: #b4ecc7;
+    --warn: #41300f;
+    --warn-text: #fbdc8c;
+    --danger-text: #fca5a5;
+    --danger-border: #7f3434;
+    --danger-hover: #3a1f1f;
+    --hover: rgba(255, 255, 255, 0.08);
+    --picture: #7fb893;
+    --picture-faint: #5d8069;
+    --toast: #36433b;
+    --second: #2b3830;
+    --shade: 0, 0, 0;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
+    --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px -6px rgba(0, 0, 0, 0.55);
+    --shadow-float: 0 4px 10px rgba(0, 0, 0, 0.45), 0 18px 44px -8px rgba(0, 0, 0, 0.7);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --green: #7ccf98;
+  --green-dark: #a5dbb6;
+  --green-light: #1e3728;
+  --accent: #f0a35e;
+  --accent-light: #3d2b16;
+  --accent-text: #f5c792;
+  --bg: #111713;
+  --card: #1b231e;
+  --text: #e9ede7;
+  --muted: #a5b0a8;
+  --border: #333f37;
+  --field-border: #7f8c83;
+  --danger: #f87171;
+  --button: #1f7a43;
+  --over: #4a1f1f;
+  --over-text: #fecaca;
+  --good: #17402a;
+  --good-text: #b4ecc7;
+  --warn: #41300f;
+  --warn-text: #fbdc8c;
+  --danger-text: #fca5a5;
+  --danger-border: #7f3434;
+  --danger-hover: #3a1f1f;
+  --hover: rgba(255, 255, 255, 0.08);
+  --picture: #7fb893;
+  --picture-faint: #5d8069;
+  --toast: #36433b;
+  --second: #2b3830;
+  --shade: 0, 0, 0;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px -6px rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 4px 10px rgba(0, 0, 0, 0.45), 0 18px 44px -8px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
 }
 
 * {
@@ -81,7 +181,7 @@
    page never shows the canvas behind its own content. */
 html {
   height: 100%;
-  background: var(--green-dark);
+  background: var(--header);
   /* Safari on an iPhone enlarges some text on a wide page by its own guess,
      which made one field's label bigger than the rest. The person's own text
      size and zoom still work. */
@@ -174,7 +274,7 @@ body {
   gap: 4px;
   padding: calc(env(safe-area-inset-top, 0px) + 10px) max(12px, var(--inset-right)) 10px
     max(12px, var(--inset-left));
-  background: var(--green-dark);
+  background: var(--header);
   color: #fff;
   /* White on the green is 9:1. The shadow is for the holiday snow, which falls
      behind the title and lightens whatever it passes. */
@@ -223,7 +323,7 @@ body {
   width: 22px;
   height: 22px;
   margin-inline: 27px;
-  color: var(--green-light);
+  color: var(--on-header);
   opacity: 0.52;
 }
 
@@ -367,13 +467,13 @@ body {
    the drawer's Add) had no visible shape at all. White is now the exception,
    for the green top bar it was designed for. */
 .btn.primary {
-  background: var(--green);
+  background: var(--button);
   color: #fff;
 }
 
 .topbar .btn.primary {
   background: #fff;
-  color: var(--green-dark);
+  color: var(--header);
 }
 
 .btn.ghost {
@@ -408,7 +508,7 @@ body {
 
 @media (hover: hover) {
   .icon-btn:not(:disabled):hover {
-    background: rgba(15, 23, 42, 0.06);
+    background: var(--hover);
   }
 
   .topbar .icon-btn:not(:disabled):hover {
@@ -441,7 +541,7 @@ body {
 @media (hover: hover) {
   .icon-btn.danger:not(:disabled):hover {
     color: var(--danger);
-    background: #fef2f2;
+    background: var(--danger-hover);
   }
 }
 
@@ -456,7 +556,7 @@ body {
   align-items: center;
   gap: 8px;
   white-space: nowrap;
-  background: var(--green);
+  background: var(--button);
   color: #fff;
   border: none;
   border-radius: 999px;
@@ -494,7 +594,7 @@ body {
 }
 
 .fab.second {
-  background: var(--card);
+  background: var(--second);
   color: var(--green-dark);
 }
 
@@ -551,7 +651,7 @@ body {
 }
 
 .empty-icon {
-  color: #9dbfa8;
+  color: var(--picture-faint);
   margin-bottom: 12px;
 }
 
@@ -658,8 +758,8 @@ body {
 
 /* #991b1b on #fee2e2, as for a day over its allowance in a report. */
 .meals-today.over {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--over);
+  color: var(--over-text);
 }
 
 .meals-today:focus-visible {
@@ -766,7 +866,7 @@ body {
 }
 
 .backup-result.error {
-  color: #991b1b;
+  color: var(--over-text);
 }
 
 .report-total {
@@ -805,6 +905,8 @@ body {
 .new-report-form input {
   font-size: 1rem;
   padding: 12px 14px;
+  background: var(--card);
+  color: var(--text);
   border: 1px solid var(--field-border);
   border-radius: 10px;
 }
@@ -825,7 +927,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(var(--shade), 0.45);
   display: flex;
   justify-content: flex-end;
 }
@@ -1128,7 +1230,7 @@ body {
 .welcome-hero {
   padding: calc(env(safe-area-inset-top, 0px) + 20px) max(20px, var(--inset-right)) 0
     max(20px, var(--inset-left));
-  background: linear-gradient(var(--green-dark) 0 0) no-repeat 0 0 / 100% calc(100% - 150px);
+  background: linear-gradient(var(--header) 0 0) no-repeat 0 0 / 100% calc(100% - 150px);
   color: #fff;
 }
 
@@ -1164,7 +1266,7 @@ body {
   min-height: 50px;
   font-size: 1.05rem;
   background: #fff;
-  color: var(--green-dark);
+  color: var(--header);
 }
 
 .welcome-start:focus-visible {
@@ -1350,7 +1452,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(var(--shade), 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1933,7 +2035,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #5f9674;
+  color: var(--picture);
   background: var(--green-light);
 }
 
@@ -2165,13 +2267,13 @@ body {
 }
 
 .scan-banner.success {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--good);
+  color: var(--good-text);
 }
 
 .scan-banner.warn {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--warn);
+  color: var(--warn-text);
 }
 
 .spinner {
@@ -2868,8 +2970,8 @@ body {
 }
 
 .btn.danger-btn {
-  color: #b91c1c;
-  border-color: #fecaca;
+  color: var(--danger-text);
+  border-color: var(--danger-border);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -3005,7 +3107,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(var(--shade), 0.88);
   display: flex;
 }
 
@@ -3117,7 +3219,7 @@ body {
   padding: 8px;
   padding-inline-start: 16px;
   border-radius: var(--radius);
-  background: var(--text);
+  background: var(--toast);
   color: #fff;
   box-shadow: var(--shadow-float);
   font-size: 0.92rem;
@@ -3157,7 +3259,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 65;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(var(--shade), 0.6);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -3267,8 +3369,8 @@ body {
   margin: -4px 0 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--warn);
+  color: var(--warn-text);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -3293,8 +3395,8 @@ body {
 }
 
 .currency-chip[aria-pressed='true'] {
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--button);
+  border-color: var(--button);
   color: #fff;
 }
 

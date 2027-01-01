@@ -305,6 +305,11 @@ export const hi: Record<Key, string> = {
   "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
     'ऐप की स्क्रीन की भाषा बदलता है। एक्सपोर्ट की गई PDF और CSV अंग्रेज़ी में ही रहती हैं, और रसीदें पहले की तरह पढ़ी जाती हैं।',
   'Appearance': 'दिखावट',
+  'Light or dark': 'लाइट या डार्क',
+  'Automatic': 'ऑटोमैटिक',
+  'Light': 'लाइट',
+  'Dark': 'डार्क',
+  'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '“ऑटोमैटिक” आपके डिवाइस की सेटिंग के अनुसार चलता है। एक्सपोर्ट की गई PDF के पेज हमेशा सफ़ेद होते हैं।',
   'Holiday decorations': 'त्योहार की सजावट',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     '15 नवंबर से 6 जनवरी तक ऐप की स्क्रीन पर रोशनी, बर्फ़ और एक शुभकामना। एक्सपोर्ट की गई PDF में ये कभी नहीं दिखते।',

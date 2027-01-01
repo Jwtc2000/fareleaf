@@ -61,6 +61,7 @@ import { LogoTitle } from './LogoTitle'
 import { applySeason, decorationsOn, setDecorations } from '../season'
 import { localeOf, t, tn } from '../i18n'
 import LanguageSelect from './LanguageSelect'
+import ThemeSelect from './ThemeSelect'
 
 interface ReportSummary {
   report: Report
@@ -698,6 +699,10 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
               <ArrowDivider />
 
               <DrawerSection title={t('Appearance')}>
+                <ThemeSelect />
+                <p className="muted">
+                  {t('Automatic goes by your device\'s own setting. Exported PDFs always have white pages.')}
+                </p>
                 <label className="toggle-row">
                   <input
                     type="checkbox"

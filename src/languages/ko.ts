@@ -281,6 +281,11 @@ export const ko: Record<Key, string> = {
   "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
     '앱 화면의 언어를 바꿉니다. 내보낸 PDF와 CSV는 영어로 유지되고, 영수증을 읽는 방식도 그대로입니다.',
   'Appearance': '화면 모양',
+  'Light or dark': '라이트 또는 다크',
+  'Automatic': '자동',
+  'Light': '라이트',
+  'Dark': '다크',
+  'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '‘자동’은 기기 설정을 따릅니다. 내보낸 PDF의 페이지는 항상 흰색입니다.',
   'Holiday decorations': '연말 장식',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     '11월 15일부터 1월 6일까지 앱 화면에 조명, 눈, 인사말을 표시합니다. 내보낸 PDF에는 표시되지 않습니다.',

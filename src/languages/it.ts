@@ -310,6 +310,11 @@ export const it: Record<Key, string> = {
   "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
     "Cambia le schermate dell'app. I PDF e i CSV esportati restano in inglese e le ricevute vengono lette come prima.",
   'Appearance': 'Aspetto',
+  'Light or dark': 'Chiaro o scuro',
+  'Automatic': 'Automatico',
+  'Light': 'Chiaro',
+  'Dark': 'Scuro',
+  'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '"Automatico" segue l\'impostazione del dispositivo. I PDF esportati hanno sempre pagine bianche.',
   'Holiday decorations': 'Decorazioni natalizie',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     "Luci, neve e un saluto nelle schermate dell'app dal 15 novembre al 6 gennaio. I PDF esportati non le mostrano mai.",

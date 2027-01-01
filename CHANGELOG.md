@@ -8,6 +8,17 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.55.0] - 2027-01-01
+
+### Added
+- Dark mode. The app follows your device's light or dark setting, and the menu,
+  under Appearance, has a choice of Light, Dark or Automatic. The header and the
+  color of each day stay the same. Exported PDFs always have white pages, and
+  the privacy policy and terms pages stay light.
+
+### Changed
+- The privacy policy lists the one new setting this saves on the device.
+
 ## [1.54.0] - 2026-12-30
 
 ### Added
