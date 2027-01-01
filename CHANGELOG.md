@@ -12,7 +12,7 @@ merge to `main` that changes app behavior gets a version bump and a tag.
 
 ### Added
 - The line "Prepared with Fareleaf, fareleaf.com" at the bottom of PDF pages can
-  be turned off, in the menu under Profile. The report's name and the page number
+  be turned off, in the menu under PDF footer. The report's name and the page number
   stay. The choice is part of a backup.
 - The CSV has three more columns, after the others: the report's name, its
   project number, and the exchange rate. The rate is blank for an amount in US

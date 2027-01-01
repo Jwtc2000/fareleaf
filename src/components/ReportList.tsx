@@ -631,17 +631,6 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                     />
                   </label>
                 </div>
-                <label className="toggle-row">
-                  <input
-                    type="checkbox"
-                    checked={!profile.hidePreparedWith}
-                    onChange={(e) => {
-                      const { hidePreparedWith: _, ...rest } = profile
-                      updateProfile(e.target.checked ? rest : { ...rest, hidePreparedWith: true })
-                    }}
-                  />
-                  {t('Print "Prepared with Fareleaf" at the bottom of PDF pages')}
-                </label>
               </DrawerSection>
 
               <ArrowDivider />
@@ -736,6 +725,25 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                 </label>
                 <p className="muted">
                   {t("Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.")}
+                </p>
+              </DrawerSection>
+
+              <ArrowDivider />
+
+              <DrawerSection title={t('PDF footer')}>
+                <label className="toggle-row">
+                  <input
+                    type="checkbox"
+                    checked={!profile.hidePreparedWith}
+                    onChange={(e) => {
+                      const { hidePreparedWith: _, ...rest } = profile
+                      updateProfile(e.target.checked ? rest : { ...rest, hidePreparedWith: true })
+                    }}
+                  />
+                  {t('Print "Prepared with Fareleaf" at the bottom of PDF pages')}
+                </label>
+                <p className="muted">
+                  {t('Please consider leaving this on. It supports the project by helping other people find Fareleaf.')}
                 </p>
               </DrawerSection>
 

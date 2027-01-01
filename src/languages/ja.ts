@@ -285,6 +285,9 @@ export const ja: Record<Key, string> = {
   'Dark': 'ダーク',
   'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '「自動」はデバイスの設定に従います。書き出したPDFのページは常に白です。',
   'Print "Prepared with Fareleaf" at the bottom of PDF pages': 'PDFの各ページの下に「Prepared with Fareleaf」と印刷する',
+  'PDF footer': 'PDFのフッター',
+  'Please consider leaving this on. It supports the project by helping other people find Fareleaf.':
+    'できればオンのままにしてください。ほかの人がFareleafを知るきっかけになり、プロジェクトの支援になります。',
   'Holiday decorations': 'ホリデーの飾り',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     '11月15日から1月6日まで、アプリの画面に明かり、雪、あいさつを表示します。書き出したPDFには表示されません。',

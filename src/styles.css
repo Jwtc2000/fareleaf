@@ -2983,12 +2983,15 @@ body {
   align-items: center;
   gap: 10px;
   margin-top: 10px;
+  /* Room above and below a label that takes more than one line. */
+  padding: 6px 0;
   min-height: 44px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .toggle-row input {
+  flex: none;
   width: 22px;
   height: 22px;
   accent-color: var(--green);
