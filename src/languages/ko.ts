@@ -2,6 +2,35 @@ import type { Key } from './es'
 
 /** Korean, in the polite form. {names} and <marks> stay as they are in the key. */
 export const ko: Record<Key, string> = {
+  'Paste an email': '이메일 붙여넣기',
+  'Add a receipt from an email': '이메일에서 영수증 추가',
+  'Open the email, select all of its text and copy it.': '이메일을 열고 본문을 모두 선택해 복사하세요.',
+  'Come back here and paste it into the box.': '여기로 돌아와 상자에 붙여넣으세요.',
+  'Paste the email here': '여기에 이메일 붙여넣기',
+  'Touch and hold here, then tap Paste': '여기를 길게 누른 다음 붙여넣기를 탭하세요',
+  'Click here and paste': '여기를 클릭하고 붙여넣으세요',
+  'Read on this device. Pictures in the email are left out.': '이 기기에서 읽습니다. 이메일 속 그림은 포함되지 않습니다.',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    '영수증이 이메일에 PDF나 사진으로 첨부되어 있나요? 이 기기에 저장한 다음 선택하세요.',
+  'Choose a file': '파일 선택',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    '붙여넣은 내용에 금액이 없습니다. 이메일 전체를 복사해 다시 붙여넣으세요. 영수증이 첨부되어 있다면 첨부 파일을 저장해 추가하세요.',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    '메일 앱에서 이메일을 받지 못했습니다. 본문을 복사해 여기에 붙여넣거나, 먼저 이메일을 저장한 다음 그 파일을 추가하세요.',
+  'Wait until these receipts are read, then add more.': '이 영수증을 다 읽을 때까지 기다린 다음 더 추가하세요.',
+  'One receipt at a time here. To add several, go back and use Add many.':
+    '여기서는 한 번에 영수증 하나만 추가할 수 있습니다. 여러 장을 추가하려면 뒤로 가서 "여러 장 추가"를 사용하세요.',
+  'Drop to add': '놓아서 추가',
+  'Details read from the email. Check them below.': '이메일에서 내용을 읽었습니다. 아래에서 확인하세요.',
+  'No amount found in the email. Enter it below.': '이메일에서 금액을 찾지 못했습니다. 아래에 입력하세요.',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'Fareleaf에서 열 수 없는 Outlook 파일 형식입니다. 이메일을 열고 본문을 모두 복사해 붙여넣으세요.',
+  "Couldn't read that email. Copy its text and paste it instead.": '이 이메일을 읽지 못했습니다. 본문을 복사해 붙여넣으세요.',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    '이 이메일에는 영수증이 {n}장 있습니다. 모두 추가하려면 뒤로 가서 "여러 장 추가"를 사용하세요.',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    '이 이메일에는 본문이 없습니다. 영수증이 첨부되어 있다면 첨부 파일을 저장해 추가하세요.',
+  'Pasted email': '붙여넣은 이메일',
   'Language': '언어',
   'Same as this device': '이 기기와 동일',
   "Couldn't load that language. Connect to the internet and try again.": '이 언어를 불러오지 못했습니다. 인터넷에 연결한 뒤 다시 시도하세요.',

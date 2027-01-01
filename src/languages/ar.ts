@@ -4,6 +4,36 @@ import type { Key } from './es'
  * Arabic. Where the word changes with the number, the forms for 2, 3 to 10, 11 to 99 and 100
  * are split by " | " (see tn in i18n.ts), and 1 and 2 are written as words, without {n}. {names} and <marks> stay as they are in the key. */
 export const ar: Record<Key, string> = {
+  'Paste an email': 'لصق رسالة بريد',
+  'Add a receipt from an email': 'إضافة إيصال من رسالة بريد',
+  'Open the email, select all of its text and copy it.': 'افتح الرسالة، وحدّد نصها كله وانسخه.',
+  'Come back here and paste it into the box.': 'عُد إلى هنا والصقه في المربع.',
+  'Paste the email here': 'الصق الرسالة هنا',
+  'Touch and hold here, then tap Paste': 'اضغط مطوّلًا هنا، ثم اضغط على «لصق»',
+  'Click here and paste': 'انقر هنا ثم الصق',
+  'Read on this device. Pictures in the email are left out.':
+    'تُقرأ على هذا الجهاز. لا تُضاف الصور الموجودة في الرسالة.',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    'هل الإيصال مرفق بالرسالة كملف PDF أو صورة؟ احفظه على هذا الجهاز ثم اختره.',
+  'Choose a file': 'اختيار ملف',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    'لا يوجد مبلغ فيما لصقته. انسخ الرسالة كاملة والصقها مرة أخرى. إذا كان الإيصال مرفقًا بها، فاحفظ المرفق وأضفه.',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    'لم يسلّم تطبيق البريد الرسالة. انسخ نصها والصقه هنا، أو احفظ الرسالة أولًا ثم أضف الملف.',
+  'Wait until these receipts are read, then add more.': 'انتظر حتى تُقرأ هذه الإيصالات، ثم أضف المزيد.',
+  'One receipt at a time here. To add several, go back and use Add many.':
+    'يمكن إضافة إيصال واحد فقط في كل مرة هنا. لإضافة عدة إيصالات، ارجع واستخدم «إضافة عدة».',
+  'Drop to add': 'أفلت للإضافة',
+  'Details read from the email. Check them below.': 'قُرئت البيانات من الرسالة. راجعها أدناه.',
+  'No amount found in the email. Enter it below.': 'لم يُعثر على مبلغ في الرسالة. أدخله أدناه.',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'لا يستطيع Fareleaf فتح هذا النوع من ملفات Outlook. افتح الرسالة، وانسخ نصها كله، ثم الصقه.',
+  "Couldn't read that email. Copy its text and paste it instead.": 'تعذّرت قراءة هذه الرسالة. انسخ نصها والصقه.',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    'عدد الإيصالات في هذه الرسالة: {n}. ارجع واستخدم «إضافة عدة» لإضافتها كلها.',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    'لا يوجد نص في هذه الرسالة. إذا كان الإيصال مرفقًا بها، فاحفظ المرفق وأضفه.',
+  'Pasted email': 'رسالة بريد ملصوقة',
   'Language': 'اللغة',
   'Same as this device': 'مثل لغة الجهاز',
   "Couldn't load that language. Connect to the internet and try again.":

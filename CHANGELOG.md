@@ -8,6 +8,23 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.56.0] - 2027-01-01
+
+### Added
+- Receipts that came by email. Copy the email, tap "Paste an email" on the home
+  screen or in a new expense, and paste it. The merchant, date, time and total are
+  filled in from its text, and the text is kept as the receipt's page. Nothing in
+  the email is loaded from the internet, so its pictures are left out.
+- Saved emails (.eml files) can be added like photos and PDFs. When the email
+  itself says what was paid, its PDFs go on the same expense. When it doesn't,
+  each PDF or photo attached to it is added as a receipt of its own.
+- On a computer, drop photos, PDFs and saved emails anywhere on the page, or
+  paste them.
+
+### Changed
+- The privacy policy says how an email is read, and that the app gets only what
+  you paste or drop.
+
 ## [1.55.0] - 2027-01-01
 
 ### Added

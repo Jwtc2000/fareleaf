@@ -2,6 +2,39 @@ import type { Key } from './es'
 
 /** Portuguese as written in Portugal, with the formal "you" left unsaid. {names} and <marks> stay as they are in the key. */
 export const ptPT: Record<Key, string> = {
+  'Paste an email': 'Colar um e-mail',
+  'Add a receipt from an email': 'Adicionar um recibo de um e-mail',
+  'Open the email, select all of its text and copy it.': 'Abra o e-mail, selecione todo o texto e copie-o.',
+  'Come back here and paste it into the box.': 'Volte aqui e cole-o na caixa.',
+  'Paste the email here': 'Cole o e-mail aqui',
+  'Touch and hold here, then tap Paste': 'Mantenha o dedo aqui e toque em Colar',
+  'Click here and paste': 'Clique aqui e cole',
+  'Read on this device. Pictures in the email are left out.':
+    'Lido neste dispositivo. As imagens do e-mail ficam de fora.',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    'O recibo está anexado ao e-mail em PDF ou fotografia? Guarde-o neste dispositivo e depois escolha-o.',
+  'Choose a file': 'Escolher um ficheiro',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    'Não há nenhum montante no que colou. Copie o e-mail completo e cole-o de novo. Se o recibo estiver anexado, guarde o anexo e adicione-o.',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    'A sua app de correio não entregou o e-mail. Copie o texto e cole-o aqui, ou guarde primeiro o e-mail e adicione o ficheiro.',
+  'Wait until these receipts are read, then add more.':
+    'Espere que estes recibos sejam lidos e depois adicione mais.',
+  'One receipt at a time here. To add several, go back and use Add many.':
+    'Aqui só é possível um recibo de cada vez. Para adicionar vários, volte atrás e use Adicionar vários.',
+  'Drop to add': 'Largue para adicionar',
+  'Details read from the email. Check them below.': 'Dados lidos do e-mail. Verifique-os abaixo.',
+  'No amount found in the email. Enter it below.':
+    'Não foi encontrado nenhum montante no e-mail. Introduza-o abaixo.',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'O Fareleaf não consegue abrir este tipo de ficheiro do Outlook. Abra o e-mail, copie todo o texto e cole-o.',
+  "Couldn't read that email. Copy its text and paste it instead.":
+    'Não foi possível ler esse e-mail. Copie o texto e cole-o.',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    'Este e-mail tem {n} recibos. Volte atrás e use Adicionar vários para os adicionar todos.',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    'Não há texto nesse e-mail. Se o recibo estiver anexado, guarde o anexo e adicione-o.',
+  'Pasted email': 'E-mail colado',
   'Language': 'Idioma',
   'Same as this device': 'O mesmo do dispositivo',
   "Couldn't load that language. Connect to the internet and try again.":

@@ -83,6 +83,7 @@ interface Props {
   onScan?: () => void
   /** Choose many photos or files, each filed by its date. */
   onAddMany?: () => void
+  onPasteEmail?: () => void
   /** Open the editor on a receipt that wasn't saved. */
   onContinueDraft?: (id: string, reportId?: string) => void
 }
@@ -150,7 +151,7 @@ export function recoveredNote(moved: Expense[], photoLost: Expense[], reportName
   return { text: `${back} ${lost}`, ok: false }
 }
 
-export default function ReportList({ dataVersion, onOpenReport, onEditExpense, onScan, onAddMany, onContinueDraft }: Props) {
+export default function ReportList({ dataVersion, onOpenReport, onEditExpense, onScan, onAddMany, onPasteEmail, onContinueDraft }: Props) {
   const [summaries, setSummaries] = useState<ReportSummary[] | null>(null)
   const [allExpenses, setAllExpenses] = useState<Expense[]>([])
   const [reportNames, setReportNames] = useState<Map<string, string>>(new Map())
@@ -939,19 +940,24 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                     <div className="list-heading">
                       <h2>{t('Reports')}</h2>
                       {!creating && (
-                        <button
-                          type="button"
-                          className="btn ghost small with-icon"
-                          onClick={() => {
-                            setNewReportProject(profile.projectNumber)
-                            const last = lastAllowance(summaries)
-                            setNewMealAllowance(last.amount)
-                            setNewAllowanceCurrency(last.currency)
-                            setCreating(true)
-                          }}
-                        >
-                          <Icon name="plus" size={16} /> {t('New report')}
-                        </button>
+                        <div className="list-actions">
+                          <button type="button" className="btn ghost small with-icon" onClick={() => onPasteEmail?.()}>
+                            <Icon name="mail" size={16} /> {t('Paste an email')}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn ghost small with-icon"
+                            onClick={() => {
+                              setNewReportProject(profile.projectNumber)
+                              const last = lastAllowance(summaries)
+                              setNewMealAllowance(last.amount)
+                              setNewAllowanceCurrency(last.currency)
+                              setCreating(true)
+                            }}
+                          >
+                            <Icon name="plus" size={16} /> {t('New report')}
+                          </button>
+                        </div>
                       )}
                     </div>
                   )}
@@ -1009,7 +1015,10 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
         {!query && summaries !== null && !nudging && backupCard}
 
         {!query && summaries !== null && summaries.length === 0 && !creating && (
-          <p className="center">
+          <p className="center start-actions">
+            <button type="button" className="btn ghost small with-icon" onClick={() => onPasteEmail?.()}>
+              <Icon name="mail" size={16} /> {t('Paste an email')}
+            </button>
             <button
               type="button"
               className="btn ghost small with-icon"

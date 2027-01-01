@@ -2,6 +2,35 @@ import type { Key } from './es'
 
 /** Japanese, in the polite form. {names} and <marks> stay as they are in the key. */
 export const ja: Record<Key, string> = {
+  'Paste an email': 'メールを貼り付け',
+  'Add a receipt from an email': 'メールから領収書を追加',
+  'Open the email, select all of its text and copy it.': 'メールを開き、本文をすべて選択してコピーします。',
+  'Come back here and paste it into the box.': 'ここに戻り、枠の中に貼り付けます。',
+  'Paste the email here': 'ここにメールを貼り付け',
+  'Touch and hold here, then tap Paste': 'ここを長押しして「ペースト」をタップ',
+  'Click here and paste': 'ここをクリックして貼り付け',
+  'Read on this device. Pictures in the email are left out.': 'このデバイス上で読み取ります。メール内の画像は含まれません。',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    '領収書がPDFや写真でメールに添付されていますか？このデバイスに保存してから選択してください。',
+  'Choose a file': 'ファイルを選択',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    '貼り付けた内容に金額がありません。メール全体をコピーして、もう一度貼り付けてください。領収書が添付されている場合は、添付ファイルを保存して追加してください。',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    'メールアプリからメールを受け取れませんでした。本文をコピーしてここに貼り付けるか、先にメールを保存してそのファイルを追加してください。',
+  'Wait until these receipts are read, then add more.': 'この領収書の読み取りが終わってから、次を追加してください。',
+  'One receipt at a time here. To add several, go back and use Add many.':
+    'ここでは一度に1枚だけ追加できます。複数追加するには、戻って「まとめて追加」を使ってください。',
+  'Drop to add': 'ドロップして追加',
+  'Details read from the email. Check them below.': 'メールから内容を読み取りました。下で確認してください。',
+  'No amount found in the email. Enter it below.': 'メールに金額が見つかりません。下に入力してください。',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'この形式のOutlookファイルは開けません。メールを開き、本文をすべてコピーして貼り付けてください。',
+  "Couldn't read that email. Copy its text and paste it instead.": 'このメールを読み取れませんでした。本文をコピーして貼り付けてください。',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    'このメールには領収書が{n}枚あります。すべて追加するには、戻って「まとめて追加」を使ってください。',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    'このメールには本文がありません。領収書が添付されている場合は、添付ファイルを保存して追加してください。',
+  'Pasted email': '貼り付けたメール',
   'Language': '言語',
   'Same as this device': 'このデバイスと同じ',
   "Couldn't load that language. Connect to the internet and try again.": 'この言語を読み込めませんでした。インターネットに接続して、もう一度お試しください。',

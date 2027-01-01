@@ -2,6 +2,37 @@ import type { Key } from './es'
 
 /** Hindi, with "आप". {names} and <marks> stay as they are in the key. */
 export const hi: Record<Key, string> = {
+  'Paste an email': 'ईमेल पेस्ट करें',
+  'Add a receipt from an email': 'ईमेल से रसीद जोड़ें',
+  'Open the email, select all of its text and copy it.': 'ईमेल खोलें, उसका पूरा टेक्स्ट चुनें और कॉपी करें।',
+  'Come back here and paste it into the box.': 'यहाँ वापस आएँ और उसे बॉक्स में पेस्ट करें।',
+  'Paste the email here': 'ईमेल यहाँ पेस्ट करें',
+  'Touch and hold here, then tap Paste': 'यहाँ दबाकर रखें, फिर पेस्ट पर टैप करें',
+  'Click here and paste': 'यहाँ क्लिक करें और पेस्ट करें',
+  'Read on this device. Pictures in the email are left out.':
+    'इसी डिवाइस पर पढ़ा जाता है। ईमेल की तस्वीरें शामिल नहीं होतीं।',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    'क्या रसीद ईमेल के साथ PDF या फ़ोटो के रूप में लगी है? उसे इस डिवाइस पर सेव करें, फिर चुनें।',
+  'Choose a file': 'फ़ाइल चुनें',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    'आपने जो पेस्ट किया उसमें कोई रकम नहीं है। पूरा ईमेल कॉपी करके फिर से पेस्ट करें। अगर रसीद अटैचमेंट में है, तो अटैचमेंट सेव करें और उसे जोड़ें।',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    'आपके मेल ऐप ने ईमेल नहीं दिया। उसका टेक्स्ट कॉपी करके यहाँ पेस्ट करें, या पहले ईमेल सेव करें और फ़ाइल जोड़ें।',
+  'Wait until these receipts are read, then add more.': 'इन रसीदों के पढ़े जाने तक रुकें, फिर और जोड़ें।',
+  'One receipt at a time here. To add several, go back and use Add many.':
+    'यहाँ एक बार में एक ही रसीद जुड़ती है। कई रसीदें जोड़ने के लिए वापस जाएँ और “कई जोड़ें” इस्तेमाल करें।',
+  'Drop to add': 'जोड़ने के लिए छोड़ें',
+  'Details read from the email. Check them below.': 'ईमेल से जानकारी पढ़ ली गई है। नीचे जाँचें।',
+  'No amount found in the email. Enter it below.': 'ईमेल में रकम नहीं मिली। नीचे भरें।',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'Fareleaf इस तरह की Outlook फ़ाइल नहीं खोल सकता। ईमेल खोलें, उसका पूरा टेक्स्ट कॉपी करें और पेस्ट करें।',
+  "Couldn't read that email. Copy its text and paste it instead.":
+    'यह ईमेल नहीं पढ़ा जा सका। उसका टेक्स्ट कॉपी करके पेस्ट करें।',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    'इस ईमेल में {n} रसीदें हैं। सभी जोड़ने के लिए वापस जाएँ और “कई जोड़ें” इस्तेमाल करें।',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    'इस ईमेल में कोई टेक्स्ट नहीं है। अगर रसीद अटैचमेंट में है, तो अटैचमेंट सेव करें और उसे जोड़ें।',
+  'Pasted email': 'पेस्ट किया गया ईमेल',
   'Language': 'भाषा',
   'Same as this device': 'इस डिवाइस जैसी',
   "Couldn't load that language. Connect to the internet and try again.":

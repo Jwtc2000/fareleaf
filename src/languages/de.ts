@@ -2,6 +2,40 @@ import type { Key } from './es'
 
 /** German, with "Sie". {names} and <marks> stay as they are in the key. */
 export const de: Record<Key, string> = {
+  'Paste an email': 'E-Mail einfügen',
+  'Add a receipt from an email': 'Beleg aus einer E-Mail hinzufügen',
+  'Open the email, select all of its text and copy it.':
+    'Öffnen Sie die E-Mail, markieren Sie den gesamten Text und kopieren Sie ihn.',
+  'Come back here and paste it into the box.': 'Kommen Sie hierher zurück und fügen Sie ihn in das Feld ein.',
+  'Paste the email here': 'E-Mail hier einfügen',
+  'Touch and hold here, then tap Paste': 'Hier gedrückt halten, dann auf Einfügen tippen',
+  'Click here and paste': 'Hier klicken und einfügen',
+  'Read on this device. Pictures in the email are left out.':
+    'Wird auf diesem Gerät gelesen. Bilder aus der E-Mail werden weggelassen.',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    'Hängt der Beleg als PDF oder Foto an der E-Mail? Speichern Sie ihn auf diesem Gerät und wählen Sie ihn dann aus.',
+  'Choose a file': 'Datei wählen',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    'Im eingefügten Text steht kein Betrag. Kopieren Sie die ganze E-Mail und fügen Sie sie erneut ein. Ist der Beleg angehängt, speichern Sie den Anhang und fügen Sie ihn hinzu.',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    'Ihre Mail-App hat die E-Mail nicht übergeben. Kopieren Sie den Text und fügen Sie ihn hier ein, oder speichern Sie die E-Mail zuerst und fügen Sie die Datei hinzu.',
+  'Wait until these receipts are read, then add more.':
+    'Warten Sie, bis diese Belege gelesen sind, und fügen Sie dann weitere hinzu.',
+  'One receipt at a time here. To add several, go back and use Add many.':
+    'Hier geht nur ein Beleg auf einmal. Für mehrere gehen Sie zurück und tippen Sie auf „Mehrere“.',
+  'Drop to add': 'Zum Hinzufügen loslassen',
+  'Details read from the email. Check them below.': 'Angaben aus der E-Mail gelesen. Bitte unten prüfen.',
+  'No amount found in the email. Enter it below.':
+    'In der E-Mail wurde kein Betrag gefunden. Geben Sie ihn unten ein.',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'Fareleaf kann diese Art von Outlook-Datei nicht öffnen. Öffnen Sie die E-Mail, kopieren Sie den gesamten Text und fügen Sie ihn ein.',
+  "Couldn't read that email. Copy its text and paste it instead.":
+    'Diese E-Mail konnte nicht gelesen werden. Kopieren Sie den Text und fügen Sie ihn ein.',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    'Diese E-Mail enthält {n} Belege. Gehen Sie zurück und tippen Sie auf „Mehrere“, um alle hinzuzufügen.',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    'Diese E-Mail enthält keinen Text. Ist der Beleg angehängt, speichern Sie den Anhang und fügen Sie ihn hinzu.',
+  'Pasted email': 'Eingefügte E-Mail',
   'Language': 'Sprache',
   'Same as this device': 'Wie dieses Gerät',
   "Couldn't load that language. Connect to the internet and try again.":
