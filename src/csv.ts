@@ -124,5 +124,5 @@ export async function exportReportCsv(report: Report, expenses: Expense[]): Prom
   const safeName = safeFileName(report.name, 'expense_report')
   const file = new File([csv], `${safeName}.csv`, { type: 'text/csv;charset=utf-8' })
   // True once the browser took the file; false when the share sheet was closed.
-  return shareOrDownloadFile(file, `${report.name} — CSV export`)
+  return shareOrDownloadFile(file)
 }

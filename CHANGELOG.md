@@ -8,6 +8,13 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.66.1] - 2027-01-01
+
+### Fixed
+- Saving a PDF, CSV or backup from the share sheet of an iPhone no longer saves a small
+  text file beside it. The app gave the share sheet a title along with the file, and the
+  iPhone saved the title as a file of its own.
+
 ## [1.66.0] - 2027-01-01
 
 ### Added

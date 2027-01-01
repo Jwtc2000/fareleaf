@@ -786,8 +786,6 @@ export interface BackupDone {
   downloaded?: File
 }
 
-const SHARE_TITLE = 'Fareleaf backup'
-
 /**
  * Export everything to a single backup file. On mobile this opens the
  * share sheet (save to Files, Drive, Dropbox, …); elsewhere it downloads.
@@ -806,7 +804,7 @@ export async function exportBackup(): Promise<false | BackupDone> {
     ? new File([blob], `${name}.txt`, { type: 'text/plain' })
     : new File([blob], `${name}.json`, { type: 'application/json' })
   let downloaded = false
-  const handedOff = await shareOrDownloadFile(file, SHARE_TITLE, () => {
+  const handedOff = await shareOrDownloadFile(file, () => {
     downloaded = true
   })
   if (!handedOff) return false
@@ -828,7 +826,8 @@ export async function exportBackup(): Promise<false | BackupDone> {
  */
 export async function shareBackupAgain(file: File): Promise<boolean> {
   try {
-    await navigator.share({ files: [file], title: SHARE_TITLE })
+    // No title, for the reason given in shareOrDownloadFile.
+    await navigator.share({ files: [file] })
     return true
   } catch {
     return false

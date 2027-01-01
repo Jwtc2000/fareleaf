@@ -370,7 +370,7 @@ describe('backing up', () => {
     Object.defineProperty(navigator, 'share', { value: share, configurable: true })
     try {
       shareOrDownloadFile.mockImplementation((...args: unknown[]) => {
-        ;(args[2] as () => void)()
+        ;(args[1] as () => void)()
         return Promise.resolve(true)
       })
       await renderList({ reports: [SAMPLE_REPORT], expenses: SAMPLE_EXPENSES })
@@ -387,6 +387,8 @@ describe('backing up', () => {
       await waitFor(() => expect(backupNote()).toHaveTextContent('Backup file created — check it saved'))
       expect(screen.queryByRole('button', { name: 'Save a copy elsewhere' })).toBeNull()
       expect(share.mock.calls[1][0].files[0]).toBe(shareOrDownloadFile.mock.calls[0][0])
+      // An iPhone saves a title as a text file of its own.
+      expect(Object.keys(share.mock.calls[1][0])).toEqual(['files'])
     } finally {
       Reflect.deleteProperty(navigator, 'canShare')
       Reflect.deleteProperty(navigator, 'share')

@@ -10,13 +10,16 @@
  * "handed to the browser", not "safely saved". Callers that record a backup as
  * complete (see backup.ts) should treat it as best-effort, not proof.
  *
+ * The file is shared with no title. An iPhone treats a title as a second thing
+ * to share, and saves it as a text file beside the real one.
+ *
  * `onDownload` is called when the file went to a download, which on a phone
  * means it is still only on that phone.
  */
-export async function shareOrDownloadFile(file: File, shareTitle: string, onDownload?: () => void): Promise<boolean> {
+export async function shareOrDownloadFile(file: File, onDownload?: () => void): Promise<boolean> {
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: shareTitle })
+      await navigator.share({ files: [file] })
       return true
     } catch (err) {
       if ((err as DOMException).name === 'AbortError') return false
