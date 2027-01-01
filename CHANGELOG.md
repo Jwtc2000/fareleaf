@@ -8,6 +8,25 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.65.0] - 2027-01-01
+
+### Added
+- Each screen now says its name to a screen reader when it opens, and the browser's
+  tab is named after it. Before, moving between screens said nothing.
+
+### Changed
+- In the Export menu, the buttons come first and the language of the PDF and CSV last.
+- An Undo stays for 20 seconds instead of 7, and for as long as the pointer or the
+  keyboard is on it. The keyboard reaches it from the top of the page.
+- Form fields have a darker edge in light mode, so they can be seen on the page.
+- An expense's title can run to two lines before it is cut.
+
+### Fixed
+- The Export menu closes with Escape, and an arrow key no longer changes the language
+  of the PDF by accident when the menu opens.
+- With large text, the Export menu no longer runs off the screen, the two buttons at
+  the foot of the screen stay on one row, and fields go one under the other.
+
 ## [1.64.0] - 2027-01-01
 
 ### Added

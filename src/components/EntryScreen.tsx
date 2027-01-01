@@ -21,6 +21,7 @@ import { DATE_STYLES, getProfile, MAX_TYPE_NAME, saveProfile, type DateStyle, ty
 import { copyText } from '../share'
 import Icon from './icons'
 import { HeaderPlanes } from './decorative'
+import { useScreen } from '../hooks/useScreen'
 import { t, tMaybe, tn } from '../i18n'
 
 interface Props {
@@ -30,6 +31,7 @@ interface Props {
 
 /** A report's expenses one at a time, to copy into Oracle or another system that takes them by hand. */
 export default function EntryScreen({ reportId, onBack }: Props) {
+  const heading = useScreen(t('Copy to expense system'))
   const [stored, setStored] = useState<{ report: Report; expenses: Expense[] } | null>(null)
   const [at, setAt] = useState(0)
   const [profile, setProfile] = useState<Profile>(() => getProfile())
@@ -155,7 +157,7 @@ export default function EntryScreen({ reportId, onBack }: Props) {
         <button className="icon-btn" onClick={onBack} aria-label={t('Back')}>
           <Icon name="chevron-left" size={22} />
         </button>
-        <h1>{t('Copy to expense system')}</h1>
+        <h1 ref={heading} tabIndex={-1}>{t('Copy to expense system')}</h1>
         <HeaderPlanes />
       </header>
 
