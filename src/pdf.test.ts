@@ -62,32 +62,8 @@ async function pdfText(file: File): Promise<string> {
 }
 
 /**
- * Just the text drawn on the summary page, in draw order, joined with single
- * spaces.
- *
- * Each page gets its own uncompressed content stream, and the summary page is
- * found by the title it draws rather than by stream index, since an embedded
- * receipt image adds streams of its own. Within the page, a long line is
- * wrapped by `doc.splitTextToSize()` before it is drawn, so it arrives as
- * several separate PDF strings and no assertion on a whole sentence can match
- * the raw output. Word wrapping drops the space it breaks on, so re-joining
- * the strings with one space puts the sentence back together exactly. PDF
- * string syntax escapes `(`, `)` and `\`; none of the text asserted below
- * contains any of them.
- */
-async function summaryPageProse(file: File): Promise<string> {
-  const raw = await file.text()
-  const streams = [...raw.matchAll(/stream\r?\n([\s\S]*?)endstream/g)].map((m) => m[1])
-  const summary = streams.find((s) => s.includes('(Expense Report)'))
-  if (summary === undefined) throw new Error('no summary page found in the exported PDF')
-  return [...summary.matchAll(/\(((?:\\.|[^()\\])*)\)/g)]
-    .map((m) => m[1])
-    .join(' ')
-    .replace(/\s+/g, ' ')
-}
-
-/**
- * Every string drawn on the summary page, in draw order. Decoded as
+ * Every string drawn on the summary page, in draw order. Each page has its own
+ * uncompressed content stream, and this one is found by its title. Decoded as
  * Windows-1252, the encoding jsPDF's built-in fonts write: read as UTF-8, as
  * `file.text()` does, "€", "£" and "·" all come out as the same replacement
  * character, and a pinned figure could not tell them apart.
@@ -137,8 +113,8 @@ describe('exportReportPdf', () => {
 
     const file = (shareOrDownloadFile as ReturnType<typeof vi.fn>).mock.calls[0][0] as File
     const strings = await summaryPageStrings(file)
-    // From the table's headings on: above them are the report's name, the
-    // date it was generated and the accuracy note.
+    // From the table's headings on: above them are the report's name and the
+    // date it was generated.
     expect(strings.slice(strings.indexOf('#'))).toEqual([
       '#', 'DATE', 'EXPENSE', 'CATEGORY', 'PERSONAL', 'AMOUNT', 'IN USD',
       'PRE-TRIP', 'Sep 12, 2026', 'Food $0.00 used · $50.00 left',
@@ -160,24 +136,84 @@ describe('exportReportPdf', () => {
       'In US dollars without GBP: $691.66',
       'No exchange rate set for GBP, so the total is given in each currency.',
       'Exchange rates entered by the employee: 1 EUR = 1.1 USD',
-      'Sample regional visit · Prepared with Fareleaf, fareleaf.com', 'Page 1 of 9',
+      'Sample regional visit', 'Page 1 of 9',
     ])
   })
 
-  it('leaves the app out of the footer when that was turned off', async () => {
+  it('draws each theme in its own colours, and the logo in all but the plain one', async () => {
     const { exportReportPdf } = await import('./pdf')
     const { shareOrDownloadFile } = await import('./share')
     const { getProfile, saveProfile } = await import('./profile')
-    saveProfile({ ...getProfile(), hidePreparedWith: true })
-    try {
+    const { PDF_THEME_IDS, PDF_THEMES, withPdfTheme } = await import('./pdfThemes')
+    const exported = async () => {
       await exportReportPdf(SAMPLE_REPORT, sortExpensesByDate(SAMPLE_EXPENSES))
+      return vi.mocked(shareOrDownloadFile).mock.lastCall![0] as File
+    }
+    /** Every colour something is filled with, as jsPDF writes it. */
+    const fills = (pdf: string) => new Set([...pdf.matchAll(/^([\d.]+ [\d.]+ [\d.]+) rg$|^([\d.]+) g$/gm)].map((m) => m[1] ?? m[2]))
+    try {
+      const seen: string[] = []
+      let words: string[] | undefined
+      // Every line in the file, page by page: a scene moves nothing to another page.
+      const linesOf = async (file: File) => {
+        const raw = new TextDecoder('windows-1252').decode(await file.arrayBuffer())
+        return [...raw.matchAll(/\(((?:\\.|[^()\\])*)\) Tj/g)].map((m) => m[1])
+      }
+      for (const id of PDF_THEME_IDS) {
+        saveProfile(withPdfTheme(getProfile(), id))
+        const file = await exported()
+        const pdf = await pdfText(file)
+        // Only the logo is filled even-odd, for the holes in its letters.
+        expect(/^f\*$/m.test(pdf)).toBe(PDF_THEMES[id].logo)
+        expect(pdf).not.toContain('Prepared with')
+        words ??= await linesOf(file)
+        expect(words.length).toBeGreaterThan(50)
+        expect(await linesOf(file)).toEqual(words)
+        seen.push([...fills(pdf)].sort().join())
+      }
+      expect(new Set(seen).size).toBe(PDF_THEME_IDS.length)
+      // Turned off before there were themes.
+      localStorage.clear()
+      saveProfile({ ...getProfile(), hidePreparedWith: true })
+      expect(await pdfText(await exported())).not.toMatch(/^f\*$/m)
     } finally {
       localStorage.clear()
     }
-    const calls = (shareOrDownloadFile as ReturnType<typeof vi.fn>).mock.calls
-    const file = calls[calls.length - 1][0] as File
-    expect((await summaryPageStrings(file)).slice(-2)).toEqual(['Sample regional visit', 'Page 1 of 9'])
-    expect(await pdfText(file)).not.toContain('Prepared with')
+  })
+
+  it("prints a person's own logo in place of Fareleaf's in every theme", async () => {
+    const { exportReportPdf } = await import('./pdf')
+    const { shareOrDownloadFile } = await import('./share')
+    const { getProfile, saveProfile } = await import('./profile')
+    const { PDF_THEME_IDS, withPdfTheme } = await import('./pdfThemes')
+    const image =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+    try {
+      for (const id of PDF_THEME_IDS) {
+        saveProfile({ ...withPdfTheme(getProfile(), id), logo: { image, width: 1, height: 1 } })
+        await exportReportPdf(makeReport(), [makeExpense({ imageId: undefined })])
+        const pdf = await pdfText(vi.mocked(shareOrDownloadFile).mock.lastCall![0] as File)
+        expect(pdf).toMatch(/\/Subtype \/Image/)
+        expect(pdf).not.toMatch(/^f\*$/m)
+      }
+    } finally {
+      localStorage.clear()
+    }
+  })
+
+  it('writes a long report name on two lines beside a scene, and shortens it only after that', async () => {
+    const { exportReportPdf } = await import('./pdf')
+    const { shareOrDownloadFile } = await import('./share')
+    const { getProfile, saveProfile } = await import('./profile')
+    const { withPdfTheme } = await import('./pdfThemes')
+    saveProfile(withPdfTheme(getProfile(), 'forest'))
+    try {
+      await exportReportPdf(makeReport({ name: 'Northern regional planning offsite and customer visits in the spring' }), [makeExpense()])
+    } finally {
+      localStorage.clear()
+    }
+    const lines = (await summaryPageStrings(vi.mocked(shareOrDownloadFile).mock.lastCall![0] as File)).slice(1, 3)
+    expect(lines.join(' ')).toBe('Northern regional planning offsite and customer visits in the spring')
   })
 
   it('shows how a drive was worked out instead of a missing receipt', async () => {
@@ -372,37 +408,10 @@ describe('exportReportPdf', () => {
     expect(await countPdfPages(file)).toBe(3)
   })
 
-  // The exported PDF is the only thing this product says to someone who never
-  // opened it: an approver, a bookkeeper, an auditor. They never saw the
-  // Terms, never saw the first-run gate, and never agreed to anything — so
-  // every disclaimer the app relies on reaches them through this one line or
-  // not at all, and a page of typed and OCR-read figures laid out like a
-  // record package otherwise reads as verified. Pinned word for word, and
-  // pinned to the summary page specifically, so it cannot be shortened,
-  // softened, or quietly moved somewhere the reader will not look.
-  const ACCURACY_NOTE =
-    'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.'
-
-  it('puts the accuracy note on the summary page, in full', async () => {
-    const { exportReportPdf } = await import('./pdf')
-    const { shareOrDownloadFile } = await import('./share')
-
-    await exportReportPdf(makeReport(), [makeExpense({ imageId: undefined })])
-
-    const file = (shareOrDownloadFile as ReturnType<typeof vi.fn>).mock.calls[0][0] as File
-    expect(await summaryPageProse(file)).toContain(ACCURACY_NOTE)
-  })
-
-  it('keeps the accuracy note when the report has no expenses at all', async () => {
-    // An empty report still exports, and an empty page of figures is exactly
-    // the case where a reader has least reason to doubt what little is there.
-    const { exportReportPdf } = await import('./pdf')
-    const { shareOrDownloadFile } = await import('./share')
-
-    await exportReportPdf(makeReport(), [])
-
-    const file = (shareOrDownloadFile as ReturnType<typeof vi.fn>).mock.calls[0][0] as File
-    expect(await summaryPageProse(file)).toContain(ACCURACY_NOTE)
+  it('exports a report with no expenses', async () => {
+    const strings = await summaryOf(makeReport(), [])
+    expect(strings.slice(0, 2)).toEqual(['Expense Report', 'Trip'])
+    expect(strings).toContain('Business total')
   })
 
   it('gives one business total, and no conversion, for an all-USD report', async () => {

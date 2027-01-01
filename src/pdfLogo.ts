@@ -17,7 +17,7 @@ export const WORDMARK_PATH =
 export const LOGO_RATIO = 144 / 42
 
 /** Trace an SVG path made of absolute M, L, H, V, C and Z commands, the only ones the logo uses. */
-function tracePath(doc: jsPDF, path: string, map: (x: number, y: number) => [number, number]): void {
+export function tracePath(doc: jsPDF, path: string, map: (x: number, y: number) => [number, number]): void {
   let x = 0
   let y = 0
   for (const [, command, args] of path.matchAll(/([MLHVCZ])([^MLHVCZ]*)/g)) {
@@ -42,8 +42,8 @@ function tracePath(doc: jsPDF, path: string, map: (x: number, y: number) => [num
   }
 }
 
-/** Draw the Fareleaf logo for white paper: a leaf in `color` with white veins, and the name beside it. */
-export function drawLogo(doc: jsPDF, left: number, top: number, height: number, color: Rgb, stem: Rgb): void {
+/** Draw the Fareleaf logo: a leaf in `color` with veins like the paper, white unless given, and the name beside it. */
+export function drawLogo(doc: jsPDF, left: number, top: number, height: number, color: Rgb, stem: Rgb, paper: Rgb = [255, 255, 255]): void {
   const scale = height / 42
   const word = (x: number, y: number): [number, number] => [left + x * scale, top + y * scale]
   const leaf = (x: number, y: number) => word(x * 0.1 - 4, y * 0.1 - 5)
@@ -52,7 +52,7 @@ export function drawLogo(doc: jsPDF, left: number, top: number, height: number, 
   tracePath(doc, LEAF_PATH, leaf)
   doc.fill()
   doc.setLineCap('round')
-  doc.setDrawColor(255, 255, 255)
+  doc.setDrawColor(...paper)
   doc.setLineWidth(2.6 * scale)
   tracePath(doc, VEINS_PATH, leaf)
   doc.stroke()

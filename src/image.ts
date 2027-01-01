@@ -56,7 +56,7 @@ export function encodeJpeg(canvas: HTMLCanvasElement, quality: number): Promise<
   })
 }
 
-async function loadBitmap(file: Blob): Promise<ImageBitmap | HTMLImageElement> {
+export async function loadBitmap(file: Blob): Promise<ImageBitmap | HTMLImageElement> {
   if ('createImageBitmap' in window) {
     try {
       return await createImageBitmap(file)

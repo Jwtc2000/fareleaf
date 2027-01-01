@@ -1,6 +1,8 @@
 import type { Report, Expense, Mileage, ReceiptImage } from './types'
 import { listReports, listAllExpenses, importBackupData, readEverything } from './db'
 import { cleanExpenseSystem, getProfile, saveProfile, MAX_PROJECTS, normalizeProjects, type Profile } from './profile'
+import { cleanOwnLogo } from './ownLogo'
+import { isPdfThemeId } from './pdfThemes'
 import { isCurrencyCode, isTimeOfDay, MEALS, todayIso } from './types'
 import { blobToDataURL } from './image'
 import { shareOrDownloadFile } from './share'
@@ -341,6 +343,7 @@ export function pickProfile(p: Profile): Profile {
   // Added in 1.58.0. Only names to copy, so what can't be used is left out
   // rather than the file refused.
   const expenseSystem = cleanExpenseSystem(p.expenseSystem)
+  const logo = cleanOwnLogo(p.logo)
   return {
     name: p.name,
     employeeId: p.employeeId,
@@ -350,6 +353,9 @@ export function pickProfile(p: Profile): Profile {
     ...(expenseSystem ? { expenseSystem } : {}),
     // Added in 1.61.0. Anything but true is left out rather than the file refused.
     ...(p.hidePreparedWith === true ? { hidePreparedWith: true } : {}),
+    ...(logo ? { logo } : {}),
+    // Added in 1.67.0, as is the logo. A theme this version doesn't have is left out rather than the file refused.
+    ...(isPdfThemeId(p.pdfTheme) ? { pdfTheme: p.pdfTheme } : {}),
     // Added in 1.63.0. Anything but a code is left out rather than the file refused.
     ...(p.homeCurrency && isCurrencyCode(p.homeCurrency) ? { homeCurrency: p.homeCurrency } : {}),
   }
@@ -644,12 +650,16 @@ export async function commitBackup(plan: BackupPlan): Promise<CommitResult> {
   try {
     // A file from before 1.58.0 says nothing about the expense system, one from
     // before 1.63.0 nothing about the home currency, and one says something
-    // about the PDF footer only when that was turned off (1.61.0), so what was
-    // chosen on this device stays.
-    const { expenseSystem, hidePreparedWith, homeCurrency } = getProfile()
+    // about the PDF's look or logo only when that was changed (1.61.0 and 1.67.0), so
+    // what was chosen on this device stays. The two fields about the look are
+    // one choice, so they come from the same place.
+    const { expenseSystem, hidePreparedWith, pdfTheme, logo, homeCurrency } = getProfile()
+    const themed = plan.profile.pdfTheme !== undefined || plan.profile.hidePreparedWith === true
     saveProfile({
       ...(expenseSystem ? { expenseSystem } : {}),
-      ...(hidePreparedWith ? { hidePreparedWith } : {}),
+      ...(hidePreparedWith && !themed ? { hidePreparedWith } : {}),
+      ...(pdfTheme && !themed ? { pdfTheme } : {}),
+      ...(logo ? { logo } : {}),
       ...(homeCurrency ? { homeCurrency } : {}),
       ...plan.profile,
     })
@@ -765,6 +775,8 @@ async function buildBackupBlob(): Promise<{ blob: Blob; unreadable: string[] }> 
     profile.projects.length > 0 ||
     profile.expenseSystem !== undefined ||
     profile.hidePreparedWith === true ||
+    profile.pdfTheme !== undefined ||
+    profile.logo !== undefined ||
     profile.homeCurrency !== undefined
   const backup: BackupFile = {
     app: APP_ID,

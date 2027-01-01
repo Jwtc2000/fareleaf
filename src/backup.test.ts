@@ -610,6 +610,41 @@ describe('the profile in a backup', () => {
     expect(getProfile()).toMatchObject({ name: 'From the file', hidePreparedWith: true })
   })
 
+  it("takes the PDF theme from the file as one choice, and keeps this device's when the file has none it knows", async () => {
+    const { validateBackup, commitBackup } = await import('./backup')
+    const { getProfile, saveProfile } = await import('./profile')
+    const restore = async (fields: object) =>
+      commitBackup(await validateBackup(asFile(validBackup({ profile: { ...makeProfile(), ...fields } }))))
+
+    saveProfile(makeProfile({ pdfTheme: 'ocean' }))
+    await restore({})
+    expect(getProfile().pdfTheme).toBe('ocean')
+    await restore({ pdfTheme: 'a theme from later' })
+    expect(getProfile().pdfTheme).toBe('ocean')
+    // From before the themes, with the app's name turned off.
+    await restore({ hidePreparedWith: true })
+    expect(getProfile()).toMatchObject({ hidePreparedWith: true })
+    expect(getProfile().pdfTheme).toBeUndefined()
+    await restore({ pdfTheme: 'autumn' })
+    expect(getProfile().pdfTheme).toBe('autumn')
+    expect(getProfile().hidePreparedWith).toBeUndefined()
+  })
+
+  it("keeps this device's logo when the file has none it can use, and takes the file's when it has", async () => {
+    const { validateBackup, commitBackup } = await import('./backup')
+    const { getProfile, saveProfile } = await import('./profile')
+    const image =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+    const restore = async (logo: object) =>
+      commitBackup(await validateBackup(asFile(validBackup({ profile: { ...makeProfile(), ...logo } }))))
+    saveProfile(makeProfile({ logo: { image, width: 1, height: 1 } }))
+    await restore({})
+    await restore({ logo: { image: 'https://example.com/logo.png', width: 5, height: 5 } })
+    expect(getProfile().logo).toEqual({ image, width: 1, height: 1 })
+    await restore({ logo: { image, width: 2, height: 1 } })
+    expect(getProfile().logo).toEqual({ image, width: 2, height: 1 })
+  })
+
   it("keeps this device's expense type names when the backup has none, and takes the backup's when it has", async () => {
     const { validateBackup, commitBackup } = await import('./backup')
     const { getProfile, saveProfile } = await import('./profile')
