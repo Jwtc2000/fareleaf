@@ -8,6 +8,21 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.56.0] - 2027-01-01
+
+### Changed
+- The Backup card says where to keep the file: iCloud Drive or Google Drive, so
+  you still have your receipts if you lose the phone. With nothing saved yet, it
+  says how to bring a backup onto a new device.
+- When a backup only reached this device's downloads, the app says so. On a phone
+  or tablet it offers Save a copy elsewhere, which opens the share sheet.
+
+### Fixed
+- On Android, Back up now opens the share sheet, so the file can go straight to
+  Google Drive. Chrome there refuses to share a .json file, so every backup was
+  downloaded onto the phone itself. The file now ends in .txt on Android, with the
+  same contents. Restore takes both kinds, and every earlier backup.
+
 ## [1.55.0] - 2027-01-01
 
 ### Added
