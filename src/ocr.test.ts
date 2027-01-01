@@ -975,3 +975,18 @@ describe('the header of a Japanese receipt', () => {
     expect(read('青空薬局', '2026年09月06日', '営業時間 10:00-19:00').time).toBeUndefined()
   })
 })
+
+describe('a receipt from China, Taiwan or Hong Kong', () => {
+  const read = (...lines: string[]) => parseReceiptText(lines.join('\n'))
+
+  it('takes the amount due, not what was handed over', () => {
+    expect(read('青山便利店', '矿泉水 2.50', '面包 8.80', '应收金额:11.30', '实收:20.00', '找零:8.70').total).toBe(11.3)
+    expect(read('青山便利店', '合计 50.00', '优惠 5.00', '实付 45.00', '微信支付 45.00')).toMatchObject({ total: 45, currency: 'CNY' })
+  })
+
+  it('reads dollars without cents', () => {
+    expect(read('藍海咖啡館', '拿鐵咖啡 NT$150', '蛋糕 NT$120', '總計 NT$270', '現金 500', '找零 230')).toMatchObject({ total: 270, currency: 'TWD' })
+    expect(read('金龍茶餐廳', '奶茶 HK$22', '總計 HK$1,036', '八達通 HK$1,036')).toMatchObject({ total: 1036, currency: 'HKD' })
+    expect(read('金龍茶餐廳', '奶茶 HK$22.00', '總計 HK$36.50')).toMatchObject({ total: 36.5, currency: 'HKD' })
+  })
+})

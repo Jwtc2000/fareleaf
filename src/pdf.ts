@@ -6,29 +6,22 @@ import { languageOf, loadExportLanguage, runsRightToLeft, t, tMaybe, tn, type Ke
 import { getImage } from './db'
 import { blobToDataURL, imageDimensions } from './image'
 import { getProfile, profileSummaryLines } from './profile'
-import { contrastText, dayColor, type Rgb } from './colors'
+import { contrastText, type Rgb } from './colors'
 import { formatFoodBalance, personalPortion, reportFoodBalance } from './mealAllowance'
 import { formatMileage } from './mileage'
 import { expenseInHome, reportTotals } from './reportTotals'
 import { safeFileName, shareOrDownloadFile } from './share'
 import { drawAnyText } from './pdfInk'
 import { currenciesAsCodes, graphemes, isolate, isRightToLeft, pdfCanDraw } from './pdfText'
+import { placeOwnLogo } from './ownLogo'
 import { drawLogo, LOGO_RATIO } from './pdfLogo'
 import { mirrorPage } from './pdfMirror'
+import { bannerArt, drawShapes, ON_SCENE, pageArt } from './pdfArt'
+import { PDF_THEMES, pdfThemeOf, themeDayColor } from './pdfThemes'
 
 const MARGIN = 48
 /** Nothing but the page footer is drawn below this distance from the bottom edge. */
 const FOOTER_H = 52
-
-// The app's palette, for paper: always these, whatever theme the app shows.
-// The day bands take their colours from colors.ts dayColor.
-const GREEN: Rgb = [20, 83, 45] // #14532d
-const GREEN_PALE: Rgb = [230, 240, 232] // #e6f0e8
-const CREAM: Rgb = [250, 246, 238] // #faf6ee
-const ACCENT: Rgb = [180, 83, 9] // #b45309
-const TEXT: Rgb = [28, 38, 32] // #1c2620
-const MUTED: Rgb = [92, 102, 95] // #5c665f
-const BORDER: Rgb = [230, 223, 209] // #e6dfd1
 
 /** Where US Letter is the everyday paper size. Everywhere else it is A4. */
 const LETTER_REGIONS = new Set([
@@ -89,8 +82,8 @@ function drawFigure(doc: jsPDF, text: string, x: number, y: number, width: numbe
 
 /** A "no receipt" glyph — a crossed-out circle, drawn with jsPDF's vector
  * primitives rather than a raster asset so it stays crisp at any size. */
-function drawNoReceiptIcon(doc: jsPDF, cx: number, cy: number, radius: number): void {
-  doc.setDrawColor(...MUTED)
+function drawNoReceiptIcon(doc: jsPDF, cx: number, cy: number, radius: number, color: Rgb): void {
+  doc.setDrawColor(...color)
   doc.setLineWidth(Math.max(0.75, radius * 0.14))
   doc.circle(cx, cy, radius, 'S')
   const d = radius * Math.SQRT1_2
@@ -109,6 +102,10 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   // exports a PDF that session.
   const { jsPDF } = await import('jspdf')
   await loadExportLanguage()
+  const profile = getProfile()
+  // Always these, whatever theme the app's own screens have.
+  const theme = PDF_THEMES[pdfThemeOf(profile)]
+  const { main: MAIN, pale: PALE, panel: PANEL, accent: ACCENT, text: TEXT, muted: MUTED, border: BORDER } = theme
   const doc = new jsPDF({ unit: 'pt', format: paperFor(globalThis.navigator?.language) })
   const PAGE_W = doc.internal.pageSize.getWidth()
   const PAGE_H = doc.internal.pageSize.getHeight()
@@ -153,28 +150,62 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   const hasForeign = totals.hasForeign
 
   // ---------- Summary page ----------
-  doc.setFillColor(...GREEN)
-  doc.rect(0, 0, PAGE_W, 6, 'F')
+  // With a scene, the heading is written in it, a little higher to clear the
+  // land, and everything below is where it is without one.
+  const { scene } = theme
+  const decorate = () => {
+    if (scene) drawShapes(doc, pageArt(scene, doc.getNumberOfPages(), PAGE_W, PAGE_H), mirrored)
+  }
+  const newPage = () => {
+    doc.addPage()
+    decorate()
+  }
+  decorate()
+  if (scene) drawShapes(doc, bannerArt(scene, PAGE_W), mirrored)
+  else {
+    doc.setFillColor(...MAIN)
+    doc.rect(0, 0, PAGE_W, 6, 'F')
+  }
   const logoH = 26
-  drawLogo(doc, mirrored ? MARGIN : RIGHT - logoH * LOGO_RATIO, 26, logoH, GREEN, ACCENT)
+  const logoX = mirrored ? MARGIN : RIGHT - logoH * LOGO_RATIO
+  if (profile.logo) {
+    const { x, y, w, h, panel } = placeOwnLogo(profile.logo, RIGHT, scene !== undefined)
+    if (panel) {
+      doc.setFillColor(...(panel.white ? ON_SCENE : MAIN))
+      doc.roundedRect(panel.x, panel.y, panel.w, panel.h, 5, 5, 'F')
+    }
+    doc.addImage(profile.logo.image, 'PNG', x, y, w, h, undefined, 'FAST')
+  } else if (theme.logo && scene) drawLogo(doc, logoX, 15, logoH, ON_SCENE, ON_SCENE, MAIN)
+  else if (theme.logo) drawLogo(doc, logoX, 26, logoH, MAIN, ACCENT)
 
-  setType('bold', 10, GREEN)
-  doc.text(t('Expense Report', undefined, 'report'), MARGIN, 44)
-  setType('bold', 21, TEXT)
-  doc.text(fitLine(doc, report.name, CONTENT_W), MARGIN, 78)
+  setType('bold', 10, scene ? ON_SCENE : MAIN)
+  const [kindY, nameY, datesY] = scene ? [26, 57, 74] : [44, 78, 96]
+  doc.text(t('Expense Report', undefined, 'report'), MARGIN, kindY)
+  setType('bold', 21, scene ? ON_SCENE : TEXT)
+  const titleRoom = CONTENT_W * 0.56
+  const titleSize = scene ? Math.min(21, (21 * titleRoom) / doc.getTextWidth(report.name)) : 21
+  if (titleSize < 14) {
+    // A long name keeps clear of the sun in the scene: smaller, and on two lines.
+    doc.setFontSize(13)
+    const [first] = doc.splitTextToSize(report.name, titleRoom) as string[]
+    doc.text(first, MARGIN, nameY - 13)
+    doc.text(fitLine(doc, report.name.slice(first.length).trim(), titleRoom), MARGIN, nameY + 1.5)
+  } else {
+    doc.setFontSize(titleSize)
+    doc.text(fitLine(doc, report.name, CONTENT_W), MARGIN, nameY)
+  }
   const range = tripRange(report, expenses)
   if (range.start) {
-    setType('normal', 11, MUTED)
+    setType('normal', 11, scene ? ON_SCENE : MUTED)
     doc.text(
       range.end === range.start ? formatDate(range.start) : t('{start} to {end}', { start: formatDate(range.start), end: formatDate(range.end) }, 'report'),
       MARGIN,
-      96,
+      datesY,
     )
   }
 
   // Who and what it is for on the left, the figure to approve on the right.
   // The report's own project number wins over the profile default when set.
-  const profile = getProfile()
   const facts = [
     ...profileSummaryLines(profile, report.projectNumber).map((line): [string, string] => {
       const at = line.indexOf(': ')
@@ -191,10 +222,10 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   // One line per currency when they do not fit side by side at a size that
   // still reads as the headline.
   const totalW = 176
-  setType('bold', 20, GREEN)
+  setType('bold', 20, MAIN)
   const headline = doc.getTextWidth(totals.business) <= totalW * 1.4 ? [totals.business] : totals.business.split(' + ')
   const boxH = Math.max(66, factRows * 28 + 14, 40 + headline.length * 16)
-  doc.setFillColor(...CREAM)
+  doc.setFillColor(...PANEL)
   doc.roundedRect(MARGIN, boxTop, CONTENT_W, boxH, 6, 6, 'F')
   const factW = (CONTENT_W - totalW - 36) / 2
   facts.forEach(([label, value], i) => {
@@ -207,31 +238,14 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   })
   setType('normal', 8.5, MUTED)
   doc.text(t('Business total', undefined, 'report'), RIGHT - 14, boxTop + 24, { align: 'right' })
-  setType('bold', 20, GREEN)
+  setType('bold', 20, MAIN)
   if (headline.length === 1) drawFigure(doc, headline[0], RIGHT - 14, boxTop + 47, totalW)
   else {
     doc.setFontSize(12)
     headline.forEach((line, i) => drawFigure(doc, line, RIGHT - 14, boxTop + 42 + i * 16, totalW))
   }
 
-  // The exported PDF is read by someone the app never meets — an expense
-  // approver, a bookkeeper, an auditor — who never opened Fareleaf
-  // and never accepted its terms. Every figure on this page was either typed
-  // by the user or read off a photograph by OCR, and nothing checks either
-  // against the receipt. This line is the only place that reaches that
-  // reader, which is why it sits on the summary page and not in a settings
-  // screen. Kept directly under the header so it is read with it rather than
-  // found later.
-  const accuracyNote = t(
-    'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.',
-    undefined,
-    'report',
-  )
-  setType('normal', 7.5, MUTED)
-  const accuracyLines = doc.splitTextToSize(accuracyNote, CONTENT_W) as string[]
-  const accuracyTop = boxTop + boxH + 16
-  doc.text(accuracyLines, MARGIN, accuracyTop)
-  let y = accuracyTop + (accuracyLines.length - 1) * 9 + 26
+  let y = boxTop + boxH + 30
 
   // Table. The Personal and home currency columns are there only when the report has
   // something to put in them.
@@ -247,9 +261,9 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   const heading = (key: Key, params?: Params) => t(key, params, 'report').toUpperCase()
   const drawTableHeader = () => {
     // Pale, so that the day bands below it are what stands out.
-    doc.setFillColor(...GREEN_PALE)
+    doc.setFillColor(...PALE)
     doc.rect(MARGIN, y - 14, CONTENT_W, 22, 'F')
-    setType('bold', 8, GREEN)
+    setType('bold', 8, MAIN)
     doc.text('#', cols.number, y)
     doc.text(heading('Date'), cols.date, y)
     doc.text(heading('Expense'), cols.title, y)
@@ -279,15 +293,15 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     const rowH = under ? 28 : 20
 
     if (y + (opensGroup ? 24 : 0) + rowH > PAGE_H - FOOTER_H) {
-      doc.addPage()
+      newPage()
       y = MARGIN + 14
       drawTableHeader()
     }
 
     if (opensGroup) {
       const dayNumber = dayNumberByDate.get(e.date)
-      // Each day has its own colour, the same one it has in the app.
-      const band = dayNumber === undefined ? MUTED : dayColor(dayNumber)
+      // Each day has its own colour: in the first theme, the same one it has in the app.
+      const band = dayNumber === undefined ? MUTED : themeDayColor(theme, dayNumber)
       const onBand = contrastText(band)
       doc.setFillColor(...band)
       doc.rect(MARGIN, y - 14, CONTENT_W, 20, 'F')
@@ -378,7 +392,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   // it ran over its own label and off the edge of the page.
   setType('normal', 9.5, TEXT)
   const wrappedTotals = totalLines.map(([label, value]) => ({ label, lines: totalLinesFor(doc, value, CONTENT_W - 240) }))
-  setType('bold', 13, GREEN)
+  setType('bold', 13, MAIN)
   const businessLines = totalLinesFor(doc, totals.business, CONTENT_W - 140)
   const totalsH =
     44 +
@@ -386,11 +400,11 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     (businessLines.length - 1) * 16 +
     notes.length * 11
   if (y + totalsH > PAGE_H - FOOTER_H) {
-    doc.addPage()
+    newPage()
     y = MARGIN + 14
   }
   y -= 4
-  doc.setFillColor(...CREAM)
+  doc.setFillColor(...PANEL)
   doc.roundedRect(MARGIN, y, CONTENT_W, totalsH, 6, 6, 'F')
   y += 20
   for (const { label, lines } of wrappedTotals) {
@@ -401,12 +415,12 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     y += 17 + (lines.length - 1) * 12
   }
   if (totalLines.length > 0) {
-    doc.setDrawColor(...GREEN)
+    doc.setDrawColor(...MAIN)
     doc.setLineWidth(1)
     doc.line(MARGIN + 14, y - 10, RIGHT - 8, y - 10)
   }
   y += 7
-  setType('bold', 13, GREEN)
+  setType('bold', 13, MAIN)
   drawFigure(doc, t('Business total', undefined, 'report'), MARGIN + 14, y, 114, 'left')
   businessLines.forEach((line, i) => drawFigure(doc, line, RIGHT - 8, y + i * 16, CONTENT_W - 140))
   y += 14 + (businessLines.length - 1) * 16
@@ -431,12 +445,12 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     const title = expense.title || expense.merchant || t('Untitled expense', undefined, 'report')
 
     for (let p = 0; p < totalPages; p++) {
-      doc.addPage()
+      newPage()
       const isLastPage = p === totalPages - 1
 
       // Header strip: the day it belongs to, and its number in the summary.
       const dayNumber = expense.date ? dayNumberByDate.get(expense.date) : undefined
-      const band = dayNumber === undefined ? MUTED : dayColor(dayNumber)
+      const band = dayNumber === undefined ? MUTED : themeDayColor(theme, dayNumber)
       doc.setFillColor(...band)
       doc.rect(0, 0, PAGE_W, 28, 'F')
       setType('bold', 9, contrastText(band))
@@ -482,12 +496,12 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
         const centerX = PAGE_W / 2
         const centerY = imgArea.y + imgArea.h / 2 - 24
         if (expense.mileage && !stored) {
-          setType('bold', 14, GREEN)
+          setType('bold', 14, MAIN)
           doc.text(t('Mileage', undefined, 'report'), centerX, centerY, { align: 'center' })
           setType('normal', 12, TEXT)
           doc.text(`${mirrored ? '\u200f' : ''}${mileageOf(expense)} = ${formatMoney(expense.amount, expense.currency)}`, centerX, centerY + 22, { align: 'center' })
         } else {
-          drawNoReceiptIcon(doc, centerX, centerY, 36)
+          drawNoReceiptIcon(doc, centerX, centerY, 36, MUTED)
           setType('normal', 12, MUTED)
           const missing = bill
             ? t('The receipt is with expense {n}', { n: expenses.indexOf(bill) + 1 }, 'report')
@@ -499,7 +513,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
       if (!isLastPage) continue
 
       // Details block
-      doc.setDrawColor(...GREEN)
+      doc.setDrawColor(...MAIN)
       doc.setLineWidth(1)
       doc.line(MARGIN, detailsTop, RIGHT, detailsTop)
 
@@ -508,7 +522,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
       setType('bold', 14, TEXT)
       const amountWidth = doc.getTextWidth(amountText)
       doc.text(fitLine(doc, title, CONTENT_W - amountWidth - 16), MARGIN, dy)
-      setType('bold', 14, GREEN)
+      setType('bold', 14, MAIN)
       doc.text(amountText, RIGHT, dy, { align: 'right' })
 
       dy += 18
@@ -566,7 +580,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
 
   // ---------- Footer, once the number of pages is known ----------
   const pageCount = doc.getNumberOfPages()
-  const footer = inARow([isolate(report.name), profile.hidePreparedWith ? null : t('Prepared with Fareleaf, fareleaf.com', undefined, 'report')])
+  const footer = inARow([isolate(report.name)])
   for (let page = 1; page <= pageCount; page++) {
     doc.setPage(page)
     setType('normal', 7.5, MUTED)

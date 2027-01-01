@@ -539,8 +539,9 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
   let taxTotal: number | undefined
   const paid: number[] = []
   let fallbackMax = 0
-  // "¥88" in yuan as well, when the receipt prints no amount with a decimal point.
-  const wholeYuan = locale.currency === 'CNY' && !lines.some((l) => /\d\.\d{2}(?!\d)/.test(l))
+  // "¥88" in yuan as well, and "NT$270" or "HK$36", when the receipt prints no
+  // amount with a decimal point.
+  const wholeYuan = ['CNY', 'TWD', 'HKD'].includes(locale.currency ?? '') && !lines.some((l) => /\d\.\d{2}(?!\d)/.test(l))
   if (hasNoDecimals(locale.currency) || wholeYuan || (!locale.us && printsWholeThousands(lines))) return pickWholeTotal(lines)
   let savingsUntil = -1
   let rounded: number | undefined

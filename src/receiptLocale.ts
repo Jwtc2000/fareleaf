@@ -165,6 +165,8 @@ function readCurrency(lines: string[], us: boolean, words: string): string | und
     if (n === count) tied = true
     if (n > count) [best, count, tied] = [code, n, false]
   }
+  // Receipts in China often print no sign at all, but how it was paid.
+  if (!best && /人民币|微信|支付宝/.test(lines.join('\n'))) return 'CNY'
   if (!best || tied) return undefined
   // Its other amounts have to agree: one "€" among several "$" is a misread "$".
   if (from !== all && [...all].some(([code, n]) => code !== best && n > (all.get(best!) ?? 0))) return undefined
@@ -224,7 +226,7 @@ const CASH_WORDS =
 // and sometimes put them between letters ("合 計"). The reader may take 計
 // apart into 言十. What stands before the word says what it is the total of:
 // "10%対象合計" and "消費税合計" are not the receipt's.
-const EAST_ASIAN_TOTAL = /^(.*?)(?:合(?:[計计]|言十)|[总總][计計]|应付|應付|支払(?:金額?|額)|[決决][済清济]金[額额]|합계|총액|결제금액)(?!点数|點數|個数|数量|數量|件数|수량)/
+const EAST_ASIAN_TOTAL = /^(.*?)(?:合(?:[計计]|言十)|[总總][计計]|[应應][付收]|[实實]付|支払(?:金額?|額)|[決决][済清济]金[額额]|합계|총액|결제금액)(?!点数|點數|個数|数量|數量|件数|수량)/
 const EAST_ASIAN_PART = /小(?:[計计]|言十)|[税稅](?![込入])|対象|割引|値引|ポイント|残高|預|釣|소계|부가세|할인|받은/
 const EAST_ASIAN_NOT_TOTAL = /小(?:[計计]|言十)|[税稅](?![込入])|対象|割引|値引|ポイント|残[高額]|預|釣|找零|找赎|实收|實收|收款|소계|부가세|할인|거스름|받은/
 // Not folded: that takes the marks off Japanese letters and Korean ones apart.
@@ -259,7 +261,8 @@ export function cashSide(line: string): 'over' | 'back' | undefined {
 
 /** A total line that says it is what is left to pay. */
 export function isToPayLine(line: string): boolean {
-  return TO_PAY.test(fold(line)) && isTotalLine(line)
+  // 实付: paid once the discounts were off.
+  return (TO_PAY.test(fold(line)) || /[实實]付/.test(unspaced(line))) && isTotalLine(line)
 }
 
 /** A line labelled as the total, in one of the languages above. */

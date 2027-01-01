@@ -8,7 +8,7 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
-## [1.67.0] - 2027-01-01
+## [1.68.0] - 2027-01-01
 
 ### Added
 - A newer text reader for receipt photos, PP-OCRv6, which reads the amount and
@@ -19,6 +19,7 @@ merge to `main` that changes app behavior gets a version bump and a tag.
   it in the background, once: about 20 MB to download. Until it has arrived, and
   on devices that can't run it, the old reader goes on reading.
 - Japanese and Chinese receipts can be read, not only their numbers.
+  The README and the welcome page name them.
 
 ### Changed
 - Dates such as 2026年7月18日, 令和8年7月18日 and 2026년 7월 18일 are understood,
@@ -32,6 +33,34 @@ merge to `main` that changes app behavior gets a version bump and a tag.
   year it can be.
 - On a Japanese receipt, the heading 領収書 is no longer taken for the merchant, or the
   shop's opening hours for the time.
+
+## [1.67.0] - 2027-01-01
+
+### Added
+- Exported PDFs have themes, picked under PDF theme in the menu: Fareleaf, as before, and
+  Forest, Ocean, Autumn, Blossom, Lavender and Plain. Five of them have a scene across the
+  first page, such as leaves on the wind over pines or a sail on the waves, and leaves,
+  fish, petals or butterflies drifting down the margins of every page, clear of the receipts
+  and figures. Each has its own colors, with a different one for each day of a trip. Plain is
+  gray and has no logo. The words and figures are the same in all of them. The choice is
+  part of a backup.
+- Your own logo, added under PDF logo in the menu, is printed in place of the Fareleaf logo
+  in every theme, Plain included. Empty borders are cut off, and it gets a panel behind it
+  where it would not show. It stays on your device and goes into your backups.
+
+### Changed
+- PDFs no longer say "Prepared with Fareleaf, fareleaf.com" at the bottom of each page. The
+  logo on the first page is the only place that names the app.
+- PDFs no longer carry the line saying that amounts and dates are typed in or read from
+  receipts and not verified. The table starts a little higher.
+- The themes replace the PDF footer switch. If you had turned it off, your PDFs now use
+  Plain.
+
+## [1.66.2] - 2027-01-01
+
+### Fixed
+- Turning off the "Prepared with Fareleaf" line in the menu now takes the Fareleaf logo
+  off the PDF's first page too. Before, only the line at the bottom went.
 
 ## [1.66.1] - 2027-01-01
 

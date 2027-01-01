@@ -1,5 +1,7 @@
 import { t } from './i18n'
 import { isCurrencyCode } from './types'
+import { cleanOwnLogo, type OwnLogo } from './ownLogo'
+import { isPdfThemeId, type PdfThemeId } from './pdfThemes'
 
 /**
  * Optional user attributes (not tied to any one report) that, when filled
@@ -24,10 +26,15 @@ export interface Profile {
    */
   homeCurrency?: string
   /**
-   * Leave "Prepared with Fareleaf, fareleaf.com" off the foot of exported PDF
-   * pages. Set only when it was turned off. Added in 1.61.0.
+   * Leave the app's name off exported PDFs. Set only when it was turned off.
+   * Added in 1.61.0 as a switch. Since 1.67.0 it goes with the plain theme;
+   * read it with pdfThemeOf() in pdfThemes.ts.
    */
   hidePreparedWith?: true
+  /** The look of exported PDFs. Unset unless another than the first was picked. Added in 1.67.0. */
+  pdfTheme?: PdfThemeId
+  /** Printed on PDFs in place of Fareleaf's logo, in every theme. Added in 1.67.0. */
+  logo?: OwnLogo
   /** How the expense system at work writes things, for copying expenses into it. Added in 1.58.0. */
   expenseSystem?: ExpenseSystem
 }
@@ -112,6 +119,7 @@ export function getProfile(): Profile {
     const projectNumber = str(parsed.projectNumber)
     const stored = Array.isArray(parsed.projects) ? parsed.projects.map(str) : []
     const expenseSystem = cleanExpenseSystem(parsed.expenseSystem)
+    const logo = cleanOwnLogo(parsed.logo)
     // Profiles saved before project lists existed only have the single
     // `projectNumber`; seed the list from it so it shows up as a choice.
     return {
@@ -121,6 +129,8 @@ export function getProfile(): Profile {
       projectNumber: projectNumber.trim(),
       projects: normalizeProjects([projectNumber, ...stored]),
       ...(parsed.hidePreparedWith === true ? { hidePreparedWith: true } : {}),
+      ...(isPdfThemeId(parsed.pdfTheme) ? { pdfTheme: parsed.pdfTheme } : {}),
+      ...(logo ? { logo } : {}),
       ...(expenseSystem ? { expenseSystem } : {}),
       ...(isCurrencyCode(str(parsed.homeCurrency)) ? { homeCurrency: str(parsed.homeCurrency) } : {}),
     }

@@ -90,6 +90,10 @@ const FIXTURES: Record<string, { sha256: string; expected: Expected }> = {
     sha256: 'd193d95eb3e62bfab203b8e168b12d351e3547a873279f867d118fb835ecf494',
     expected: { reports: 2, expenses: 5, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
   },
+  'v1.67.0.json': {
+    sha256: '826cdd35f0a7d2d6bfd98fa8642e6a25e6828f1e529a89501f2f333985758307',
+    expected: { reports: 2, expenses: 5, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
+  },
 }
 
 const { shareOrDownloadFile } = vi.hoisted(() => ({ shareOrDownloadFile: vi.fn() }))
@@ -286,6 +290,8 @@ const EVERY_PROFILE_FIELD: Required<Profile> = {
   homeCurrency: 'EUR',
   expenseSystem: { types: { Meals: 'Sample Meals Type' }, dateStyle: 'month' },
   hidePreparedWith: true,
+  pdfTheme: 'plain',
+  logo: { image: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', width: 1, height: 1, light: true },
 }
 
 describe('a record with every field set', () => {

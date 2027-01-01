@@ -18,10 +18,11 @@ export const DAY_COLORS: readonly Rgb[] = [
   [92, 97, 22], // olive #5c6116
 ]
 
-/** The header colour for a day of a trip, the same in the app and the PDF. Longer trips cycle. */
-export function dayColor(dayNumber: number): Rgb {
-  const n = DAY_COLORS.length
-  return DAY_COLORS[(((dayNumber - 1) % n) + n) % n]
+/** The header colour for a day of a trip, the same in the app and the PDF unless the PDF has a theme
+ * of its own (pdfThemes.ts). Longer trips cycle. */
+export function dayColor(dayNumber: number, colors: readonly Rgb[] = DAY_COLORS): Rgb {
+  const n = colors.length
+  return colors[(((dayNumber - 1) % n) + n) % n]
 }
 
 function relativeLuminance([r, g, b]: Rgb): number {
