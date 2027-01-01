@@ -151,7 +151,11 @@ describe('renaming the report', () => {
 describe('the report menu', () => {
   async function openMenu() {
     fireEvent.click(menuButton())
-    return screen.findByRole('dialog', { name: 'Report settings' })
+    const menu = await screen.findByRole('dialog', { name: 'Report settings' })
+    // It takes the focus just after it is drawn. On a busy machine that came
+    // after a test had put the focus in a field, and took it away again.
+    await waitFor(() => expect(menu).toContainElement(document.activeElement as HTMLElement))
+    return menu
   }
   const stored = async (db: typeof import('../db')) => (await db.getReport(SAMPLE_REPORT.id))!
 
