@@ -706,8 +706,8 @@ export const ptPT: Record<Key, string> = {
   'Export a report with every receipt attached, or a CSV for a spreadsheet.':
     'Exporte um relatório com todos os recibos anexados, ou um CSV para uma folha de cálculo.',
   'Source code': 'Código-fonte',
-  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
-    'Lê recibos em português, inglês, francês, espanhol, alemão, italiano e neerlandês. Noutros idiomas, conte com introduzir quase tudo à mão.',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese, Dutch, Japanese and Chinese. With other languages, expect to type most of it in yourself.':
+    'Lê recibos em português, inglês, francês, espanhol, alemão, italiano, neerlandês, japonês e chinês. Noutros idiomas, conte com introduzir quase tudo à mão.',
   'Happy Thanksgiving, and safe travels this holiday.': 'Feliz Dia de Ação de Graças e boa viagem.',
   'Happy holidays, and safe travels into the new year.': 'Boas festas e boa viagem no ano novo.',
   "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":

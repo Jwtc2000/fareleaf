@@ -48,7 +48,7 @@ describe('a new visitor', () => {
   it('is told which languages receipts can be in, the same ones as in the README', async () => {
     await open()
     await tryIt()
-    const claim = 'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch'
+    const claim = 'It reads receipts in English, French, Spanish, German, Italian, Portuguese, Dutch, Japanese and Chinese'
     expect(screen.getByText(new RegExp(`^${claim}\\. With other languages, expect to type`))).toBeInTheDocument()
     expect(readFileSync('README.md', 'utf8').replace(/\s+/g, ' ')).toContain(claim)
   })

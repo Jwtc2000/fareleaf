@@ -663,8 +663,8 @@ export const zh: Record<Key, string> = {
   'Send one PDF': '只需发送一个 PDF',
   'Export a report with every receipt attached, or a CSV for a spreadsheet.': '导出附有所有收据的报告，或用于电子表格的 CSV。',
   'Source code': '源代码',
-  'It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch. With other languages, expect to type most of it in yourself.':
-    '支持读取英语、法语、西班牙语、德语、意大利语、葡萄牙语和荷兰语的收据。中文等其他语言的收据，大部分内容需要手动填写。',
+  'It reads receipts in English, French, Spanish, German, Italian, Portuguese, Dutch, Japanese and Chinese. With other languages, expect to type most of it in yourself.':
+    '支持读取英语、法语、西班牙语、德语、意大利语、葡萄牙语、荷兰语、日语和中文的收据。其他语言的收据，大部分内容需要手动填写。',
   'Happy Thanksgiving, and safe travels this holiday.': '感恩节快乐，祝旅途平安。',
   'Happy holidays, and safe travels into the new year.': '节日快乐，祝新的一年旅途平安。',
   "Couldn't save: this looks like a private window, and Safari doesn't keep photos in one. Open Fareleaf in a normal window and add the receipt there. Anything saved in a private window is erased when it closes.":
