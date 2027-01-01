@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { PDFJS_DIR, TESSERACT_DIR } from './engineDirs'
+import { PDFJS_DIR, READER_DIR, TESSERACT_DIR } from './engineDirs'
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf-8')
 
@@ -124,8 +124,8 @@ describe('THIRD_PARTY_NOTICES.md', () => {
     expect(stale).toEqual([])
   })
 
-  it('names the two engine folders the build makes', () => {
-    for (const folder of [PDFJS_DIR, TESSERACT_DIR]) {
+  it('names the three engine folders the build makes', () => {
+    for (const folder of [PDFJS_DIR, READER_DIR, TESSERACT_DIR]) {
       expect(notices.includes(`\`${folder}/\``), `the file does not name ${folder}/`).toBe(true)
     }
   })

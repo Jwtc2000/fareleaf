@@ -200,8 +200,23 @@ function cloudflareFilesPlugin(): Plugin {
   }
 }
 
+// The reader's engine is served from public/reader and handed to the worker, but
+// the library also names it as a file beside its own script, which would put a
+// second copy of 15 MB in every build. Nothing asks for that one.
+function oneEnginePlugin(): Plugin {
+  return {
+    name: 'one-engine',
+    apply: 'build',
+    generateBundle(_, bundle) {
+      for (const name of Object.keys(bundle)) if (/ort-wasm[\w-]*\.wasm$/.test(name)) delete bundle[name]
+    },
+  }
+}
+
 export default defineConfig({
   base,
+  // The newer reader's worker is a module (src/reader/index.ts).
+  worker: { format: 'es', plugins: () => [oneEnginePlugin()] },
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __COMMIT_HASH__: JSON.stringify(commitHash),

@@ -7,8 +7,9 @@ Receipts scanned into this app contain **real personal and financial data**
 themselves). This is not public or synthetic data, and it is treated
 accordingly:
 
-- **All processing happens in-browser.** OCR runs against a self-hosted
-  copy of Tesseract.js — the engine, WASM core, and language data are
+- **All processing happens in-browser.** OCR runs against self-hosted
+  copies of PP-OCRv6 on ONNX Runtime and, as its backup, Tesseract.js —
+  the engines, WASM cores, models and language data are
   served from this app's own origin, never a CDN. PDF receipts (single- or
   multi-page) are rasterized the same way, against a self-hosted copy of
   PDF.js — worker, WASM codecs, standard fonts, and color profiles are all
@@ -53,12 +54,13 @@ file, the script of the service worker (`sw.js`, from `vite-plugin-pwa`)
 included. A copy hosted somewhere that cannot send headers runs it with no
 CSP at all.
 
-The other two workers are normally covered. tesseract.js starts the OCR
-worker from a `blob:` URL, and `src/pdfReceipt.ts` starts the PDF.js worker the
+The other three workers are normally covered. tesseract.js starts its
+worker from a `blob:` URL, and `src/reader/index.ts` and `src/pdfReceipt.ts` start
+the newer reader's and the PDF.js worker the
 same way, as a `blob:` module that imports the real worker script. A `blob:`
-worker inherits the policy of the page that made it, so both run under the
+worker inherits the policy of the page that made it, so all three run under the
 app's `<meta>` CSP: in the built app, a request to another origin from inside
-either worker is refused. One exception: if a browser cannot start the PDF
+any of them is refused. One exception: if a browser cannot start the PDF
 worker that way (no module workers, or the wrapper fails to load or report in
 time), PDF.js starts it from its own URL instead, and that worker runs with no
 policy, as every PDF worker did before 1.16.1. PDF import keeps working either

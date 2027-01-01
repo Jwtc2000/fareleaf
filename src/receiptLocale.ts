@@ -70,7 +70,8 @@ const SYMBOLS: [RegExp, string][] = [
   [/€/g, 'EUR'],
   [/£/g, 'GBP'],
   [/[¥￥]/g, 'JPY'],
-  [/₩/g, 'KRW'],
+  [/\d\s?円/g, 'JPY'],
+  [/₩|\d\s?원/g, 'KRW'],
   [/₹/g, 'INR'],
   [/฿/g, 'THB'],
   [/₫/g, 'VND'],
@@ -174,8 +175,10 @@ function readCurrency(lines: string[], us: boolean, words: string): string | und
     if (/\brfc\b|\bcdmx\b|\bmexico\b/.test(words) && /\biva\b/.test(words)) return 'MXN'
     return '$'
   }
-  // The yen has no decimals and the yuan, with the same sign, does.
-  if (best === 'JPY' && /[¥￥]\s?[\d,]+\.\d{2}(?!\d)/.test(lines.join('\n'))) return 'CNY'
+  // The yen has no decimals and the yuan, with the same sign, does. Or it has
+  // characters only China writes this way, and no Japanese letters.
+  const text = lines.join('\n')
+  if (best === 'JPY' && (/[¥￥]\s?[\d,]+\.\d{2}(?!\d)/.test(text) || (/[计总单银发]/.test(text) && !/[\u3040-\u30ff]/.test(text)))) return 'CNY'
   // A total printed with cents (137.50) is not in a currency that has none:
   // the sign was misread. ",00" is left alone, as some print it anyway.
   if (hasNoDecimals(best) && lines.some((l) => isTotalLine(l) && /\d[.,](?!00)\d{2}(?![\d%]|[.,]\d|\s*%)/.test(l))) {
@@ -194,10 +197,10 @@ export function readLocale(printed: string[]): ReceiptLocale {
   const mark = readCurrency(lines, false, words)
   const currency = mark === '$' ? undefined : mark
   const wordy = FOREIGN_WORDS.test(words)
-  const foreign = wordy || (currency !== undefined && currency !== 'USD')
+  const foreign = wordy || lines.some(isEastAsianTotal) || (currency !== undefined && currency !== 'USD')
   let dayFirst = false
   if (currency !== undefined) dayFirst = foreign && !NOT_DAY_FIRST.has(currency)
-  else if (foreign) dayFirst = !CANADA.test(words)
+  else if (wordy) dayFirst = !CANADA.test(words)
   // "07.11.2026" is written day first, but a US receipt may have dots too, so
   // this alone does not bring in the foreign words for a total.
   else dayFirst = !/\$|\btax\b/i.test(text) && /(?:^|[^\d.])\d{1,2}\.\d{1,2}\.\d{4}(?![\d.])/.test(text)
@@ -216,6 +219,28 @@ const TAX_INCLUDED = /\b(?:ttc|incl\w*|inkl\w*|inbegrepen|comprise?|compres[ao]|
 // Handed over, handed back, or left as a tip.
 const CASH_WORDS =
   /\b(?:especes|rendu|recu|remis|monnaie|pourboire|efectivo|entregado|recibido|cambio|vuelto|propina|bar|bargeld|gegeben|erhalten|ruckgeld|wechselgeld|zuruck|trinkgeld|contant[ei]|resto|mancia|numerario|dinheiro|entregue|troco|gorjeta|contant|wisselgeld|fooi|cash|change|tendered|tip|gratuity)\b/
+
+// The same in Japanese, Chinese and Korean, which put no spaces between words
+// and sometimes put them between letters ("合 計"). The reader may take 計
+// apart into 言十. What stands before the word says what it is the total of:
+// "10%対象合計" and "消費税合計" are not the receipt's.
+const EAST_ASIAN_TOTAL = /^(.*?)(?:合(?:[計计]|言十)|[总總][计計]|应付|應付|支払(?:金額?|額)|[決决][済清济]金[額额]|합계|총액|결제금액)(?!点数|點數|個数|数量|數量|件数|수량)/
+const EAST_ASIAN_PART = /小(?:[計计]|言十)|[税稅](?![込入])|対象|割引|値引|ポイント|残高|預|釣|소계|부가세|할인|받은/
+const EAST_ASIAN_NOT_TOTAL = /小(?:[計计]|言十)|[税稅](?![込入])|対象|割引|値引|ポイント|残[高額]|預|釣|找零|找赎|实收|實收|收款|소계|부가세|할인|거스름|받은/
+// Not folded: that takes the marks off Japanese letters and Korean ones apart.
+const unspaced = (line: string) => line.normalize('NFKC').replace(/\s/g, '')
+
+/** What stands after the word for the total, where its amount is printed. */
+export function afterTotalWord(line: string): string {
+  const s = line.normalize('NFKC')
+  const m = s.match(/^.*(?:合\s*(?:[計计]|言\s*十)|[总總]\s*[计計]|합\s*계|총\s*액)(.*\d.*)$/)
+  return m ? m[1] : line
+}
+
+function isEastAsianTotal(line: string): boolean {
+  const m = unspaced(line).match(EAST_ASIAN_TOTAL)
+  return !!m && !EAST_ASIAN_PART.test(m[1])
+}
 
 // What was paid over, before the change: "TOTAL PAGO 20,00". OCR reads the G as an L.
 const TOTAL_PAID = /\btotal[ei]?\s+pa[gl](?:[o0]|ado|ato)\b/
@@ -239,6 +264,7 @@ export function isToPayLine(line: string): boolean {
 
 /** A line labelled as the total, in one of the languages above. */
 export function isTotalLine(line: string): boolean {
+  if (isEastAsianTotal(line)) return true
   const s = fold(line)
   if (!TOTAL_WORDS.test(s) || PART_WORDS.test(s) || TOTAL_PAID.test(s)) return false
   if (TAX_WORDS.test(s) && !TAX_INCLUDED.test(s)) return false
@@ -250,7 +276,7 @@ export function isTotalLine(line: string): boolean {
 /** A line whose amount is never the total, not even as a guess. */
 export function isNotTotalLine(line: string): boolean {
   const s = fold(line)
-  return CASH_WORDS.test(s) || PART_WORDS.test(s) || TAX_WORDS.test(s) || TOTAL_PAID.test(s)
+  return CASH_WORDS.test(s) || PART_WORDS.test(s) || TAX_WORDS.test(s) || TOTAL_PAID.test(s) || EAST_ASIAN_NOT_TOTAL.test(unspaced(line))
 }
 
 /**
@@ -271,6 +297,30 @@ export function wholeAmounts(line: string): number[] {
   return [...s.matchAll(/(?:^|[^\d.,])(\d{1,3}(?:[., ]\s?\d{3})+|\d+)(?![\d]|[.,]\d)/g)].map((m) =>
     Number(m[1].replace(/\D/g, '')),
   )
+}
+
+// ---- Dates ----
+
+/** A year of two digits, or counted from the start of Japan's Reiwa era (2019 is its first). */
+function fullYear(year: string, era: boolean): number {
+  if (year === '元') return 2019
+  const n = Number(year)
+  if (era || n < 20) return n < 100 ? 2018 + n : n
+  return n < 100 ? 2000 + n : n
+}
+
+/**
+ * A line with its dates and times written the way the rules for them read:
+ * "2026年7月18日 14時22分" and "2026년 7월 18일" as 2026-7-18 14:22, and a date
+ * the time was run on behind ("18/07/202614:22:08") with the space put back.
+ */
+export function plainDates(line: string): string {
+  return line
+    .replace(/(令和|R)?\s?(\d{1,4}|元)\s?[年년]\s?(\d{1,2})\s?[月월]\s?(\d{1,2})\s?[日일]?/g, (_, era: string | undefined, y: string, m: string, d: string) => ` ${fullYear(y, !!era)}-${m}-${d} `)
+    .replace(/(\d{1,2})\s?[時时시]\s?(\d{1,2})\s?[分분]/g, (_, h: string, m: string) => ` ${h}:${m.padStart(2, '0')} `)
+    .replace(/(^|[^\d./-])(20\d\d[-/.]\d{1,2}[-/.]\d{2})(?=\d{2}:\d{2}|\d{6}(?!\d))/g, '$1$2 ')
+    .replace(/([-/.]20\d\d)(?=\d{1,2}:\d{2})/g, '$1 ')
+    .replace(/(^|[^\d./-])(\d{1,2}[-/.]\d{1,2}[-/.]\d{2})(?=\d{2}:\d{2})/g, '$1$2 ')
 }
 
 // ---- Month names ----

@@ -175,6 +175,19 @@ describe('the app opens no network connection of its own', () => {
     expect(findNetworkCalls(source)).toEqual([])
   })
 
+  // The newer text reader is 20 MB, so the app gets it ahead of the first scan
+  // and keeps it itself (src/reader/files.ts). That asks the app's own address
+  // for its own files, as loading the app does. Held to that one place and to
+  // a list written there, so it can never carry anything about a receipt.
+  it('asks for files of its own in one place, by a fixed list', () => {
+    const asking = SOURCE_FILES.filter((f) => /\.(?:add|addAll)\((?![^)]*\bnew\b)/.test(readFileSync(join(SRC_DIR, f), 'utf-8')) && /\bcaches\b/.test(readFileSync(join(SRC_DIR, f), 'utf-8')))
+    expect(asking).toEqual(['reader/files.ts'])
+    const source = readFileSync(join(SRC_DIR, 'reader/files.ts'), 'utf-8')
+    expect(source.match(/\.add(?:All)?\([^)]*\)/g)).toEqual(['.addAll(URLS)'])
+    expect(source).toContain('const DIR = `${import.meta.env.BASE_URL}${READER_DIR}/`')
+    expect(source).toContain('const URLS = Object.values(NAMES).map((name) => DIR + name)')
+  })
+
   // The scanner is the thing being trusted, so it gets checked too — a
   // stripper that quietly swallowed the whole file would leave every case
   // above green.

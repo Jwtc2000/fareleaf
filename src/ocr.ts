@@ -1,6 +1,7 @@
 import { createWorker, type Block, type Worker } from 'tesseract.js'
 import { TESSERACT_DIR } from './engineDirs'
 import {
+  afterTotalWord,
   closeNumbers,
   fold,
   hasNoDecimals,
@@ -10,6 +11,7 @@ import {
   isTotalLine,
   NAMED_DATE,
   namedDateParts,
+  plainDates,
   readLocale,
   wholeAmounts,
   withoutCardMask,
@@ -17,6 +19,7 @@ import {
   type ReceiptLocale,
 } from './receiptLocale'
 import { brandIn } from './merchantBrands'
+import { isNewerLoaded, loadNewer, readWithNewer } from './reader'
 
 export interface ExtractedReceipt {
   merchant?: string
@@ -73,14 +76,20 @@ let readerLoaded = false
 
 /** Whether a scan can start at once, with nothing left to load. */
 export function isReaderLoaded(): boolean {
-  return readerLoaded
+  return readerLoaded || isNewerLoaded()
 }
 
 /**
- * Load the text reader ahead of a scan. Rejects when it can't be loaded: the
- * first scan on a device needs a connection to fetch it.
+ * Load the text reader ahead of a scan: the newer one (src/reader) when it is
+ * on the device and runs there, otherwise Tesseract. Rejects when neither can
+ * be loaded: the first scan on a device needs a connection to fetch one.
  */
 export async function loadReader(): Promise<void> {
+  if (!(await loadNewer())) await getWorker()
+}
+
+/** Load Tesseract, which reads when the newer reader can't. */
+export async function loadBackupReader(): Promise<void> {
   await getWorker()
 }
 
@@ -194,9 +203,12 @@ export async function extractReceipt(
   onProgress?: (pct: number) => void,
 ): Promise<ExtractedReceipt> {
   const pages = (Array.isArray(images) ? images : [images]).slice(0, MAX_SCANNED_PAGES)
-  const worker = await getWorker().catch(() => {
-    throw new ReaderUnavailable()
-  })
+  // Found out before the first page: without either reader nothing can be read.
+  const tesseract = () =>
+    getWorker().catch(() => {
+      throw new ReaderUnavailable()
+    })
+  if (!(await loadNewer())) await tesseract()
   // A wrapper of its own, so two scans passing the same function (the editor
   // always passes the same setter) are still told apart below.
   let pageIndex = 0
@@ -211,8 +223,18 @@ export async function extractReceipt(
   progressCallback = mine
   type Reading = { text: string; lines: OcrLine[] }
   const read = async (image: Blob): Promise<Reading> => {
-    const result = await worker.recognize(image, {}, { text: true, blocks: true })
+    const result = await (await tesseract()).recognize(image, {}, { text: true, blocks: true })
     return { text: result.data.text, lines: linesOf(result.data.blocks) }
+  }
+  const readNewer = async (image: Blob): Promise<Reading | null> => {
+    const lines = await readWithNewer(image, mine ?? undefined)
+    if (!lines?.length) return null
+    // Full-width digits and signs, as Japanese tills print them, in the usual form.
+    const plain = lines.map((line) => ({
+      text: line.text.normalize('NFKC'),
+      words: line.words.map((word) => ({ ...word, text: word.text.normalize('NFKC') })),
+    }))
+    return { text: plain.map((line) => line.text).join('\n'), lines: plain }
   }
   // An unsure page is read again from adjusted copies, in turn, until one
   // reads clearly more: see DOTTED_PRINT_CONFIDENCE. A copy that cannot be
@@ -250,10 +272,14 @@ export async function extractReceipt(
     let parsed: Omit<ExtractedReceipt, 'rawText'> = {}
     let totalLabelled = false
     for (; pageIndex < pages.length; pageIndex++) {
+      // The newer reader needs none of the help Tesseract gets: it reads white
+      // on black, dotted and tilted print as they are.
+      const newer = await readNewer(pages[pageIndex])
       const { invertDarkBands } = await import('./ocrPrep')
-      const input = await invertDarkBands(pages[pageIndex])
-      const first = await read(input)
-      const chosen = readingConfidence(first.lines) < DOTTED_PRINT_CONFIDENCE ? await readAgain(input, first) : first
+      const input = newer ? pages[pageIndex] : await invertDarkBands(pages[pageIndex])
+      const first = newer ?? (await read(input))
+      const unsure = !newer && readingConfidence(first.lines) < DOTTED_PRINT_CONFIDENCE
+      const chosen = unsure ? await readAgain(input, first) : first
       used.push(chosen)
       firsts.push(first)
       const parse = (rs: Reading[]) => parseReceipt(rs.map((r) => r.text).join('\n'), rs.flatMap((r) => r.lines))
@@ -427,8 +453,9 @@ const TAX_LINE = /\btax(?:es)?(?![a-z])/i
 // "TOTAL" as OCR misreads it: T0TAL, TOTAI, TOTA1, TOTAS, "Tota]", "ToTA", and
 // "otal:" with its first letter cut off.
 const TOTAL_MISREAD = /\bt[o0]ta(?:[l1is|]\b|[|\])](?=\W|$)|\b(?=\W+\$?\d))|^\W*otal\b/i
-// "Total Qty: 3 12.00", "Total items: 4", and the total before tax.
-const COUNT_TOTAL = /\btotal\s+(?:qty|quantity|items?(?:\(s\))?\s*:|no\b|gst\b)|\btotal\b.*\bexc[lt]/i
+// "Total Qty: 3 12.00", "Total items: 4", the total before tax, and the tax
+// inside it: "Total Included GST @6%: 1.55", "GST @6% included in total 1.54".
+const COUNT_TOTAL = /\btotal\s+(?:qty|quantity|items?(?:\(s\))?\s*:|no\b|gst\b)|\btotal\b.*\bexc[lt]|\btotal\s+included\s+(?:gst|sst|vat|tax)\b|\b(?:gst|sst|vat|tax)\b.*\bincluded\s+in\s+total\b/i
 // Where the total is rounded to the coins there are: "Total after rounding".
 const ROUNDED_TOTAL = /\btotal\b.*\b(?:payable|after\s+(?:rounding|adj))/i
 const TAX_TOTAL = /\bt[o0]ta\S?\s+tax/i
@@ -512,7 +539,9 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
   let taxTotal: number | undefined
   const paid: number[] = []
   let fallbackMax = 0
-  if (hasNoDecimals(locale.currency) || (!locale.us && printsWholeThousands(lines))) return pickWholeTotal(lines)
+  // "¥88" in yuan as well, when the receipt prints no amount with a decimal point.
+  const wholeYuan = locale.currency === 'CNY' && !lines.some((l) => /\d\.\d{2}(?!\d)/.test(l))
+  if (hasNoDecimals(locale.currency) || wholeYuan || (!locale.us && printsWholeThousands(lines))) return pickWholeTotal(lines)
   let savingsUntil = -1
   let rounded: number | undefined
   // On a foreign receipt: what was handed over, the change, the totals marked
@@ -603,6 +632,7 @@ function pickTotal(lines: string[], locale: ReceiptLocale): PickedTotal {
   const shares = paid.length > 1 ? [paid.reduce((sum, p) => sum + cents(p), 0) / 100] : []
   const checks = [...(settled === undefined ? [] : [settled]), ...shares, ...sums, ...subtotals.flatMap((s) => repeated.map((t) => (cents(s) + cents(t)) / 100)), ...paid]
   const agrees = (n: number) => checks.some((c) => near(n, c))
+  if (!locale.us) rounded ??= roundedToCoins(lines, totals.map((t) => t.value))
   if (rounded !== undefined && totals.some((t) => t.value !== rounded && Math.abs(t.value - rounded!) < 0.06)) {
     return { total: rounded, totalIsLabelled: true, totalIsConfirmed: true }
   }
@@ -672,6 +702,22 @@ function settledFolio(lines: string[]): number | undefined {
   return sum > 0 ? sum / 100 : undefined
 }
 
+/**
+ * What was paid where there are no one-cent coins: the amount in steps of 5
+ * cents, at most 2 cents from a total that isn't, on or just under the line
+ * that says it was rounded ("Total 28.02", "Rounding -0.02", "Total 28.00").
+ */
+function roundedToCoins(lines: string[], totals: number[]): number | undefined {
+  const exact = totals.map(cents).filter((t) => t % 5 !== 0)
+  for (const [i, line] of lines.entries()) {
+    if (!/\bround(?:ing|ed)\b/i.test(line)) continue
+    const paid = lines.slice(i, i + 4).flatMap(amountsOf).map(cents)
+    const found = paid.find((p) => p % 5 === 0 && exact.some((t) => Math.abs(t - p) <= 2))
+    if (found !== undefined) return found / 100
+  }
+  return undefined
+}
+
 /** Whether an amount is Japan's tax of 8 or 10% on another, or a mix of the two. */
 const isTaxOn = (tax: number, n: number) => tax > n * 0.07 && tax < n * 0.105
 const timesIn = (amounts: number[], n: number) => amounts.filter((x) => x === n).length
@@ -718,7 +764,7 @@ function beforeBalance(amounts: number[]): number | undefined {
  */
 function pickWholeTotal(lines: string[]): { total?: number; totalIsLabelled: boolean } {
   const largest = (from: string[]) => Math.max(0, ...from.flatMap(wholeAmounts))
-  const labelled = largest(lines.filter((l) => isTotalLine(l) && !COUNT_TOTAL.test(l)))
+  const labelled = largest(lines.filter((l) => isTotalLine(l) && !COUNT_TOTAL.test(l)).map(afterTotalWord))
   if (labelled > 0) return { total: labelled, totalIsLabelled: true }
   // Only amounts with the currency beside them: without decimals, a phone
   // number or a year looks like any other amount.
@@ -769,7 +815,7 @@ const DATE_PATTERNS: { re: RegExp; parse: (m: RegExpMatchArray, dayFirst?: boole
     // Jul 18, 2026 / 18 July 2026 / Mar 2nd, 2026
     // A whole month word, not three letters inside another word: "Walmart
     // 2041" and "Supermarket 2026" used to read as March of those years.
-    re: /(?:^|[^a-z0-9])(?:(\d{1,2})\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-z])\.?,?\s+(?:(\d{1,2})(?:st|nd|rd|th)?)?,?\s*(\d{4})(?!\d)/gi,
+    re: /(?:^|[^a-z0-9])(?:(\d{1,2})\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-z])\.?,?\s+(?:(\d{1,2})(?:st|nd|rd|th)?)?[.,]?\s*(\d{4})(?!\d)/gi,
     parse: (m) => {
       const month = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1
       const day = +(m[1] ?? m[3] ?? 1)
@@ -781,6 +827,12 @@ const DATE_PATTERNS: { re: RegExp; parse: (m: RegExpMatchArray, dayFirst?: boole
     // it, "3 Mar 26" elsewhere may be a quantity.
     re: /(?:^|[^a-z0-9])(\d{1,2})[\s-](jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[\s-](\d{2})(?=\s*$|\s+\d{1,2}:\d{2})/gi,
     parse: (m) => buildDate(2000 + +m[3], MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1, +m[1]),
+  },
+  {
+    // Mar 18, 26 05:16 and MAR 18/26 5:16 PM: a year of two digits only with a
+    // time behind it, for the same reason.
+    re: /(?:^|[^a-z0-9])(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)\.?\s?(\d{1,2})[,./]\s?(\d{2})(?=\s+\d{1,2}:\d{2})/gi,
+    parse: (m) => buildDate(2000 + +m[3], MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) + 1, +m[2]),
   },
   {
     // Mar18'26, 18 Mar'26: a till's short form. The apostrophe also reads as a
@@ -849,10 +901,11 @@ function parseReceipt(
   // began, and on a receipt with one date it is that date. A date more than
   // DATE_WINDOW_DAYS before the latest is more likely a misread year (2020
   // for 2026) than a real one, so it is left out.
-  const { date, otherDate } = pickDate(lines, locale)
+  const dated = lines.map(plainDates)
+  const { date, otherDate } = pickDate(dated, locale)
 
   const merchant = pickMerchant(lines, ocrLines)
-  const time = pickTime(lines)
+  const time = pickTime(dated)
 
   return {
     merchant,

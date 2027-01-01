@@ -1,6 +1,8 @@
 import { version as pdfjs } from 'pdfjs-dist/package.json'
 import { version as tesseract } from 'tesseract.js/package.json'
 import { version as tesseractCore } from 'tesseract.js-core/package.json'
+import { version as onnxruntime } from '../node_modules/onnxruntime-web/package.json' // not among the files the package exports
+import { version as readerModel } from '@img-text-selection/model-ppocrv6-small/package.json'
 import { version as tesseractData } from '@tesseract.js-data/eng/package.json'
 
 // The vendored engines are served from directories named for the installed
@@ -15,3 +17,5 @@ import { version as tesseractData } from '@tesseract.js-data/eng/package.json'
 export const PDFJS_DIR = `pdfjs/${pdfjs}`
 // "-int": the integerised LSTM-only English model (scripts/engine-dirs.mjs).
 export const TESSERACT_DIR = `tesseract/${tesseract}-${tesseractCore}-${tesseractData}-int`
+// "-small-half": the small model, with its weights in 16 bits (scripts/pack-model.mjs).
+export const READER_DIR = `reader/${onnxruntime}-${readerModel}-small-half`

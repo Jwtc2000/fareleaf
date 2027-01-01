@@ -805,13 +805,21 @@ describe('patterns found on receipts from Indonesia, Malaysia and the UK', () =>
 
   it('takes the total after rounding, and not the one before tax or a count', () => {
     expect(read('Total Amt Incl. GST: 6.36', 'Rounding: -0.01', 'Total Amt Payable: 6.35').total).toBe(6.35)
+    expect(read('Total: 28.02', 'Rounding: 0.02-', 'Total: 28.00', 'Paid: 100.00').total).toBe(28)
+    expect(read('Total : 2.99', 'Rounding Adjustment: 0.01', 'Amount To Be Paid : 3.00').total).toBe(3)
+    expect(read('Total 28.02', 'Thank you', 'Deposit 28.00').total).toBe(28.02)
     expect(read('Total (Excluding GST): 60.00', 'Total (Inclusive of GST): 53.60').total).toBe(53.6)
     expect(read('Total Qty: 12.00', 'Total 9.40').total).toBe(9.4)
+    expect(read('Total Incl. GST@6% RM 27.20', 'CASH RM 27.20', 'GST @6% included in total RM 1.54').total).toBe(27.2)
+    expect(read('Total 27.50', '(Total Included GST @6% : 1.55)').total).toBe(27.5)
   })
 
   it('reads a two-digit year after a month name when a time follows', () => {
     expect(read('03 Mar 26 05:16:55 PM').date).toBe('2026-03-03')
     expect(read('3 Mar 26 pcs').date).toBeUndefined()
+    expect(read('Jun 26, 25 04:55 PM').date).toBe('2025-06-26')
+    expect(read('FEB 18/25 8:19PM').date).toBe('2025-02-18')
+    expect(read('May 21. 2025').date).toBe('2025-05-21')
   })
 
   it('reads a date with the time run on behind it', () => {
@@ -820,6 +828,46 @@ describe('patterns found on receipts from Indonesia, Malaysia and the UK', () =>
 
   it('does not take "Keep receipt for returns" for the shop', () => {
     expect(read('LAKESIDE CORNER SHOP', 'TOTAL 9.40', 'KEEP RECEIPT FOR RETURNS').merchant).toBe('Lakeside Corner Shop')
+  })
+})
+
+describe('receipts in Japanese, Chinese and Korean', () => {
+  const read = (...lines: string[]) => parseReceiptText(lines.join('\n'))
+
+  it('reads dates and times written with characters', () => {
+    expect(read('見本商店', '2025年12月5日(金) 15時52分', '合計 ¥1,184')).toMatchObject({ date: '2025-12-05', time: '15:52' })
+    expect(read('2025年12月 6日 9:05')).toMatchObject({ date: '2025-12-06', time: '09:05' })
+    expect(read('令和7年11月3日').date).toBe('2025-11-03')
+    expect(read('7年11月3日').date).toBe('2025-11-03')
+    expect(read('25年11月3日').date).toBe('2025-11-03')
+    expect(read('2025년 7월 18일 14시 7분')).toMatchObject({ date: '2025-07-18', time: '14:07' })
+  })
+
+  it('takes the labelled total, not the balance left on a card or the cash', () => {
+    expect(read('小計 ¥1,097', '合 計 ¥1,184', '支払 ¥1,184', '残高 ¥5,267')).toMatchObject({ total: 1184, currency: 'JPY' })
+    expect(read('10%対象合計 ¥900', '合計 ¥510', 'お預り ¥1,550').total).toBe(510)
+    expect(read('合計点数 1,200点', '合言十 980円', 'お預り 2,000円')).toMatchObject({ total: 980, currency: 'JPY' })
+    expect(read('合計 ¥1,540', 'お預り合計 ¥10,100', 'お釣り ¥8,560').total).toBe(1540)
+    expect(read('小計 ¥2,837', '0720034 合計 ¥2,011').total).toBe(2011)
+    expect(read('サンドイッチ ¥638', 'お支払金 803円', 'お預かり 1,000円').total).toBe(803)
+    expect(read('税込合計 ¥2,200', '消費税合計 ¥9,999').total).toBe(2200)
+    expect(read('합계 12,500원', '받은금액 20,000원')).toMatchObject({ total: 12500, currency: 'KRW' })
+  })
+
+  it('tells the yuan from the yen', () => {
+    expect(read('小计 ¥88', '总计 ¥88')).toMatchObject({ total: 88, currency: 'CNY' })
+    expect(read('合計 ¥88', 'ありがとうございました').currency).toBe('JPY')
+  })
+})
+
+describe('a time run on behind a date', () => {
+  const read = (...lines: string[]) => parseReceiptText(lines.join('\n'))
+
+  it('is taken apart', () => {
+    expect(read('18-06-201814:20:08')).toMatchObject({ date: '2018-06-18', time: '14:20' })
+    expect(read('18/01/1611:41:47')).toMatchObject({ date: '2016-01-18', time: '11:41' })
+    expect(read('2018-11-18185834').date).toBe('2018-11-18')
+    expect(read('2018-11-1818:58')).toMatchObject({ date: '2018-11-18', time: '18:58' })
   })
 })
 

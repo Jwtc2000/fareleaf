@@ -354,7 +354,9 @@
         connection. The code and icons are stored when you install the app. The text
         recognition and PDF engines are too large to store at install. Text recognition is
         stored soon after you accept the terms, or at your first scan if that comes first or
-        your device is set to save data. The PDF engine is stored the first time you use it;
+        your device is set to save data. It is about 31&nbsp;MB, unless your device can't run the
+        larger of its two readers, and the app notes beside it whether its last reading of a
+        photo finished, so that it can use the lighter one if it didn't. The PDF engine is stored the first time you use it;
         these policy pages are stored the first time you open them. No
         receipt data is stored there.
       </p>
@@ -434,13 +436,14 @@
         PDF receipts are opened by PDF.js, which turns each page into an image and reads the
         text the PDF carries, if any. A PDF with text of its own, such as an emailed invoice, is
         read from that text. Photos, and PDFs that are only pictures of pages, are read by
-        Tesseract.js. To help recognition the app may make adjusted copies of a receipt image:
+        a text reader called PP-OCRv6, or by Tesseract.js when that one is not on your device yet
+        or cannot run there. To help Tesseract.js the app may make adjusted copies of a receipt image:
         light text on a dark band is inverted, and when a page reads poorly it is read again
         from further copies, one with faint or dotted print (such as a dot-matrix receipt's)
         thickened into solid strokes and one straightened, enlarged and smoothed. These copies
-        exist only in memory for that scan and are never saved. Both
+        exist only in memory for that scan and are never saved. All of these
         engines run inside your browser, and
-        both are served from this app's own address — the app does not load code from external
+        all are served from this app's own address — the app does not load code from external
         CDNs, and your receipts are never uploaded to a cloud recognition service. The image
         never leaves the page it was opened in.
       </p>

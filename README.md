@@ -105,7 +105,7 @@ Fareleaf is a Progressive Web App: a website that installs and works offline lik
 | Part | Built with |
 | --- | --- |
 | Screens | React 19, TypeScript, Vite |
-| Reading photos | [Tesseract.js](https://github.com/naptha/tesseract.js), text recognition compiled to WebAssembly |
+| Reading photos | [PP-OCRv6](https://github.com/PaddlePaddle/PaddleOCR) on [ONNX Runtime](https://github.com/microsoft/onnxruntime), with [Tesseract.js](https://github.com/naptha/tesseract.js) as the backup, all compiled to WebAssembly |
 | Reading PDFs | [PDF.js](https://github.com/mozilla/pdf.js) |
 | Storage | IndexedDB, the browser's own database |
 | PDF export | [jsPDF](https://github.com/parallax/jsPDF) |
@@ -155,10 +155,10 @@ Requiring both systems is a setting on GitHub, not a file here, so the repositor
 
 <br>
 
-The build copies both readers out of `node_modules` and serves them from the app's own address, never from a content
-delivery network ([text reader](./scripts/copy-tesseract-assets.mjs), [PDF reader](./scripts/copy-pdfjs-assets.mjs)). They are too large to
-download at install, so the service worker saves each one the first time it is used. The text reader is fetched
-early, in the background, unless the connection is set to save data ([`src/readerSetup.ts`](./src/readerSetup.ts)). The text reader includes LZW code from
+The build copies the readers out of `node_modules` and serves them from the app's own address, never from a content
+delivery network ([text reader](./scripts/copy-reader-assets.mjs), [its backup](./scripts/copy-tesseract-assets.mjs), [PDF reader](./scripts/copy-pdfjs-assets.mjs)). They are too large to
+download at install, so each one is saved the first time it is used. The text readers are fetched
+early, in the background, unless the connection is set to save data ([`src/readerSetup.ts`](./src/readerSetup.ts)). The backup includes LZW code from
 libtiff that was developed by the University of California, Berkeley.
 
 </details>
