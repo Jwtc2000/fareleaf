@@ -204,6 +204,8 @@ describe('legal pages', () => {
     mealAllowanceCurrency: 'allowance and its currency',
     projectNumber: 'project number',
     exchangeRates: 'currency exchange rates',
+    homeCurrency: 'the currency its totals are in',
+    homeRates: 'currency exchange rates',
     exportedAt: 'when you last exported the report',
     exportedContent: 'a short code worked out from its contents',
     filedAt: 'when you marked it as filed',
@@ -224,7 +226,8 @@ describe('legal pages', () => {
     extraImageIds: 'which report and photos it belongs with',
     createdAt: 'when the expense was added',
     personalAmount: 'personal-portion amount',
-    chargedUsd: 'the US dollar amount your card was charged',
+    chargedUsd: 'the amount your card was charged',
+    homeCharge: 'the amount your card was charged',
   }
 
   it('the privacy policy describes every field stored with a report and an expense', () => {

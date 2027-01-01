@@ -66,6 +66,10 @@ const FIXTURES: Record<string, { sha256: string; expected: Expected }> = {
     sha256: '9dfa51967a8e0ace60ae1eec3f658f08476d1208c878a6c541b69be58b310a90',
     expected: { reports: 2, expenses: 3, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
   },
+  'v1.56.0.json': {
+    sha256: '8b4d35725644bf7efa5c2a631af3373e9c4c9ac34834784de9365eeb90eedaff',
+    expected: { reports: 2, expenses: 3, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
+  },
 }
 
 const { shareOrDownloadFile } = vi.hoisted(() => ({ shareOrDownloadFile: vi.fn() }))
@@ -220,6 +224,8 @@ const EVERY_REPORT_FIELD: Required<Report> = {
   mealAllowanceCurrency: 'USD',
   projectNumber: 'PRJ-SAMPLE-4',
   exchangeRates: { GBP: 1.27 },
+  homeCurrency: 'EUR',
+  homeRates: { 'GBP/EUR': 1.17 },
   exportedAt: 1796900000000,
   filedAt: 1796990000000,
   exportedContent: '1:sample',
@@ -242,6 +248,7 @@ const EVERY_EXPENSE_FIELD: Required<Expense> = {
   createdAt: 1795000000000,
   personalAmount: 2.5,
   chargedUsd: 18.21,
+  homeCharge: { amount: 16.75, currency: 'EUR' },
 }
 
 const EVERY_PROFILE_FIELD: Required<Profile> = {
@@ -250,6 +257,7 @@ const EVERY_PROFILE_FIELD: Required<Profile> = {
   costCenter: 'CC-SAMPLE',
   projectNumber: 'PRJ-SAMPLE-4',
   projects: ['PRJ-SAMPLE-4'],
+  homeCurrency: 'EUR',
 }
 
 describe('a record with every field set', () => {

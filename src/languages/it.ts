@@ -115,8 +115,8 @@ export const it: Record<Key, string> = {
     "L'addebito sulla carta deve essere un numero inferiore a zero. Lascialo vuoto per usare il tasso di cambio.",
   'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
     "L'addebito sulla carta deve essere un numero superiore a zero. Lascialo vuoto per usare il tasso di cambio.",
-  'Check what your card was charged: USD has 2 decimal places at most.':
-    "Controlla l'addebito sulla carta: USD ha al massimo 2 decimali.",
+  'Check what your card was charged: {currency} has {n} decimal places at most.':
+    "Controlla l'addebito sulla carta: {currency} ha al massimo {n} decimali.",
   "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
     'Impossibile salvare: la memoria di questo dispositivo è piena. Libera spazio, o rimuovi la foto e riprova.',
   "Couldn't save — something went wrong. Your details are still here; please try again.":
@@ -161,7 +161,7 @@ export const it: Record<Key, string> = {
   'Recent currencies': 'Valute recenti',
   "Couldn't tell the currency from this receipt. Check that it's right.":
     'Non è stato possibile capire la valuta da questa ricevuta. Controlla che sia giusta.',
-  'Card charge in USD (optional)': 'Addebito sulla carta in USD (facoltativo)',
+  'Card charge in {currency} (optional)': 'Addebito sulla carta in {currency} (facoltativo)',
   'From your card statement': "Dall'estratto conto della carta",
   "Used for this expense instead of the report's exchange rate.":
     'Usato per questa spesa al posto del tasso di cambio della nota spese.',
@@ -403,8 +403,13 @@ export const it: Record<Key, string> = {
   'Report menu': 'Menu della nota spese',
   'Report Menu': 'Menu della nota spese',
   'Exchange rates': 'Tassi di cambio',
-  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    "1 unità di ogni valuta in dollari USA. Questa app non si collega a Internet, quindi non può cercare il tasso attuale. Usato per gli importi in dollari USA qui, nel PDF e nel CSV, tranne per le spese in cui hai inserito l'addebito sulla carta.",
+  'Home currency': 'Valuta principale',
+  "The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.":
+    'La valuta dei totali di questa nota spese, qui, nel PDF e nel CSV. Ogni valuta principale ha i propri tassi di cambio e addebiti sulla carta, che restano salvati se la cambi.',
+  'New reports give their totals in this currency. To change a report you already have, use its own menu.':
+    'Le nuove note spese danno i totali in questa valuta. Per cambiare una nota spese che hai già, usa il suo menu.',
+  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    "1 unità di ogni valuta in {currency}. Questa app non si collega a Internet, quindi non può cercare il tasso attuale. Usato per gli importi in {currency} qui, nel PDF e nel CSV, tranne per le spese in cui hai inserito l'addebito sulla carta.",
   'excludes {currencies} — no rate set': 'esclude {currencies}: nessun tasso impostato',
   'e.g. 1.08': 'es. 1.08',
   'Trip Dates': 'Date del viaggio',
@@ -433,8 +438,8 @@ export const it: Record<Key, string> = {
   '(rename)': '(rinomina)',
   '{shown} of {n} match': '{shown} di {n} risultato',
   '{shown} of {n} matches': '{shown} di {n} risultati',
-  'USD total needs a rate for {currencies}': 'Per il totale in USD manca il tasso di {currencies}',
-  '{amount} in USD': '{amount} in USD',
+  '{home} total needs a rate for {currencies}': 'Per il totale in {home} manca il tasso di {currencies}',
+  '{amount} in {currency}': '{amount} in {currency}',
   'Personal charges to repay: <b>{amount}</b>': 'Spese personali da restituire: <b>{amount}</b>',
   'No expenses yet': 'Ancora nessuna spesa',
   'Scan your first receipt, or tap Add many to choose photos you already have.':
@@ -585,14 +590,14 @@ export const it: Record<Key, string> = {
   '{n} expenses have an amount of 0': '{n} spese hanno un importo di 0',
   '{n} expense has no receipt': '{n} spesa non ha ricevuta',
   '{n} expenses have no receipt': '{n} spese non hanno ricevuta',
-  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} non ha un tasso di cambio, quindi il totale in USD esclude {expenses}',
-  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} non hanno un tasso di cambio, quindi il totale in USD esclude {expenses}',
-  '{currencies} has no exchange rate, so the USD total leaves it out':
-    '{currencies} non ha un tasso di cambio, quindi il totale in USD lo esclude',
-  '{currencies} have no exchange rate, so the USD total leaves them out':
-    '{currencies} non hanno un tasso di cambio, quindi il totale in USD li esclude',
+  '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} non ha un tasso di cambio, quindi il totale in {home} esclude {expenses}',
+  '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} non hanno un tasso di cambio, quindi il totale in {home} esclude {expenses}',
+  '{currencies} has no exchange rate, so the {home} total leaves it out':
+    '{currencies} non ha un tasso di cambio, quindi il totale in {home} lo esclude',
+  '{currencies} have no exchange rate, so the {home} total leaves them out':
+    '{currencies} non hanno un tasso di cambio, quindi il totale in {home} li esclude',
   'The meal allowance has no currency set. Add one in the report menu':
     "L'indennità pasti non ha una valuta. Aggiungila nel menu della nota spese",
   'Meals': 'Pasti',

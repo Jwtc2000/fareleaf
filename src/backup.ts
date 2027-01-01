@@ -1,7 +1,7 @@
 import type { Report, Expense, ReceiptImage } from './types'
 import { listReports, listAllExpenses, importBackupData, readEverything } from './db'
 import { getProfile, saveProfile, MAX_PROJECTS, normalizeProjects, type Profile } from './profile'
-import { isTimeOfDay, todayIso } from './types'
+import { isCurrencyCode, isTimeOfDay, todayIso } from './types'
 import { blobToDataURL } from './image'
 import { shareOrDownloadFile } from './share'
 import { t } from './i18n'
@@ -115,6 +115,8 @@ export const MAX_STRING_LENGTH = 2000
 export const MAX_FILE_BYTES = 600 * 1024 * 1024
 // More exchange rates than there are currencies is not a real report.
 const MAX_EXCHANGE_RATES = 300
+// One for each pair of currencies, so more of them.
+const MAX_HOME_RATES = 10_000
 /**
  * A date as a browser's date field writes it: a year of four to six digits
  * (Chrome and Firefox go up to 275760), then month and day.
@@ -165,6 +167,12 @@ export function isValidReport(v: unknown): v is FileReport {
       (isPlainObject(v.exchangeRates) &&
         Object.keys(v.exchangeRates).length <= MAX_EXCHANGE_RATES &&
         Object.values(v.exchangeRates).every((r) => isFiniteNumber(r) && r > 0))) &&
+    // Added in 1.56.0: the currency of the totals, and the rates for it.
+    (v.homeCurrency === undefined || typeof v.homeCurrency === 'string') &&
+    (v.homeRates === undefined ||
+      (isPlainObject(v.homeRates) &&
+        Object.keys(v.homeRates).length <= MAX_HOME_RATES &&
+        Object.values(v.homeRates).every((r) => isFiniteNumber(r) && r > 0))) &&
     // Added in 1.25.0: when the report was last exported, and when it was
     // marked as filed. Older files have neither.
     (v.exportedAt === undefined || isFiniteNumber(v.exportedAt)) &&
@@ -198,7 +206,12 @@ export function isValidExpense(v: unknown): v is FileExpense {
     isFiniteNumber(v.createdAt) &&
     isPersonalAmount(v.personalAmount, v.amount) &&
     // Added in 1.35.0: what the card was charged, in US dollars.
-    (v.chargedUsd === undefined || isFiniteNumber(v.chargedUsd))
+    (v.chargedUsd === undefined || isFiniteNumber(v.chargedUsd)) &&
+    // Added in 1.56.0: the same in another home currency.
+    (v.homeCharge === undefined ||
+      (isPlainObject(v.homeCharge) &&
+        isFiniteNumber(v.homeCharge.amount) &&
+        typeof v.homeCharge.currency === 'string'))
   )
 }
 
@@ -256,6 +269,8 @@ export function pickReport(r: FileReport): Report {
     ...(r.mealAllowanceCurrency !== undefined ? { mealAllowanceCurrency: r.mealAllowanceCurrency } : {}),
     ...(r.projectNumber !== undefined ? { projectNumber: r.projectNumber } : {}),
     ...(r.exchangeRates !== undefined ? { exchangeRates: { ...r.exchangeRates } } : {}),
+    ...(r.homeCurrency !== undefined ? { homeCurrency: r.homeCurrency } : {}),
+    ...(r.homeRates !== undefined ? { homeRates: { ...r.homeRates } } : {}),
     ...(r.exportedAt !== undefined ? { exportedAt: r.exportedAt } : {}),
     ...(r.filedAt !== undefined ? { filedAt: r.filedAt } : {}),
     ...(r.exportedContent !== undefined ? { exportedContent: r.exportedContent } : {}),
@@ -284,6 +299,9 @@ export function pickExpense(e: FileExpense): Expense {
     ...(e.extraImageIds !== undefined ? { extraImageIds: [...e.extraImageIds] } : {}),
     ...(personalAmount !== undefined ? { personalAmount } : {}),
     ...(e.chargedUsd !== undefined ? { chargedUsd: e.chargedUsd } : {}),
+    ...(e.homeCharge !== undefined
+      ? { homeCharge: { amount: e.homeCharge.amount, currency: e.homeCharge.currency } }
+      : {}),
   }
 }
 
@@ -294,6 +312,8 @@ export function pickProfile(p: Profile): Profile {
     costCenter: p.costCenter,
     projectNumber: p.projectNumber.trim(),
     projects: normalizeProjects([p.projectNumber, ...p.projects]),
+    // Added in 1.56.0. Anything but a code is left out rather than the file refused.
+    ...(p.homeCurrency && isCurrencyCode(p.homeCurrency) ? { homeCurrency: p.homeCurrency } : {}),
   }
 }
 
@@ -584,7 +604,10 @@ export async function commitBackup(plan: BackupPlan): Promise<CommitResult> {
   await importBackupData(plan.reports, plan.expenses, plan.images)
   if (!plan.profile) return { profile: 'none' }
   try {
-    saveProfile(plan.profile)
+    // A file that names no home currency (any from before 1.56.0) leaves the
+    // one chosen on this device.
+    const { homeCurrency } = getProfile()
+    saveProfile({ ...(homeCurrency ? { homeCurrency } : {}), ...plan.profile })
     return { profile: 'restored' }
   } catch {
     return { profile: 'failed' }
@@ -694,7 +717,8 @@ async function buildBackupBlob(): Promise<{ blob: Blob; unreadable: string[] }> 
   const profile = getProfile()
   const hasProfile =
     Boolean(profile.name || profile.employeeId || profile.costCenter || profile.projectNumber) ||
-    profile.projects.length > 0
+    profile.projects.length > 0 ||
+    profile.homeCurrency !== undefined
   const backup: BackupFile = {
     app: APP_ID,
     version: 1,

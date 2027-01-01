@@ -917,6 +917,7 @@ describe('ExpenseEditor in 1.25.0', () => {
 })
 
 describe('what the card was charged', () => {
+  afterEach(() => void db.listReports.mockResolvedValue([]))
   const label = 'Card charge in USD (optional)'
   const open = async (overrides: Partial<Expense>) => {
     getExpense.mockResolvedValue(baseExpense(overrides))
@@ -945,6 +946,32 @@ describe('what the card was charged', () => {
     cleanup()
     await open({ currency: 'EUR', chargedUsd: 13.98 })
     expect(screen.getByLabelText(label)).toHaveValue(13.98)
+  })
+
+  it('is asked for in the home currency of the report, and kept apart from one in US dollars', async () => {
+    db.listReports.mockResolvedValue([{ id: 'report-1', name: 'R', createdAt: 1, homeCurrency: 'EUR' }])
+    await open({ currency: 'GBP', chargedUsd: 15.9 })
+    const field = await screen.findByLabelText('Card charge in EUR (optional)')
+    expect(field).toHaveValue(null)
+    fireEvent.change(field, { target: { value: '14.60' } })
+    save()
+    expect(await saved()).toMatchObject({ currency: 'GBP', chargedUsd: 15.9, homeCharge: { amount: 14.6, currency: 'EUR' } })
+    cleanup()
+    saveExpenseWithImage.mockClear()
+    // Both were for the amount as it was.
+    await open({ currency: 'GBP', chargedUsd: 15.9 })
+    await screen.findByLabelText('Card charge in EUR (optional)')
+    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '20' } })
+    save()
+    expect(await saved()).not.toHaveProperty('chargedUsd')
+  })
+
+  it('a new expense starts in the home currency of an empty report', async () => {
+    db.listReports.mockResolvedValue([{ id: 'report-1', name: 'R', createdAt: 1, homeCurrency: 'EUR' }])
+    db.listAllExpenses.mockResolvedValue([])
+    render(<ExpenseEditor reportId="report-1" onDone={vi.fn()} />)
+    await waitFor(() => expect(screen.getByLabelText('Currency')).toHaveValue('EUR'))
+    expect(screen.queryByLabelText(/Card charge/)).toBeNull()
   })
 
   it('is not stored when left blank, cleared, or once the expense is in dollars', async () => {

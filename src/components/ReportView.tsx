@@ -7,6 +7,10 @@ import {
   ENTRY_YEAR_MESSAGE,
   formatMoney,
   formatTotal,
+  homeOf,
+  homeTotal,
+  rateOf,
+  withRate,
   formatDate,
   formatShortDate,
   formatTime,
@@ -17,7 +21,6 @@ import {
   isCurrencyCode,
   isEntryDate,
   tripRange,
-  usdTotal,
 } from '../types'
 import { getReport, updateReport as updateStoredReport, listExpenses, deleteReport, getImage, snapshotReport, restoreSnapshot } from '../db'
 import { exportReportPdf } from '../pdf'
@@ -31,6 +34,7 @@ import { expenseIssues, ISSUE_LABEL, reportIssueLines } from '../readiness'
 import { useModal } from '../hooks/useModal'
 import { usePresence, DRAWER_EXIT_MS, POPOVER_EXIT_MS } from '../hooks/usePresence'
 import Icon from './icons'
+import CurrencySelect from './CurrencySelect'
 import DrawerSection from './DrawerSection'
 import ProjectSelect from './ProjectSelect'
 import { HeaderPlanes } from './decorative'
@@ -197,20 +201,21 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reportId])
 
-  const totalDisplay = formatTotal(expenses)
+  const home = homeOf(report ?? undefined)
+  const totalDisplay = formatTotal(expenses, undefined, home)
   const personalTotal = formatPersonalTotal(expenses)
 
-  // ---- FOREIGN -> USD conversion (manually-entered rates; see Report Menu) ----
+  // ---- Conversion to the home currency (manually-entered rates; see Report Menu) ----
 
   const foreignCurrencies = [
-    ...new Set(expenses.map((e) => currencyOf(e.currency)).filter((c) => c !== 'USD')),
+    ...new Set(expenses.map((e) => currencyOf(e.currency)).filter((c) => c !== home)),
   ].sort()
   // The allowance's own currency needs a rate too: a meal in another currency
-  // is converted to it through US dollars.
-  const allowanceCurrency = report?.dailyMealAllowance ? (report.mealAllowanceCurrency ?? 'USD') : 'USD'
+  // is converted to it through the home currency.
+  const allowanceCurrency = report?.dailyMealAllowance ? (report.mealAllowanceCurrency ?? home) : home
   const rateCurrencies =
-    allowanceCurrency === 'USD' ? foreignCurrencies : [...new Set([...foreignCurrencies, allowanceCurrency])].sort()
-  const usdConversion = usdTotal(expenses, report?.exchangeRates)
+    allowanceCurrency === home ? foreignCurrencies : [...new Set([...foreignCurrencies, allowanceCurrency])].sort()
+  const converted = homeTotal(expenses, report ?? undefined)
 
   // ---- Search ----
 
@@ -291,18 +296,13 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     setTripEndDraft(report.endDate ?? '')
     setMealAllowanceDraft(report.dailyMealAllowance ? String(report.dailyMealAllowance) : '')
     // Blank for an allowance saved before 1.31.0, which has no currency and
-    // keeps its reading until one is typed. A first allowance starts in USD.
-    setAllowanceCurrencyDraft(report.mealAllowanceCurrency ?? (report.dailyMealAllowance ? '' : 'USD'))
+    // keeps its reading until one is typed. A first allowance starts in the home currency.
+    setAllowanceCurrencyDraft(report.mealAllowanceCurrency ?? (report.dailyMealAllowance ? '' : homeOf(report)))
     setTripDateError(null)
     setAllowanceCurrencyBad(false)
     // Re-read in case the saved project list was edited since this screen opened.
     setProfile(getProfile())
-    const drafts: Record<string, string> = {}
-    for (const currency of rateCurrencies) {
-      const rate = report.exchangeRates?.[currency]
-      drafts[currency] = rate !== undefined ? String(rate) : ''
-    }
-    setExchangeRateDrafts(drafts)
+    setExchangeRateDrafts({})
     setMenuOpen(true)
   }
 
@@ -311,16 +311,22 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     // the menu says so.
     if (!report || validity.badInput) return
     const rate = parseFloat(value)
+    await updateReport((latest) =>
+      // The home currency was changed in another tab, and this rate is for the old one.
+      homeOf(latest) !== home
+        ? null
+        : // An empty/invalid entry clears the rate rather than storing 0/NaN —
+          // that currency's total goes back to "missing" instead of $0.
+          withRate(latest, currency, Number.isFinite(rate) && rate > 0 ? rate : null),
+    )
+  }
+
+  /** The rates and card charges for the old one stay stored, for changing back. */
+  const saveHome = async (next: string) => {
+    setExchangeRateDrafts({})
     await updateReport((latest) => {
-      const current = { ...latest.exchangeRates }
-      if (Number.isFinite(rate) && rate > 0) {
-        current[currency] = rate
-      } else {
-        // An empty/invalid entry clears the rate rather than storing 0/NaN —
-        // that currency's total goes back to "missing" instead of $0.
-        delete current[currency]
-      }
-      return { ...latest, exchangeRates: current }
+      const { homeCurrency: _old, ...rest } = latest
+      return next === 'USD' ? rest : { ...rest, homeCurrency: next }
     })
   }
 
@@ -515,16 +521,22 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
             </div>
 
             <div className="drawer-section">
+              <DrawerSection title={t('Home currency')}>
+                <p className="muted">
+                  {t("The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.")}
+                </p>
+                <CurrencySelect value={home} onChange={(next) => void saveHome(next)} />
+              </DrawerSection>
               {rateCurrencies.length > 0 && (
                 <DrawerSection title={t('Exchange rates')}>
                   <p className="muted">
-                    {t("1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.")}
+                    {t("1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.", { currency: home })}
                   </p>
                   <div className="usd-total-display">
-                    <strong>{formatMoney(usdConversion.total, 'USD')}</strong>
-                    {usdConversion.missingRates.length > 0 && (
+                    <strong>{formatMoney(converted.total, home)}</strong>
+                    {converted.missingRates.length > 0 && (
                       <span className="usd-total-note">
-                        {t('excludes {currencies} — no rate set', { currencies: usdConversion.leftOut.join(', ') })}
+                        {t('excludes {currencies} — no rate set', { currencies: converted.leftOut.join(', ') })}
                       </span>
                     )}
                   </div>
@@ -538,10 +550,9 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                           step="0.0001"
                           min="0"
                           placeholder={t('e.g. 1.08')}
-                          // The stored rate for a currency that joined the list
-                          // since the menu opened: shown blank, it was deleted
-                          // when the field was left.
-                          value={exchangeRateDrafts[currency] ?? String(report.exchangeRates?.[currency] ?? '')}
+                          // The stored rate until one is typed: shown blank, it
+                          // was deleted when the field was left.
+                          value={exchangeRateDrafts[currency] ?? String(rateOf(report, currency) ?? '')}
                           onChange={(e) => {
                             // Read now: React may run the function below after
                             // it has put the field's old value back.
@@ -771,9 +782,9 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
               dollars showed "£14.20 + $0.00" here and nothing in dollars. */}
           {foreignCurrencies.length > 0 && (
             <button type="button" className="usd-line" onClick={openMenu}>
-              {usdConversion.missingRates.length > 0
-                ? t('USD total needs a rate for {currencies}', { currencies: usdConversion.missingRates.join(', ') })
-                : t('{amount} in USD', { amount: formatMoney(usdConversion.total, 'USD') })}
+              {converted.missingRates.length > 0
+                ? t('{home} total needs a rate for {currencies}', { home, currencies: converted.missingRates.join(', ') })
+                : t('{amount} in {currency}', { amount: formatMoney(converted.total, home), currency: home })}
             </button>
           )}
         </span>
@@ -829,7 +840,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                 opensDay ? reportFoodBalance(report, expenses, expense.date) : null
               const issues = expenseIssues(expense, report)
               const time = formatTime(expense.time)
-              const charged = cardCharge(expense)
+              const charged = cardCharge(expense, home)
               return (
                 <Fragment key={expense.id}>
                   {dayNumber !== undefined && (
@@ -913,7 +924,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                         <span className="expense-amount">
                           {formatMoney(expense.amount, expense.currency)}
                           {charged !== null && (
-                            <span className="expense-charged">{t('{amount} charged', { amount: formatMoney(charged, 'USD') })}</span>
+                            <span className="expense-charged">{t('{amount} charged', { amount: formatMoney(charged, home) })}</span>
                           )}
                         </span>
                       </div>

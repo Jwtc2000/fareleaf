@@ -1,3 +1,5 @@
+import { isCurrencyCode } from './types'
+
 /**
  * Optional user attributes (not tied to any one report) that, when filled
  * in, are printed on the summary page of every PDF export. Stored in
@@ -15,6 +17,11 @@ export interface Profile {
    * `projectNumber` when that's set.
    */
   projects: string[]
+  /**
+   * The currency new reports give their totals in, as a three-letter code.
+   * Unset is US dollars. Each report keeps its own. Added in 1.56.0.
+   */
+  homeCurrency?: string
 }
 
 const PROFILE_KEY = 'br.profile'
@@ -36,6 +43,12 @@ const emptyProfile: Profile = {
 
 function str(v: unknown): string {
   return typeof v === 'string' ? v : ''
+}
+
+/** The home currency a new report starts with: nothing for US dollars, as in every report before the choice. */
+export function newReportHome(): { homeCurrency?: string } {
+  const { homeCurrency } = getProfile()
+  return homeCurrency && homeCurrency !== 'USD' ? { homeCurrency } : {}
 }
 
 /** Trim, drop blanks, de-duplicate (case-insensitively) and cap the list. */
@@ -69,6 +82,7 @@ export function getProfile(): Profile {
       costCenter: str(parsed.costCenter),
       projectNumber: projectNumber.trim(),
       projects: normalizeProjects([projectNumber, ...stored]),
+      ...(isCurrencyCode(str(parsed.homeCurrency)) ? { homeCurrency: str(parsed.homeCurrency) } : {}),
     }
   } catch {
     return { ...emptyProfile, projects: [] }

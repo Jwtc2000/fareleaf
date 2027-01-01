@@ -60,7 +60,7 @@ PDF, ready for whatever expense system your work uses. It runs in the browser on
   figure is at the top of the home screen.
 - **Handles other countries.** It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch, and
   asks when a date such as 03/11 could mean two things. You can enter an exchange rate, or exactly what your card was
-  charged.
+  charged, and choose the currency your totals are in.
 - **Exports a report people can check.** The PDF opens with a summary and the total, then gives every receipt its own
   page. There is a CSV for spreadsheets too.
 - **Speaks eleven languages.** The app's screens are in English, Spanish, French, German, Italian, Portuguese (Brazil's

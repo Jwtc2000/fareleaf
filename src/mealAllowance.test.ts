@@ -164,7 +164,7 @@ describe('personalTotalsByCurrency / formatPersonalTotal', () => {
 describe('an allowance with a currency', () => {
   const lunch = makeExpense({ amount: 24.6, currency: 'CAD' })
   const text = (expenses: Expense[], currency: string, rates?: Record<string, number>) =>
-    formatFoodBalance(foodBalanceForDate(expenses, '2026-07-18', 60, currency, rates))
+    formatFoodBalance(foodBalanceForDate(expenses, '2026-07-18', 60, currency, { exchangeRates: rates }))
 
   it('converts a meal in another currency before counting it', () => {
     expect(text([lunch], 'USD', { CAD: 0.72 })).toBe('Food $17.71 used · $42.29 left')

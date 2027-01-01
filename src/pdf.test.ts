@@ -412,6 +412,23 @@ describe('exportReportPdf', () => {
     expect(strings).toContain('US dollar amount charged to the card, entered by the employee: expense 1')
   })
 
+  it('gives everything in the home currency of the report', async () => {
+    const strings = await summaryOf(
+      makeReport({ homeCurrency: 'EUR', exchangeRates: { EUR: 5 }, homeRates: { 'USD/EUR': 0.9, 'USD/GBP': 7 } }),
+      [
+        makeExpense({ imageId: undefined, currency: 'USD', amount: 100, chargedUsd: 999 }),
+        makeExpense({ id: 'e2', imageId: undefined, currency: 'USD', amount: 10, homeCharge: { amount: 9.5, currency: 'EUR' } }),
+        makeExpense({ id: 'e3', imageId: undefined, currency: 'EUR', amount: 20 }),
+      ],
+    )
+    expect(strings).toContain('IN EUR')
+    expect(strings).toContain('Total spent in EUR')
+    expect(strings.filter((s) => s === '€119.50')).toHaveLength(3)
+    expect(strings).toContain('Exchange rates entered by the employee: 1 USD = 0.9 EUR')
+    expect(strings).toContain('EUR amount charged to the card, entered by the employee: expense 2')
+    expect(strings.join(' ')).not.toMatch(/US dollar|IN USD/)
+  })
+
   it('shows the USD column with card charges and no exchange rate at all', async () => {
     const strings = await summaryOf(makeReport(), [
       makeExpense({ imageId: undefined, currency: 'EUR', amount: 100, chargedUsd: 111.23 }),

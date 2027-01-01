@@ -1,5 +1,5 @@
-import type { Expense, Report } from './types'
-import { cardCharge, currencyOf, formatMoney, inUsd, moneyDecimals, roundMoney } from './types'
+import type { Expense, HomeFields, Report } from './types'
+import { cardCharge, currencyOf, formatMoney, homeOf, inHome, moneyDecimals, rateOf, roundMoney } from './types'
 import { t, type Out } from './i18n'
 
 /**
@@ -32,19 +32,12 @@ export interface FoodBalance {
   missingRates: string[]
 }
 
-/** US dollars for one unit of a currency, or null when the report has no usable rate for it. */
-function usdRate(currency: string, rates: Report['exchangeRates']): number | null {
-  if (currency === 'USD') return 1
-  const rate = rates?.[currency]
-  return rate !== undefined && Number.isFinite(rate) && rate > 0 ? rate : null
-}
-
 /**
  * How much of a day's Meals-category spending (after excluding personal
  * portions) counts against the daily allowance, and what's left.
  *
  * With `allowanceCurrency` set, meals in any other currency are converted to
- * it with the report's own rates. A day that needs a rate nobody has entered
+ * it with the report's own rates, through its home currency. A day that needs a rate nobody has entered
  * gets no figure. A meal with its own card charge counts as that charge.
  *
  * Without it (every report from before 1.31.0) the allowance is read as being
@@ -59,8 +52,9 @@ export function foodBalanceForDate(
   date: string,
   allowance: number,
   allowanceCurrency?: string,
-  rates?: Report['exchangeRates'],
+  report?: HomeFields,
 ): FoodBalance {
+  const home = homeOf(report)
   const meals = expenses.filter((e) => e.date === date && e.category === 'Meals')
   const currencies = [...new Set(meals.map((e) => currencyOf(e.currency)))]
   const set = allowanceCurrency?.trim().toUpperCase()
@@ -70,8 +64,8 @@ export function foodBalanceForDate(
 
   const foreign = currencies.filter((c) => c !== currency)
   if (foreign.length > 0) {
-    const needed = foreign.filter((c) => meals.some((e) => currencyOf(e.currency) === c && cardCharge(e) === null))
-    const missingRates = [...needed, currency].filter((c) => usdRate(c, rates) === null).sort()
+    const needed = foreign.filter((c) => meals.some((e) => currencyOf(e.currency) === c && cardCharge(e, home) === null))
+    const missingRates = [...needed, currency].filter((c) => rateOf(report, c) === null).sort()
     if (missingRates.length > 0) return { ...none, missingRates }
   }
 
@@ -86,16 +80,16 @@ export function foodBalanceForDate(
     const inCurrency = meals.filter((e) => currencyOf(e.currency) === c)
     // A meal already in the allowance's currency is not converted, so what the
     // card was charged for it does not come into it.
-    const charged = c === currency ? [] : inCurrency.filter((e) => cardCharge(e) !== null)
+    const charged = c === currency ? [] : inCurrency.filter((e) => cardCharge(e, home) !== null)
     const spent = inCurrency
       .filter((e) => !charged.includes(e))
       .reduce((sum, e) => roundMoney(sum + roundMoney(businessAmount(e), own), own), 0)
     if (c === currency) used += spent
-    else if (spent !== 0) used += roundMoney((spent * usdRate(c, rates)!) / usdRate(currency, rates)!, decimals)
+    else if (spent !== 0) used += roundMoney((spent * rateOf(report, c)!) / rateOf(report, currency)!, decimals)
     for (const e of charged) {
       // The charge less the personal part of it, as the report's totals have it.
-      const usd = cardCharge(e)! - inUsd(e, personalPortion(e), rates)!
-      used += roundMoney(usd / usdRate(currency, rates)!, decimals)
+      const business = cardCharge(e, home)! - inHome(e, personalPortion(e), report)!
+      used += roundMoney(business / rateOf(report, currency)!, decimals)
     }
     used = roundMoney(used, decimals)
   }
@@ -105,12 +99,12 @@ export function foodBalanceForDate(
 
 /** A day's food balance on a report, or null when the report has no allowance. */
 export function reportFoodBalance(
-  report: Pick<Report, 'dailyMealAllowance' | 'mealAllowanceCurrency' | 'exchangeRates'>,
+  report: Pick<Report, 'dailyMealAllowance' | 'mealAllowanceCurrency'> & HomeFields,
   expenses: Expense[],
   date: string,
 ): FoodBalance | null {
   if (!report.dailyMealAllowance) return null
-  return foodBalanceForDate(expenses, date, report.dailyMealAllowance, report.mealAllowanceCurrency, report.exchangeRates)
+  return foodBalanceForDate(expenses, date, report.dailyMealAllowance, report.mealAllowanceCurrency, report)
 }
 
 /** "Food $45.00 used · $5.00 left" or, over budget, "Food $60.00 used · $10.00 over". */

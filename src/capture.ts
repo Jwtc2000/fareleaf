@@ -87,12 +87,12 @@ export function categoryUsedAt(expenses: Expense[], merchant: string): string | 
 
 /**
  * The currency a report's receipts were last in, or null when it has none. For
- * a receipt with a bare "$" on it, the last one written that way, or US
- * dollars: the lunch at the airport back home is not in the trip's euros.
+ * a receipt with a bare "$" on it, the last one written that way, or else the
+ * report's home currency if that is a dollar or a peso, or US dollars: the lunch at the airport back home is not in the trip's euros.
  */
-export function currencyUsedIn(expenses: Expense[], reportId: string, dollarSign = false): string | null {
+export function currencyUsedIn(expenses: Expense[], reportId: string, dollarSign = false, home = 'USD'): string | null {
   const latest = expenses
     .filter((e) => e.reportId === reportId && (!dollarSign || hasDollarSign(currencyOf(e.currency))))
     .reduce<Expense | null>((a, b) => (!a || b.createdAt > a.createdAt ? b : a), null)
-  return latest?.currency.trim().toUpperCase() || (dollarSign ? 'USD' : null)
+  return latest?.currency.trim().toUpperCase() || (dollarSign ? (hasDollarSign(home) ? home : 'USD') : null)
 }

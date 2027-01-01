@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   formatTotal,
-  usdTotal,
+  homeTotal,
   dayLabel,
   dayNumbersByDate,
   formatDate,
@@ -72,26 +72,26 @@ describe('formatTotal', () => {
   })
 })
 
-describe('usdTotal', () => {
+describe('homeTotal', () => {
   it('sums USD expenses with no rates needed', () => {
-    const result = usdTotal([{ amount: 20, currency: 'USD' }, { amount: 15, currency: 'usd' }], undefined)
+    const result = homeTotal([{ amount: 20, currency: 'USD' }, { amount: 15, currency: 'usd' }], undefined)
     expect(result).toEqual({ total: 35, missingRates: [], leftOut: [] })
   })
 
   it('converts a rated foreign currency and adds it to the USD total', () => {
-    const result = usdTotal(
+    const result = homeTotal(
       [
         { amount: 20, currency: 'USD' },
         { amount: 100, currency: 'EUR' },
       ],
-      { EUR: 1.08 },
+      { exchangeRates: { EUR: 1.08 } },
     )
     expect(result.total).toBeCloseTo(20 + 100 * 1.08)
     expect(result.missingRates).toEqual([])
   })
 
   it('excludes an unrated currency from the total and reports it as missing', () => {
-    const result = usdTotal(
+    const result = homeTotal(
       [
         { amount: 20, currency: 'USD' },
         { amount: 100, currency: 'EUR' },
@@ -103,19 +103,19 @@ describe('usdTotal', () => {
   })
 
   it('treats a zero or negative rate as missing rather than zeroing out the total', () => {
-    const result = usdTotal([{ amount: 100, currency: 'EUR' }], { EUR: 0 })
+    const result = homeTotal([{ amount: 100, currency: 'EUR' }], { exchangeRates: { EUR: 0 } })
     expect(result.total).toBe(0)
     expect(result.missingRates).toEqual(['EUR'])
   })
 
   it('handles multiple foreign currencies, some rated and some not', () => {
-    const result = usdTotal(
+    const result = homeTotal(
       [
         { amount: 100, currency: 'EUR' },
         { amount: 50, currency: 'GBP' },
         { amount: 30, currency: 'CHF' },
       ],
-      { EUR: 1.08, CHF: 1.12 },
+      { exchangeRates: { EUR: 1.08, CHF: 1.12 } },
     )
     expect(result.total).toBeCloseTo(100 * 1.08 + 30 * 1.12)
     expect(result.missingRates).toEqual(['GBP'])

@@ -114,8 +114,8 @@ export const pt: Record<Key, string> = {
     'O valor cobrado no cartão precisa ser um número menor que zero. Deixe em branco para usar a taxa de câmbio.',
   'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
     'O valor cobrado no cartão precisa ser um número maior que zero. Deixe em branco para usar a taxa de câmbio.',
-  'Check what your card was charged: USD has 2 decimal places at most.':
-    'Confira o valor cobrado no cartão: USD tem no máximo 2 casas decimais.',
+  'Check what your card was charged: {currency} has {n} decimal places at most.':
+    'Confira o valor cobrado no cartão: {currency} tem no máximo {n} casas decimais.',
   "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
     'Não foi possível salvar: o armazenamento deste aparelho está cheio. Libere espaço, ou remova a foto e tente de novo.',
   "Couldn't save — something went wrong. Your details are still here; please try again.":
@@ -160,7 +160,7 @@ export const pt: Record<Key, string> = {
   'Recent currencies': 'Moedas recentes',
   "Couldn't tell the currency from this receipt. Check that it's right.":
     'Não deu para identificar a moeda deste recibo. Confira se está certa.',
-  'Card charge in USD (optional)': 'Valor cobrado no cartão em USD (opcional)',
+  'Card charge in {currency} (optional)': 'Valor cobrado no cartão em {currency} (opcional)',
   'From your card statement': 'Da fatura do cartão',
   "Used for this expense instead of the report's exchange rate.":
     'Usado nesta despesa no lugar da taxa de câmbio do relatório.',
@@ -402,8 +402,13 @@ export const pt: Record<Key, string> = {
   'Report menu': 'Menu do relatório',
   'Report Menu': 'Menu do relatório',
   'Exchange rates': 'Taxas de câmbio',
-  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    '1 unidade de cada moeda em dólares americanos. Este app não acessa a internet, então não há cotação atual para consultar. Usado nos valores em dólar aqui, no PDF e no CSV, exceto nas despesas em que você digitou o valor cobrado no cartão.',
+  'Home currency': 'Moeda principal',
+  "The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.":
+    'A moeda dos totais deste relatório, aqui, no PDF e no CSV. Cada moeda principal tem suas próprias taxas de câmbio e valores cobrados no cartão, que continuam salvos se você trocar de moeda.',
+  'New reports give their totals in this currency. To change a report you already have, use its own menu.':
+    'Os novos relatórios mostram os totais nesta moeda. Para mudar um relatório que você já tem, use o menu dele.',
+  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    '1 unidade de cada moeda em {currency}. Este app não acessa a internet, então não há cotação atual para consultar. Usado nos valores em {currency} aqui, no PDF e no CSV, exceto nas despesas em que você digitou o valor cobrado no cartão.',
   'excludes {currencies} — no rate set': 'sem {currencies}: nenhuma taxa definida',
   'e.g. 1.08': 'ex.: 1.08',
   'Trip Dates': 'Datas da viagem',
@@ -432,8 +437,8 @@ export const pt: Record<Key, string> = {
   '(rename)': '(renomear)',
   '{shown} of {n} match': '{shown} de {n} resultado',
   '{shown} of {n} matches': '{shown} de {n} resultados',
-  'USD total needs a rate for {currencies}': 'O total em USD precisa da taxa de {currencies}',
-  '{amount} in USD': '{amount} em USD',
+  '{home} total needs a rate for {currencies}': 'O total em {home} precisa da taxa de {currencies}',
+  '{amount} in {currency}': '{amount} em {currency}',
   'Personal charges to repay: <b>{amount}</b>': 'Gastos pessoais a devolver: <b>{amount}</b>',
   'No expenses yet': 'Nenhuma despesa ainda',
   'Scan your first receipt, or tap Add many to choose photos you already have.':
@@ -583,14 +588,14 @@ export const pt: Record<Key, string> = {
   '{n} expenses have an amount of 0': '{n} despesas estão com valor 0',
   '{n} expense has no receipt': '{n} despesa está sem recibo',
   '{n} expenses have no receipt': '{n} despesas estão sem recibo',
-  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} está sem taxa de câmbio, então o total em USD não inclui {expenses}',
-  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} estão sem taxa de câmbio, então o total em USD não inclui {expenses}',
-  '{currencies} has no exchange rate, so the USD total leaves it out':
-    '{currencies} está sem taxa de câmbio, então fica fora do total em USD',
-  '{currencies} have no exchange rate, so the USD total leaves them out':
-    '{currencies} estão sem taxa de câmbio, então ficam fora do total em USD',
+  '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} está sem taxa de câmbio, então o total em {home} não inclui {expenses}',
+  '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} estão sem taxa de câmbio, então o total em {home} não inclui {expenses}',
+  '{currencies} has no exchange rate, so the {home} total leaves it out':
+    '{currencies} está sem taxa de câmbio, então fica fora do total em {home}',
+  '{currencies} have no exchange rate, so the {home} total leaves them out':
+    '{currencies} estão sem taxa de câmbio, então ficam fora do total em {home}',
   'The meal allowance has no currency set. Add one in the report menu':
     'A diária de alimentação está sem moeda. Defina uma no menu do relatório',
   'Meals': 'Refeições',

@@ -3,7 +3,7 @@ import { buildExpenseCsv } from './csv'
 import { businessAmount, foodBalanceForDate, formatFoodBalance, formatPersonalTotal, reportFoodBalance } from './mealAllowance'
 import { reportTotals } from './reportTotals'
 import { SAMPLE_EXPENSES, SAMPLE_REPORT } from './test/sampleReport'
-import { dayLabel, dayNumbersByDate, formatMoney, formatTotal, sortExpensesByDate, usdTotal } from './types'
+import { dayLabel, dayNumbersByDate, formatMoney, formatTotal, sortExpensesByDate, homeTotal } from './types'
 
 /**
  * The figures one report shows, pinned exactly: its totals, the converted USD
@@ -28,7 +28,7 @@ describe('the figures on the sample report', () => {
   })
 
   it('converts to USD with the rates set, and names the currency without one', () => {
-    const converted = usdTotal(expenses, SAMPLE_REPORT.exchangeRates)
+    const converted = homeTotal(expenses, SAMPLE_REPORT)
     expect(formatMoney(converted.total, 'USD')).toBe('$717.06')
     expect(converted.missingRates).toEqual(['GBP'])
   })
@@ -61,14 +61,14 @@ describe('the figures on the sample report', () => {
   it('takes personal charges off the total', () => {
     expect(reportTotals(SAMPLE_REPORT, expenses)).toMatchObject({
       business: '$481.56 + €191.00 + £4.50',
-      partialUsd: '$691.66',
+      partialHome: '$691.66',
       missingRates: ['GBP'],
     })
     expect(reportTotals({ exchangeRates: { EUR: 1.1, GBP: 1.25 } }, expenses)).toMatchObject({
-      spentUsd: '$722.69',
+      spentHome: '$722.69',
       personal: '$25.40',
       business: '$697.29',
-      partialUsd: null,
+      partialHome: null,
     })
   })
 
@@ -103,7 +103,7 @@ describe('the figures on the sample report', () => {
     expect(reportTotals(SAMPLE_REPORT, charged)).toMatchObject({
       spent: '$484.96 + €211.00 + £4.50',
       business: '$481.56 + €191.00 + £4.50',
-      partialUsd: '$693.87',
+      partialHome: '$693.87',
     })
     const rows = (list: typeof expenses) => buildExpenseCsv(SAMPLE_REPORT, list).split('\r\n')
     expect(rows(charged).filter((row, i) => row !== rows(expenses)[i])).toEqual([

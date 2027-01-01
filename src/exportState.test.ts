@@ -44,6 +44,7 @@ describe('changedSinceExport', () => {
     ['allowance currency', { mealAllowanceCurrency: 'CAD' }],
     ['project number', { projectNumber: 'PRJ-SAMPLE-8' }],
     ['exchange rate', { exchangeRates: { GBP: 1.5 } }],
+    ['home currency', { homeCurrency: 'EUR' }],
   ])('notices a changed %s', (_, change) => {
     expect(changedSinceExport({ ...exported, ...change }, SAMPLE_EXPENSES)).toBe(true)
   })

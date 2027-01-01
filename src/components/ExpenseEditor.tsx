@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { Expense, Report } from '../types'
-import { CATEGORIES, CURRENCY_CODE_MESSAGE, ENTRY_YEAR_MESSAGE, currencyOf, formatDate, isCurrencyCode, isEntryDate, isTimeOfDay, moneyDecimals, newId, roundMoney, todayIso } from '../types'
+import { CATEGORIES, CURRENCY_CODE_MESSAGE, ENTRY_YEAR_MESSAGE, chargesToSave, currencyOf, formatDate, homeOf, isCurrencyCode, isEntryDate, isTimeOfDay, moneyDecimals, newId, roundMoney, storedCharge, todayIso } from '../types'
 import {
   getExpense,
   getReport,
@@ -17,6 +17,7 @@ import {
   restoreSnapshot,
 } from '../db'
 import { makeReportFor, pickReportFor, NEW_REPORT } from '../filing'
+import { newReportHome } from '../profile'
 import { useModal } from '../hooks/useModal'
 import { isPdfFile } from '../pdfDetect'
 import { captureErrorMessage, categoryUsedAt, currencyUsedIn, openReceiptFile, readDetails, type CapturedFile } from '../capture'
@@ -68,10 +69,13 @@ interface Draft {
   notes: string
   personalAmount: string
   chargedUsd: string
+  /** What the card was charged in a home currency other than US dollars, and that currency. */
+  homeCharge: string
+  homeChargeIn: string
 }
 
 /** The fields save() can reject, and so the fields it can send focus back to. */
-type InvalidField = 'title' | 'amount' | 'currency' | 'date' | 'time' | 'personalAmount' | 'chargedUsd'
+type InvalidField = 'title' | 'amount' | 'currency' | 'date' | 'time' | 'personalAmount' | 'charge'
 
 /**
  * Longest text any free-text field here may hold: MAX_STRING_LENGTH in
@@ -100,6 +104,8 @@ const emptyDraft: Draft = {
   notes: '',
   personalAmount: '',
   chargedUsd: '',
+  homeCharge: '',
+  homeChargeIn: '',
 }
 
 export default function ExpenseEditor({
@@ -113,7 +119,7 @@ export default function ExpenseEditor({
   onSavedScanNext,
   onDeleted,
 }: Props) {
-  const [draft, setDraft] = useState<Draft>(() => ({ ...emptyDraft, date: todayIso() }))
+  const [draft, setDraft] = useState<Draft>(() => ({ ...emptyDraft, currency: homeOf(newReportHome()), date: todayIso() }))
   // The draft as last rendered, for code that runs after an await and must
   // decide something before calling setDraft (see the scan title below).
   const draftRef = useRef(draft)
@@ -127,6 +133,7 @@ export default function ExpenseEditor({
   const [reports, setReports] = useState<Report[]>([])
   const [allExpenses, setAllExpenses] = useState<Expense[]>([])
   // The same, for a scan that started before they had loaded and finishes after.
+  const [reportsRead, setReportsRead] = useState(false)
   const reportsRef = useRef<Report[]>([])
   const allExpensesRef = useRef<Expense[]>([])
   // The report the expense will be saved in: an id, or NEW_REPORT.
@@ -173,7 +180,7 @@ export default function ExpenseEditor({
   const timeInput = useRef<HTMLInputElement>(null)
   const moreDetails = useRef<HTMLDetailsElement>(null)
   const personalAmountInput = useRef<HTMLInputElement>(null)
-  const chargedUsdInput = useRef<HTMLInputElement>(null)
+  const chargeInput = useRef<HTMLInputElement>(null)
   const errorId = useId()
   const dateQuestionId = useId()
   const chargeId = useId()
@@ -210,6 +217,12 @@ export default function ExpenseEditor({
   const dollarSignRef = useRef(false)
   const reportChoiceRef = useRef(reportChoice)
   reportChoiceRef.current = reportChoice
+  // The home currency of the report the expense goes in, which is that of a new
+  // report when none is chosen yet.
+  const homeIn = (list: Report[], id: string) => homeOf(list.find((r) => r.id === id) ?? newReportHome())
+  const home = homeIn(reports, reportChoice)
+  // What a new expense's currency was set to for want of anything better.
+  const defaultCurrencyRef = useRef(draft.currency)
   // Synchronous re-entry lock for save() — the `saving` state above only
   // takes effect after a render commits, which doesn't block two save()
   // calls dispatched within the same tick (e.g. a fast double-tap).
@@ -243,6 +256,8 @@ export default function ExpenseEditor({
         notes: expense.notes,
         personalAmount: expense.personalAmount ? String(expense.personalAmount) : '',
         chargedUsd: expense.chargedUsd !== undefined ? String(expense.chargedUsd) : '',
+        homeCharge: expense.homeCharge ? String(expense.homeCharge.amount) : '',
+        homeChargeIn: expense.homeCharge ? currencyOf(expense.homeCharge.currency) : '',
       })
       if (expense.imageId) {
         const img = await getImage(expense.imageId)
@@ -270,6 +285,7 @@ export default function ExpenseEditor({
       reportsRef.current = r
       allExpensesRef.current = e
       setReports(r)
+      setReportsRead(true)
       setAllExpenses(e)
       if (!givenReportId && !reportTouchedRef.current) {
         setReportChoice(pickReportFor(r, e, draftRef.current.date))
@@ -288,9 +304,12 @@ export default function ExpenseEditor({
   // person types a currency themselves.
   useEffect(() => {
     if (expenseId || typedRef.current.has('currency') || scannedCurrencyRef.current) return
-    const currency = currencyUsedIn(allExpenses, reportChoice, dollarSignRef.current)
-    if (currency && isCurrencyCode(currency)) setDraft((d) => ({ ...d, currency }))
-  }, [reportChoice, allExpenses, expenseId])
+    const currency = currencyUsedIn(allExpenses, reportChoice, dollarSignRef.current, home)
+    if (currency && isCurrencyCode(currency)) return setDraft((d) => ({ ...d, currency }))
+    const before = defaultCurrencyRef.current
+    defaultCurrencyRef.current = home
+    setDraft((d) => (d.currency === before ? { ...d, currency: home } : d))
+  }, [reportChoice, allExpenses, expenseId, home])
 
   // The currencies used most recently across every report, newest first.
   const recentCurrencies = useMemo(() => {
@@ -497,7 +516,7 @@ export default function ExpenseEditor({
       date: dateInput,
       time: timeInput,
       personalAmount: personalAmountInput,
-      chargedUsd: chargedUsdInput,
+      charge: chargeInput,
     }
     // The personal amount sits under "More details", which may be closed.
     if (invalid.field === 'personalAmount' && moreDetails.current) moreDetails.current.open = true
@@ -536,7 +555,7 @@ export default function ExpenseEditor({
       : {
           ...emptyDraft,
           date: todayIso(),
-          currency: currencyUsedIn(allExpensesRef.current, reportChoiceRef.current) ?? emptyDraft.currency,
+          currency: currencyUsedIn(allExpensesRef.current, reportChoiceRef.current) ?? homeIn(reportsRef.current, reportChoiceRef.current),
         }
     setDraft((d) => {
       const next = { ...d }
@@ -659,10 +678,11 @@ export default function ExpenseEditor({
       const dollarSign = !!extracted.dollarSign
       dollarSignRef.current = dollarSign
       // A replacement receipt that doesn't say must not keep the first one's.
+      const scanHome = homeIn(reportsRef.current, reportChoiceRef.current)
       const currency =
         extracted.currency ??
         (hadScannedCurrency || dollarSign
-          ? (currencyUsedIn(allExpensesRef.current, reportChoiceRef.current, dollarSign) ?? 'USD')
+          ? (currencyUsedIn(allExpensesRef.current, reportChoiceRef.current, dollarSign, scanHome) ?? scanHome)
           : null)
       // `expenseId`, not `existing`: this handler closed over `existing` when
       // the file was picked, which can be before the saved expense finished
@@ -766,6 +786,9 @@ export default function ExpenseEditor({
     return { to: { id: report.id, name: report.name }, made: report }
   }
 
+  // A charge typed for another home currency stays out of sight, not taken for this one.
+  const chargeDraft = home === 'USD' ? draft.chargedUsd : draft.homeChargeIn === home ? draft.homeCharge : ''
+
   /**
    * Check the fields, and say what is wrong against the field that is. Null
    * when something is; otherwise the values to save.
@@ -775,7 +798,7 @@ export default function ExpenseEditor({
     currency: string
     personalAmount: number
     time: string
-    chargedUsd: number | undefined
+    charge: number | undefined
   } | null => {
     const amount = parseFloat(draft.amount)
     // Number.isFinite rather than isNaN: a number input accepts "1e999", which
@@ -816,7 +839,7 @@ export default function ExpenseEditor({
     // be formatted as money or matched to the code on a statement. An expense
     // saved back then keeps its currency as long as the field is left alone:
     // only a currency typed now has to be a code.
-    const currency = draft.currency.trim().toUpperCase() || 'USD'
+    const currency = draft.currency.trim().toUpperCase() || home
     if (!isCurrencyCode(currency) && currency !== existing?.currency.trim().toUpperCase()) {
       setInvalid({
         field: 'currency',
@@ -896,35 +919,37 @@ export default function ExpenseEditor({
       })
       return null
     }
-    // Left out for an expense in dollars, where the field is not shown.
-    const typedCharge = currency === 'USD' ? '' : draft.chargedUsd.trim()
-    const chargedUsd = typedCharge ? parseFloat(typedCharge) : undefined
+    // Left out for an expense in the home currency, where the field is not shown.
+    const chargeable = currency !== home
+    const typedCharge = chargeable ? chargeDraft.trim() : ''
+    const charge = typedCharge ? parseFloat(typedCharge) : undefined
     // Text a number field cannot read ("1,234.56" in Safari) arrives as blank,
     // and would be saved as no charge without a word.
-    if (currency !== 'USD' && chargedUsdInput.current?.validity.badInput) {
-      setInvalid({ field: 'chargedUsd', message: t('Enter what your card was charged as a plain number, such as 1234.56.') })
+    if (chargeable && chargeInput.current?.validity.badInput) {
+      setInvalid({ field: 'charge', message: t('Enter what your card was charged as a plain number, such as 1234.56.') })
       return null
     }
-    if (chargedUsd !== undefined && chargedUsd !== existing?.chargedUsd) {
+    const chargeDecimals = moneyDecimals(home)
+    if (charge !== undefined && charge !== (existing && storedCharge(existing, home))) {
       const problem =
         amount === 0
           ? t('Enter the amount on the receipt as well as what your card was charged.')
-          : !Number.isFinite(chargedUsd) || chargedUsd * amount <= 0
+          : !Number.isFinite(charge) || charge * amount <= 0
             ? t(
                 amount < 0
                   ? 'What your card was charged has to be a number less than zero. Leave it blank to use the exchange rate.'
                   : 'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.',
               )
-            : roundMoney(chargedUsd, 2) !== chargedUsd
-              ? t('Check what your card was charged: USD has 2 decimal places at most.')
+            : roundMoney(charge, chargeDecimals) !== charge
+              ? t('Check what your card was charged: {currency} has {n} decimal places at most.', { currency: home, n: chargeDecimals })
               : null
       if (problem) {
-        setInvalid({ field: 'chargedUsd', message: problem })
+        setInvalid({ field: 'charge', message: problem })
         return null
       }
     }
     setInvalid(null)
-    return { amount, currency, personalAmount, time, chargedUsd }
+    return { amount, currency, personalAmount, time, charge }
   }
 
   const save = async (next: 'done' | 'scan-next' = 'done') => {
@@ -935,7 +960,7 @@ export default function ExpenseEditor({
     if (submittingRef.current) return
     const valid = validate()
     if (!valid) return
-    const { amount, currency, personalAmount, time, chargedUsd } = valid
+    const { amount, currency, personalAmount, time, charge } = valid
     // Opened now, in the tap, while the save runs: a browser opens the camera
     // only in answer to a tap, and an await in between loses it.
     if (next === 'scan-next') onScanNext?.()
@@ -986,6 +1011,13 @@ export default function ExpenseEditor({
       // after the others there (position only breaks ties: see types.ts).
       const position =
         existing && existing.reportId === target.id ? existing.position : await nextPosition(target.id)
+      // A charge in another currency than the one shown here still holds while
+      // the amount it was for does.
+      const was = latest ?? existing
+      const sameAmount = !!was && was.amount === amount && currencyOf(was.currency) === currency
+      const charges = reportsRead
+        ? chargesToSave(charge, home, sameAmount ? was : undefined)
+        : { ...(was?.chargedUsd !== undefined ? { chargedUsd: was.chargedUsd } : {}), ...(was?.homeCharge ? { homeCharge: was.homeCharge } : {}) }
       const expense: Expense = {
         id: existing?.id ?? newId(),
         reportId: target.id,
@@ -1002,7 +1034,7 @@ export default function ExpenseEditor({
         extraImageIds,
         createdAt: existing?.createdAt ?? Date.now(),
         personalAmount,
-        ...(chargedUsd !== undefined ? { chargedUsd } : {}),
+        ...charges,
       }
       await saveExpenseWithImage(expense, newImages, staleImageIds, made)
       if (keptRef.current) void dropDraft(draftIdRef.current)
@@ -1072,7 +1104,7 @@ export default function ExpenseEditor({
 
   // Also for a receipt that isn't known to be foreign, when the currency it was
   // given is only the one the report's last receipt was in.
-  const carriedCurrency = scanned.total !== undefined && currencyOf(draft.currency) !== 'USD'
+  const carriedCurrency = scanned.total !== undefined && currencyOf(draft.currency) !== home
   const askCurrency =
     !expenseId && (scanned.isForeign || carriedCurrency) && !scanned.currency && !typedRef.current.has('currency')
 
@@ -1080,8 +1112,9 @@ export default function ExpenseEditor({
   // The report picker shows for a receipt scanned from the home screen, and
   // on a saved expense when there is another report to move it to.
   const showReportPicker = !givenReportId || (!!existing && reports.length > 1)
-  // Not while "USD" is still being typed, so the field doesn't come and go.
-  const paidAbroad = !'USD'.startsWith(draft.currency.trim().toUpperCase())
+  // Not while "USD" is still being typed, so the field doesn't come and go, nor
+  // before the report has been read, which says what currency to ask for.
+  const paidAbroad = reportsRead && !home.startsWith(draft.currency.trim().toUpperCase())
 
   return (
     <>
@@ -1310,7 +1343,7 @@ export default function ExpenseEditor({
                 <input
                   ref={currencyInput}
                   maxLength={3}
-                  placeholder="USD"
+                  placeholder={home}
                   autoCapitalize="characters"
                   aria-invalid={invalid?.field === 'currency' || undefined}
                   aria-describedby={invalid?.field === 'currency' ? errorId : undefined}
@@ -1343,20 +1376,22 @@ export default function ExpenseEditor({
               {paidAbroad && (
                 <div className="field span-2">
                   <label htmlFor={chargeId}>
-                    <span>{t('Card charge in USD (optional)')}</span>
+                    <span>{t('Card charge in {currency} (optional)', { currency: home })}</span>
                   </label>
                   <input
                     id={chargeId}
-                    ref={chargedUsdInput}
+                    ref={chargeInput}
                     type="number"
                     inputMode="decimal"
                     step="0.01"
                     min="0"
                     placeholder={t('From your card statement')}
-                    aria-invalid={invalid?.field === 'chargedUsd' || undefined}
-                    aria-describedby={invalid?.field === 'chargedUsd' ? `${errorId} ${chargeHintId}` : chargeHintId}
-                    value={draft.chargedUsd}
-                    onChange={(e) => set({ chargedUsd: e.target.value })}
+                    aria-invalid={invalid?.field === 'charge' || undefined}
+                    aria-describedby={invalid?.field === 'charge' ? `${errorId} ${chargeHintId}` : chargeHintId}
+                    value={chargeDraft}
+                    onChange={(e) =>
+                      set(home === 'USD' ? { chargedUsd: e.target.value } : { homeCharge: e.target.value, homeChargeIn: home })
+                    }
                   />
                   <small id={chargeHintId} className="field-hint">
                     {t("Used for this expense instead of the report's exchange rate.")}

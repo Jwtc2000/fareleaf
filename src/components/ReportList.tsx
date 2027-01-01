@@ -9,6 +9,7 @@ import {
   formatShortDate,
   formatTime,
   formatTotal,
+  homeOf,
   formatTripRange,
   isCurrencyCode,
   isEntryDate,
@@ -44,7 +45,8 @@ import {
   BackupTooLargeError,
   type BackupPlan,
 } from '../backup'
-import { addProject, getProfile, removeProject, saveProfile, type Profile } from '../profile'
+import CurrencySelect from './CurrencySelect'
+import { addProject, getProfile, newReportHome, removeProject, saveProfile, type Profile } from '../profile'
 import { expenseMatches } from '../search'
 import { dropDraft, listDrafts, type KeptDraft } from '../draftStore'
 import { feedbackHref } from '../feedback'
@@ -116,7 +118,7 @@ function lastAllowance(summaries: ReportSummary[]): { amount: string; currency: 
     .sort((a, b) => b.report.createdAt - a.report.createdAt)[0]
   return {
     amount: latest ? String(latest.report.dailyMealAllowance) : '',
-    currency: latest?.report.mealAllowanceCurrency || 'USD',
+    currency: latest ? latest.report.mealAllowanceCurrency || 'USD' : homeOf(getProfile()),
   }
 }
 
@@ -176,7 +178,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
   const [newStartDate, setNewStartDate] = useState('')
   const [newEndDate, setNewEndDate] = useState('')
   const [newMealAllowance, setNewMealAllowance] = useState('')
-  const [newAllowanceCurrency, setNewAllowanceCurrency] = useState('USD')
+  const [newAllowanceCurrency, setNewAllowanceCurrency] = useState(() => homeOf(getProfile()))
   // A trip date with a year outside what the app takes (see isEntryDate).
   const [newDateError, setNewDateError] = useState<string | null>(null)
   const newDateErrorId = useId()
@@ -235,7 +237,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       result.push({
         report,
         count: expenses.length,
-        totalDisplay: formatTotal(expenses),
+        totalDisplay: formatTotal(expenses, undefined, homeOf(report)),
         changed: changedSinceExport(report, expenses),
         ...tripRange(report, expenses),
       })
@@ -272,7 +274,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
     const startDate = newStartDate
     const endDate = startDate && newEndDate && newEndDate < startDate ? startDate : newEndDate
     const dailyMealAllowance = Math.max(0, parseFloat(newMealAllowance)) || 0
-    const allowanceCurrency = newAllowanceCurrency.trim().toUpperCase() || 'USD'
+    const allowanceCurrency = newAllowanceCurrency.trim().toUpperCase() || homeOf(profile)
     if (dailyMealAllowance && !isCurrencyCode(allowanceCurrency)) {
       setNewDateError(t(CURRENCY_CODE_MESSAGE))
       return
@@ -286,6 +288,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       dailyMealAllowance,
       ...(dailyMealAllowance ? { mealAllowanceCurrency: allowanceCurrency } : {}),
       ...(newReportProject ? { projectNumber: newReportProject } : {}),
+      ...newReportHome(),
     }
     creatingRef.current = true
     try {
@@ -297,7 +300,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
     setNewStartDate('')
     setNewEndDate('')
     setNewMealAllowance('')
-    setNewAllowanceCurrency('USD')
+    setNewAllowanceCurrency(homeOf(profile))
     setNewReportProject('')
     setNewDateError(null)
     setCreating(false)
@@ -683,6 +686,22 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                     {t("New reports start on the default and can be switched from the report's own menu.")}
                   </p>
                 )}
+              </DrawerSection>
+
+              <ArrowDivider />
+
+              <DrawerSection title={t('Home currency')}>
+                <p className="muted">
+                  {t('New reports give their totals in this currency. To change a report you already have, use its own menu.')}
+                </p>
+                <CurrencySelect
+                  value={homeOf(profile)}
+                  onChange={(next) => {
+                    const { homeCurrency: _old, ...rest } = profile
+                    updateProfile(next === 'USD' ? rest : { ...rest, homeCurrency: next })
+                    setNewAllowanceCurrency(next)
+                  }}
+                />
               </DrawerSection>
 
               <ArrowDivider />
@@ -1089,7 +1108,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                     maxLength={3}
                     autoCapitalize="characters"
                     autoCorrect="off"
-                    placeholder="USD"
+                    placeholder={homeOf(profile)}
                     value={newAllowanceCurrency}
                     onChange={(e) => {
                       setNewDateError(null)

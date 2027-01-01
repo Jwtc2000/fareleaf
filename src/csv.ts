@@ -1,11 +1,12 @@
 import type { Report, Expense } from './types'
-import { currencyOf, inUsd, moneyDecimals, roundMoney } from './types'
+import { currencyOf, homeOf, inHome, moneyDecimals, roundMoney, type HomeFields } from './types'
 import { personalPortion } from './mealAllowance'
 import { safeFileName, shareOrDownloadFile } from './share'
 
-// The US dollar columns, added in 1.35.0, come last: a spreadsheet or an import
-// that goes by position still finds the others where they were.
-const HEADERS = [
+// The home currency columns (US dollars unless the report says otherwise), added
+// in 1.35.0, come last: a spreadsheet or an import that goes by position still
+// finds the others where they were.
+const headers = (home: string) => [
   'Date',
   'Title',
   'Merchant',
@@ -14,8 +15,8 @@ const HEADERS = [
   'Personal Amount',
   'Currency',
   'Notes',
-  'Amount in USD',
-  'Personal Amount in USD',
+  `Amount in ${home}`,
+  `Personal Amount in ${home}`,
 ]
 
 // Prepended to the CSV text so Excel on Windows reads non-ASCII
@@ -48,9 +49,9 @@ function csvAmount(amount: number, currency: string): string {
   return roundMoney(amount, decimals).toFixed(decimals)
 }
 
-/** An amount in US dollars as the PDF gives it. Blank with no way to convert it. */
-function csvUsd(usd: number | null): string {
-  return usd === null ? '' : csvAmount(usd, 'USD')
+/** An amount in the home currency as the PDF gives it. Blank with no way to convert it. */
+function csvHome(amount: number | null, home: string): string {
+  return amount === null ? '' : csvAmount(amount, home)
 }
 
 function csvEscape(value: string): string {
@@ -59,9 +60,10 @@ function csvEscape(value: string): string {
 
 /** Plain, tabular CSV — no report name or grand-total row — so it opens
  * directly in Excel/Sheets/accounting tools without extra parsing. */
-export function buildExpenseCsv(report: Pick<Report, 'exchangeRates'>, expenses: Expense[]): string {
+export function buildExpenseCsv(report: HomeFields, expenses: Expense[]): string {
+  const home = homeOf(report)
   const rows = [
-    HEADERS,
+    headers(home).map(neutralizeFormula),
     ...expenses.map((e) => [
       neutralizeFormula(e.date),
       neutralizeFormula(e.title),
@@ -71,8 +73,8 @@ export function buildExpenseCsv(report: Pick<Report, 'exchangeRates'>, expenses:
       csvAmount(personalPortion(e), e.currency),
       neutralizeFormula(currencyOf(e.currency)),
       neutralizeFormula(e.notes),
-      csvUsd(inUsd(e, e.amount, report.exchangeRates)),
-      csvUsd(inUsd(e, personalPortion(e), report.exchangeRates)),
+      csvHome(inHome(e, e.amount, report), home),
+      csvHome(inHome(e, personalPortion(e), report), home),
     ]),
   ]
   return rows.map((row) => row.map(csvEscape).join(',')).join('\r\n')

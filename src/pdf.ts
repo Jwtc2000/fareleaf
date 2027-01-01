@@ -1,12 +1,12 @@
 import type { jsPDF } from 'jspdf'
 import type { Report, Expense } from './types'
-import { cardCharge, currencyOf, formatMoney as formatLocalMoney, formatDate as formatLocalDate, dayLabel, dayNumbersByDate, isoDateOf, tripRange } from './types'
+import { cardCharge, currencyOf, homeOf, formatMoney as formatLocalMoney, formatDate as formatLocalDate, dayLabel, dayNumbersByDate, isoDateOf, tripRange } from './types'
 import { getImage } from './db'
 import { blobToDataURL, imageDimensions } from './image'
 import { getProfile, profileSummaryLines } from './profile'
 import { contrastText, dayColor, type Rgb } from './colors'
 import { formatFoodBalance, personalPortion, reportFoodBalance } from './mealAllowance'
-import { expenseUsd, reportTotals } from './reportTotals'
+import { expenseInHome, reportTotals } from './reportTotals'
 import { safeFileName, shareOrDownloadFile } from './share'
 import { drawAnyText } from './pdfInk'
 import { currenciesAsCodes, graphemes, isolate, isRightToLeft, pdfCanDraw } from './pdfText'
@@ -113,20 +113,21 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     doc.setFontSize(size)
     doc.setTextColor(...color)
   }
-  const readable = currenciesAsCodes(['USD', ...[report.mealAllowanceCurrency, ...expenses.map((e) => e.currency)].map((c) => currencyOf(c ?? ''))])
+  const home = homeOf(report)
+  const readable = currenciesAsCodes([home, ...[report.mealAllowanceCurrency, ...expenses.map((e) => e.currency)].map((c) => currencyOf(c ?? ''))])
   const formatMoney = (amount: number, currency: string) => readable(formatLocalMoney(amount, currency, 'report'))
-  const usdOf = (e: Expense) => {
-    const usd = expenseUsd(e, report)
-    return usd && readable(usd)
+  const homeAmountOf = (e: Expense) => {
+    const amount = expenseInHome(e, report)
+    return amount && readable(amount)
   }
   const raw = reportTotals(report, expenses)
   const totals = {
     ...raw,
     spent: readable(raw.spent),
-    spentUsd: raw.spentUsd && readable(raw.spentUsd),
+    spentHome: raw.spentHome && readable(raw.spentHome),
     personal: raw.personal && readable(raw.personal),
     business: readable(raw.business),
-    partialUsd: raw.partialUsd && readable(raw.partialUsd),
+    partialHome: raw.partialHome && readable(raw.partialHome),
   }
   const hasPersonal = totals.personal !== null
   const hasForeign = totals.hasForeign
@@ -208,7 +209,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   doc.text(accuracyLines, MARGIN, accuracyTop)
   let y = accuracyTop + (accuracyLines.length - 1) * 9 + 26
 
-  // Table. The Personal and USD columns are there only when the report has
+  // Table. The Personal and home currency columns are there only when the report has
   // something to put in them.
   const FIGURE_W = 70
   const amountX = RIGHT - 8 - (hasForeign ? FIGURE_W : 0)
@@ -227,7 +228,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     doc.text('CATEGORY', cols.category, y)
     if (hasPersonal) doc.text('PERSONAL', personalX, y, { align: 'right' })
     doc.text('AMOUNT', amountX, y, { align: 'right' })
-    if (hasForeign) doc.text('IN USD', RIGHT - 8, y, { align: 'right' })
+    if (hasForeign) doc.text(`IN ${home}`, RIGHT - 8, y, { align: 'right' })
     y += 24
   }
   drawTableHeader()
@@ -284,9 +285,9 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     setType(hasForeign ? 'normal' : 'bold', 9, TEXT)
     drawFigure(doc, formatMoney(e.amount, e.currency), amountX, y, FIGURE_W - 6)
     if (hasForeign) {
-      const usd = usdOf(e)
-      setType(usd ? 'bold' : 'normal', 9, usd ? TEXT : ACCENT)
-      drawFigure(doc, usd ?? 'No rate', RIGHT - 8, y, FIGURE_W - 6)
+      const converted = homeAmountOf(e)
+      setType(converted ? 'bold' : 'normal', 9, converted ? TEXT : ACCENT)
+      drawFigure(doc, converted ?? 'No rate', RIGHT - 8, y, FIGURE_W - 6)
     }
     setType('bold', 9, TEXT)
     doc.text(fitLine(doc, title, titleW), cols.title, y)
@@ -298,15 +299,16 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   })
 
   // Totals: what was spent, less the employee's own charges.
+  const homeName = home === 'USD' ? 'US dollars' : home
   const totalLines: [string, string][] = []
   if (hasForeign || hasPersonal) totalLines.push(['Total spent', totals.spent])
-  if (totals.spentUsd) totalLines.push(['Total spent in US dollars', totals.spentUsd])
+  if (totals.spentHome) totalLines.push([`Total spent in ${homeName}`, totals.spentHome])
   if (totals.personal) totalLines.push(['Less personal charges, paid by the employee', totals.personal])
   setType('normal', 7.5, MUTED)
   const notes: string[] = []
   const addNote = (note: string) => notes.push(...(doc.splitTextToSize(note, CONTENT_W - 28) as string[]))
-  if (totals.partialUsd) {
-    addNote(`In US dollars without ${totals.leftOut.join(', ')}: ${totals.partialUsd}`)
+  if (totals.partialHome) {
+    addNote(`In ${homeName} without ${totals.leftOut.join(', ')}: ${totals.partialHome}`)
   }
   if (totals.missingRates.length > 0) {
     addNote(`No exchange rate set for ${totals.missingRates.join(', ')}, so the total is given in each currency.`)
@@ -316,10 +318,10 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   }
   // The number each has in the table, so an approver knows which to look for on
   // the card statement and which went by a rate.
-  const chargedRows = expenses.flatMap((e, i) => (cardCharge(e) !== null ? [String(i + 1)] : []))
+  const chargedRows = expenses.flatMap((e, i) => (cardCharge(e, home) !== null ? [String(i + 1)] : []))
   if (chargedRows.length > 0) {
     addNote(
-      `US dollar amount charged to the card, entered by the employee: expense${chargedRows.length === 1 ? '' : 's'} ${chargedRows.join(', ')}`,
+      `${home === 'USD' ? 'US dollar' : home} amount charged to the card, entered by the employee: expense${chargedRows.length === 1 ? '' : 's'} ${chargedRows.join(', ')}`,
     )
   }
   // A total in many currencies takes as many lines as it needs. Shrunk to one,
@@ -444,12 +446,12 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
 
       dy += 18
       setType('normal', 9.5, MUTED)
-      const isForeign = currencyOf(expense.currency) !== 'USD'
+      const isForeign = currencyOf(expense.currency) !== home
       const aside = [
         isForeign
-          ? cardCharge(expense) !== null
-            ? `${usdOf(expense)} charged to card`
-            : (usdOf(expense) ?? 'No exchange rate')
+          ? cardCharge(expense, home) !== null
+            ? `${homeAmountOf(expense)} charged to card`
+            : (homeAmountOf(expense) ?? 'No exchange rate')
           : null,
         personalPortion(expense) ? `${formatMoney(personalPortion(expense), expense.currency)} personal` : null,
       ]
