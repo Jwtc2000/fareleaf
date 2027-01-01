@@ -178,11 +178,10 @@ describe('exportReportPdf', () => {
     try {
       const seen: string[] = []
       let words: string[] | undefined
-      // Every line in the file. A scene takes room, so a line can be on a later page.
+      // Every line in the file, page by page: a scene moves nothing to another page.
       const linesOf = async (file: File) => {
         const raw = new TextDecoder('windows-1252').decode(await file.arrayBuffer())
-        const lines = [...raw.matchAll(/\(((?:\\.|[^()\\])*)\) Tj/g)].map((m) => m[1])
-        return [...new Set(lines)].filter((line) => !/^Page \d+ of/.test(line)).sort()
+        return [...raw.matchAll(/\(((?:\\.|[^()\\])*)\) Tj/g)].map((m) => m[1])
       }
       for (const id of PDF_THEME_IDS) {
         saveProfile(withPdfTheme(getProfile(), id))

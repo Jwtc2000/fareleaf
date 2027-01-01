@@ -15,7 +15,7 @@ import { drawAnyText } from './pdfInk'
 import { currenciesAsCodes, graphemes, isolate, isRightToLeft, pdfCanDraw } from './pdfText'
 import { drawLogo, LOGO_RATIO } from './pdfLogo'
 import { mirrorPage } from './pdfMirror'
-import { BANNER_H, bannerArt, drawShapes, ON_SCENE, pageArt } from './pdfArt'
+import { bannerArt, drawShapes, ON_SCENE, pageArt } from './pdfArt'
 import { PDF_THEMES, pdfThemeOf, themeDayColor } from './pdfThemes'
 
 const MARGIN = 48
@@ -149,7 +149,8 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   const hasForeign = totals.hasForeign
 
   // ---------- Summary page ----------
-  // With a scene, the heading is written in it, and the rest starts lower down.
+  // With a scene, the heading is written in it, a little higher to clear the
+  // land, and everything below is where it is without one.
   const { scene } = theme
   const decorate = () => {
     if (scene) drawShapes(doc, pageArt(scene, doc.getNumberOfPages(), PAGE_W, PAGE_H), mirrored)
@@ -166,11 +167,12 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   }
   const logoH = 26
   const logoX = mirrored ? MARGIN : RIGHT - logoH * LOGO_RATIO
-  if (theme.logo && scene) drawLogo(doc, logoX, 22, logoH, ON_SCENE, ON_SCENE, MAIN)
+  if (theme.logo && scene) drawLogo(doc, logoX, 15, logoH, ON_SCENE, ON_SCENE, MAIN)
   else if (theme.logo) drawLogo(doc, logoX, 26, logoH, MAIN, ACCENT)
 
   setType('bold', 10, scene ? ON_SCENE : MAIN)
-  doc.text(t('Expense Report', undefined, 'report'), MARGIN, 44)
+  const [kindY, nameY, datesY] = scene ? [26, 57, 74] : [44, 78, 96]
+  doc.text(t('Expense Report', undefined, 'report'), MARGIN, kindY)
   setType('bold', 21, scene ? ON_SCENE : TEXT)
   const titleRoom = CONTENT_W * 0.56
   const titleSize = scene ? Math.min(21, (21 * titleRoom) / doc.getTextWidth(report.name)) : 21
@@ -178,11 +180,11 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     // A long name keeps clear of the sun in the scene: smaller, and on two lines.
     doc.setFontSize(13)
     const [first] = doc.splitTextToSize(report.name, titleRoom) as string[]
-    doc.text(first, MARGIN, 65)
-    doc.text(fitLine(doc, report.name.slice(first.length).trim(), titleRoom), MARGIN, 80)
+    doc.text(first, MARGIN, nameY - 13)
+    doc.text(fitLine(doc, report.name.slice(first.length).trim(), titleRoom), MARGIN, nameY + 1.5)
   } else {
     doc.setFontSize(titleSize)
-    doc.text(fitLine(doc, report.name, CONTENT_W), MARGIN, 78)
+    doc.text(fitLine(doc, report.name, CONTENT_W), MARGIN, nameY)
   }
   const range = tripRange(report, expenses)
   if (range.start) {
@@ -190,7 +192,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     doc.text(
       range.end === range.start ? formatDate(range.start) : t('{start} to {end}', { start: formatDate(range.start), end: formatDate(range.end) }, 'report'),
       MARGIN,
-      96,
+      datesY,
     )
   }
 
@@ -208,7 +210,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     ] as [string, string],
   ]
   const factRows = Math.ceil(facts.length / 2)
-  const boxTop = scene ? BANNER_H + 16 : 114
+  const boxTop = 114
   // One line per currency when they do not fit side by side at a size that
   // still reads as the headline.
   const totalW = 176

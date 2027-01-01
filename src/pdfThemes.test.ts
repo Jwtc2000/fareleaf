@@ -41,8 +41,8 @@ describe.each(Object.keys(SCENES) as SceneId[])('the %s scene', (id) => {
 
   it('keeps what is written on it readable', () => {
     const { sky } = SCENES[id]
-    // The date, the lowest line in the scene, ends 99 points down of 146.
-    for (const share of [0, 0.5, 0.7]) expect(contrast(mix(sky[0], sky[1], share), ON_SCENE)).toBeGreaterThanOrEqual(4.5)
+    // The date, the lowest line in the scene, ends 77 points down of 106.
+    for (const share of [0, 0.5, 0.73]) expect(contrast(mix(sky[0], sky[1], share), ON_SCENE)).toBeGreaterThanOrEqual(4.5)
     for (const color of footColors(id)) expect(contrast(color, PDF_THEMES[id].muted)).toBeGreaterThanOrEqual(4.5)
   })
 

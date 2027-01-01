@@ -22,8 +22,13 @@ export interface Shape {
   width?: number
 }
 
-/** How tall the scene at the top of the first page is. */
-export const BANNER_H = 146
+/**
+ * How tall the scene at the top of the first page is. It ends above the box
+ * with the total, where that is without a scene, so a scene takes no room.
+ */
+export const BANNER_H = 106
+/** Scenes are drawn this tall, and then made smaller to fit. */
+const DRAWN_H = 146
 /** What is written in the scene, and the logo in it. */
 export const ON_SCENE: Rgb = [255, 255, 255]
 
@@ -209,14 +214,20 @@ function drifter(id: SceneId, x: number, y: number, size: number, turn: number, 
 /** The scene at the top of the first page, `w` points wide and BANNER_H tall. */
 export function bannerArt(id: SceneId, w: number): Shape[] {
   // Roots and the sun reach below the scene. Paper covers them.
-  return [...sceneArt(id, w), { path: `M0 ${BANNER_H}L${n(w)} ${BANNER_H}L${n(w)} ${BANNER_H + 20}L0 ${BANNER_H + 20}Z`, fill: WHITE }]
+  const scale = BANNER_H / DRAWN_H
+  const fitted = sceneArt(id, w / scale).map(({ path, width, ...colors }) => ({
+    ...colors,
+    path: put(path, 0, 0, scale),
+    ...(width ? { width: width * scale } : {}),
+  }))
+  return [...fitted, { path: `M0 ${BANNER_H}L${n(w)} ${BANNER_H}L${n(w)} ${BANNER_H + 20}L0 ${BANNER_H + 20}Z`, fill: WHITE }]
 }
 
 function sceneArt(id: SceneId, w: number): Shape[] {
   const { sky, disc, ground, bright } = SCENES[id]
   const roll = dice(id.length * 31 + id.charCodeAt(0))
   const shapes: Shape[] = []
-  const H = BANNER_H
+  const H = DRAWN_H
   // Each band runs on to the bottom, under the next, so no seam shows between them.
   const BANDS = 24
   for (let i = 0; i < BANDS; i++) {
@@ -312,9 +323,9 @@ function sceneArt(id: SceneId, w: number): Shape[] {
   breeze(w * 0.52, 20, 60, 3)
   // On the wind: larger near the right, smaller as they go. None over the words on the left.
   const flying: [number, number, number][] = [
-    [0.05, 16, 9], [0.13, 24, 7], [0.22, 14, 10], [0.3, 28, 9], [0.36, 48, 11], [0.4, 15, 13], [0.46, 36, 15], [0.6, 70, 12],
+    [0.05, 16, 9], [0.14, 9, 6], [0.22, 14, 10], [0.3, 28, 9], [0.36, 36, 11], [0.4, 15, 13], [0.46, 36, 15], [0.6, 70, 12],
     [0.55, 14, 11], [0.55, 46, 19], [0.6, 30, 13], [0.63, 58, 15], [0.66, 14, 16], [0.7, 40, 20], [0.58, 90, 11], [0.56, 106, 13],
-    [0.4, 108, 9], [0.27, 112, 8], [0.16, 116, 7],
+    [0.43, 108, 9], [0.27, 122, 8], [0.16, 124, 7],
   ]
   for (const [i, [x, y, size]] of flying.entries()) {
     // Fewer butterflies than leaves.
@@ -349,7 +360,7 @@ export function pageArt(id: SceneId, page: number, w: number, h: number): Shape[
   for (let i = 0; i < 9; i++) {
     const right = i % 3 !== 2
     const x = right ? w - 9 - roll() * 24 : 9 + roll() * 24
-    const y = 176 + ((h - 250) * (i + roll() * 0.7)) / 9
+    const y = 128 + ((h - 202) * (i + roll() * 0.7)) / 9
     const color = mix(adrift[i % adrift.length], WHITE, 0.12 + roll() * 0.3)
     const size = 8 + roll() * 9
     if (id === 'ocean' && i % 3 === 0) shapes.push({ path: put(FISH, x, y, size * 1.25, roll() * 20 - 10, right ? 1 : -1), fill: color })

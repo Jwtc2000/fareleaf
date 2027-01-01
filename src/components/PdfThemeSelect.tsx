@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { rgbToCss } from '../colors'
 import { t } from '../i18n'
 import { PDF_THEME_IDS, PDF_THEMES, themeDayColor, type PdfThemeId } from '../pdfThemes'
-import { BANNER_H, bannerArt, ON_SCENE, pageArt, type Shape } from '../pdfArt'
+import { bannerArt, ON_SCENE, pageArt, type Shape } from '../pdfArt'
 import { LEAF_PATH, STEM_PATH, VEINS_PATH } from '../pdfLogo'
 
 export function pdfThemeName(id: PdfThemeId): string {
@@ -40,7 +40,7 @@ const PagePreview = memo(function PagePreview({ id }: { id: PdfThemeId }) {
   const { scene } = theme
   const main = rgbToCss(theme.main)
   const line = rgbToCss(theme.border)
-  const top = scene ? BANNER_H + 20 : 130
+  const top = 130
   return (
     <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
       <rect width={W} height={H} fill="#fff" />
@@ -52,7 +52,7 @@ const PagePreview = memo(function PagePreview({ id }: { id: PdfThemeId }) {
       ) : (
         <rect width={W} height="24" fill={main} />
       )}
-      <rect x="48" y="62" width="220" height="28" rx="6" fill={rgbToCss(scene ? ON_SCENE : theme.text)} />
+      <rect x="48" y={scene ? 34 : 62} width="220" height="28" rx="6" fill={rgbToCss(scene ? ON_SCENE : theme.text)} />
       {theme.logo && (
         <g transform={`translate(${scene ? 496 : 470} ${scene ? 0 : 38}) scale(${scene ? 0.16 : 0.22})`} fill="none" strokeLinecap="round">
           <path d={LEAF_PATH} fill={rgbToCss(scene ? ON_SCENE : theme.main)} />
