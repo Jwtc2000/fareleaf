@@ -316,11 +316,11 @@
           <tbody>
             <tr>
               <td><code>reports</code></td>
-              <td>Report name, creation date, optional trip start/end dates, daily meal allowance and its currency, project number, the currency its totals are in, and any currency exchange rates you entered by hand. Also when you last exported the report, a short code worked out from its contents that lets the app tell whether it has changed since, and when you marked it as filed.</td>
+              <td>Report name, creation date, optional trip start/end dates, daily meal allowance and its currency, the meals left out of it on the trip's first and last day and any amounts you entered for them, project number, the currency its totals are in, and any currency exchange rates you entered by hand. Also when you last exported the report, a short code worked out from its contents that lets the app tell whether it has changed since, and when you marked it as filed.</td>
             </tr>
             <tr>
               <td><code>expenses</code></td>
-              <td>Title, merchant, amount, currency, date, time of day, category, your notes, personal-portion amount, the amount your card was charged where you entered one, when the expense was added, its ordering position, and which report and photos it belongs with.</td>
+              <td>Title, merchant, amount, currency, date, time of day, category, your notes, personal-portion amount, the amount your card was charged where you entered one, the distance and the rate of a drive you enter as mileage, when the expense was added, its ordering position, and which report and photos it belongs with. For an item split off a bill, also the expense it was split off. Also, once you mark it as entered in your expense system, a short code worked out from its contents that lets the app tell whether it has changed since.</td>
             </tr>
             <tr>
               <td><code>images</code></td>
@@ -339,7 +339,7 @@
       <h3>Browser local storage</h3>
       <p>Eight small values, and nothing else:</p>
       <ul>
-        <li><code>br.profile</code> — the optional details you choose to print on exported PDFs: your name, employee ID, cost center, and project numbers. You type these yourself; they are never verified against anything or sent anywhere.</li>
+        <li><code>br.profile</code> — the optional details you choose to print on exported PDFs: your name, employee ID, cost center, and project numbers. Also, if you set them, the names your expense system uses for each type of expense and the way it writes dates, which the app uses when you copy expenses into it. You type these yourself; they are never verified against anything or sent anywhere. It also holds your choice to leave "Prepared with Fareleaf" off those PDFs, if you made it.</li>
         <li><code>br.lastBackupAt</code> — when you last exported a backup, so the app can remind you.</li>
         <li><code>br.backupWarningDismissedAt</code> and <code>br.storageWarningDismissedAt</code> — when you last dismissed a reminder, so it doesn't reappear immediately.</li>
         <li><code>br.termsAccepted</code> — the date you acknowledged the Terms of Use and this policy, and which version you saw, so the app doesn't ask again until something material changes.</li>
@@ -433,7 +433,10 @@
       <p>
         PDF receipts are opened by PDF.js, which turns each page into an image and reads the
         text the PDF carries, if any. A PDF with text of its own, such as an emailed invoice, is
-        read from that text. Photos, and PDFs that are only pictures of pages, are read by
+        read from that text. So is an email you paste or add as a file: the app takes its text and
+        the files attached to it, and keeps the text as an image, with the sender, date and
+        subject when the file gives them. It never loads the pictures or links in an email, so
+        the sender is not told that you opened it. Photos, and PDFs that are only pictures of pages, are read by
         Tesseract.js. To help recognition the app may make adjusted copies of a receipt image:
         light text on a dark band is inverted, and when a page reads poorly it is read again
         from further copies, one with faint or dotted print (such as a dot-matrix receipt's)
@@ -517,6 +520,7 @@
       <ul>
         <li><strong>Camera and photos.</strong> Adding a receipt opens your device's standard camera or file picker, for one receipt or several, at your request. The app has no continuous camera access and never opens a live camera stream — your browser's own permission prompt governs this.</li>
         <li><strong>Files.</strong> Choosing a photo, a PDF receipt, or a backup file to restore uses the same standard picker. The app can only read the file you pick.</li>
+        <li><strong>Pasting and dropping.</strong> You can paste an email or a picture into the app, or drop a file on it. The app gets only what you paste or drop, when you do it, and never reads the clipboard by itself.</li>
         <li><strong>Sharing.</strong> When you export, the app may hand the finished file to your device's share sheet so you can choose where it goes. You choose the destination, not the app.</li>
         <li><strong>Persistent storage.</strong> The app asks your browser to mark its storage as persistent, which makes automatic cleanup less likely to delete your reports. This is a request about durability; it transmits nothing.</li>
       </ul>

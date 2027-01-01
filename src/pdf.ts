@@ -1,4 +1,5 @@
 import type { jsPDF } from 'jspdf'
+import { billFor } from './bill'
 import type { Report, Expense } from './types'
 import { cardCharge, currencyOf, homeOf, formatMoney as formatLocalMoney, formatDate as formatLocalDate, dayLabel, dayNumbersByDate, isoDateOf, tripRange } from './types'
 import { getImage } from './db'
@@ -6,6 +7,7 @@ import { blobToDataURL, imageDimensions } from './image'
 import { getProfile, profileSummaryLines } from './profile'
 import { contrastText, dayColor, type Rgb } from './colors'
 import { formatFoodBalance, personalPortion, reportFoodBalance } from './mealAllowance'
+import { formatMileage } from './mileage'
 import { expenseInHome, reportTotals } from './reportTotals'
 import { safeFileName, shareOrDownloadFile } from './share'
 import { drawAnyText } from './pdfInk'
@@ -116,6 +118,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   const home = homeOf(report)
   const readable = currenciesAsCodes([home, ...[report.mealAllowanceCurrency, ...expenses.map((e) => e.currency)].map((c) => currencyOf(c ?? ''))])
   const formatMoney = (amount: number, currency: string) => readable(formatLocalMoney(amount, currency, 'report'))
+  const mileageOf = (e: Expense) => (e.mileage ? readable(formatMileage(e.mileage, e.currency, 'report')) : '')
   const homeAmountOf = (e: Expense) => {
     const amount = expenseInHome(e, report)
     return amount && readable(amount)
@@ -154,8 +157,9 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
 
   // Who and what it is for on the left, the figure to approve on the right.
   // The report's own project number wins over the profile default when set.
+  const profile = getProfile()
   const facts = [
-    ...profileSummaryLines(getProfile(), report.projectNumber).map((line): [string, string] => {
+    ...profileSummaryLines(profile, report.projectNumber).map((line): [string, string] => {
       const at = line.indexOf(': ')
       return [line.slice(0, at), line.slice(at + 2)]
     }),
@@ -236,9 +240,13 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   const dayNumberByDate = dayNumbersByDate(expenses, report.startDate)
   expenses.forEach((e, i) => {
     const opensGroup = i === 0 || e.date !== expenses[i - 1].date
-    // What the row says under its title: who was paid, and a missing receipt.
+    // What the row says under its title: who was paid, how a
+    // drive was worked out, and a missing receipt.
     const title = e.title || e.merchant || 'Untitled expense'
-    const under = [e.merchant && e.merchant !== title ? isolate(e.merchant) : '', e.imageId ? '' : 'No receipt']
+    const bill = billFor(e, expenses)
+    const receipt =
+      e.imageId || e.mileage ? '' : bill ? `Receipt with expense ${expenses.indexOf(bill) + 1}` : 'No receipt'
+    const under = [e.merchant && e.merchant !== title ? isolate(e.merchant) : '', mileageOf(e), receipt]
       .filter(Boolean)
       .join(' · ')
     const rowH = under ? 28 : 20
@@ -292,7 +300,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     setType('bold', 9, TEXT)
     doc.text(fitLine(doc, title, titleW), cols.title, y)
     if (under) {
-      setType('normal', 7.5, e.imageId ? MUTED : ACCENT)
+      setType('normal', 7.5, e.imageId || e.mileage || bill ? MUTED : ACCENT)
       doc.text(fitLine(doc, under, titleW), cols.title, y + 10)
     }
     y += rowH
@@ -372,6 +380,10 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   // its own full page here, in receipt order, so nothing is cropped or
   // merged into a page too small to hold it.
   for (const [index, expense] of expenses.entries()) {
+    const bill = billFor(expense, expenses)
+    // Split off a bill: its receipt is on the bill's page, which names it. Its
+    // own page is for its notes, which are printed nowhere else.
+    if (bill && !expense.notes) continue
     const pageImageIds = [expense.imageId, ...(expense.extraImageIds ?? [])].filter((id): id is string => !!id)
     const totalPages = Math.max(pageImageIds.length, 1)
     const title = expense.title || expense.merchant || 'Untitled expense'
@@ -424,9 +436,17 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
       } else {
         const centerX = PAGE_W / 2
         const centerY = imgArea.y + imgArea.h / 2 - 24
-        drawNoReceiptIcon(doc, centerX, centerY, 36)
-        setType('normal', 12, MUTED)
-        doc.text(stored ? "This receipt's photo could not be read" : 'No receipt image', centerX, centerY + 56, { align: 'center' })
+        if (expense.mileage && !stored) {
+          setType('bold', 14, GREEN)
+          doc.text('Mileage', centerX, centerY, { align: 'center' })
+          setType('normal', 12, TEXT)
+          doc.text(`${mileageOf(expense)} = ${formatMoney(expense.amount, expense.currency)}`, centerX, centerY + 22, { align: 'center' })
+        } else {
+          drawNoReceiptIcon(doc, centerX, centerY, 36)
+          setType('normal', 12, MUTED)
+          const missing = bill ? `The receipt is with expense ${expenses.indexOf(bill) + 1}` : 'No receipt image'
+          doc.text(stored ? "This receipt's photo could not be read" : missing, centerX, centerY + 56, { align: 'center' })
+        }
       }
 
       if (!isLastPage) continue
@@ -465,6 +485,19 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
         dy,
       )
 
+      // The receipt shows more than this expense's amount, so say where the rest is.
+      const items = expenses.flatMap((e, i) =>
+        billFor(e, expenses) === expense ? [`${i + 1} (${formatMoney(e.amount, e.currency)})`] : [],
+      )
+      if (items.length > 0) {
+        dy += 17
+        setType('normal', 9.5, TEXT)
+        const label = `This receipt also covers expense${items.length === 1 ? '' : 's'} `
+        const lines = (doc.splitTextToSize(label + items.join(', '), CONTENT_W) as string[]).slice(0, 3)
+        doc.text(lines, MARGIN, dy)
+        dy += (lines.length - 1) * 12
+      }
+
       if (expense.notes) {
         dy += 17
         setType('normal', 9.5, TEXT)
@@ -482,11 +515,14 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
 
   // ---------- Footer, once the number of pages is known ----------
   const pageCount = doc.getNumberOfPages()
+  const footer = [isolate(report.name), profile.hidePreparedWith ? '' : 'Prepared with Fareleaf, fareleaf.com']
+    .filter(Boolean)
+    .join('  ·  ')
   for (let page = 1; page <= pageCount; page++) {
     doc.setPage(page)
     setType('normal', 7.5, MUTED)
     const pageLabel = `Page ${page} of ${pageCount}`
-    doc.text(fitLine(doc, `${isolate(report.name)}  ·  Prepared with Fareleaf, fareleaf.com`, CONTENT_W - 80), MARGIN, PAGE_H - 24)
+    doc.text(fitLine(doc, footer, CONTENT_W - 80), MARGIN, PAGE_H - 24)
     doc.text(pageLabel, RIGHT, PAGE_H - 24, { align: 'right' })
   }
 

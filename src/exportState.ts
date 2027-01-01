@@ -24,6 +24,10 @@ export function contentFingerprint(report: Report, expenses: Expense[]): string 
   const charges = expenses
     .flatMap((e) => (storedCharge(e, home) === undefined ? [] : [[e.id, storedCharge(e, home)!] as const]))
     .sort(([a], [b]) => (a < b ? -1 : 1))
+  const mealsOff = [
+    ...(report.firstDayMealsOff ?? []).map((meal) => ['first', meal] as const),
+    ...(report.lastDayMealsOff ?? []).map((meal) => ['last', meal] as const),
+  ]
   const content = [
     report.name,
     report.startDate || '',
@@ -49,7 +53,16 @@ export function contentFingerprint(report: Report, expenses: Expense[]): string 
         e.chargedUsd ?? null,
         // A replaced photo is saved under a new id.
         [e.imageId || '', ...(e.extraImageIds ?? [])],
+        // Only where there is some, so that a report without any keeps the
+        // fingerprint it was exported with.
+        ...(e.mileage ? [[e.mileage.distance, e.mileage.unit, e.mileage.rate]] : []),
       ]),
+    // Only where a meal comes off a day, so that a report without any keeps
+    // the fingerprint it was exported with. The amount of a meal nobody took
+    // off shows nowhere.
+    ...(report.dailyMealAllowance && mealsOff.length > 0
+      ? [{ mealsOff: mealsOff.map(([day, meal]) => [day, meal, report.mealAmounts?.[meal] ?? null]) }]
+      : []),
     // Only for another home currency than US dollars, so that every other
     // report keeps the fingerprint it was exported with.
     ...(home === 'USD' ? [] : [[home, homeRates, charges]]),
@@ -58,7 +71,7 @@ export function contentFingerprint(report: Report, expenses: Expense[]): string 
 }
 
 /** 53-bit hash (cyrb53). It only has to notice a change, not resist anyone. */
-function hash(text: string): string {
+export function hash(text: string): string {
   let a = 0xdeadbeef
   let b = 0x41c6ce57
   for (let i = 0; i < text.length; i++) {

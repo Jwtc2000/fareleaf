@@ -13,6 +13,7 @@ import {
 import { loadReader, type ExtractedReceipt } from './ocr'
 import { guessCategory } from './categoryGuess'
 import { asksAboutDate } from './receiptLocale'
+import { needsReader } from './emailReceipt'
 import { isPdfFile } from './pdfDetect'
 import { t } from './i18n'
 
@@ -136,7 +137,7 @@ export async function runBatch(
   try {
     // Found out before the first photo rather than after the last: without
     // the reader every receipt would be added blank.
-    if (state.items.some((it) => it.status === 'waiting' && !isPdfFile(files.get(it.key)!))) {
+    if (state.items.some((it) => it.status === 'waiting' && needsReader(files.get(it.key)!))) {
       try {
         await orStopped(loadReader(), signal)
       } catch (err) {

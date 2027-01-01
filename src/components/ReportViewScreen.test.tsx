@@ -313,6 +313,35 @@ describe('the report menu', () => {
     })
   })
 
+  it('takes an unticked meal off the first day, and its amount once entered', async () => {
+    const { db } = await renderReport({ reports: [{ ...SAMPLE_REPORT, dailyMealAllowance: 75 }] })
+    const menu = await openMenu()
+    const firstDay = within(menu).getByRole('group', { name: 'First day meals' })
+    expect(firstDay).toHaveTextContent('75.00')
+    expect(within(menu).queryByLabelText('Breakfast amount')).toBeNull()
+    fireEvent.click(within(firstDay).getByLabelText('Breakfast'))
+    await waitFor(async () => expect((await stored(db)).firstDayMealsOff).toEqual(['breakfast']))
+    await waitFor(() => expect(firstDay).toHaveTextContent('50.00'))
+    expect(within(menu).getByRole('group', { name: 'Last day meals' })).toHaveTextContent('75.00')
+
+    const amount = within(menu).getByLabelText('Breakfast amount')
+    fireEvent.change(amount, { target: { value: '15' } })
+    fireEvent.blur(amount)
+    await waitFor(async () => expect((await stored(db)).mealAmounts).toEqual({ breakfast: 15 }))
+    expect(firstDay).toHaveTextContent('60.00')
+    fireEvent.change(amount, { target: { value: '' } })
+    fireEvent.blur(amount)
+    await waitFor(async () => expect((await stored(db)).mealAmounts).toEqual({}))
+  })
+
+  it('keeps both of two meals unticked one straight after the other', async () => {
+    const { db } = await renderReport({ reports: [{ ...SAMPLE_REPORT, dailyMealAllowance: 75 }] })
+    const lastDay = within(await openMenu()).getByRole('group', { name: 'Last day meals' })
+    fireEvent.click(within(lastDay).getByLabelText('Lunch'))
+    fireEvent.click(within(lastDay).getByLabelText('Dinner'))
+    await waitFor(async () => expect((await stored(db)).lastDayMealsOff).toEqual(['lunch', 'dinner']))
+  })
+
   it("leaves an older allowance's currency alone until a code is typed", async () => {
     const { db } = await renderReport()
     const menu = await openMenu()

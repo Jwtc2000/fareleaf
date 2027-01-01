@@ -58,9 +58,9 @@ describe('a report with a home currency', () => {
   })
 
   it('names it in the CSV and in what an export is missing', () => {
-    const [head, row] = buildExpenseCsv(EURO, [expense({ amount: 50, currency: 'USD' })]).split('\r\n')
-    expect(head).toMatch(/,Amount in EUR,Personal Amount in EUR$/)
-    expect(row).toMatch(/,45\.00,0\.00$/)
+    const [head, row] = buildExpenseCsv(EURO, [expense({ amount: 50, currency: 'USD' })], 'P-1').split('\r\n')
+    expect(head).toMatch(/,Amount in EUR,Personal Amount in EUR,Report Name,Project Number,Exchange Rate to EUR$/)
+    expect(row).toMatch(/,45\.00,0\.00,R,P-1,0\.9$/)
     expect(reportIssueLines(EURO, [expense({ currency: 'CHF' })])).toEqual(['CHF has no exchange rate, so the EUR total leaves it out'])
   })
 

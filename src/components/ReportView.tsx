@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
-import type { Report, Expense } from '../types'
+import type { Meal, Report, Expense } from '../types'
 import {
   cardCharge,
   CURRENCY_CODE_MESSAGE,
@@ -27,9 +27,12 @@ import { exportReportPdf } from '../pdf'
 import { exportReportCsv } from '../csv'
 import { changedSinceExport, contentFingerprint } from '../exportState'
 import { expenseMatches } from '../search'
+import TripDayMeals, { amountsOf, draftsOf, type MealAmountDrafts } from './TripDayMeals'
 import { foodUsedShare, formatFoodBalance, formatFoodShort, formatPersonalTotal, reportFoodBalance } from '../mealAllowance'
+import { formatMileage } from '../mileage'
 import { getProfile, type Profile } from '../profile'
 import { MAX_STRING_LENGTH } from '../backup'
+import { billFor } from '../bill'
 import { expenseIssues, ISSUE_LABEL, reportIssueLines } from '../readiness'
 import { useModal } from '../hooks/useModal'
 import { usePresence, DRAWER_EXIT_MS, POPOVER_EXIT_MS } from '../hooks/usePresence'
@@ -48,6 +51,8 @@ interface Props {
   onAddExpense: () => void
   /** Choose many photos or files for this report. */
   onAddMany?: () => void
+  /** Open the screen for copying the expenses into an expense system. */
+  onCopy?: () => void
   onEditExpense: (expenseId: string) => void
   /** The report was deleted; `undo` puts it back. */
   onDeleted: (message: string, undo: () => Promise<void>) => void
@@ -58,7 +63,7 @@ const HALF_DATE_MESSAGE = 'Finish the trip date, or clear all of it.' satisfies 
 /** A field holding something it can't read, such as a date with no day. Its value is then blank. */
 const halfTyped = (field: { current: HTMLInputElement | null }) => !!field.current?.validity.badInput
 
-export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, onEditExpense, onDeleted }: Props) {
+export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, onCopy, onEditExpense, onDeleted }: Props) {
   const [report, setReport] = useState<Report | null>(null)
   // Each save replaces the whole record, so two saves started from the same
   // render (a rate and the meal allowance, both committed as the drawer
@@ -92,6 +97,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
   const [tripStartDraft, setTripStartDraft] = useState('')
   const [tripEndDraft, setTripEndDraft] = useState('')
   const [mealAllowanceDraft, setMealAllowanceDraft] = useState('')
+  const [mealAmountDrafts, setMealAmountDrafts] = useState<MealAmountDrafts>({})
   const [allowanceCurrencyDraft, setAllowanceCurrencyDraft] = useState('')
   // A trip date with a year outside what the app takes (see isEntryDate).
   const [tripDateError, setTripDateError] = useState<string | null>(null)
@@ -295,6 +301,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     setTripStartDraft(report.startDate ?? '')
     setTripEndDraft(report.endDate ?? '')
     setMealAllowanceDraft(report.dailyMealAllowance ? String(report.dailyMealAllowance) : '')
+    setMealAmountDrafts(draftsOf(report.mealAmounts))
     // Blank for an allowance saved before 1.31.0, which has no currency and
     // keeps its reading until one is typed. A first allowance starts in the home currency.
     setAllowanceCurrencyDraft(report.mealAllowanceCurrency ?? (report.dailyMealAllowance ? '' : homeOf(report)))
@@ -327,6 +334,17 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     await updateReport((latest) => {
       const { homeCurrency: _old, ...rest } = latest
       return next === 'USD' ? rest : { ...rest, homeCurrency: next }
+    })
+  }
+
+  const saveMealAmount = async (meal: Meal, { value, validity }: HTMLInputElement) => {
+    // As for a rate: what the field can't read leaves the saved amount alone.
+    if (validity.badInput) return
+    await updateReport((latest) => {
+      const { [meal]: amount } = amountsOf({ [meal]: value })
+      if (amount === latest.mealAmounts?.[meal]) return null
+      const { [meal]: _old, ...others } = latest.mealAmounts ?? {}
+      return { ...latest, mealAmounts: amount === undefined ? others : { ...others, [meal]: amount } }
     })
   }
 
@@ -485,13 +503,22 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                     </ul>
                   </div>
                 ) : (
-                  <p className="export-check ok">{t('Every expense has a date, an amount and a receipt.')}</p>
+                  <p className="export-check ok">{t(expenses.some((e) => e.mileage) ? 'Every expense has a date and an amount, and every one but mileage has a receipt.' : 'Every expense has a date, an amount and a receipt.')}</p>
                 )}
                 <button className="btn ghost small" onClick={() => void doExport('pdf')}>
                   {t('Export as PDF')}
                 </button>
                 <button className="btn ghost small" onClick={() => void doExport('csv')}>
                   {t('Export as CSV')}
+                </button>
+                <button
+                  className="btn ghost small"
+                  onClick={() => {
+                    setExportMenuOpen(false)
+                    onCopy?.()
+                  }}
+                >
+                  {t('Copy to expense system')}
                 </button>
               </div>
             </>
@@ -633,6 +660,21 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                       onBlur={() => void saveTripSettings()}
                     />
                   </label>
+                  <TripDayMeals
+                    daily={mealAllowanceDraft}
+                    currency={allowanceCurrencyDraft}
+                    firstOff={report.firstDayMealsOff ?? []}
+                    lastOff={report.lastDayMealsOff ?? []}
+                    amounts={mealAmountDrafts}
+                    onFirstOff={(change) =>
+                      void updateReport((latest) => ({ ...latest, firstDayMealsOff: change(latest.firstDayMealsOff ?? []) }))
+                    }
+                    onLastOff={(change) =>
+                      void updateReport((latest) => ({ ...latest, lastDayMealsOff: change(latest.lastDayMealsOff ?? []) }))
+                    }
+                    onAmount={(meal, value) => setMealAmountDrafts((drafts) => ({ ...drafts, [meal]: value }))}
+                    onAmountBlur={(meal, input) => void saveMealAmount(meal, input)}
+                  />
                 </div>
                 {allowanceCurrencyBad && (
                   <div className="scan-banner warn" role="alert" id={allowanceCurrencyErrorId}>
@@ -838,7 +880,8 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
               const dayNumber = opensDay ? dayNumberByDate.get(expense.date) : undefined
               const foodBalance =
                 opensDay ? reportFoodBalance(report, expenses, expense.date) : null
-              const issues = expenseIssues(expense, report)
+              const issues = expenseIssues(expense, report, expenses)
+              const thumb = thumbs.get(expense.imageId ?? billFor(expense, expenses)?.imageId ?? '')
               const time = formatTime(expense.time)
               const charged = cardCharge(expense, home)
               return (
@@ -895,11 +938,11 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                           to sit under every card took 40% of its height and
                           was easy to hit by accident. */}
                       <div className="expense-card-body">
-                        {expense.imageId && thumbs.get(expense.imageId) ? (
-                          <img className="expense-thumb" src={thumbs.get(expense.imageId)} alt="" />
+                        {thumb ? (
+                          <img className="expense-thumb" src={thumb} alt="" />
                         ) : (
                           <div className="expense-thumb placeholder">
-                            <Icon name="receipt" size={22} />
+                            <Icon name={expense.mileage ? 'car' : 'receipt'} size={22} />
                           </div>
                         )}
                         <div className="expense-info">
@@ -910,7 +953,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                               </span>
                             </button>
                           </h3>
-                          <p className="muted">{[time, tMaybe(expense.category)].filter(Boolean).join(' · ')}</p>
+                          <p className="muted">{[time, tMaybe(expense.category), expense.mileage && formatMileage(expense.mileage, expense.currency)].filter(Boolean).join(' · ')}</p>
                           {issues.length > 0 && (
                             <p className="expense-flags">
                               {issues.map((issue) => (

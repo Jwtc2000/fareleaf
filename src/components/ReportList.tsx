@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import type { Expense, Report } from '../types'
+import TripDayMeals, { amountsOf, draftsOf, type MealAmountDrafts } from './TripDayMeals'
+import type { Meal, Expense, Report } from '../types'
 import {
   CURRENCY_CODE_MESSAGE,
   ENTRY_YEAR_MESSAGE,
@@ -33,6 +34,7 @@ import { salvageBackup } from '../salvage'
 import {
   BACKED_UP_EVENT,
   backupResult,
+  shareBackupAgain,
   exportBackup,
   validateBackup,
   commitBackup,
@@ -50,7 +52,7 @@ import { addProject, getProfile, newReportHome, removeProject, saveProfile, type
 import { expenseMatches } from '../search'
 import { dropDraft, listDrafts, type KeptDraft } from '../draftStore'
 import { feedbackHref } from '../feedback'
-import { inWebKitTab, shouldInstallFirst } from '../welcome'
+import { canShareFromPhone, inWebKitTab, shouldInstallFirst } from '../welcome'
 import { useModal } from '../hooks/useModal'
 import { usePresence, DRAWER_EXIT_MS } from '../hooks/usePresence'
 import Icon from './icons'
@@ -80,11 +82,15 @@ interface Props {
   /** Changes when an Undo puts records back, so the list is read again. */
   dataVersion?: number
   onOpenReport: (id: string) => void
-  onEditExpense: (reportId: string, expenseId: string) => void
+  /** `search` is what was typed to find it, to come back to. */
+  onEditExpense: (reportId: string, expenseId: string, search: string) => void
+  /** The search to start with: the one a result was opened from. */
+  initialSearch?: string
   /** Open the camera for a receipt that files itself by date. */
   onScan?: () => void
   /** Choose many photos or files, each filed by its date. */
   onAddMany?: () => void
+  onPasteEmail?: () => void
   /** Open the editor on a receipt that wasn't saved. */
   onContinueDraft?: (id: string, reportId?: string) => void
 }
@@ -111,14 +117,30 @@ function reportStatus({ report, count, end, changed }: ReportSummary): { text: s
   return null
 }
 
-/** The meal allowance of the newest report that had one, and its currency, to start a new report with. */
-function lastAllowance(summaries: ReportSummary[]): { amount: string; currency: string } {
+/** The daily meal allowance suggested in someone's very first report. */
+const FIRST_ALLOWANCE = '75'
+
+/**
+ * The meal allowance settings of the newest report that had one, to start a new
+ * report with. Blank for someone whose reports have none, who does without.
+ */
+function lastAllowance(summaries: ReportSummary[]): {
+  amount: string
+  currency: string
+  firstOff: Meal[]
+  lastOff: Meal[]
+  amounts: MealAmountDrafts
+} {
   const latest = [...summaries]
     .filter((s) => (s.report.dailyMealAllowance ?? 0) > 0)
     .sort((a, b) => b.report.createdAt - a.report.createdAt)[0]
   return {
-    amount: latest ? String(latest.report.dailyMealAllowance) : '',
+    // The first amount is in US dollars, and means nothing in another currency.
+    amount: latest ? String(latest.report.dailyMealAllowance) : summaries.length === 0 && homeOf(getProfile()) === 'USD' ? FIRST_ALLOWANCE : '',
     currency: latest ? latest.report.mealAllowanceCurrency || 'USD' : homeOf(getProfile()),
+    firstOff: latest?.report.firstDayMealsOff ?? [],
+    lastOff: latest?.report.lastDayMealsOff ?? [],
+    amounts: draftsOf(latest?.report.mealAmounts),
   }
 }
 
@@ -152,7 +174,7 @@ export function recoveredNote(moved: Expense[], photoLost: Expense[], reportName
   return { text: `${back} ${lost}`, ok: false }
 }
 
-export default function ReportList({ dataVersion, onOpenReport, onEditExpense, onScan, onAddMany, onContinueDraft }: Props) {
+export default function ReportList({ dataVersion, initialSearch = '', onOpenReport, onEditExpense, onScan, onAddMany, onPasteEmail, onContinueDraft }: Props) {
   const [summaries, setSummaries] = useState<ReportSummary[] | null>(null)
   const [allExpenses, setAllExpenses] = useState<Expense[]>([])
   const [reportNames, setReportNames] = useState<Map<string, string>>(new Map())
@@ -178,6 +200,9 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
   const [newStartDate, setNewStartDate] = useState('')
   const [newEndDate, setNewEndDate] = useState('')
   const [newMealAllowance, setNewMealAllowance] = useState('')
+  const [newFirstOff, setNewFirstOff] = useState<Meal[]>([])
+  const [newLastOff, setNewLastOff] = useState<Meal[]>([])
+  const [newMealAmounts, setNewMealAmounts] = useState<MealAmountDrafts>({})
   const [newAllowanceCurrency, setNewAllowanceCurrency] = useState(() => homeOf(getProfile()))
   // A trip date with a year outside what the app takes (see isEntryDate).
   const [newDateError, setNewDateError] = useState<string | null>(null)
@@ -187,12 +212,17 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
   const [backupBusy, setBackupBusy] = useState(false)
   const [backupNote, setBackupNote] = useState<{ text: string; ok: boolean } | null>(null)
   const [backupTick, setBackupTick] = useState(0)
+  // A backup that only reached this phone's downloads, kept to be shared from a second tap.
+  const [toShare, setToShare] = useState<File | null>(null)
   // The weekly ask for a backup. Once up it stays for this visit, so that the
   // result of the backup shows where the button was.
   const [nudging, setNudging] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchOpen, setSearchOpen] = useState(initialSearch !== '')
+  const [searchQuery, setSearchQuery] = useState(initialSearch)
+  // Only when the search was opened here: coming back to one, the keyboard
+  // would cover the results.
+  const [focusSearch, setFocusSearch] = useState(false)
   const [profile, setProfile] = useState<Profile>(() => getProfile())
   const [newProject, setNewProject] = useState('')
   const [decorations, setDecorationsShown] = useState(decorationsOn)
@@ -259,7 +289,19 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
 
   const toggleSearch = () => {
     if (searchOpen) setSearchQuery('')
+    setFocusSearch(!searchOpen)
     setSearchOpen((v) => !v)
+  }
+
+  const startReport = () => {
+    setNewReportProject(profile.projectNumber)
+    const last = lastAllowance(summaries ?? [])
+    setNewMealAllowance(last.amount)
+    setNewFirstOff(last.firstOff)
+    setNewLastOff(last.lastOff)
+    setNewMealAmounts(last.amounts)
+    setNewAllowanceCurrency(last.currency)
+    setCreating(true)
   }
 
   // Held while a new report saves: a double tap on Create made two.
@@ -279,6 +321,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       setNewDateError(t(CURRENCY_CODE_MESSAGE))
       return
     }
+    const mealAmounts = amountsOf(newMealAmounts)
     const report: Report = {
       id: newId(),
       name,
@@ -287,6 +330,9 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       endDate,
       dailyMealAllowance,
       ...(dailyMealAllowance ? { mealAllowanceCurrency: allowanceCurrency } : {}),
+      ...(dailyMealAllowance && newFirstOff.length ? { firstDayMealsOff: newFirstOff } : {}),
+      ...(dailyMealAllowance && newLastOff.length ? { lastDayMealsOff: newLastOff } : {}),
+      ...(dailyMealAllowance && Object.keys(mealAmounts).length ? { mealAmounts } : {}),
       ...(newReportProject ? { projectNumber: newReportProject } : {}),
       ...newReportHome(),
     }
@@ -300,6 +346,9 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
     setNewStartDate('')
     setNewEndDate('')
     setNewMealAllowance('')
+    setNewFirstOff([])
+    setNewLastOff([])
+    setNewMealAmounts({})
     setNewAllowanceCurrency(homeOf(profile))
     setNewReportProject('')
     setNewDateError(null)
@@ -329,13 +378,17 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
   const doBackup = async () => {
     setBackupBusy(true)
     setBackupNote(null)
+    setToShare(null)
     try {
       const done = await exportBackup()
       // Not "Backup saved": the download path can only confirm the browser
       // accepted the file, not that it was kept (see the caveat on
       // shareOrDownloadFile in share.ts). Saying "saved" would tell the user
       // they have a copy that may not exist.
-      if (done) setBackupNote(backupResult(done))
+      if (done) {
+        setBackupNote(backupResult(done))
+        if (done.downloaded && canShareFromPhone(done.downloaded)) setToShare(done.downloaded)
+      }
     } catch (err) {
       // A library too large for the file format says so in its own words;
       // "try again" would be advice that cannot work.
@@ -344,6 +397,13 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       setBackupBusy(false)
       setBackupTick((t) => t + 1)
     }
+  }
+
+  const shareAgain = async (file: File) => {
+    if (!(await shareBackupAgain(file))) return
+    setToShare(null)
+    // A photo missing from the file is still missing: that message stays.
+    setBackupNote((note) => (note?.ok ? backupResult({ unreadable: [] }) : note))
   }
 
   const doRecover = async () => {
@@ -480,12 +540,12 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                       { date: lastBackupDay },
                     )
                   : t('No backup yet.')
-              } ${t('A backup file keeps a copy if you lose or change this device.')}`
+              } ${t('Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.')}`
             : lastBackupDay
               ? t('Last backup {date}', { date: lastBackupDay })
               : allExpenses.length > 0
-                ? t('A backup file keeps a copy if you lose or change this device.')
-                : t('Backs up all reports and receipt photos to a file')}
+                ? t('Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.')
+                : t('Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.')}
         </p>
         {/* The result of a backup or a restore, on a line of its own rather
             than in place of the line above. A live region, because it is
@@ -497,7 +557,12 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
         </p>
       </div>
       <div className="backup-actions">
-        <button className="btn primary small" onClick={() => void doBackup()} disabled={backupBusy}>
+        {toShare && (
+          <button className="btn primary small" onClick={() => void shareAgain(toShare)} disabled={backupBusy}>
+            {t('Save a copy elsewhere')}
+          </button>
+        )}
+        <button className={`btn ${toShare ? 'ghost' : 'primary'} small`} onClick={() => void doBackup()} disabled={backupBusy}>
           {backupBusy ? t('Working…') : t('Back up now')}
         </button>
         {asking ? (
@@ -520,7 +585,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       <input
         ref={restoreInput}
         type="file"
-        accept="application/json,.json"
+        accept="application/json,text/plain,.json,.txt"
         hidden
         onChange={(e) => void doRestore(e.target.files?.[0])}
       />
@@ -552,7 +617,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
         <div className="search-bar">
           <Icon name="search" size={16} />
           <input
-            autoFocus
+            autoFocus={focusSearch}
             type="text"
             inputMode="search"
             aria-label={t('Search all expenses')}
@@ -742,6 +807,25 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
 
               <ArrowDivider />
 
+              <DrawerSection title={t('PDF footer')}>
+                <label className="toggle-row">
+                  <input
+                    type="checkbox"
+                    checked={!profile.hidePreparedWith}
+                    onChange={(e) => {
+                      const { hidePreparedWith: _, ...rest } = profile
+                      updateProfile(e.target.checked ? rest : { ...rest, hidePreparedWith: true })
+                    }}
+                  />
+                  {t('Print "Prepared with Fareleaf" at the bottom of PDF pages')}
+                </label>
+                <p className="muted">
+                  {t('Please consider leaving this on. It supports the project by helping other people find Fareleaf.')}
+                </p>
+              </DrawerSection>
+
+              <ArrowDivider />
+
               <DrawerSection title={t('Feedback')}>
                 <p>
                   {t('Something not working, or missing?')}{' '}
@@ -862,7 +946,9 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
           />
         )}
         {!query && nudging && backupCard}
-        {query ? (
+        {summaries === null ? (
+          <p className="muted center">{t('Loading…')}</p>
+        ) : query ? (
           searchResults.length === 0 ? (
             <div className="empty-state">
               <div className="empty-icon">
@@ -878,7 +964,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                   <button
                     type="button"
                     className="report-card-main"
-                    onClick={() => onEditExpense(expense.reportId, expense.id)}
+                    onClick={() => onEditExpense(expense.reportId, expense.id, searchQuery)}
                   >
                     <span className="report-card-text">
                       <h3>{expense.title || expense.merchant || t('Untitled expense')}</h3>
@@ -898,8 +984,6 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
               ))}
             </ul>
           )
-        ) : summaries === null ? (
-          <p className="muted center">{t('Loading…')}</p>
         ) : summaries.length === 0 && !creating ? (
           <div className="empty-state">
             <div className="empty-icon">
@@ -958,19 +1042,18 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                     <div className="list-heading">
                       <h2>{t('Reports')}</h2>
                       {!creating && (
-                        <button
-                          type="button"
-                          className="btn ghost small with-icon"
-                          onClick={() => {
-                            setNewReportProject(profile.projectNumber)
-                            const last = lastAllowance(summaries)
-                            setNewMealAllowance(last.amount)
-                            setNewAllowanceCurrency(last.currency)
-                            setCreating(true)
-                          }}
-                        >
-                          <Icon name="plus" size={16} /> {t('New report')}
-                        </button>
+                        <div className="list-actions">
+                          <button type="button" className="btn ghost small with-icon" onClick={() => onPasteEmail?.()}>
+                            <Icon name="mail" size={16} /> {t('Paste an email')}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn ghost small with-icon"
+                            onClick={startReport}
+                          >
+                            <Icon name="plus" size={16} /> {t('New report')}
+                          </button>
+                        </div>
                       )}
                     </div>
                   )}
@@ -1028,14 +1111,14 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
         {!query && summaries !== null && !nudging && backupCard}
 
         {!query && summaries !== null && summaries.length === 0 && !creating && (
-          <p className="center">
+          <p className="center start-actions">
+            <button type="button" className="btn ghost small with-icon" onClick={() => onPasteEmail?.()}>
+              <Icon name="mail" size={16} /> {t('Paste an email')}
+            </button>
             <button
               type="button"
               className="btn ghost small with-icon"
-              onClick={() => {
-                setNewReportProject(profile.projectNumber)
-                setCreating(true)
-              }}
+              onClick={startReport}
             >
               <Icon name="plus" size={16} /> {t('New report')}
             </button>
@@ -1116,6 +1199,16 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                     }}
                   />
                 </label>
+                <TripDayMeals
+                  daily={newMealAllowance}
+                  currency={newAllowanceCurrency}
+                  firstOff={newFirstOff}
+                  lastOff={newLastOff}
+                  amounts={newMealAmounts}
+                  onFirstOff={setNewFirstOff}
+                  onLastOff={setNewLastOff}
+                  onAmount={(meal, value) => setNewMealAmounts((drafts) => ({ ...drafts, [meal]: value }))}
+                />
                 {profile.projects.length > 0 && (
                   <ProjectSelect
                     value={newReportProject}

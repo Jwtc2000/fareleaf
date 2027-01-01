@@ -63,6 +63,28 @@ describe('Back and the address bar', () => {
     expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
   })
 
+  it('keeps the search a result was opened from, and starts without it on a later visit', async () => {
+    await renderApp()
+    fireEvent.click(await screen.findByRole('button', { name: 'Search expenses' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search all expenses' }), { target: { value: 'Roasters' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Coffee/ }))
+    await waitFor(() => expect(window.location.hash).toContain('/expense/s6'))
+
+    await browserBack()
+    expect(await screen.findByRole('button', { name: /Coffee/ })).toBeInTheDocument()
+    const box = screen.getByRole('textbox', { name: 'Search all expenses' })
+    expect(box).toHaveValue('Roasters')
+    // On a phone, focus would bring the keyboard up over the results.
+    expect(box).not.toHaveFocus()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close search' }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Sample regional visit/ }))
+    await waitFor(() => expect(window.location.hash).toBe(`#/report/${SAMPLE_REPORT.id}`))
+    await browserBack()
+    await screen.findByRole('button', { name: /^Sample regional visit/ })
+    expect(screen.queryByRole('textbox', { name: 'Search all expenses' })).toBeNull()
+  })
+
   it('opens the screen in the address after a reload, with home behind it', async () => {
     window.history.replaceState(null, '', `/#/report/${SAMPLE_REPORT.id}`)
     await renderApp()
@@ -222,6 +244,86 @@ describe('An address that names the wrong report', () => {
     fireEvent.click(screen.getByRole('button', { name: /^save expense$/i }))
     await waitFor(async () => expect((await db.getExpense(expense.id))?.notes).toBe('checked'))
     expect((await db.getExpense(expense.id))?.reportId).toBe(SAMPLE_REPORT.id)
+  })
+})
+
+describe('Receipts from an email', () => {
+  const EMAIL = '<p>Metro Ride</p><p>July 18, 2026</p><p>Total $34.18</p>'
+  /** What a paste or a drop carries. */
+  const carrying = (data: Record<string, string>, files: File[] = []) => ({
+    files,
+    types: [...Object.keys(data), ...(files.length ? ['Files'] : [])],
+    getData: (type: string) => data[type] ?? '',
+  })
+  const withDrawnPages = async (run: () => Promise<void>) => {
+    // jsdom's blobs are not ones vitest can make an address for.
+    const url = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:page')
+    vi.doMock('./emailPage', () => ({ drawEmail: () => Promise.resolve([new Blob(['page'])]) }))
+    try {
+      await run()
+    } finally {
+      vi.doUnmock('./emailPage')
+      url.mockRestore()
+    }
+  }
+
+  it('fills in an expense from an email pasted into the box', () =>
+    withDrawnPages(async () => {
+      await renderApp()
+      fireEvent.click(await screen.findByRole('button', { name: 'Paste an email' }))
+      fireEvent.paste(screen.getByRole('textbox', { name: 'Paste the email here' }), { clipboardData: carrying({ 'text/html': EMAIL }) })
+      expect(await screen.findByRole('heading', { name: 'New Expense' })).toBeInTheDocument()
+      await waitFor(() => expect(screen.getByLabelText('Amount')).toHaveValue(34.18))
+      expect(screen.getByLabelText('Merchant')).toHaveValue('Metro Ride')
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    }))
+
+  it('says so when what was pasted has no amount, and stays open', async () => {
+    await renderApp()
+    fireEvent.click(await screen.findByRole('button', { name: 'Paste an email' }))
+    fireEvent.paste(screen.getByRole('textbox', { name: 'Paste the email here' }), { clipboardData: carrying({ 'text/plain': 'See you there' }) })
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no amount in what you pasted/)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('leaves text pasted into a field alone', async () => {
+    await renderApp()
+    fireEvent.click(await screen.findByRole('button', { name: 'Search expenses' }))
+    const left = fireEvent.paste(screen.getByLabelText('Search all expenses'), { clipboardData: carrying({ 'text/plain': 'Total $5.00' }) })
+    expect(left).toBe(true)
+    expect(screen.queryByRole('heading', { name: 'New Expense' })).not.toBeInTheDocument()
+  })
+
+  it('takes a file dropped on the page, but not under an open menu', async () => {
+    vi.stubGlobal('__APP_VERSION__', '0.0.0')
+    vi.stubGlobal('__COMMIT_HASH__', 'test')
+    await renderApp()
+    const photo = new File(['x'], 'a.jpg', { type: 'image/jpeg' })
+    fireEvent.click(await screen.findByRole('button', { name: 'Menu' }))
+    // Refused, and still kept from opening in place of the app.
+    expect(fireEvent.drop(document.body, { dataTransfer: carrying({}, [photo]) })).toBe(false)
+    expect(screen.queryByRole('heading', { name: 'New Expense' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close menu' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    fireEvent.drop(document.body, { dataTransfer: carrying({}, [photo]) })
+    expect(await screen.findByRole('heading', { name: 'New Expense' })).toBeInTheDocument()
+  })
+
+  it('turns a drive into an expense with a receipt when an email is dropped on it', () =>
+    withDrawnPages(async () => {
+      window.history.replaceState(null, '', '#/new')
+      await renderApp()
+      fireEvent.click(await screen.findByRole('button', { name: 'Mileage' }))
+      await screen.findByLabelText('Distance')
+      fireEvent.drop(document.body, { dataTransfer: carrying({ 'text/html': EMAIL }) })
+      await waitFor(() => expect(screen.getByLabelText('Amount')).toHaveValue(34.18))
+      expect(screen.queryByLabelText('Distance')).not.toBeInTheDocument()
+    }))
+
+  it('says what to do when a mail app drops only a link', async () => {
+    await renderApp()
+    fireEvent.drop(document.body, { dataTransfer: carrying({ 'text/uri-list': 'message:%3Cx%3E' }) })
+    expect(await screen.findByText(/didn't hand over the email/)).toBeInTheDocument()
   })
 })
 

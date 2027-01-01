@@ -218,7 +218,7 @@ describe('text', () => {
 describe('what leaves the app', () => {
   const report = { ...SAMPLE_REPORT, exchangeRates: {} }
   const exported = () => ({
-    csv: buildExpenseCsv(SAMPLE_REPORT, SAMPLE_EXPENSES),
+    csv: buildExpenseCsv(SAMPLE_REPORT, SAMPLE_EXPENSES, ''),
     totals: reportTotals(SAMPLE_REPORT, SAMPLE_EXPENSES),
     withoutRates: reportTotals(report, SAMPLE_EXPENSES),
     leftOut: homeTotal(SAMPLE_EXPENSES, {}, 'report').leftOut,
