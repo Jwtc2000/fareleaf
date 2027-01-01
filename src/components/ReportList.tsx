@@ -255,13 +255,23 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
   // Kept on screen for the slide-out after menuOpen goes false; see usePresence.
   const menuShown = usePresence(menuOpen, DRAWER_EXIT_MS)
 
-  const setProfileField = (patch: Partial<Profile>) => setProfile((p) => ({ ...p, ...patch }))
-  const persistProfile = () => saveProfile(profile)
-  // The project list is edited by button, not by typing, so it's saved
-  // immediately rather than on blur like the free-text fields above.
-  const updateProfile = (next: Profile) => {
-    setProfile(next)
+  // Typed into the menu and not saved yet.
+  const typedProfile = useRef<Partial<Profile>>({})
+  const setProfileField = (patch: Partial<Profile>) => {
+    typedProfile.current = { ...typedProfile.current, ...patch }
+    setProfile((p) => ({ ...p, ...patch }))
+  }
+  // Changes what is stored by now, not what this screen read when it opened:
+  // leaving a field took off a logo or a project added in another tab.
+  const updateProfile = (change: (stored: Profile) => Profile) => {
+    const next = change({ ...getProfile(), ...typedProfile.current })
+    // When there is no room this throws, and GlobalErrorToast says so.
     saveProfile(next)
+    typedProfile.current = {}
+    setProfile(next)
+  }
+  const persistProfile = () => {
+    if (Object.keys(typedProfile.current).length > 0) updateProfile((p) => p)
   }
 
   const refresh = async () => {
@@ -486,6 +496,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
       // sign anything happened. Re-read from storage rather than trusting
       // plan.profile, so this matches what actually landed in every case: the
       // file carried none, it was written, or the write failed.
+      typedProfile.current = {}
       setProfile(getProfile())
       const { reports, expenses } = plan.counts
       const restored = t('Restored {reports}, {expenses}', {
@@ -718,7 +729,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                           ) : (
                             <button
                               className="btn ghost small"
-                              onClick={() => updateProfile({ ...profile, projectNumber: code })}
+                              onClick={() => updateProfile((p) => ({ ...p, projectNumber: code }))}
                             >
                               {t('Make default')}
                             </button>
@@ -726,7 +737,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                           <button
                             className="icon-btn danger"
                             aria-label={t('Remove project {project}', { project: code })}
-                            onClick={() => updateProfile(removeProject(profile, code))}
+                            onClick={() => updateProfile((p) => removeProject(p, code))}
                           >
                             <Icon name="trash" size={16} />
                           </button>
@@ -739,7 +750,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                     onSubmit={(e) => {
                       e.preventDefault()
                       if (!newProject.trim()) return
-                      updateProfile(addProject(profile, newProject))
+                      updateProfile((p) => addProject(p, newProject))
                       setNewProject('')
                     }}
                   >
@@ -762,7 +773,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                 </DrawerSection>
 
                 <DrawerSection title={t('PDF theme')} value={pdfThemeName(pdfThemeOf(profile))}>
-                  <PdfThemeSelect value={pdfThemeOf(profile)} logo={profile.logo} onChange={(theme) => updateProfile(withPdfTheme(profile, theme))} />
+                  <PdfThemeSelect value={pdfThemeOf(profile)} logo={profile.logo} onChange={(theme) => updateProfile((p) => withPdfTheme(p, theme))} />
                   <p className="muted">
                     {t('Sets the look of the PDFs you export. Plain has no Fareleaf logo.')}
                   </p>
@@ -771,13 +782,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                 <DrawerSection title={t('PDF logo')} value={profile.logo ? t('Your logo') : pdfThemeOf(profile) === 'plain' ? t('None') : 'Fareleaf'}>
                   <PdfLogoPicker
                     value={profile.logo}
-                    onChange={(logo) => {
-                      // Reading a picture takes a moment, so from what is saved by now.
-                      const { logo: _old, ...rest } = getProfile()
-                      const next = logo ? { ...rest, logo } : rest
-                      saveProfile(next)
-                      setProfile(next)
-                    }}
+                    onChange={(logo) => updateProfile(({ logo: _old, ...rest }) => (logo ? { ...rest, logo } : rest))}
                   />
                 </DrawerSection>
               </DrawerGroup>
@@ -790,8 +795,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                   <CurrencySelect
                     value={homeOf(profile)}
                     onChange={(next) => {
-                      const { homeCurrency: _old, ...rest } = profile
-                      updateProfile(next === 'USD' ? rest : { ...rest, homeCurrency: next })
+                      updateProfile(({ homeCurrency: _old, ...rest }) => (next === 'USD' ? rest : { ...rest, homeCurrency: next }))
                       setNewAllowanceCurrency(next)
                     }}
                   />

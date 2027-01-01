@@ -121,6 +121,29 @@ const emptyDraft: Draft = {
   rate: '',
 }
 
+const MONEY_FIELDS = [
+  'amount', 'currency', 'personalAmount', 'chargedUsd', 'homeCharge', 'homeChargeIn', 'distanceUnit', 'distance', 'rate',
+] as const satisfies readonly (keyof Draft)[]
+
+/**
+ * What another tab has changed on an expense since this editor opened it, in
+ * the fields that were left alone here. Saved as this screen had them, a typo
+ * fixed in a title put the old amount back, and a bill split in the other tab
+ * got its whole amount again beside the items taken off it. The figures go
+ * together: each of them only means something with the others.
+ */
+function changedElsewhere(was: Expense, now: Expense, opened: Draft | null, draft: Draft): Partial<Expense> {
+  const leftAlone = (...fields: readonly (keyof Draft)[]) => fields.every((f) => opened?.[f] === draft[f])
+  const found: Partial<Expense> = {}
+  for (const field of ['title', 'merchant', 'date', 'time', 'category', 'notes'] as const) {
+    if (leftAlone(field) && (now[field] ?? '') !== (was[field] ?? '')) found[field] = now[field]
+  }
+  const money = ({ amount, currency, personalAmount, chargedUsd, homeCharge, mileage }: Expense) =>
+    ({ amount, currency, personalAmount, chargedUsd, homeCharge, mileage })
+  if (leftAlone(...MONEY_FIELDS) && JSON.stringify(money(now)) !== JSON.stringify(money(was))) Object.assign(found, money(now))
+  return found
+}
+
 export default function ExpenseEditor({
   reportId: givenReportId,
   expenseId,
@@ -143,6 +166,8 @@ export default function ExpenseEditor({
     draftRef.current = draft
   }, [draft])
   const [existing, setExisting] = useState<Expense | null>(null)
+  // The fields as they were filled from it, to tell which were changed here.
+  const openedRef = useRef<Draft | null>(null)
   // What is on this bill besides the stay. Each becomes an expense on saving.
   const [items, setItems] = useState<ItemDraft[]>([])
   const itemsBox = useRef<HTMLDivElement>(null)
@@ -265,7 +290,7 @@ export default function ExpenseEditor({
       // An address can name the wrong report for this expense; saving it
       // must not quietly move it there.
       if (!reportTouchedRef.current && expense.reportId !== givenReportId) setReportChoice(expense.reportId)
-      setDraft({
+      const opened: Draft = {
         title: expense.title,
         merchant: expense.merchant,
         // A saved amount of 0 is still an amount. Shown as blank, it looked
@@ -283,7 +308,9 @@ export default function ExpenseEditor({
         distanceUnit: expense.mileage?.unit ?? '',
         distance: expense.mileage ? String(expense.mileage.distance) : '',
         rate: expense.mileage ? String(expense.mileage.rate) : '',
-      })
+      }
+      openedRef.current = opened
+      setDraft(opened)
       if (expense.imageId) {
         const img = await getImage(expense.imageId)
         if (img) {
@@ -497,6 +524,22 @@ export default function ExpenseEditor({
     window.addEventListener('beforeunload', onBeforeUnload)
     return () => window.removeEventListener('beforeunload', onBeforeUnload)
   }, [dirty, picking])
+
+  // An installed app can lie open on a blank form overnight, and the receipt
+  // entered in the morning got yesterday's date. One already begun keeps it.
+  useEffect(() => {
+    if (expenseId || dirty || picking) return
+    const onReturn = () => {
+      const today = todayIso()
+      if (document.visibilityState !== 'visible' || draftRef.current.date === today) return
+      setDraft((d) => ({ ...d, date: today }))
+      if (!givenReportId && !reportTouchedRef.current) {
+        setReportChoice(pickReportFor(reportsRef.current, allExpensesRef.current, today))
+      }
+    }
+    document.addEventListener('visibilitychange', onReturn)
+    return () => document.removeEventListener('visibilitychange', onReturn)
+  }, [expenseId, dirty, picking, givenReportId])
 
   // Leaving the editor abandons any pick still in flight, so its late result
   // (or failure) cannot touch the unsaved-work signal another editor now owns.
@@ -849,8 +892,8 @@ export default function ExpenseEditor({
   }
 
   /** The report to save into, with the record itself when it is a new one still to be stored. */
-  const targetReport = async (): Promise<{ to: SavedTo; made?: Report }> => {
-    const chosen = reportChoice || givenReportId || existing?.reportId
+  const targetReport = async (movedTo?: string): Promise<{ to: SavedTo; made?: Report }> => {
+    const chosen = movedTo || reportChoice || givenReportId || existing?.reportId
     if (chosen && chosen !== NEW_REPORT) {
       // Read now, not taken from the list read when the editor opened. The
       // report may have been deleted since (in another tab, or before Forward
@@ -1114,10 +1157,27 @@ export default function ExpenseEditor({
       // tab loaded) — otherwise saving an unrelated field edit (e.g. Notes)
       // after another tab/session replaced the image would silently revert
       // the expense back to the image that replacement just deleted.
-      const latest = imageChanged || !existing ? existing : await getExpense(existing.id)
+      const stored = existing ? await getExpense(existing.id) : undefined
       // Deleted in another tab while it was open here. Saving puts the expense
       // back, so its receipt, still held by this screen, goes back with it.
-      const receiptGone = !!existing && !latest
+      const receiptGone = !!existing && !stored
+      const latest = stored ?? (imageChanged ? existing : undefined)
+      const kept = stored ?? existing
+      const elsewhere = existing && stored ? changedElsewhere(existing, stored, openedRef.current, draft) : {}
+      if (elsewhere.amount !== undefined && split.length > 0) {
+        // Split in another tab too, or its amount corrected there.
+        const taken = itemsTotal(split, currency)
+        if (roundMoney(elsewhere.amount - taken, moneyDecimals(currency)) <= (elsewhere.personalAmount ?? 0)) {
+          setInvalid({
+            field: 'items',
+            message: t('The items come to {items}. That has to be less than the whole bill, {amount}.', {
+              items: formatMoney(taken, currency),
+              amount: formatMoney(elsewhere.amount, currency),
+            }),
+          })
+          return
+        }
+      }
       const previousImageId = latest?.imageId
       const previousExtraImageIds = latest?.extraImageIds ?? []
       // Three cases: untouched (keep imageId/extraImageIds as-is); replaced
@@ -1146,11 +1206,13 @@ export default function ExpenseEditor({
           extraImageIds = undefined
         }
       }
-      const { to: target, made } = await targetReport()
+      const { to: target, made } = await targetReport(
+        existing && stored && reportChoice === existing.reportId ? stored.reportId : undefined,
+      )
       // An expense keeps its place in its own report; moved or new, it goes
       // after the others there (position only breaks ties: see types.ts).
       const position =
-        existing && existing.reportId === target.id ? existing.position : await nextPosition(target.id)
+        kept && kept.reportId === target.id ? kept.position : await nextPosition(target.id)
       // A charge in another currency than the one shown here still holds while
       // the amount it was for does.
       const was = latest ?? existing
@@ -1178,7 +1240,8 @@ export default function ExpenseEditor({
         ...(mileage ? { mileage } : {}),
         // Kept as it is: a change to what was entered shows by not matching it.
         ...(latest?.enteredContent !== undefined ? { enteredContent: latest.enteredContent } : {}),
-        ...(existing?.billId ? { billId: existing.billId } : {}),
+        ...(kept?.billId ? { billId: kept.billId } : {}),
+        ...elsewhere,
       }
       const { bill, items: splitOff } = splitBill(whole, split)
       await saveExpenseWithImage(bill, newImages, staleImageIds, made, splitOff)
