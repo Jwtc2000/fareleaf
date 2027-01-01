@@ -156,8 +156,9 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
 
   // Who and what it is for on the left, the figure to approve on the right.
   // The report's own project number wins over the profile default when set.
+  const profile = getProfile()
   const facts = [
-    ...profileSummaryLines(getProfile(), report.projectNumber).map((line): [string, string] => {
+    ...profileSummaryLines(profile, report.projectNumber).map((line): [string, string] => {
       const at = line.indexOf(': ')
       return [line.slice(0, at), line.slice(at + 2)]
     }),
@@ -512,11 +513,14 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
 
   // ---------- Footer, once the number of pages is known ----------
   const pageCount = doc.getNumberOfPages()
+  const footer = [isolate(report.name), profile.hidePreparedWith ? '' : 'Prepared with Fareleaf, fareleaf.com']
+    .filter(Boolean)
+    .join('  ·  ')
   for (let page = 1; page <= pageCount; page++) {
     doc.setPage(page)
     setType('normal', 7.5, MUTED)
     const pageLabel = `Page ${page} of ${pageCount}`
-    doc.text(fitLine(doc, `${isolate(report.name)}  ·  Prepared with Fareleaf, fareleaf.com`, CONTENT_W - 80), MARGIN, PAGE_H - 24)
+    doc.text(fitLine(doc, footer, CONTENT_W - 80), MARGIN, PAGE_H - 24)
     doc.text(pageLabel, RIGHT, PAGE_H - 24, { align: 'right' })
   }
 

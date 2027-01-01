@@ -79,7 +79,10 @@ interface Props {
   /** Changes when an Undo puts records back, so the list is read again. */
   dataVersion?: number
   onOpenReport: (id: string) => void
-  onEditExpense: (reportId: string, expenseId: string) => void
+  /** `search` is what was typed to find it, to come back to. */
+  onEditExpense: (reportId: string, expenseId: string, search: string) => void
+  /** The search to start with: the one a result was opened from. */
+  initialSearch?: string
   /** Open the camera for a receipt that files itself by date. */
   onScan?: () => void
   /** Choose many photos or files, each filed by its date. */
@@ -152,7 +155,7 @@ export function recoveredNote(moved: Expense[], photoLost: Expense[], reportName
   return { text: `${back} ${lost}`, ok: false }
 }
 
-export default function ReportList({ dataVersion, onOpenReport, onEditExpense, onScan, onAddMany, onPasteEmail, onContinueDraft }: Props) {
+export default function ReportList({ dataVersion, initialSearch = '', onOpenReport, onEditExpense, onScan, onAddMany, onPasteEmail, onContinueDraft }: Props) {
   const [summaries, setSummaries] = useState<ReportSummary[] | null>(null)
   const [allExpenses, setAllExpenses] = useState<Expense[]>([])
   const [reportNames, setReportNames] = useState<Map<string, string>>(new Map())
@@ -193,8 +196,11 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
   // result of the backup shows where the button was.
   const [nudging, setNudging] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchOpen, setSearchOpen] = useState(initialSearch !== '')
+  const [searchQuery, setSearchQuery] = useState(initialSearch)
+  // Only when the search was opened here: coming back to one, the keyboard
+  // would cover the results.
+  const [focusSearch, setFocusSearch] = useState(false)
   const [profile, setProfile] = useState<Profile>(() => getProfile())
   const [newProject, setNewProject] = useState('')
   const [decorations, setDecorationsShown] = useState(decorationsOn)
@@ -261,6 +267,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
 
   const toggleSearch = () => {
     if (searchOpen) setSearchQuery('')
+    setFocusSearch(!searchOpen)
     setSearchOpen((v) => !v)
   }
 
@@ -569,7 +576,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
         <div className="search-bar">
           <Icon name="search" size={16} />
           <input
-            autoFocus
+            autoFocus={focusSearch}
             type="text"
             inputMode="search"
             aria-label={t('Search all expenses')}
@@ -743,6 +750,25 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
 
               <ArrowDivider />
 
+              <DrawerSection title={t('PDF footer')}>
+                <label className="toggle-row">
+                  <input
+                    type="checkbox"
+                    checked={!profile.hidePreparedWith}
+                    onChange={(e) => {
+                      const { hidePreparedWith: _, ...rest } = profile
+                      updateProfile(e.target.checked ? rest : { ...rest, hidePreparedWith: true })
+                    }}
+                  />
+                  {t('Print "Prepared with Fareleaf" at the bottom of PDF pages')}
+                </label>
+                <p className="muted">
+                  {t('Please consider leaving this on. It supports the project by helping other people find Fareleaf.')}
+                </p>
+              </DrawerSection>
+
+              <ArrowDivider />
+
               <DrawerSection title={t('Feedback')}>
                 <p>
                   {t('Something not working, or missing?')}{' '}
@@ -863,7 +889,9 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
           />
         )}
         {!query && nudging && backupCard}
-        {query ? (
+        {summaries === null ? (
+          <p className="muted center">{t('Loading…')}</p>
+        ) : query ? (
           searchResults.length === 0 ? (
             <div className="empty-state">
               <div className="empty-icon">
@@ -879,7 +907,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                   <button
                     type="button"
                     className="report-card-main"
-                    onClick={() => onEditExpense(expense.reportId, expense.id)}
+                    onClick={() => onEditExpense(expense.reportId, expense.id, searchQuery)}
                   >
                     <span className="report-card-text">
                       <h3>{expense.title || expense.merchant || t('Untitled expense')}</h3>
@@ -899,8 +927,6 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
               ))}
             </ul>
           )
-        ) : summaries === null ? (
-          <p className="muted center">{t('Loading…')}</p>
         ) : summaries.length === 0 && !creating ? (
           <div className="empty-state">
             <div className="empty-icon">

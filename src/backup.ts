@@ -314,6 +314,8 @@ export function pickProfile(p: Profile): Profile {
     projectNumber: p.projectNumber.trim(),
     projects: normalizeProjects([p.projectNumber, ...p.projects]),
     ...(expenseSystem ? { expenseSystem } : {}),
+    // Added in 1.61.0. Anything but true is left out rather than the file refused.
+    ...(p.hidePreparedWith === true ? { hidePreparedWith: true } : {}),
   }
 }
 
@@ -604,10 +606,15 @@ export async function commitBackup(plan: BackupPlan): Promise<CommitResult> {
   await importBackupData(plan.reports, plan.expenses, plan.images)
   if (!plan.profile) return { profile: 'none' }
   try {
-    // A file from before 1.58.0 says nothing about the expense system, so the
-    // names set on this device stay.
-    const { expenseSystem } = getProfile()
-    saveProfile({ ...(expenseSystem ? { expenseSystem } : {}), ...plan.profile })
+    // A file from before 1.58.0 says nothing about the expense system, and one
+    // says something about the PDF footer only when that was turned off (1.61.0),
+    // so what was chosen on this device stays.
+    const { expenseSystem, hidePreparedWith } = getProfile()
+    saveProfile({
+      ...(expenseSystem ? { expenseSystem } : {}),
+      ...(hidePreparedWith ? { hidePreparedWith } : {}),
+      ...plan.profile,
+    })
     return { profile: 'restored' }
   } catch {
     return { profile: 'failed' }
@@ -718,7 +725,8 @@ async function buildBackupBlob(): Promise<{ blob: Blob; unreadable: string[] }> 
   const hasProfile =
     Boolean(profile.name || profile.employeeId || profile.costCenter || profile.projectNumber) ||
     profile.projects.length > 0 ||
-    profile.expenseSystem !== undefined
+    profile.expenseSystem !== undefined ||
+    profile.hidePreparedWith === true
   const backup: BackupFile = {
     app: APP_ID,
     version: 1,

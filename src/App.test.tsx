@@ -63,6 +63,28 @@ describe('Back and the address bar', () => {
     expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
   })
 
+  it('keeps the search a result was opened from, and starts without it on a later visit', async () => {
+    await renderApp()
+    fireEvent.click(await screen.findByRole('button', { name: 'Search expenses' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search all expenses' }), { target: { value: 'Roasters' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Coffee/ }))
+    await waitFor(() => expect(window.location.hash).toContain('/expense/s6'))
+
+    await browserBack()
+    expect(await screen.findByRole('button', { name: /Coffee/ })).toBeInTheDocument()
+    const box = screen.getByRole('textbox', { name: 'Search all expenses' })
+    expect(box).toHaveValue('Roasters')
+    // On a phone, focus would bring the keyboard up over the results.
+    expect(box).not.toHaveFocus()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close search' }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Sample regional visit/ }))
+    await waitFor(() => expect(window.location.hash).toBe(`#/report/${SAMPLE_REPORT.id}`))
+    await browserBack()
+    await screen.findByRole('button', { name: /^Sample regional visit/ })
+    expect(screen.queryByRole('textbox', { name: 'Search all expenses' })).toBeNull()
+  })
+
   it('opens the screen in the address after a reload, with home behind it', async () => {
     window.history.replaceState(null, '', `/#/report/${SAMPLE_REPORT.id}`)
     await renderApp()

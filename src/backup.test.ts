@@ -602,6 +602,14 @@ describe('the profile in a backup', () => {
     expect(getProfile().name).toBe('Already here')
   })
 
+  it("keeps the PDF footer choice made here when the file says nothing about it", async () => {
+    const { validateBackup, commitBackup } = await import('./backup')
+    const { getProfile, saveProfile } = await import('./profile')
+    saveProfile({ ...makeProfile(), hidePreparedWith: true })
+    await commitBackup(await validateBackup(asFile(validBackup({ profile: makeProfile({ name: 'From the file' }) }))))
+    expect(getProfile()).toMatchObject({ name: 'From the file', hidePreparedWith: true })
+  })
+
   it("keeps this device's expense type names when the backup has none, and takes the backup's when it has", async () => {
     const { validateBackup, commitBackup } = await import('./backup')
     const { getProfile, saveProfile } = await import('./profile')

@@ -164,6 +164,22 @@ describe('exportReportPdf', () => {
     ])
   })
 
+  it('leaves the app out of the footer when that was turned off', async () => {
+    const { exportReportPdf } = await import('./pdf')
+    const { shareOrDownloadFile } = await import('./share')
+    const { getProfile, saveProfile } = await import('./profile')
+    saveProfile({ ...getProfile(), hidePreparedWith: true })
+    try {
+      await exportReportPdf(SAMPLE_REPORT, sortExpensesByDate(SAMPLE_EXPENSES))
+    } finally {
+      localStorage.clear()
+    }
+    const calls = (shareOrDownloadFile as ReturnType<typeof vi.fn>).mock.calls
+    const file = calls[calls.length - 1][0] as File
+    expect((await summaryPageStrings(file)).slice(-2)).toEqual(['Sample regional visit', 'Page 1 of 9'])
+    expect(await pdfText(file)).not.toContain('Prepared with')
+  })
+
   it('shows how a drive was worked out instead of a missing receipt', async () => {
     const { exportReportPdf } = await import('./pdf')
     const { shareOrDownloadFile } = await import('./share')

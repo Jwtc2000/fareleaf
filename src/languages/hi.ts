@@ -372,6 +372,10 @@ export const hi: Record<Key, string> = {
   'Light': 'लाइट',
   'Dark': 'डार्क',
   'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '“ऑटोमैटिक” आपके डिवाइस की सेटिंग के अनुसार चलता है। एक्सपोर्ट की गई PDF के पेज हमेशा सफ़ेद होते हैं।',
+  'Print "Prepared with Fareleaf" at the bottom of PDF pages': 'PDF के पेज के नीचे “Prepared with Fareleaf” प्रिंट करें',
+  'PDF footer': 'PDF का फ़ुटर',
+  'Please consider leaving this on. It supports the project by helping other people find Fareleaf.':
+    'हो सके तो इसे चालू रहने दें। इससे दूसरे लोगों को Fareleaf का पता चलता है और प्रोजेक्ट को सहारा मिलता है।',
   'Holiday decorations': 'त्योहार की सजावट',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     '15 नवंबर से 6 जनवरी तक ऐप की स्क्रीन पर रोशनी, बर्फ़ और एक शुभकामना। एक्सपोर्ट की गई PDF में ये कभी नहीं दिखते।',
