@@ -315,6 +315,7 @@ export const pt: Record<Key, string> = {
   'Light': 'Claro',
   'Dark': 'Escuro',
   'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '"Automático" segue a configuração do seu aparelho. Os PDFs exportados sempre têm páginas brancas.',
+  'Print "Prepared with Fareleaf" at the bottom of PDF pages': 'Imprimir "Prepared with Fareleaf" no rodapé das páginas do PDF',
   'Holiday decorations': 'Decoração de fim de ano',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     'Luzes, neve e uma saudação nas telas do app de 15 de novembro a 6 de janeiro. Os PDFs exportados nunca mostram isso.',

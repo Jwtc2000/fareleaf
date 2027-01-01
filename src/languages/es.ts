@@ -321,6 +321,7 @@ export const es = {
   'Light': 'Claro',
   'Dark': 'Oscuro',
   'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '«Automático» sigue el ajuste de tu dispositivo. Los PDF exportados siempre tienen páginas blancas.',
+  'Print "Prepared with Fareleaf" at the bottom of PDF pages': 'Imprimir «Prepared with Fareleaf» al pie de las páginas del PDF',
   'Holiday decorations': 'Decoración navideña',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     'Luces, nieve y un saludo en las pantallas de la app del 15 de noviembre al 6 de enero. Los PDF exportados nunca los muestran.',

@@ -602,6 +602,14 @@ describe('the profile in a backup', () => {
     expect(getProfile().name).toBe('Already here')
   })
 
+  it("keeps the PDF footer choice made here when the file says nothing about it", async () => {
+    const { validateBackup, commitBackup } = await import('./backup')
+    const { getProfile, saveProfile } = await import('./profile')
+    saveProfile({ ...makeProfile(), hidePreparedWith: true })
+    await commitBackup(await validateBackup(asFile(validBackup({ profile: makeProfile({ name: 'From the file' }) }))))
+    expect(getProfile()).toMatchObject({ name: 'From the file', hidePreparedWith: true })
+  })
+
   it('rejects a malformed profile', async () => {
     const { validateBackup } = await import('./backup')
     // @ts-expect-error intentionally malformed for the test

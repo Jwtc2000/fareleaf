@@ -1,10 +1,12 @@
 import type { Report, Expense } from './types'
-import { currencyOf, inUsd, moneyDecimals, roundMoney } from './types'
+import { cardCharge, currencyOf, inUsd, moneyDecimals, roundMoney } from './types'
 import { personalPortion } from './mealAllowance'
+import { getProfile, projectOf } from './profile'
 import { safeFileName, shareOrDownloadFile } from './share'
 
-// The US dollar columns, added in 1.35.0, come last: a spreadsheet or an import
-// that goes by position still finds the others where they were.
+// New columns go after the ones already there (US dollars in 1.35.0, the last
+// three in 1.56.0): a spreadsheet or an import that goes by position still
+// finds the others where they were.
 const HEADERS = [
   'Date',
   'Title',
@@ -16,6 +18,9 @@ const HEADERS = [
   'Notes',
   'Amount in USD',
   'Personal Amount in USD',
+  'Report Name',
+  'Project Number',
+  'Exchange Rate to USD',
 ]
 
 // Prepended to the CSV text so Excel on Windows reads non-ASCII
@@ -57,9 +62,26 @@ function csvEscape(value: string): string {
   return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
 }
 
-/** Plain, tabular CSV — no report name or grand-total row — so it opens
- * directly in Excel/Sheets/accounting tools without extra parsing. */
-export function buildExpenseCsv(report: Pick<Report, 'exchangeRates'>, expenses: Expense[]): string {
+/**
+ * The report's rate for an expense, where its US dollar amount was worked out
+ * with one. Blank for an amount in dollars, and for a card charge, which
+ * replaces the rate.
+ */
+function csvRate(e: Expense, exchangeRates: Report['exchangeRates']): string {
+  const currency = currencyOf(e.currency)
+  if (currency === 'USD' || cardCharge(e) !== null || inUsd(e, e.amount, exchangeRates) === null) return ''
+  return String(exchangeRates?.[currency] ?? '')
+}
+
+/** Plain, tabular CSV — no title or grand-total row, and the report's name on
+ * every line — so it opens directly in Excel/Sheets/accounting tools without
+ * extra parsing, and files from several reports can be put together.
+ * `project` is the one the report is charged to. */
+export function buildExpenseCsv(
+  report: Pick<Report, 'name' | 'exchangeRates'>,
+  expenses: Expense[],
+  project: string,
+): string {
   const rows = [
     HEADERS,
     ...expenses.map((e) => [
@@ -73,6 +95,9 @@ export function buildExpenseCsv(report: Pick<Report, 'exchangeRates'>, expenses:
       neutralizeFormula(e.notes),
       csvUsd(inUsd(e, e.amount, report.exchangeRates)),
       csvUsd(inUsd(e, personalPortion(e), report.exchangeRates)),
+      neutralizeFormula(report.name),
+      neutralizeFormula(project),
+      csvRate(e, report.exchangeRates),
     ]),
   ]
   return rows.map((row) => row.map(csvEscape).join(',')).join('\r\n')
@@ -83,7 +108,7 @@ export function buildExpenseCsv(report: Pick<Report, 'exchangeRates'>, expenses:
  * elsewhere it downloads.
  */
 export async function exportReportCsv(report: Report, expenses: Expense[]): Promise<boolean> {
-  const csv = UTF8_BOM + buildExpenseCsv(report, expenses)
+  const csv = UTF8_BOM + buildExpenseCsv(report, expenses, projectOf(getProfile(), report.projectNumber))
   const safeName = safeFileName(report.name, 'expense_report')
   const file = new File([csv], `${safeName}.csv`, { type: 'text/csv;charset=utf-8' })
   // True once the browser took the file; false when the share sheet was closed.

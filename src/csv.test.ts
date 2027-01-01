@@ -20,11 +20,11 @@ function makeExpense(overrides: Partial<Expense> = {}): Expense {
 }
 
 /** The CSV of a report with no exchange rates. */
-const buildExpenseCsv = (expenses: Expense[]) => buildCsv({}, expenses)
+const buildExpenseCsv = (expenses: Expense[]) => buildCsv({ name: 'Trip' }, expenses, '')
 
 describe('buildExpenseCsv', () => {
   it('writes the header row even with no expenses', () => {
-    expect(buildExpenseCsv([])).toBe('Date,Title,Merchant,Category,Amount,Personal Amount,Currency,Notes,Amount in USD,Personal Amount in USD')
+    expect(buildExpenseCsv([])).toBe('Date,Title,Merchant,Category,Amount,Personal Amount,Currency,Notes,Amount in USD,Personal Amount in USD,Report Name,Project Number,Exchange Rate to USD')
   })
 
   it('writes one row per expense, in order, with amount formatted to two decimals', () => {
@@ -33,7 +33,7 @@ describe('buildExpenseCsv', () => {
       makeExpense({ title: 'Dinner', amount: 30.5 }),
     ])
     const lines = csv.split('\r\n')
-    expect(lines[0]).toBe('Date,Title,Merchant,Category,Amount,Personal Amount,Currency,Notes,Amount in USD,Personal Amount in USD')
+    expect(lines[0]).toBe('Date,Title,Merchant,Category,Amount,Personal Amount,Currency,Notes,Amount in USD,Personal Amount in USD,Report Name,Project Number,Exchange Rate to USD')
     expect(lines[1]).toContain('Lunch')
     expect(lines[1]).toContain('12.00')
     expect(lines[2]).toContain('Dinner')
@@ -178,7 +178,7 @@ describe('buildExpenseCsv', () => {
 
 describe('the US dollar columns', () => {
   const usd = (e: Partial<Expense>, exchangeRates?: Record<string, number>) =>
-    buildCsv({ exchangeRates }, [makeExpense(e)]).split('\r\n')[1].split(',').slice(8)
+    buildCsv({ name: 'Trip', exchangeRates }, [makeExpense(e)], '').split('\r\n')[1].split(',').slice(8, 10)
 
   it('converts with the rate, and repeats an amount already in dollars', () => {
     expect(usd({ amount: 189, personalAmount: 20, currency: 'EUR' }, { EUR: 1.1 })).toEqual(['207.90', '22.00'])
@@ -194,5 +194,21 @@ describe('the US dollar columns', () => {
 
   it('leaves both blank with neither, rather than writing 0', () => {
     expect(usd({ amount: 10, currency: 'GBP' })).toEqual(['', ''])
+  })
+})
+
+describe('the report columns', () => {
+  const last = (e: Partial<Expense>, name = 'Trip', project = '') =>
+    buildCsv({ name, exchangeRates: { EUR: 1.1 } }, [makeExpense(e)], project).split('\r\n')[1].split(',').slice(10)
+
+  it('give the report and the project on every line', () => {
+    expect(last({}, 'NYC July', 'PRJ-9')).toEqual(['NYC July', 'PRJ-9', ''])
+    expect(last({}, '=1+1', '@cmd')).toEqual(["'=1+1", "'@cmd", ''])
+  })
+
+  it('give the rate only where the dollar amount was worked out with it', () => {
+    expect(last({ currency: 'EUR' })[2]).toBe('1.1')
+    expect(last({ currency: 'EUR', chargedUsd: 50 })[2]).toBe('')
+    expect(last({ currency: 'GBP' })[2]).toBe('')
   })
 })

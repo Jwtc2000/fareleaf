@@ -294,6 +294,8 @@ export function pickProfile(p: Profile): Profile {
     costCenter: p.costCenter,
     projectNumber: p.projectNumber.trim(),
     projects: normalizeProjects([p.projectNumber, ...p.projects]),
+    // Added in 1.56.0. Anything but true is left out rather than the file refused.
+    ...(p.hidePreparedWith === true ? { hidePreparedWith: true } : {}),
   }
 }
 
@@ -584,7 +586,10 @@ export async function commitBackup(plan: BackupPlan): Promise<CommitResult> {
   await importBackupData(plan.reports, plan.expenses, plan.images)
   if (!plan.profile) return { profile: 'none' }
   try {
-    saveProfile(plan.profile)
+    // A file says so only when the line was turned off, and one from before
+    // 1.56.0 says nothing, so a choice made on this device stays.
+    const { hidePreparedWith } = getProfile()
+    saveProfile({ ...(hidePreparedWith ? { hidePreparedWith } : {}), ...plan.profile })
     return { profile: 'restored' }
   } catch {
     return { profile: 'failed' }
@@ -694,7 +699,8 @@ async function buildBackupBlob(): Promise<{ blob: Blob; unreadable: string[] }> 
   const profile = getProfile()
   const hasProfile =
     Boolean(profile.name || profile.employeeId || profile.costCenter || profile.projectNumber) ||
-    profile.projects.length > 0
+    profile.projects.length > 0 ||
+    profile.hidePreparedWith === true
   const backup: BackupFile = {
     app: APP_ID,
     version: 1,

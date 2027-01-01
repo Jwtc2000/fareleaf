@@ -95,10 +95,27 @@ describe('the report list', () => {
     const hit = screen.getByRole('button', { name: /Coffee/ })
     expect(hit).toHaveTextContent(SAMPLE_REPORT.name)
     fireEvent.click(hit)
-    expect(props.onEditExpense).toHaveBeenCalledWith(SAMPLE_REPORT.id, 's6')
+    expect(props.onEditExpense).toHaveBeenCalledWith(SAMPLE_REPORT.id, 's6', 'Roasters')
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Search all expenses' }), { target: { value: 'nothing like this' } })
     expect(screen.getByText('No matches')).toBeInTheDocument()
+  })
+})
+
+describe('the line at the bottom of PDF pages', () => {
+  it('can be turned off and on again in the menu, and a name typed after that keeps the choice', async () => {
+    const { getProfile } = await import('../profile')
+    await renderList()
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    const line = screen.getByRole('checkbox', { name: /Prepared with Fareleaf/, hidden: true })
+    expect(line).toBeChecked()
+    fireEvent.click(line)
+    const name = screen.getByPlaceholderText('Jane Doe')
+    fireEvent.change(name, { target: { value: 'Sample Person' } })
+    fireEvent.blur(name)
+    expect(getProfile()).toMatchObject({ name: 'Sample Person', hidePreparedWith: true })
+    fireEvent.click(line)
+    expect('hidePreparedWith' in getProfile()).toBe(false)
   })
 })
 

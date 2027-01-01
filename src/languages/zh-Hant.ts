@@ -271,6 +271,7 @@ export const zhHant: Record<Key, string> = {
   'Light': '淺色',
   'Dark': '深色',
   'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '「自動」會依照裝置的設定。匯出的 PDF 頁面一律為白色。',
+  'Print "Prepared with Fareleaf" at the bottom of PDF pages': '在 PDF 頁面底部列印「Prepared with Fareleaf」',
   'Holiday decorations': '節日裝飾',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     '11 月 15 日到 1 月 6 日，應用程式畫面會顯示燈飾、雪花和祝賀語。匯出的 PDF 不會顯示。',

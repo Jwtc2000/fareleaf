@@ -8,6 +8,23 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.56.0] - 2027-01-01
+
+### Added
+- The line "Prepared with Fareleaf, fareleaf.com" at the bottom of PDF pages can
+  be turned off, in the menu under Profile. The report's name and the page number
+  stay. The choice is part of a backup.
+- The CSV has three more columns, after the others: the report's name, its
+  project number, and the exchange rate. The rate is blank for an amount in US
+  dollars and for one with its own card charge, where it wasn't used.
+
+### Fixed
+- Opening a search result on the home screen and coming back keeps the search,
+  and your place in its results.
+
+### Changed
+- The privacy policy says that the choice about that line is saved on the device.
+
 ## [1.55.0] - 2027-01-01
 
 ### Added

@@ -78,6 +78,12 @@ export default function App() {
   const [resume, setResume] = useState<{ forKey: number; id?: string } | null>(() =>
     view.name === 'expense' && !view.expenseId ? { forKey: 0 } : null,
   )
+  // The search a result was opened from, for the home screen to come back to.
+  // Let go once it is showing again, so that a later visit starts without it.
+  const [keptSearch, setKeptSearch] = useState('')
+  useEffect(() => {
+    if (view.name === 'reports') setKeptSearch('')
+  }, [view.name])
   const scanInput = useRef<HTMLInputElement>(null)
   const scanForKey = useRef(0)
   // Many receipts picked together, and the report they were picked for, if any.
@@ -473,8 +479,10 @@ export default function App() {
       {view.name === 'reports' && (
         <ReportList
           dataVersion={dataVersion}
+          initialSearch={keptSearch}
           onOpenReport={(reportId) => go({ name: 'report', reportId })}
-          onEditExpense={(reportId, expenseId) => {
+          onEditExpense={(reportId, expenseId, search) => {
+            setKeptSearch(search)
             freshEditor()
             go({ name: 'expense', reportId, expenseId })
           }}

@@ -313,6 +313,7 @@ export const ar: Record<Key, string> = {
   'Light': 'فاتح',
   'Dark': 'داكن',
   'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': 'يتبع «تلقائي» إعداد جهازك. صفحات ملفات PDF المصدَّرة بيضاء دائمًا.',
+  'Print "Prepared with Fareleaf" at the bottom of PDF pages': 'طباعة «Prepared with Fareleaf» في أسفل صفحات PDF',
   'Holiday decorations': 'زينة الأعياد',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     'أضواء وثلج وتحية على شاشات التطبيق من 15 نوفمبر إلى 6 يناير. ولا تظهر أبدًا في ملفات PDF المصدَّرة.',

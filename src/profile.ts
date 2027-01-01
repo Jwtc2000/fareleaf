@@ -15,6 +15,11 @@ export interface Profile {
    * `projectNumber` when that's set.
    */
   projects: string[]
+  /**
+   * Leave "Prepared with Fareleaf, fareleaf.com" off the foot of exported PDF
+   * pages. Set only when it was turned off. Added in 1.56.0.
+   */
+  hidePreparedWith?: true
 }
 
 const PROFILE_KEY = 'br.profile'
@@ -69,6 +74,7 @@ export function getProfile(): Profile {
       costCenter: str(parsed.costCenter),
       projectNumber: projectNumber.trim(),
       projects: normalizeProjects([projectNumber, ...stored]),
+      ...(parsed.hidePreparedWith === true ? { hidePreparedWith: true } : {}),
     }
   } catch {
     return { ...emptyProfile, projects: [] }
@@ -102,13 +108,18 @@ export function removeProject(profile: Profile, code: string): Profile {
   }
 }
 
+/** The project a report is charged to: its own, or the profile's default. */
+export function projectOf(profile: Profile, reportProjectNumber?: string): string {
+  return (reportProjectNumber ?? '').trim() || profile.projectNumber.trim()
+}
+
 /**
  * The non-empty attributes, as "Label: value" pairs, in a fixed display
  * order. `reportProjectNumber` — the project a single report is charged to
  * — takes precedence over the profile's default for that report's export.
  */
 export function profileSummaryLines(profile: Profile, reportProjectNumber?: string): string[] {
-  const projectNumber = (reportProjectNumber ?? '').trim() || profile.projectNumber.trim()
+  const projectNumber = projectOf(profile, reportProjectNumber)
   return [
     profile.name.trim() && `Name: ${profile.name.trim()}`,
     profile.employeeId.trim() && `Employee ID: ${profile.employeeId.trim()}`,

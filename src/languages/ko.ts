@@ -286,6 +286,7 @@ export const ko: Record<Key, string> = {
   'Light': '라이트',
   'Dark': '다크',
   'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '‘자동’은 기기 설정을 따릅니다. 내보낸 PDF의 페이지는 항상 흰색입니다.',
+  'Print "Prepared with Fareleaf" at the bottom of PDF pages': 'PDF 페이지 아래에 ‘Prepared with Fareleaf’ 인쇄',
   'Holiday decorations': '연말 장식',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     '11월 15일부터 1월 6일까지 앱 화면에 조명, 눈, 인사말을 표시합니다. 내보낸 PDF에는 표시되지 않습니다.',
