@@ -287,6 +287,17 @@ describe('Receipts from an email', () => {
     expect(await screen.findByRole('heading', { name: 'New Expense' })).toBeInTheDocument()
   })
 
+  it('turns a drive into an expense with a receipt when an email is dropped on it', () =>
+    withDrawnPages(async () => {
+      window.history.replaceState(null, '', '#/new')
+      await renderApp()
+      fireEvent.click(await screen.findByRole('button', { name: 'Mileage' }))
+      await screen.findByLabelText('Distance')
+      fireEvent.drop(document.body, { dataTransfer: carrying({ 'text/html': EMAIL }) })
+      await waitFor(() => expect(screen.getByLabelText('Amount')).toHaveValue(34.18))
+      expect(screen.queryByLabelText('Distance')).not.toBeInTheDocument()
+    }))
+
   it('says what to do when a mail app drops only a link', async () => {
     await renderApp()
     fireEvent.drop(document.body, { dataTransfer: carrying({ 'text/uri-list': 'message:%3Cx%3E' }) })

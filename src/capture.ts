@@ -102,7 +102,8 @@ export function categoryUsedAt(expenses: Expense[], merchant: string): string | 
  */
 export function currencyUsedIn(expenses: Expense[], reportId: string, dollarSign = false): string | null {
   const latest = expenses
-    .filter((e) => e.reportId === reportId && (!dollarSign || hasDollarSign(currencyOf(e.currency))))
+    // Not a drive: it is paid in the company's currency, wherever the trip is.
+    .filter((e) => e.reportId === reportId && !e.mileage && (!dollarSign || hasDollarSign(currencyOf(e.currency))))
     .reduce<Expense | null>((a, b) => (!a || b.createdAt > a.createdAt ? b : a), null)
   return latest?.currency.trim().toUpperCase() || (dollarSign ? 'USD' : null)
 }

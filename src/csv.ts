@@ -18,6 +18,10 @@ const HEADERS = [
   'Personal Amount in USD',
 ]
 
+// After those, and only for a report with a drive in it, so that the file of
+// any other report stays as it was.
+const MILEAGE_HEADERS = ['Distance', 'Distance Unit', 'Rate per Unit']
+
 // Prepended to the CSV text so Excel on Windows reads non-ASCII
 // merchant/title text as UTF-8 instead of guessing the wrong encoding.
 const UTF8_BOM = '﻿'
@@ -60,8 +64,9 @@ function csvEscape(value: string): string {
 /** Plain, tabular CSV — no report name or grand-total row — so it opens
  * directly in Excel/Sheets/accounting tools without extra parsing. */
 export function buildExpenseCsv(report: Pick<Report, 'exchangeRates'>, expenses: Expense[]): string {
+  const hasMileage = expenses.some((e) => e.mileage)
   const rows = [
-    HEADERS,
+    hasMileage ? [...HEADERS, ...MILEAGE_HEADERS] : HEADERS,
     ...expenses.map((e) => [
       neutralizeFormula(e.date),
       neutralizeFormula(e.title),
@@ -73,6 +78,7 @@ export function buildExpenseCsv(report: Pick<Report, 'exchangeRates'>, expenses:
       neutralizeFormula(e.notes),
       csvUsd(inUsd(e, e.amount, report.exchangeRates)),
       csvUsd(inUsd(e, personalPortion(e), report.exchangeRates)),
+      ...(hasMileage ? [String(e.mileage?.distance ?? ''), e.mileage?.unit ?? '', String(e.mileage?.rate ?? '')] : []),
     ]),
   ]
   return rows.map((row) => row.map(csvEscape).join(',')).join('\r\n')

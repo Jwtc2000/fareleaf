@@ -5,6 +5,7 @@ describe('screens in the address bar', () => {
   const views: View[] = [
     { name: 'reports' },
     { name: 'report', reportId: 'r-1' },
+    { name: 'entry', reportId: 'r-1' },
     { name: 'expense', reportId: 'r-1', expenseId: 'e-2' },
     { name: 'expense', reportId: 'r-1' },
     { name: 'expense' },

@@ -77,6 +77,8 @@ export const ptPT: Record<Key, string> = {
   'Backup profile has more than {most} project numbers': 'O perfil da cópia de segurança tem mais de {most} números de projeto',
   'Untitled expense': 'Despesa sem título',
   'Backup file created — check it saved': 'Ficheiro de cópia de segurança criado. Verifique se ficou guardado',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'O ficheiro de cópia de segurança está nas transferências deste dispositivo. Guarde também uma cópia noutro local, como o iCloud Drive ou o Google Drive.',
   '{list} and {n} more': '{list} e mais {n}',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'O ficheiro de cópia de segurança foi criado, mas este navegador não conseguiu ler a fotografia do recibo de {titles}, por isso não está no ficheiro. Tudo o resto está. Adicione novamente a fotografia e faça outra cópia de segurança.',
@@ -156,6 +158,17 @@ export const ptPT: Record<Key, string> = {
   'Receipt, page {n}': 'Recibo, página {n}',
   'Show the receipt full size': 'Mostrar o recibo em tamanho real',
   '{n} pages': '{n} páginas',
+  'Split this bill': 'Dividir esta conta',
+  'Is there food or anything else on this bill? Split it, and each item becomes its own expense with the same receipt.': 'Há comida ou outra coisa nesta conta? Divida-a e cada item passa a ser uma despesa própria com o mesmo recibo.',
+  'Add another item': 'Adicionar outro item',
+  'Item {n}': 'Item {n}',
+  '{amount} stays on this expense.': '{amount} ficam nesta despesa.',
+  '{amount} of this bill is already split into other expenses.': '{amount} desta conta já estão noutras despesas.',
+  'This was split off "{name}". If you change or delete it, check the amount there too.': 'Esta despesa foi separada de "{name}". Se a alterar ou eliminar, verifique também o montante daquela.',
+  'Enter an amount for each item, more than zero.': 'Introduza um montante superior a zero para cada item.',
+  'Enter a date for each item.': 'Introduza uma data para cada item.',
+  'The items come to {items}. That has to be less than the whole bill, {amount}.': 'Os itens somam {items}. Tem de ser menos do que a conta inteira, {amount}.',
+  'Itemize this expense into the lines below. They add up to its amount.': 'Detalhe esta despesa nas linhas abaixo. Juntas, somam o respetivo montante.',
   'Rotate': 'Rodar',
   'Retake': 'Repetir foto',
   'Replace': 'Substituir',
@@ -181,6 +194,22 @@ export const ptPT: Record<Key, string> = {
   'Report': 'Relatório',
   'New report': 'Novo relatório',
   'Amount': 'Montante',
+  'Mileage': 'Quilometragem',
+  'Add a receipt instead': 'Adicionar antes um recibo',
+  'Distance': 'Distância',
+  'Measured in': 'Medida em',
+  'Miles': 'Milhas',
+  'Kilometers': 'Quilómetros',
+  'Rate per mile': 'Valor por milha',
+  'Rate per kilometer': 'Valor por quilómetro',
+  'The rate your company pays.': 'O valor que a sua empresa paga.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'Introduza a distância como um número superior a zero, com {n} casas decimais no máximo.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'Introduza o valor por unidade como um número superior a zero, com {n} casas decimais no máximo.',
+  'Enter a title before saving, such as where you drove.':
+    'Introduza um título antes de guardar, como o trajeto que fez.',
+  'e.g. Home to the airport': 'p. ex. De casa ao aeroporto',
   'Currency': 'Moeda',
   'Recent currencies': 'Moedas recentes',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -296,10 +325,12 @@ export const ptPT: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '{n} despesa adicionada desde a última cópia de segurança, a {date}.',
   '{n} expenses added since your last backup on {date}.': '{n} despesas adicionadas desde a última cópia de segurança, a {date}.',
   'No backup yet.': 'Ainda não há nenhuma cópia de segurança.',
-  'A backup file keeps a copy if you lose or change this device.':
-    'Um ficheiro de cópia de segurança conserva os seus dados se perder ou trocar este dispositivo.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'Guarde o ficheiro de cópia de segurança no iCloud Drive ou no Google Drive e continuará a ter os seus recibos se perder ou trocar este dispositivo.',
   'Last backup {date}': 'Última cópia de segurança a {date}',
-  'Backs up all reports and receipt photos to a file': 'Guarda todos os relatórios e fotografias de recibos num ficheiro',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'Guarda todos os relatórios e fotografias de recibos num ficheiro. Dispositivo novo? Toque em Restaurar e escolha esse ficheiro.',
+  'Save a copy elsewhere': 'Guardar uma cópia noutro local',
   'Not now': 'Agora não',
   'Restore': 'Restaurar',
   'Close search': 'Fechar pesquisa',
@@ -412,9 +443,47 @@ export const ptPT: Record<Key, string> = {
   'Exporting CSV…': 'A exportar CSV…',
   'Export': 'Exportar',
   'Before you export': 'Antes de exportar',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'Todas as despesas têm data e montante e, exceto as de quilometragem, recibo.',
   'Every expense has a date, an amount and a receipt.': 'Todas as despesas têm data, montante e recibo.',
   'Export as PDF': 'Exportar como PDF',
   'Export as CSV': 'Exportar como CSV',
+  'Copy to expense system': 'Copiar para o sistema de despesas',
+  'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
+    'Toque numa linha para a copiar e cole-a no Oracle ou no sistema que utiliza.',
+  'There are no expenses to copy in this report.': 'Não há despesas para copiar neste relatório.',
+  'Every expense is entered. Attach the PDF, then mark the report filed in its menu.':
+    'Todas as despesas foram introduzidas. Anexe o PDF e marque o relatório como entregue no respetivo menu.',
+  'Expense {at} of {total}': 'Despesa {at} de {total}',
+  'Entered': 'Introduzida',
+  'Changed since you entered it': 'Alterada depois de introduzida',
+  '{n} expense left to enter': 'Falta introduzir {n} despesa',
+  '{n} expenses left to enter': 'Falta introduzir {n} despesas',
+  'Expense type': 'Tipo de despesa',
+  'Amount in USD': 'Montante em USD',
+  'Description': 'Descrição',
+  'Copied': 'Copiado',
+  "Couldn't copy. Type it in instead.": 'Não foi possível copiar. Escreva à mão.',
+  "Couldn't save that. Please try again.": 'Não foi possível guardar. Tente novamente.',
+  'Your personal part, {amount}, is left out.': 'A sua parte pessoal, {amount}, não está incluída.',
+  'Previous': 'Anterior',
+  'Next': 'Seguinte',
+  'Mark entered': 'Marcar como introduzida',
+  'Not entered yet': 'Ainda não introduzida',
+  'Typing on another computer? Send yourself the list and copy from there.':
+    'Vai escrever noutro computador? Envie a lista a si próprio e copie a partir daí.',
+  'Send the list': 'Enviar a lista',
+  'List copied. Paste it into an email or a note.': 'Lista copiada. Cole-a num e-mail ou numa nota.',
+  "Couldn't copy the list. Export the report as a PDF instead.":
+    'Não foi possível copiar a lista. Exporte antes o relatório em PDF.',
+  'Match your expense system': 'Adaptar ao seu sistema de despesas',
+  'Type each name as its list of expense types has it. They are kept for every report.':
+    'Escreva cada nome tal como aparece na respetiva lista de tipos de despesa. Ficam guardados para todos os relatórios.',
+  'How it writes dates': 'Como escreve as datas',
+  '{n} expense is all personal, so it is not listed here.':
+    '{n} despesa é totalmente pessoal, por isso não aparece aqui.',
+  '{n} expenses are all personal, so they are not listed here.':
+    '{n} despesas são totalmente pessoais, por isso não aparecem aqui.',
   'Report menu': 'Menu do relatório',
   'Report Menu': 'Menu do relatório',
   'Exchange rates': 'Taxas de câmbio',

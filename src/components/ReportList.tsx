@@ -32,6 +32,7 @@ import { salvageBackup } from '../salvage'
 import {
   BACKED_UP_EVENT,
   backupResult,
+  shareBackupAgain,
   exportBackup,
   validateBackup,
   commitBackup,
@@ -48,7 +49,7 @@ import { addProject, getProfile, removeProject, saveProfile, type Profile } from
 import { expenseMatches } from '../search'
 import { dropDraft, listDrafts, type KeptDraft } from '../draftStore'
 import { feedbackHref } from '../feedback'
-import { inWebKitTab, shouldInstallFirst } from '../welcome'
+import { canShareFromPhone, inWebKitTab, shouldInstallFirst } from '../welcome'
 import { useModal } from '../hooks/useModal'
 import { usePresence, DRAWER_EXIT_MS } from '../hooks/usePresence'
 import Icon from './icons'
@@ -186,6 +187,8 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
   const [backupBusy, setBackupBusy] = useState(false)
   const [backupNote, setBackupNote] = useState<{ text: string; ok: boolean } | null>(null)
   const [backupTick, setBackupTick] = useState(0)
+  // A backup that only reached this phone's downloads, kept to be shared from a second tap.
+  const [toShare, setToShare] = useState<File | null>(null)
   // The weekly ask for a backup. Once up it stays for this visit, so that the
   // result of the backup shows where the button was.
   const [nudging, setNudging] = useState(false)
@@ -327,13 +330,17 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
   const doBackup = async () => {
     setBackupBusy(true)
     setBackupNote(null)
+    setToShare(null)
     try {
       const done = await exportBackup()
       // Not "Backup saved": the download path can only confirm the browser
       // accepted the file, not that it was kept (see the caveat on
       // shareOrDownloadFile in share.ts). Saying "saved" would tell the user
       // they have a copy that may not exist.
-      if (done) setBackupNote(backupResult(done))
+      if (done) {
+        setBackupNote(backupResult(done))
+        if (done.downloaded && canShareFromPhone(done.downloaded)) setToShare(done.downloaded)
+      }
     } catch (err) {
       // A library too large for the file format says so in its own words;
       // "try again" would be advice that cannot work.
@@ -342,6 +349,13 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       setBackupBusy(false)
       setBackupTick((t) => t + 1)
     }
+  }
+
+  const shareAgain = async (file: File) => {
+    if (!(await shareBackupAgain(file))) return
+    setToShare(null)
+    // A photo missing from the file is still missing: that message stays.
+    setBackupNote((note) => (note?.ok ? backupResult({ unreadable: [] }) : note))
   }
 
   const doRecover = async () => {
@@ -478,12 +492,12 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                       { date: lastBackupDay },
                     )
                   : t('No backup yet.')
-              } ${t('A backup file keeps a copy if you lose or change this device.')}`
+              } ${t('Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.')}`
             : lastBackupDay
               ? t('Last backup {date}', { date: lastBackupDay })
               : allExpenses.length > 0
-                ? t('A backup file keeps a copy if you lose or change this device.')
-                : t('Backs up all reports and receipt photos to a file')}
+                ? t('Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.')
+                : t('Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.')}
         </p>
         {/* The result of a backup or a restore, on a line of its own rather
             than in place of the line above. A live region, because it is
@@ -495,7 +509,12 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
         </p>
       </div>
       <div className="backup-actions">
-        <button className="btn primary small" onClick={() => void doBackup()} disabled={backupBusy}>
+        {toShare && (
+          <button className="btn primary small" onClick={() => void shareAgain(toShare)} disabled={backupBusy}>
+            {t('Save a copy elsewhere')}
+          </button>
+        )}
+        <button className={`btn ${toShare ? 'ghost' : 'primary'} small`} onClick={() => void doBackup()} disabled={backupBusy}>
           {backupBusy ? t('Working…') : t('Back up now')}
         </button>
         {asking ? (
@@ -518,7 +537,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       <input
         ref={restoreInput}
         type="file"
-        accept="application/json,.json"
+        accept="application/json,text/plain,.json,.txt"
         hidden
         onChange={(e) => void doRestore(e.target.files?.[0])}
       />

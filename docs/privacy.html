@@ -320,7 +320,7 @@
             </tr>
             <tr>
               <td><code>expenses</code></td>
-              <td>Title, merchant, amount, currency, date, time of day, category, your notes, personal-portion amount, the US dollar amount your card was charged where you entered one, when the expense was added, its ordering position, and which report and photos it belongs with.</td>
+              <td>Title, merchant, amount, currency, date, time of day, category, your notes, personal-portion amount, the US dollar amount your card was charged where you entered one, the distance and the rate of a drive you enter as mileage, when the expense was added, its ordering position, and which report and photos it belongs with. For an item split off a bill, also the expense it was split off. Also, once you mark it as entered in your expense system, a short code worked out from its contents that lets the app tell whether it has changed since.</td>
             </tr>
             <tr>
               <td><code>images</code></td>
@@ -339,7 +339,7 @@
       <h3>Browser local storage</h3>
       <p>Eight small values, and nothing else:</p>
       <ul>
-        <li><code>br.profile</code> — the optional details you choose to print on exported PDFs: your name, employee ID, cost center, and project numbers. You type these yourself; they are never verified against anything or sent anywhere.</li>
+        <li><code>br.profile</code> — the optional details you choose to print on exported PDFs: your name, employee ID, cost center, and project numbers. Also, if you set them, the names your expense system uses for each type of expense and the way it writes dates, which the app uses when you copy expenses into it. You type these yourself; they are never verified against anything or sent anywhere.</li>
         <li><code>br.lastBackupAt</code> — when you last exported a backup, so the app can remind you.</li>
         <li><code>br.backupWarningDismissedAt</code> and <code>br.storageWarningDismissedAt</code> — when you last dismissed a reminder, so it doesn't reappear immediately.</li>
         <li><code>br.termsAccepted</code> — the date you acknowledged the Terms of Use and this policy, and which version you saw, so the app doesn't ask again until something material changes.</li>

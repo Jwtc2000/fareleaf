@@ -84,6 +84,8 @@ export const es = {
     'El perfil de la copia tiene más de {most} números de proyecto',
   'Untitled expense': 'Gasto sin título',
   'Backup file created — check it saved': 'Archivo de copia creado. Comprueba que se guardó',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'El archivo de copia está en las descargas de este dispositivo. Guarda también una copia en otro lugar, como iCloud Drive o Google Drive.',
   '{list} and {n} more': '{list} y {n} más',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'Se creó el archivo de copia, pero este navegador no pudo leer la foto del recibo de {titles}, así que no está en el archivo. Todo lo demás sí. Vuelve a añadir la foto y haz la copia otra vez.',
@@ -167,6 +169,17 @@ export const es = {
   'Receipt, page {n}': 'Recibo, página {n}',
   'Show the receipt full size': 'Ver el recibo a tamaño completo',
   '{n} pages': '{n} páginas',
+  'Split this bill': 'Dividir esta factura',
+  'Is there food or anything else on this bill? Split it, and each item becomes its own expense with the same receipt.': '¿Hay comida u otra cosa en esta factura? Divídela y cada concepto será un gasto propio con el mismo recibo.',
+  'Add another item': 'Añadir otro concepto',
+  'Item {n}': 'Concepto {n}',
+  '{amount} stays on this expense.': '{amount} se quedan en este gasto.',
+  '{amount} of this bill is already split into other expenses.': '{amount} de esta factura ya están en otros gastos.',
+  'This was split off "{name}". If you change or delete it, check the amount there too.': 'Este gasto se separó de «{name}». Si lo cambias o lo eliminas, revisa también el importe de ese gasto.',
+  'Enter an amount for each item, more than zero.': 'Introduce un importe mayor que cero para cada concepto.',
+  'Enter a date for each item.': 'Introduce una fecha para cada concepto.',
+  'The items come to {items}. That has to be less than the whole bill, {amount}.': 'Los conceptos suman {items}. Tiene que ser menos que el total de la factura, {amount}.',
+  'Itemize this expense into the lines below. They add up to its amount.': 'Desglosa este gasto en las líneas siguientes. Juntas suman su importe.',
   'Rotate': 'Girar',
   'Retake': 'Repetir foto',
   'Replace': 'Cambiar',
@@ -192,6 +205,22 @@ export const es = {
   'Report': 'Informe',
   'New report': 'Nuevo informe',
   'Amount': 'Importe',
+  'Mileage': 'Kilometraje',
+  'Add a receipt instead': 'Añadir un recibo en su lugar',
+  'Distance': 'Distancia',
+  'Measured in': 'Medida en',
+  'Miles': 'Millas',
+  'Kilometers': 'Kilómetros',
+  'Rate per mile': 'Tarifa por milla',
+  'Rate per kilometer': 'Tarifa por kilómetro',
+  'The rate your company pays.': 'La tarifa que paga tu empresa.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'Escribe la distancia como un número mayor que cero, con {n} decimales como máximo.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'Escribe la tarifa como un número mayor que cero, con {n} decimales como máximo.',
+  'Enter a title before saving, such as where you drove.':
+    'Escribe un título antes de guardar, por ejemplo adónde condujiste.',
+  'e.g. Home to the airport': 'p. ej. De casa al aeropuerto',
   'Currency': 'Moneda',
   'Recent currencies': 'Monedas recientes',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -314,11 +343,12 @@ export const es = {
   '{n} expense added since your last backup on {date}.': '{n} gasto añadido desde tu última copia, el {date}.',
   '{n} expenses added since your last backup on {date}.': '{n} gastos añadidos desde tu última copia, el {date}.',
   'No backup yet.': 'Aún no hay ninguna copia.',
-  'A backup file keeps a copy if you lose or change this device.':
-    'Un archivo de copia conserva tus datos si pierdes o cambias este dispositivo.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'Guarda el archivo de copia en iCloud Drive o Google Drive y seguirás teniendo tus recibos si pierdes o cambias este dispositivo.',
   'Last backup {date}': 'Última copia: {date}',
-  'Backs up all reports and receipt photos to a file':
-    'Guarda todos los informes y fotos de recibos en un archivo',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'Guarda todos los informes y fotos de recibos en un archivo. ¿Dispositivo nuevo? Toca Restaurar y elige ese archivo.',
+  'Save a copy elsewhere': 'Guardar una copia en otro lugar',
   'Not now': 'Ahora no',
   'Restore': 'Restaurar',
   'Close search': 'Cerrar búsqueda',
@@ -436,9 +466,47 @@ export const es = {
   'Exporting CSV…': 'Exportando CSV…',
   'Export': 'Exportar',
   'Before you export': 'Antes de exportar',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'Todos los gastos tienen fecha e importe, y todos menos el kilometraje tienen recibo.',
   'Every expense has a date, an amount and a receipt.': 'Todos los gastos tienen fecha, importe y recibo.',
   'Export as PDF': 'Exportar como PDF',
   'Export as CSV': 'Exportar como CSV',
+  'Copy to expense system': 'Copiar al sistema de gastos',
+  'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
+    'Toca una línea para copiarla y pégala en Oracle o en el sistema que uses.',
+  'There are no expenses to copy in this report.': 'No hay gastos que copiar en este informe.',
+  'Every expense is entered. Attach the PDF, then mark the report filed in its menu.':
+    'Todos los gastos están introducidos. Adjunta el PDF y marca el informe como presentado en su menú.',
+  'Expense {at} of {total}': 'Gasto {at} de {total}',
+  'Entered': 'Introducido',
+  'Changed since you entered it': 'Cambiado desde que lo introdujiste',
+  '{n} expense left to enter': 'Queda {n} gasto por introducir',
+  '{n} expenses left to enter': 'Quedan {n} gastos por introducir',
+  'Expense type': 'Tipo de gasto',
+  'Amount in USD': 'Importe en USD',
+  'Description': 'Descripción',
+  'Copied': 'Copiado',
+  "Couldn't copy. Type it in instead.": 'No se pudo copiar. Escríbelo a mano.',
+  "Couldn't save that. Please try again.": 'No se pudo guardar. Inténtalo de nuevo.',
+  'Your personal part, {amount}, is left out.': 'Tu parte personal, {amount}, no está incluida.',
+  'Previous': 'Anterior',
+  'Next': 'Siguiente',
+  'Mark entered': 'Marcar como introducido',
+  'Not entered yet': 'Aún no introducido',
+  'Typing on another computer? Send yourself the list and copy from there.':
+    '¿Escribes en otro ordenador? Envíate la lista y copia desde allí.',
+  'Send the list': 'Enviar la lista',
+  'List copied. Paste it into an email or a note.': 'Lista copiada. Pégala en un correo o una nota.',
+  "Couldn't copy the list. Export the report as a PDF instead.":
+    'No se pudo copiar la lista. Exporta el informe como PDF.',
+  'Match your expense system': 'Adaptar a tu sistema de gastos',
+  'Type each name as its list of expense types has it. They are kept for every report.':
+    'Escribe cada nombre como aparece en su lista de tipos de gasto. Se guardan para todos los informes.',
+  'How it writes dates': 'Cómo escribe las fechas',
+  '{n} expense is all personal, so it is not listed here.':
+    '{n} gasto es totalmente personal, así que no aparece aquí.',
+  '{n} expenses are all personal, so they are not listed here.':
+    '{n} gastos son totalmente personales, así que no aparecen aquí.',
   'Report menu': 'Menú del informe',
   'Report Menu': 'Menú del informe',
   'Exchange rates': 'Tipos de cambio',
