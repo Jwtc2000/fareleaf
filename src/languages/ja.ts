@@ -40,6 +40,8 @@ export const ja: Record<Key, string> = {
   'Backup profile has more than {most} project numbers': 'バックアップのプロフィールのプロジェクト番号が{most}件を超えています',
   'Untitled expense': '無題の経費',
   'Backup file created — check it saved': 'バックアップファイルを作成しました。保存されたか確認してください',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'バックアップファイルはこのデバイスのダウンロードにあります。iCloud DriveやGoogle Driveなど、別の場所にもコピーを保存してください。',
   '{list} and {n} more': '{list}、ほか{n}件',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'バックアップファイルを作成しましたが、このブラウザでは{titles}の領収書の写真を読み取れなかったため、ファイルに入っていません。それ以外はすべて入っています。写真を追加し直してから、もう一度バックアップしてください。',
@@ -248,9 +250,12 @@ export const ja: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '前回のバックアップ（{date}）から経費が{n}件増えています。',
   '{n} expenses added since your last backup on {date}.': '前回のバックアップ（{date}）から経費が{n}件増えています。',
   'No backup yet.': 'まだバックアップがありません。',
-  'A backup file keeps a copy if you lose or change this device.': 'バックアップファイルがあれば、デバイスをなくしたり替えたりしてもコピーが残ります。',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'バックアップファイルをiCloud DriveかGoogle Driveに保存しておけば、デバイスをなくしたり替えたりしても領収書が残ります。',
   'Last backup {date}': '前回のバックアップ：{date}',
-  'Backs up all reports and receipt photos to a file': 'すべてのレポートと領収書の写真をファイルに保存します',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'すべてのレポートと領収書の写真をファイルに保存します。新しいデバイスでは「復元」をタップして、そのファイルを選んでください。',
+  'Save a copy elsewhere': '別の場所にコピーを保存',
   'Not now': 'あとで',
   'Restore': '復元',
   'Close search': '検索を閉じる',

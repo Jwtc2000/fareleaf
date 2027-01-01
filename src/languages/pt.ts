@@ -47,6 +47,8 @@ export const pt: Record<Key, string> = {
   'Backup profile has more than {most} project numbers': 'O perfil do backup tem mais de {most} números de projeto',
   'Untitled expense': 'Despesa sem título',
   'Backup file created — check it saved': 'Arquivo de backup criado. Confira se ele foi salvo',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'O arquivo de backup está nos downloads deste aparelho. Salve também uma cópia em outro lugar, como o iCloud Drive ou o Google Drive.',
   '{list} and {n} more': '{list} e mais {n}',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'O arquivo de backup foi criado, mas este navegador não conseguiu ler a foto do recibo de {titles}, então ela não está no arquivo. Todo o resto está. Adicione a foto de novo e faça outro backup.',
@@ -277,10 +279,12 @@ export const pt: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '{n} despesa adicionada desde o último backup, em {date}.',
   '{n} expenses added since your last backup on {date}.': '{n} despesas adicionadas desde o último backup, em {date}.',
   'No backup yet.': 'Nenhum backup ainda.',
-  'A backup file keeps a copy if you lose or change this device.':
-    'Um arquivo de backup guarda uma cópia se você perder ou trocar este aparelho.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'Salve o arquivo de backup no iCloud Drive ou no Google Drive e você ainda terá seus recibos se perder ou trocar este aparelho.',
   'Last backup {date}': 'Último backup em {date}',
-  'Backs up all reports and receipt photos to a file': 'Salva todos os relatórios e fotos de recibos em um arquivo',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'Salva todos os relatórios e fotos de recibos em um arquivo. Aparelho novo? Toque em Restaurar e escolha esse arquivo.',
+  'Save a copy elsewhere': 'Salvar uma cópia em outro lugar',
   'Not now': 'Agora não',
   'Restore': 'Restaurar',
   'Close search': 'Fechar busca',
