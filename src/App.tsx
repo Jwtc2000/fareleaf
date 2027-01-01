@@ -5,7 +5,7 @@ import ReportView from './components/ReportView'
 import ExpenseEditor, { type SavedTo } from './components/ExpenseEditor'
 import EntryScreen from './components/EntryScreen'
 import ImportScreen from './components/ImportScreen'
-import UndoToast, { type Toast } from './components/UndoToast'
+import UndoToast, { UNDO_MS, type Toast } from './components/UndoToast'
 import { prefersReducedMotion } from './hooks/usePresence'
 import { closeTopLayer, onLayerOpened, openLayers } from './layers'
 import { useBatch } from './hooks/useBatch'
@@ -348,6 +348,7 @@ export default function App() {
     (message: string, undo: () => Promise<void>) =>
       notify({
         message,
+        ms: UNDO_MS,
         action: {
           label: t('Undo'),
           run: async () => {
@@ -505,6 +506,9 @@ export default function App() {
 
   return (
     <div className="app" ref={appRef}>
+      {/* First in the page, though drawn at the foot of it, so that a keyboard
+          reaches its Undo from the top rather than after every receipt. */}
+      {toast && <UndoToast toast={toast} onClose={() => setToast(null)} />}
       <input
         ref={manyInput}
         type="file"
@@ -659,7 +663,6 @@ export default function App() {
           <span>{t('Drop to add')}</span>
         </div>
       )}
-      {toast && <UndoToast toast={toast} onClose={() => setToast(null)} />}
     </div>
   )
 }

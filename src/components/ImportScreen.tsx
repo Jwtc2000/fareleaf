@@ -5,6 +5,7 @@ import { listAllExpenses, listReports } from '../db'
 import { itemDoubts, type BatchItem, type BatchState } from '../batch'
 import Icon from './icons'
 import { HeaderPlanes } from './decorative'
+import { useScreen } from '../hooks/useScreen'
 import { t, tn } from '../i18n'
 
 interface Props {
@@ -27,6 +28,7 @@ interface Row {
 
 /** Many receipts being added together: progress while they are read, then what was added and what to check. */
 export default function ImportScreen({ batch, onBack, onStop, onResume, onOpenReport, onOpenExpense, onUndo }: Props) {
+  const heading = useScreen(t('Add receipts'))
   const { items, running } = batch
   const [stored, setStored] = useState<{ reports: Report[]; expenses: Expense[] } | null>(null)
 
@@ -121,7 +123,7 @@ export default function ImportScreen({ batch, onBack, onStop, onResume, onOpenRe
         <button className="icon-btn" onClick={onBack} aria-label={t('Back')}>
           <Icon name="chevron-left" size={22} />
         </button>
-        <h1>{t('Add receipts')}</h1>
+        <h1 ref={heading} tabIndex={-1}>{t('Add receipts')}</h1>
         <HeaderPlanes />
       </header>
 

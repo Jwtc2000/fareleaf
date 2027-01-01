@@ -54,6 +54,7 @@ import { dropDraft, listDrafts, type KeptDraft } from '../draftStore'
 import { feedbackHref } from '../feedback'
 import { canShareFromPhone, inWebKitTab, shouldInstallFirst } from '../welcome'
 import { useModal } from '../hooks/useModal'
+import { useScreen } from '../hooks/useScreen'
 import { usePresence, DRAWER_EXIT_MS } from '../hooks/usePresence'
 import Icon from './icons'
 import DrawerSection from './DrawerSection'
@@ -175,6 +176,7 @@ export function recoveredNote(moved: Expense[], photoLost: Expense[], reportName
 }
 
 export default function ReportList({ dataVersion, initialSearch = '', onOpenReport, onEditExpense, onScan, onAddMany, onPasteEmail, onContinueDraft }: Props) {
+  const heading = useScreen('')
   const [summaries, setSummaries] = useState<ReportSummary[] | null>(null)
   const [allExpenses, setAllExpenses] = useState<Expense[]>([])
   const [reportNames, setReportNames] = useState<Map<string, string>>(new Map())
@@ -596,7 +598,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
     <>
       <header className="topbar">
         <div className="topbar-title">
-          <h1 className="logo-heading" title="Fareleaf">
+          <h1 className="logo-heading" title="Fareleaf" ref={heading} tabIndex={-1}>
             <LogoTitle />
           </h1>
         </div>

@@ -20,6 +20,7 @@ import { itemsTotal, parentBill, splitBill, type BillItem } from '../bill'
 import { makeReportFor, pickReportFor, NEW_REPORT } from '../filing'
 import { newReportHome } from '../profile'
 import { useModal } from '../hooks/useModal'
+import { useScreen } from '../hooks/useScreen'
 import { isPdfFile } from '../pdfDetect'
 import { RECEIPT_FILES } from '../emailReceipt'
 import { captureErrorMessage, categoryUsedAt, currencyUsedIn, openReceiptFile, readDetails, type CapturedFile } from '../capture'
@@ -141,6 +142,8 @@ export default function ExpenseEditor({
   onSavedScanNext,
   onDeleted,
 }: Props) {
+  const screenName = expenseId ? t('Edit Expense') : t('New Expense')
+  const heading = useScreen(screenName)
   const [draft, setDraft] = useState<Draft>(() => ({ ...emptyDraft, currency: homeOf(newReportHome()), date: todayIso() }))
   // The draft as last rendered, for code that runs after an await and must
   // decide something before calling setDraft (see the scan title below).
@@ -1304,7 +1307,7 @@ export default function ExpenseEditor({
         <button className="icon-btn" onClick={handleBack} aria-label={t('Back')}>
           <Icon name="chevron-left" size={22} />
         </button>
-        <h1>{expenseId ? t('Edit Expense') : t('New Expense')}</h1>
+        <h1 ref={heading} tabIndex={-1}>{screenName}</h1>
         <HeaderPlanes />
         {/* Enabled whatever the draft looks like — the two remaining disabled
             states are transient (a save in flight, a file still being

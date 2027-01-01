@@ -112,14 +112,16 @@ export function useModal<T extends HTMLElement = HTMLElement>(
       // on: the close button, the backdrop, and Escape from anywhere else in
       // the drawer all still work, whereas a dismissed drawer cannot be got
       // back without reopening it.
+      // A popover is different: it is one tap to open again and holds nothing
+      // typed, so there Escape always closes it.
       const target = event.target
-      if (target instanceof Element && target.closest(NATIVE_POPUP_CONTROLS)) return
+      if (modal && target instanceof Element && target.closest(NATIVE_POPUP_CONTROLS)) return
       onCloseRef.current()
     }
 
     document.addEventListener('keydown', onEscape)
     return () => document.removeEventListener('keydown', onEscape)
-  }, [open])
+  }, [open, modal])
 
   useEffect(() => {
     if (!open || !modal) return

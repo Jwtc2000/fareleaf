@@ -36,6 +36,7 @@ import { MAX_STRING_LENGTH } from '../backup'
 import { billFor } from '../bill'
 import { expenseIssues, ISSUE_LABEL, reportIssueLines } from '../readiness'
 import { useModal } from '../hooks/useModal'
+import { useScreen } from '../hooks/useScreen'
 import { usePresence, DRAWER_EXIT_MS, POPOVER_EXIT_MS } from '../hooks/usePresence'
 import Icon from './icons'
 import CurrencySelect from './CurrencySelect'
@@ -426,6 +427,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     )
   }
 
+  const heading = useScreen(report && report.name)
   if (!report) return <p className="muted center">{t('Loading…')}</p>
 
   const range = tripRange(report, expenses)
@@ -506,7 +508,6 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                 ) : (
                   <p className="export-check ok">{t(expenses.some((e) => e.mileage) ? 'Every expense has a date and an amount, and every one but mileage has a receipt.' : 'Every expense has a date, an amount and a receipt.')}</p>
                 )}
-                <ExportLanguageSelect />
                 <button className="btn ghost small" onClick={() => void doExport('pdf')}>
                   {t('Export as PDF')}
                 </button>
@@ -522,6 +523,9 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                 >
                   {t('Copy to expense system')}
                 </button>
+                {/* After the buttons: first in the menu it took the focus, and an
+                    arrow key meant for the menu picked another language. */}
+                <ExportLanguageSelect />
               </div>
             </>
           )}
@@ -795,7 +799,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
         ) : (
           // The heading holds a real button, so renaming needs no pointer; the
           // button inside a heading keeps the heading a heading.
-          <h1 className="report-title">
+          <h1 className="report-title" ref={heading} tabIndex={-1}>
             <button type="button" className="report-title-btn" onClick={startRename}>
               <bdi>{report.name}</bdi>
               <span className="report-title-edit" aria-hidden="true">

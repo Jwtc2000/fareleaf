@@ -598,3 +598,36 @@ describe('A new receipt that was not saved', () => {
     expect(screen.queryByText('Unsaved receipt')).toBeNull()
   })
 })
+
+describe('By keyboard and screen reader', () => {
+  // A change of screen was silent: the focus fell to the top of the page.
+  it('names each screen and puts the focus on its heading', async () => {
+    await renderApp()
+    fireEvent.click(await screen.findByText(SAMPLE_REPORT.name))
+    const heading = await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect(document.title).toBe(`${SAMPLE_REPORT.name} · Fareleaf`)
+
+    fireEvent.click(screen.getByText('Travel adapter'))
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Edit Expense' })).toHaveFocus())
+    expect(document.title).toBe('Edit Expense · Fareleaf')
+
+    await browserBack()
+    await browserBack()
+    await screen.findByRole('button', { name: /scan receipt/i })
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
+    expect(document.title).toBe('Fareleaf')
+  })
+
+  it('starts the export menu on its first button, and closes it with Escape from anywhere in it', async () => {
+    await renderApp()
+    fireEvent.click(await screen.findByText(SAMPLE_REPORT.name))
+    const button = await screen.findByRole('button', { name: 'Export' })
+    fireEvent.click(button)
+    expect(screen.getByRole('button', { name: 'Export as PDF' })).toHaveFocus()
+    const language = screen.getByLabelText(/PDF and CSV language/)
+    language.focus()
+    fireEvent.keyDown(language, { key: 'Escape' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+})

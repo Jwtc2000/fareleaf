@@ -39,7 +39,7 @@
   --header: #14532d;
   --header-button: #ffffff;
   --header-button-text: #14532d;
-  --input-border: #e6dfd1;
+  --input-border: #6f7a72; /* 3:1 or more against the page, so a field's edge can be seen */
   --fab-shadow: 0 6px 20px rgba(20, 83, 45, 0.35);
   --fab-shadow-raised: 0 10px 28px rgba(20, 83, 45, 0.42);
   --thumb-filter: none;
@@ -177,6 +177,12 @@
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* A screen's heading takes the focus when it opens, for a screen reader to
+   read. Nothing can be done with it, so it isn't ringed. */
+h1[tabindex='-1']:focus {
+  outline: none;
 }
 
 .topbar :focus-visible,
@@ -1704,12 +1710,17 @@ body {
   padding: 6px;
   box-shadow: var(--shadow-float);
   min-width: 180px;
+  /* The menu button and the page's edge are to its right. With large text it
+     ran off the other side of the screen, where nothing could bring it back. */
+  max-width: calc(var(--clear-width) - 84px);
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 96px);
+  overflow-y: auto;
   transform-origin: top right;
 }
 
 .export-check {
-  width: 250px;
-  max-width: calc(var(--clear-width) - 48px);
+  width: 19em;
+  max-width: 100%;
   padding: 8px 10px 10px;
   margin-bottom: 4px;
   border-bottom: 1px solid var(--border);
@@ -1751,7 +1762,7 @@ body {
 .export-language select {
   min-height: 44px;
   padding: 6px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   border-radius: 10px;
   background: var(--card);
   color: var(--text);
@@ -1762,6 +1773,7 @@ body {
 
 .export-menu .btn {
   text-align: start;
+  min-height: 44px;
   border-color: transparent;
 }
 
@@ -2184,10 +2196,13 @@ img.expense-thumb {
    title's own box the day someone gives .expense-info or the <h3> a position.
    Clipping nothing on the way down is one less thing to know. */
 .expense-open-label {
-  display: block;
+  /* Two lines at most. On one, a longer title was cut on most phones. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .expense-open::after {
@@ -3635,6 +3650,63 @@ body {
 
 .entry-setup .field {
   margin-top: 12px;
+}
+
+/* ---- Large text ----
+   Sizes here are in em, which a media query measures by the text size set in
+   the browser: at the usual one, 19em is 304px. */
+
+@media (max-width: 19em) {
+  /* One row, each button's words on two lines. One above the other they
+     covered two receipts. */
+  .fab-pair {
+    flex-wrap: nowrap;
+    width: calc(var(--clear-width) - 16px);
+  }
+
+  .fab-pair .fab {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    padding: 8px 10px;
+    border-radius: 24px;
+    font-size: 0.9rem;
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .fab-pair .fab svg {
+    display: none;
+  }
+
+  /* Labels broke in the middle of a word in half the width. */
+  .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field.span-2 {
+    grid-column: 1 / -1;
+  }
+
+  /* The amount goes under a title that needs the width. */
+  .expense-card-body {
+    flex-wrap: wrap;
+  }
+
+  .expense-info {
+    flex: 1 1 6em;
+  }
+
+  .expense-open-label {
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+  }
+
+  .theme-options {
+    flex-wrap: wrap;
+    border-radius: 16px;
+  }
 }
 
 /* ---- Undo toast ---- */
