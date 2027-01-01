@@ -177,6 +177,20 @@ export async function saveExpense(expense: Expense): Promise<void> {
   await db.put('expenses', expense)
 }
 
+/** Change one expense as it is stored at that moment; null from `change` leaves it. Undefined when it is gone. */
+export async function updateExpense(
+  id: string,
+  change: (stored: Expense) => Expense | null,
+): Promise<Expense | undefined> {
+  const db = await getDB()
+  const tx = db.transaction('expenses', 'readwrite')
+  const stored = await tx.store.get(id)
+  const updated = stored && change(stored)
+  if (updated) quiet(tx.store.put(updated))
+  await tx.done
+  return updated ?? stored
+}
+
 /** The report an expense was to be saved in is gone: another tab deleted it. */
 export class ReportGoneError extends Error {
   constructor() {
@@ -196,6 +210,9 @@ export class ReportGoneError extends Error {
  * `newReport` is a report made for this expense, written with it: saved on its
  * own first, it was left behind empty whenever the expense then failed to save.
  *
+ * `items` are expenses split off this one, written with it, so that the amount
+ * taken off it is never lost.
+ *
  * An expense whose report is not stored is refused with ReportGoneError.
  * Nothing in the app lists an expense without its report, so it would look
  * saved and never be seen again.
@@ -205,6 +222,7 @@ export async function saveExpenseWithImage(
   newImages: ReceiptImage[],
   staleImageIds: string[],
   newReport?: Report,
+  items: Expense[] = [],
 ): Promise<void> {
   const db = await getDB()
   const tx = db.transaction(['reports', 'expenses', 'images'], 'readwrite')
@@ -226,7 +244,7 @@ export async function saveExpenseWithImage(
       throw new ReportGoneError()
     }
   }
-  quiet(tx.objectStore('expenses').put(expense))
+  for (const e of [expense, ...items]) quiet(tx.objectStore('expenses').put(e))
   for (const id of staleImageIds) quiet(tx.objectStore('images').delete(id))
   await finished()
 }

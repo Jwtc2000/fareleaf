@@ -45,7 +45,7 @@ Flows worth driving:
 - Export: `.export-menu-wrap > .btn.primary` opens the menu, then
   `button:has-text("Export as PDF")` fires a `download` event.
 - Back up / restore: `button:has-text("Back up now")` fires a `download`;
-  restore with `setInputFiles('input[accept="application/json,.json"]', file)`,
+  restore with `setInputFiles('input[accept="application/json,text/plain,.json,.txt"]', file)`,
   then press Restore (or "Replace and restore") in the `.restore-sheet`
   dialog. Builds before 1.26.0 ask with the browser's `confirm` instead,
   so accept the `dialog` there. The result shows in a `[role=status]` line.

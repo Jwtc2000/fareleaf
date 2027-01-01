@@ -1,7 +1,7 @@
 {
   "app": "receipts-express",
   "version": 1,
-  "exportedAt": "2026-12-30T12:00:00.000Z",
+  "exportedAt": "2027-01-01T12:00:00.000Z",
   "reports": [
     {
       "id": "fx8-r1",
@@ -79,6 +79,25 @@
       "reportId": "fx8-r2",
       "position": 0,
       "personalAmount": 0
+    },
+    {
+      "title": "Sample drive to the airport",
+      "merchant": "",
+      "amount": 30.45,
+      "currency": "USD",
+      "date": "2026-12-12",
+      "category": "Transport",
+      "notes": "",
+      "createdAt": 1796600000001,
+      "id": "fx8-e4",
+      "reportId": "fx8-r2",
+      "position": 1,
+      "personalAmount": 0,
+      "mileage": {
+        "distance": 42,
+        "unit": "mi",
+        "rate": 0.725
+      }
     }
   ],
   "images": [
@@ -98,7 +117,6 @@
     "projectNumber": "PRJ-SAMPLE-7",
     "projects": [
       "PRJ-SAMPLE-7"
-    ],
-    "hidePreparedWith": true
+    ]
   }
 }

@@ -27,6 +27,14 @@ describe('buildExpenseCsv', () => {
     expect(buildExpenseCsv([])).toBe('Date,Title,Merchant,Category,Amount,Personal Amount,Currency,Notes,Amount in USD,Personal Amount in USD,Report Name,Project Number,Exchange Rate to USD')
   })
 
+  it('adds the distance, unit and rate at the end, only for a report with a drive', () => {
+    const drive = makeExpense({ amount: 30.45, mileage: { distance: 42, unit: 'mi', rate: 0.725 } })
+    const lines = buildExpenseCsv([makeExpense({}), drive]).split('\r\n')
+    expect(lines[0]).toMatch(/,Exchange Rate to USD,Distance,Distance Unit,Rate per Unit$/)
+    expect(lines[1]).toMatch(/,,,$/)
+    expect(lines[2]).toMatch(/,42,mi,0\.725$/)
+  })
+
   it('writes one row per expense, in order, with amount formatted to two decimals', () => {
     const csv = buildExpenseCsv([
       makeExpense({ title: 'Lunch', amount: 12 }),

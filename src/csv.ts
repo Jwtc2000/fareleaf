@@ -5,7 +5,7 @@ import { getProfile, projectOf } from './profile'
 import { safeFileName, shareOrDownloadFile } from './share'
 
 // New columns go after the ones already there (US dollars in 1.35.0, the last
-// three in 1.56.0): a spreadsheet or an import that goes by position still
+// three in 1.61.0): a spreadsheet or an import that goes by position still
 // finds the others where they were.
 const HEADERS = [
   'Date',
@@ -22,6 +22,10 @@ const HEADERS = [
   'Project Number',
   'Exchange Rate to USD',
 ]
+
+// After those, and only for a report with a drive in it, so that the file of
+// any other report stays as it was.
+const MILEAGE_HEADERS = ['Distance', 'Distance Unit', 'Rate per Unit']
 
 // Prepended to the CSV text so Excel on Windows reads non-ASCII
 // merchant/title text as UTF-8 instead of guessing the wrong encoding.
@@ -82,8 +86,9 @@ export function buildExpenseCsv(
   expenses: Expense[],
   project: string,
 ): string {
+  const hasMileage = expenses.some((e) => e.mileage)
   const rows = [
-    HEADERS,
+    hasMileage ? [...HEADERS, ...MILEAGE_HEADERS] : HEADERS,
     ...expenses.map((e) => [
       neutralizeFormula(e.date),
       neutralizeFormula(e.title),
@@ -98,6 +103,7 @@ export function buildExpenseCsv(
       neutralizeFormula(report.name),
       neutralizeFormula(project),
       csvRate(e, report.exchangeRates),
+      ...(hasMileage ? [String(e.mileage?.distance ?? ''), e.mileage?.unit ?? '', String(e.mileage?.rate ?? '')] : []),
     ]),
   ]
   return rows.map((row) => row.map(csvEscape).join(',')).join('\r\n')

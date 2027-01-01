@@ -11,6 +11,8 @@
 export type View =
   | { name: 'reports' }
   | { name: 'report'; reportId: string }
+  /** A report's expenses one at a time, to copy into an expense system. */
+  | { name: 'entry'; reportId: string }
   /**
    * An expense: an existing one when `expenseId` is set, otherwise a new one.
    * A new expense with no `reportId` was started from the home screen; the
@@ -24,12 +26,13 @@ export type View =
   | { name: 'import' }
 
 /** How deep each screen sits, so a move reads as going in or coming back out. */
-export const DEPTH: Record<View['name'], number> = { reports: 0, report: 1, import: 1, expense: 2 }
+export const DEPTH: Record<View['name'], number> = { reports: 0, report: 1, import: 1, entry: 2, expense: 2 }
 
 const ID = '([A-Za-z0-9_-]+)'
 const ROUTES: [RegExp, (m: RegExpExecArray) => View][] = [
   [new RegExp(`^#/report/${ID}/expense/${ID}$`), (m) => ({ name: 'expense', reportId: m[1], expenseId: m[2] })],
   [new RegExp(`^#/report/${ID}/new$`), (m) => ({ name: 'expense', reportId: m[1] })],
+  [new RegExp(`^#/report/${ID}/copy$`), (m) => ({ name: 'entry', reportId: m[1] })],
   [new RegExp(`^#/report/${ID}$`), (m) => ({ name: 'report', reportId: m[1] })],
   [/^#\/new$/, () => ({ name: 'expense' })],
 ]
@@ -49,6 +52,8 @@ export function hashForView(view: View): string {
       return '#/'
     case 'report':
       return `#/report/${view.reportId}`
+    case 'entry':
+      return `#/report/${view.reportId}/copy`
     case 'import':
       return '#/add'
     case 'expense':
@@ -60,6 +65,7 @@ export function hashForView(view: View): string {
 /** The screen one level up from this one. */
 export function parentView(view: View): View {
   if (view.name === 'expense' && view.reportId) return { name: 'report', reportId: view.reportId }
+  if (view.name === 'entry') return { name: 'report', reportId: view.reportId }
   return { name: 'reports' }
 }
 

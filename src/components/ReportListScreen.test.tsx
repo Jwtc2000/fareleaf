@@ -76,7 +76,7 @@ describe('the report list', () => {
   it('invites a first report when there are none', async () => {
     await renderList()
     expect(screen.getByText('No reports yet')).toBeInTheDocument()
-    expect(screen.getByText('Backs up all reports and receipt photos to a file')).toBeInTheDocument()
+    expect(screen.getByText('Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.')).toBeInTheDocument()
   })
 
   it('lists each report with its expense count and project, and opens it', async () => {
@@ -326,6 +326,49 @@ describe('backing up', () => {
     const plan = await validateBackup(file)
     expect(plan.counts).toMatchObject({ reports: 1, expenses: 8, overwrites: 9 })
     expect(localStorage.getItem('br.lastBackupAt')).not.toBeNull()
+  })
+
+  // Chromium's Android share sheet refuses a .json file (ShareServiceImpl.java).
+  it('gives the file a name Android will share, and one the app can restore', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 16) Chrome/140 Mobile')
+    await renderList({ reports: [SAMPLE_REPORT], expenses: SAMPLE_EXPENSES })
+    fireEvent.click(screen.getByRole('button', { name: 'Back up now' }))
+    await waitFor(() => expect(backupNote()).toHaveTextContent('Backup file created — check it saved'))
+    const [file] = shareOrDownloadFile.mock.calls[0] as [File]
+    expect(file.name).toMatch(/^fareleaf-backup-\d{4}-\d{2}-\d{2}\.txt$/)
+    expect(file.type).toBe('text/plain')
+    const { validateBackup } = await import('../backup')
+    expect((await validateBackup(file)).counts).toMatchObject({ reports: 1, expenses: 8 })
+  })
+
+  it('offers the share sheet again when the backup only reached the phone itself', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)')
+    const share = vi.fn().mockRejectedValueOnce(new DOMException('', 'AbortError')).mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true })
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true })
+    try {
+      shareOrDownloadFile.mockImplementation((...args: unknown[]) => {
+        ;(args[2] as () => void)()
+        return Promise.resolve(true)
+      })
+      await renderList({ reports: [SAMPLE_REPORT], expenses: SAMPLE_EXPENSES })
+      fireEvent.click(screen.getByRole('button', { name: 'Back up now' }))
+      const again = await screen.findByRole('button', { name: 'Save a copy elsewhere' })
+      expect(backupNote()).toHaveTextContent('The backup file is in the downloads on this device.')
+
+      // Cancelled: still on the phone only, so still offered.
+      fireEvent.click(again)
+      await waitFor(() => expect(share).toHaveBeenCalledTimes(1))
+      expect(backupNote()).toHaveTextContent('The backup file is in the downloads on this device.')
+
+      fireEvent.click(again)
+      await waitFor(() => expect(backupNote()).toHaveTextContent('Backup file created — check it saved'))
+      expect(screen.queryByRole('button', { name: 'Save a copy elsewhere' })).toBeNull()
+      expect(share.mock.calls[1][0].files[0]).toBe(shareOrDownloadFile.mock.calls[0][0])
+    } finally {
+      Reflect.deleteProperty(navigator, 'canShare')
+      Reflect.deleteProperty(navigator, 'share')
+    }
   })
 
   it('says nothing was made when the share sheet was cancelled', async () => {

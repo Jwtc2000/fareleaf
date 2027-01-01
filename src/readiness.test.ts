@@ -34,6 +34,11 @@ describe('expenseIssues', () => {
     ])
   })
 
+  it('asks for no receipt for a drive', () => {
+    const drive = expense({ imageId: undefined, mileage: { distance: 42, unit: 'mi', rate: 0.725 } })
+    expect(expenseIssues(drive, {})).toEqual([])
+  })
+
   it('counts a set rate, whatever the case of the code', () => {
     expect(expenseIssues(expense({ currency: 'cad' }), { exchangeRates: { CAD: 0.72 } })).toEqual([])
   })
