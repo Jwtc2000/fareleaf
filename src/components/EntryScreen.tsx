@@ -11,6 +11,7 @@ import {
   entryPersonal,
   entryState,
   isAllPersonal,
+  labelOf,
   toEntries,
   writeDate,
   type Entry,
@@ -135,15 +136,18 @@ export default function EntryScreen({ reportId, onBack }: Props) {
   const lines = entry ? entryLines(entry, profile) : []
   const categories = [...new Set(toCopy.flatMap((e) => [e.expense, ...e.items].map((x) => x.category)))].filter(Boolean)
 
-  const fieldRow = ({ label, value }: EntryField, of = '') => (
-    <li key={label}>
-      <button type="button" className="entry-field" disabled={!value} onClick={() => void copy(of + label, value)}>
-        <span className="entry-label">{t(label)}</span>
-        <bdi className="entry-value">{value || '—'}</bdi>
-        {copied.includes(of + label) && <span className="entry-copied">{t('Copied')}</span>}
-      </button>
-    </li>
-  )
+  const fieldRow = (field: EntryField, of = '') => {
+    const { label, value } = field
+    return (
+      <li key={label}>
+        <button type="button" className="entry-field" disabled={!value} onClick={() => void copy(of + label, value)}>
+          <span className="entry-label">{labelOf(field)}</span>
+          <bdi className="entry-value">{value || '—'}</bdi>
+          {copied.includes(of + label) && <span className="entry-copied">{t('Copied')}</span>}
+        </button>
+      </li>
+    )
+  }
 
   return (
     <>

@@ -8,6 +8,19 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.63.0] - 2027-01-01
+
+### Added
+- Home currency. Totals no longer have to be in US dollars: choose another
+  currency in a report's menu, and that report's totals, meal allowance, PDF and
+  CSV use it. The home screen's menu has the same choice for new reports.
+- Each home currency has its own exchange rates and card charges. They are kept
+  when you change it, so changing back brings the earlier figures back.
+
+US dollars stay the default, and no figure on an existing report changes. An
+older version of the app reads a report with another home currency as being in
+US dollars, and drops its rates if it restores a backup made by this one.
+
 ## [1.62.1] - 2027-01-01
 
 ### Fixed

@@ -12,7 +12,7 @@ import { pt } from './languages/pt'
 import { ptPT } from './languages/pt-PT'
 import { zh } from './languages/zh'
 import { zhHant } from './languages/zh-Hant'
-import { CATEGORIES, dayLabel, formatDate, formatMoney, formatTotal, formatTripRange, usdTotal } from './types'
+import { CATEGORIES, dayLabel, formatDate, formatMoney, formatTotal, formatTripRange, homeTotal } from './types'
 import { reportTotals } from './reportTotals'
 import { contentFingerprint } from './exportState'
 import { formatFoodBalance, reportFoodBalance } from './mealAllowance'
@@ -221,7 +221,7 @@ describe('what leaves the app', () => {
     csv: buildExpenseCsv(SAMPLE_REPORT, SAMPLE_EXPENSES, ''),
     totals: reportTotals(SAMPLE_REPORT, SAMPLE_EXPENSES),
     withoutRates: reportTotals(report, SAMPLE_EXPENSES),
-    leftOut: usdTotal(SAMPLE_EXPENSES, {}, 'report').leftOut,
+    leftOut: homeTotal(SAMPLE_EXPENSES, {}, 'report').leftOut,
     money: formatMoney(1234.5, 'EUR', 'report'),
     total: formatTotal(SAMPLE_EXPENSES, 'report'),
     date: formatDate('2026-12-14', 'report'),

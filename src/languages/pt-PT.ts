@@ -141,8 +141,8 @@ export const ptPT: Record<Key, string> = {
     'O montante debitado no cartão tem de ser um número inferior a zero. Deixe em branco para usar a taxa de câmbio.',
   'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
     'O montante debitado no cartão tem de ser um número superior a zero. Deixe em branco para usar a taxa de câmbio.',
-  'Check what your card was charged: USD has 2 decimal places at most.':
-    'Verifique o montante debitado no cartão: USD tem no máximo 2 casas decimais.',
+  'Check what your card was charged: {currency} has {n} decimal places at most.':
+    'Verifique o montante debitado no cartão: {currency} tem no máximo {n} casas decimais.',
   "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
     'Não foi possível guardar: o armazenamento deste dispositivo está cheio. Liberte espaço, ou remova a fotografia e tente novamente.',
   "Couldn't save — something went wrong. Your details are still here; please try again.":
@@ -214,7 +214,7 @@ export const ptPT: Record<Key, string> = {
   'Recent currencies': 'Moedas recentes',
   "Couldn't tell the currency from this receipt. Check that it's right.":
     'Não foi possível identificar a moeda deste recibo. Verifique se está correta.',
-  'Card charge in USD (optional)': 'Montante debitado no cartão em USD (opcional)',
+  'Card charge in {currency} (optional)': 'Montante debitado no cartão em {currency} (opcional)',
   'From your card statement': 'Do extrato do cartão',
   "Used for this expense instead of the report's exchange rate.": 'Usado nesta despesa em vez da taxa de câmbio do relatório.',
   'Date': 'Data',
@@ -471,7 +471,7 @@ export const ptPT: Record<Key, string> = {
   '{n} expense left to enter': 'Falta introduzir {n} despesa',
   '{n} expenses left to enter': 'Falta introduzir {n} despesas',
   'Expense type': 'Tipo de despesa',
-  'Amount in USD': 'Montante em USD',
+  'Amount in {currency}': 'Montante em {currency}',
   'Description': 'Descrição',
   'Copied': 'Copiado',
   "Couldn't copy. Type it in instead.": 'Não foi possível copiar. Escreva à mão.',
@@ -498,8 +498,13 @@ export const ptPT: Record<Key, string> = {
   'Report menu': 'Menu do relatório',
   'Report Menu': 'Menu do relatório',
   'Exchange rates': 'Taxas de câmbio',
-  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    '1 unidade de cada moeda em dólares americanos. Esta app não acede à Internet, por isso não pode consultar a taxa atual. Usada nos montantes em dólares aqui, no PDF e no CSV, exceto nas despesas em que introduziu o montante debitado no cartão.',
+  'Home currency': 'Moeda principal',
+  "The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.":
+    'A moeda dos totais deste relatório, aqui, no PDF e no CSV. Cada moeda principal tem as suas próprias taxas de câmbio e montantes debitados no cartão, que ficam guardados se a mudar.',
+  'New reports give their totals in this currency. To change a report you already have, use its own menu.':
+    'Os novos relatórios apresentam os totais nesta moeda. Para alterar um relatório que já tem, use o menu desse relatório.',
+  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    '1 unidade de cada moeda em {currency}. Esta app não acede à Internet, por isso não pode consultar a taxa atual. Usada nos montantes em {currency} aqui, no PDF e no CSV, exceto nas despesas em que introduziu o montante debitado no cartão.',
   'excludes {currencies} — no rate set': 'sem {currencies}: nenhuma taxa definida',
   'e.g. 1.08': 'ex.: 1.08',
   'Trip Dates': 'Datas da viagem',
@@ -528,8 +533,8 @@ export const ptPT: Record<Key, string> = {
   '(rename)': '(renomear)',
   '{shown} of {n} match': '{shown} de {n} resultado',
   '{shown} of {n} matches': '{shown} de {n} resultados',
-  'USD total needs a rate for {currencies}': 'O total em USD precisa da taxa de {currencies}',
-  '{amount} in USD': '{amount} em USD',
+  '{home} total needs a rate for {currencies}': 'O total em {home} precisa da taxa de {currencies}',
+  '{amount} in {currency}': '{amount} em {currency}',
   'Personal charges to repay: <b>{amount}</b>': 'Despesas pessoais a devolver: <b>{amount}</b>',
   'No expenses yet': 'Ainda não há despesas',
   'Scan your first receipt, or tap Add many to choose photos you already have.':
@@ -679,14 +684,14 @@ export const ptPT: Record<Key, string> = {
   '{n} expenses have an amount of 0': '{n} despesas têm montante 0',
   '{n} expense has no receipt': '{n} despesa não tem recibo',
   '{n} expenses have no receipt': '{n} despesas não têm recibo',
-  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} não tem taxa de câmbio, por isso o total em USD não inclui {expenses}',
-  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} não têm taxa de câmbio, por isso o total em USD não inclui {expenses}',
-  '{currencies} has no exchange rate, so the USD total leaves it out':
-    '{currencies} não tem taxa de câmbio, por isso fica fora do total em USD',
-  '{currencies} have no exchange rate, so the USD total leaves them out':
-    '{currencies} não têm taxa de câmbio, por isso ficam fora do total em USD',
+  '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} não tem taxa de câmbio, por isso o total em {home} não inclui {expenses}',
+  '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} não têm taxa de câmbio, por isso o total em {home} não inclui {expenses}',
+  '{currencies} has no exchange rate, so the {home} total leaves it out':
+    '{currencies} não tem taxa de câmbio, por isso fica fora do total em {home}',
+  '{currencies} have no exchange rate, so the {home} total leaves them out':
+    '{currencies} não têm taxa de câmbio, por isso ficam fora do total em {home}',
   'The meal allowance has no currency set. Add one in the report menu':
     'O subsídio de refeição não tem moeda. Defina-a no menu do relatório',
   'Meals': 'Refeições',

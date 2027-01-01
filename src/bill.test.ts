@@ -20,6 +20,16 @@ describe('splitting a bill', () => {
     expect(items[0].imageId).toBeUndefined()
   })
 
+  it('shares out a charge in another home currency too, in its own smallest coin', () => {
+    const charged = { ...hotel, chargedUsd: undefined, homeCharge: { amount: 1000.555, currency: 'KWD' } }
+    const { bill, items } = splitBill(charged, [food, { ...food, amount: 70 }])
+    const parts = [bill, ...items].map((e) => e.homeCharge!)
+    expect(parts.every((c) => c.currency === 'KWD')).toBe(true)
+    expect(Math.round(parts.reduce((sum, c) => sum + c.amount * 1000, 0))).toBe(1000555)
+    expect(items[0].homeCharge!.amount).toBe(100.289)
+    expect(items[0].chargedUsd).toBeUndefined()
+  })
+
   it('changes nothing with no items', () => {
     expect(splitBill(hotel, [])).toEqual({ bill: hotel, items: [] })
   })

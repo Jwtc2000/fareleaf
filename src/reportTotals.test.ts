@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { foodBalanceForDate, formatPersonalTotal } from './mealAllowance'
-import { expenseUsd, reportTotals } from './reportTotals'
+import { expenseInHome, reportTotals } from './reportTotals'
 import { formatMoney, formatTotal, type Expense } from './types'
 
 // Every expected figure here was worked out by hand, not with the app's code.
@@ -22,8 +22,8 @@ const expense = (overrides: Partial<Expense>): Expense => ({
 describe('rounding', () => {
   it('rounds an exact half cent up, whatever floating point makes of it', () => {
     // 64.05 x 0.9 = 57.645 and 66.25 x 0.18 = 11.925.
-    expect(expenseUsd(expense({ amount: 64.05, currency: 'CAD' }), { exchangeRates: { CAD: 0.9 } })).toBe('$57.65')
-    expect(expenseUsd(expense({ amount: 66.25, currency: 'CAD' }), { exchangeRates: { CAD: 0.18 } })).toBe('$11.93')
+    expect(expenseInHome(expense({ amount: 64.05, currency: 'CAD' }), { exchangeRates: { CAD: 0.9 } })).toBe('$57.65')
+    expect(expenseInHome(expense({ amount: 66.25, currency: 'CAD' }), { exchangeRates: { CAD: 0.18 } })).toBe('$11.93')
   })
 
   it('prints totals that subtract to the business total', () => {
@@ -33,16 +33,16 @@ describe('rounding', () => {
         expense({ amount: 64.05, currency: 'CAD' }),
         expense({ amount: 10, personalAmount: 3 }),
       ]),
-    ).toMatchObject({ spentUsd: '$67.65', personal: '$3.00', business: '$64.65' })
+    ).toMatchObject({ spentHome: '$67.65', personal: '$3.00', business: '$64.65' })
   })
 
   it('totals in US dollars what the rows add up to', () => {
     // 10.03 x 1.05 = 10.5315 a row.
     const rates = { exchangeRates: { EUR: 1.05 } }
     const rows = [1, 2, 3, 4].map(() => expense({ amount: 10.03, currency: 'EUR' }))
-    expect(rows.map((e) => expenseUsd(e, rates))).toEqual(['$10.53', '$10.53', '$10.53', '$10.53'])
+    expect(rows.map((e) => expenseInHome(e, rates))).toEqual(['$10.53', '$10.53', '$10.53', '$10.53'])
     // 4 x 10.53. Converted in one go, 40.12 x 1.05 = 42.126 was $42.13.
-    expect(reportTotals(rates, rows)).toMatchObject({ spentUsd: '$42.12', business: '$42.12' })
+    expect(reportTotals(rates, rows)).toMatchObject({ spentHome: '$42.12', business: '$42.12' })
   })
 
   it('never prints a negative zero', () => {
@@ -85,11 +85,11 @@ describe('a card charge', () => {
 
   it('replaces the rate for its own expense only', () => {
     const taxi = expense({ id: 't', amount: 10, currency: 'EUR' })
-    expect(expenseUsd(hotel, rates)).toBe('$113.37')
-    expect(expenseUsd(taxi, rates)).toBe('$11.00')
+    expect(expenseInHome(hotel, rates)).toBe('$113.37')
+    expect(expenseInHome(taxi, rates)).toBe('$11.00')
     // 113.37 + 11; a quarter of 113.37 is 28.3425.
     expect(reportTotals(rates, [hotel, taxi])).toMatchObject({
-      spentUsd: '$124.37',
+      spentHome: '$124.37',
       personal: '$28.34',
       business: '$96.03',
       rates: ['1 EUR = 1.1 USD'],
@@ -99,7 +99,7 @@ describe('a card charge', () => {
   it('needs no rate, and does not list one that was not used', () => {
     for (const report of [{}, rates]) {
       expect(reportTotals(report, [hotel])).toMatchObject({
-        spentUsd: '$113.37',
+        spentHome: '$113.37',
         business: '$85.03',
         missingRates: [],
         rates: [],
@@ -112,7 +112,7 @@ describe('a card charge', () => {
     const taxi = expense({ id: 't', amount: 10, currency: 'EUR' })
     const tea = expense({ id: 'g', amount: 3, currency: 'GBP' })
     expect(reportTotals({}, [hotel, taxi, tea])).toMatchObject({
-      partialUsd: '$85.03',
+      partialHome: '$85.03',
       missingRates: ['EUR', 'GBP'],
       leftOut: ['1 EUR expense', 'GBP'],
     })
@@ -122,7 +122,7 @@ describe('a card charge', () => {
     const lunch = expense({ amount: 40, currency: 'EUR', personalAmount: 10, chargedUsd: 45.55 })
     const snack = expense({ amount: 5, currency: 'EUR' })
     const used = (meals: Expense[], currency: string | undefined, r?: Record<string, number>) =>
-      foodBalanceForDate(meals, '2026-12-14', 60, currency, r)
+      foodBalanceForDate(meals, '2026-12-14', 60, currency, { exchangeRates: r })
     // 45.55 less a quarter, 11.39.
     expect(used([lunch], 'USD')).toMatchObject({ used: 34.16, missingRates: [] })
     expect(used([lunch, snack], 'USD', { EUR: 1.1 })).toMatchObject({ used: 39.66 })
@@ -142,8 +142,8 @@ describe('a card charge', () => {
       { chargedUsd: 5, amount: -10 },
     ]) {
       const e = expense({ amount: 10, currency: 'EUR', ...odd })
-      expect(expenseUsd(e, rates)).toBe(e.amount < 0 ? '-$11.00' : '$11.00')
+      expect(expenseInHome(e, rates)).toBe(e.amount < 0 ? '-$11.00' : '$11.00')
     }
-    expect(expenseUsd(expense({ amount: 10, chargedUsd: 99 }), rates)).toBe('$10.00')
+    expect(expenseInHome(expense({ amount: 10, chargedUsd: 99 }), rates)).toBe('$10.00')
   })
 })

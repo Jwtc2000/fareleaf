@@ -45,6 +45,11 @@ export function itemsTotal(items: Pick<BillItem, 'amount'>[], currency: string):
 export function splitBill(bill: Expense, items: BillItem[], now = Date.now()): { bill: Expense; items: Expense[] } {
   if (items.length === 0) return { bill, items: [] }
   const charged = bill.chargedUsd
+  const homeCharge = bill.homeCharge
+  // At least the smallest coin, as the field takes no charge of nothing.
+  const share = (charge: number, item: BillItem, decimals: number) =>
+    Math.max(10 ** -decimals, roundMoney((charge * item.amount) / bill.amount, decimals))
+  const homeDecimals = homeCharge ? moneyDecimals(homeCharge.currency) : 0
   const split = items.map((item, i): Expense => ({
     id: newId(),
     reportId: bill.reportId,
@@ -58,7 +63,8 @@ export function splitBill(bill: Expense, items: BillItem[], now = Date.now()): {
     notes: '',
     createdAt: now + 1 + i,
     personalAmount: 0,
-    ...(charged !== undefined ? { chargedUsd: Math.max(0.01, roundMoney((charged * item.amount) / bill.amount, 2)) } : {}),
+    ...(charged !== undefined ? { chargedUsd: share(charged, item, 2) } : {}),
+    ...(homeCharge ? { homeCharge: { ...homeCharge, amount: share(homeCharge.amount, item, homeDecimals) } } : {}),
     billId: bill.id,
   }))
   return {
@@ -67,6 +73,14 @@ export function splitBill(bill: Expense, items: BillItem[], now = Date.now()): {
       amount: roundMoney(bill.amount - itemsTotal(items, bill.currency), moneyDecimals(bill.currency)),
       ...(charged !== undefined
         ? { chargedUsd: roundMoney(charged - split.reduce((sum, e) => sum + (e.chargedUsd ?? 0), 0), 2) }
+        : {}),
+      ...(homeCharge
+        ? {
+            homeCharge: {
+              ...homeCharge,
+              amount: roundMoney(homeCharge.amount - split.reduce((sum, e) => sum + (e.homeCharge?.amount ?? 0), 0), homeDecimals),
+            },
+          }
         : {}),
     },
     items: split,

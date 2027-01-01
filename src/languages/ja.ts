@@ -125,7 +125,7 @@ export const ja: Record<Key, string> = {
     'カードの請求額は0より小さい数字にしてください。為替レートを使う場合は空欄にしてください。',
   'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
     'カードの請求額は0より大きい数字にしてください。為替レートを使う場合は空欄にしてください。',
-  'Check what your card was charged: USD has 2 decimal places at most.': 'カードの請求額を確認してください。USDの小数点以下は2桁までです。',
+  'Check what your card was charged: {currency} has {n} decimal places at most.': 'カードの請求額を確認してください。{currency}の小数点以下は{n}桁までです。',
   "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
     '保存できませんでした。このデバイスのストレージがいっぱいです。空き容量を増やすか、写真を削除して、もう一度お試しください。',
   "Couldn't save — something went wrong. Your details are still here; please try again.":
@@ -194,7 +194,7 @@ export const ja: Record<Key, string> = {
   'Currency': '通貨',
   'Recent currencies': '最近使った通貨',
   "Couldn't tell the currency from this receipt. Check that it's right.": 'この領収書からは通貨を判別できませんでした。正しいか確認してください。',
-  'Card charge in USD (optional)': 'カードの請求額（USD、任意）',
+  'Card charge in {currency} (optional)': 'カードの請求額（{currency}、任意）',
   'From your card statement': 'カードの明細の金額',
   "Used for this expense instead of the report's exchange rate.": 'この経費では、レポートの為替レートの代わりにこの金額を使います。',
   'Date': '日付',
@@ -450,7 +450,7 @@ export const ja: Record<Key, string> = {
   '{n} expense left to enter': '未入力の経費：{n}件',
   '{n} expenses left to enter': '未入力の経費：{n}件',
   'Expense type': '経費の種類',
-  'Amount in USD': '金額（USD）',
+  'Amount in {currency}': '金額（{currency}）',
   'Description': '説明',
   'Copied': 'コピーしました',
   "Couldn't copy. Type it in instead.": 'コピーできませんでした。手で入力してください。',
@@ -473,8 +473,13 @@ export const ja: Record<Key, string> = {
   'Report menu': 'レポートのメニュー',
   'Report Menu': 'レポートのメニュー',
   'Exchange rates': '為替レート',
-  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    '各通貨1単位あたりの米ドル額です。このアプリは通信をしないため、最新のレートは調べられません。ここと、PDFとCSVの米ドル額に使われます。ただし、カードの請求額を入力した経費には使われません。',
+  'Home currency': '基準通貨',
+  "The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.":
+    'このレポートの合計に使う通貨です。ここと、PDFとCSVに使われます。為替レートとカードの請求額は基準通貨ごとに保存され、通貨を変えても残ります。',
+  'New reports give their totals in this currency. To change a report you already have, use its own menu.':
+    '新しいレポートの合計はこの通貨になります。すでにあるレポートは、そのレポートのメニューで変更してください。',
+  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    '各通貨1単位あたりの{currency}の金額です。このアプリは通信をしないため、最新のレートは調べられません。ここと、PDFとCSVの{currency}の金額に使われます。ただし、カードの請求額を入力した経費には使われません。',
   'excludes {currencies} — no rate set': '{currencies}を除く（レート未設定）',
   'e.g. 1.08': '例：1.08',
   'Trip Dates': '出張の日付',
@@ -502,8 +507,8 @@ export const ja: Record<Key, string> = {
   '(rename)': '（名前を変更）',
   '{shown} of {n} match': '{n}件中{shown}件が該当',
   '{shown} of {n} matches': '{n}件中{shown}件が該当',
-  'USD total needs a rate for {currencies}': 'USDの合計には{currencies}のレートが必要です',
-  '{amount} in USD': 'USD換算で{amount}',
+  '{home} total needs a rate for {currencies}': '{home}の合計には{currencies}のレートが必要です',
+  '{amount} in {currency}': '{currency}換算で{amount}',
   'Personal charges to repay: <b>{amount}</b>': '返す個人負担額：<b>{amount}</b>',
   'No expenses yet': '経費はまだありません',
   'Scan your first receipt, or tap Add many to choose photos you already have.':
@@ -648,12 +653,12 @@ export const ja: Record<Key, string> = {
   '{n} expenses have an amount of 0': '金額が0の経費が{n}件あります',
   '{n} expense has no receipt': '領収書のない経費が{n}件あります',
   '{n} expenses have no receipt': '領収書のない経費が{n}件あります',
-  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies}の為替レートがないため、USDの合計に{expenses}は含まれません',
-  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies}の為替レートがないため、USDの合計に{expenses}は含まれません',
-  '{currencies} has no exchange rate, so the USD total leaves it out': '{currencies}の為替レートがないため、USDの合計に含まれません',
-  '{currencies} have no exchange rate, so the USD total leaves them out': '{currencies}の為替レートがないため、USDの合計に含まれません',
+  '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies}の為替レートがないため、{home}の合計に{expenses}は含まれません',
+  '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies}の為替レートがないため、{home}の合計に{expenses}は含まれません',
+  '{currencies} has no exchange rate, so the {home} total leaves it out': '{currencies}の為替レートがないため、{home}の合計に含まれません',
+  '{currencies} have no exchange rate, so the {home} total leaves them out': '{currencies}の為替レートがないため、{home}の合計に含まれません',
   'The meal allowance has no currency set. Add one in the report menu': '食事手当の通貨が設定されていません。レポートのメニューで設定してください',
   'Meals': '食費',
   'Travel': '旅費',

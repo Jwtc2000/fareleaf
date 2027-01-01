@@ -1,5 +1,5 @@
 import type { Expense, Report } from './types'
-import { currencyOf } from './types'
+import { currencyOf, homeOf, storedCharge } from './types'
 
 // Which way of making the fingerprint wrote it. Raise it with any change to
 // what goes in below: a fingerprint of another kind can't be compared, and
@@ -17,6 +17,13 @@ const KIND = '1:'
  */
 export function contentFingerprint(report: Report, expenses: Expense[]): string {
   const rates = Object.entries(report.exchangeRates ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))
+  const home = homeOf(report)
+  const homeRates = Object.entries(report.homeRates ?? {})
+    .filter(([key]) => key.endsWith(`/${home}`))
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+  const charges = expenses
+    .flatMap((e) => (storedCharge(e, home) === undefined ? [] : [[e.id, storedCharge(e, home)!] as const]))
+    .sort(([a], [b]) => (a < b ? -1 : 1))
   const mealsOff = [
     ...(report.firstDayMealsOff ?? []).map((meal) => ['first', meal] as const),
     ...(report.lastDayMealsOff ?? []).map((meal) => ['last', meal] as const),
@@ -56,6 +63,9 @@ export function contentFingerprint(report: Report, expenses: Expense[]): string 
     ...(report.dailyMealAllowance && mealsOff.length > 0
       ? [{ mealsOff: mealsOff.map(([day, meal]) => [day, meal, report.mealAmounts?.[meal] ?? null]) }]
       : []),
+    // Only for another home currency than US dollars, so that every other
+    // report keeps the fingerprint it was exported with.
+    ...(home === 'USD' ? [] : [[home, homeRates, charges]]),
   ]
   return KIND + hash(JSON.stringify(content))
 }

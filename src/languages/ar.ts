@@ -146,8 +146,8 @@ export const ar: Record<Key, string> = {
     'يجب أن يكون المبلغ المخصوم من بطاقتك رقمًا أقل من صفر. اتركه فارغًا لاستخدام سعر الصرف.',
   'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
     'يجب أن يكون المبلغ المخصوم من بطاقتك رقمًا أكبر من صفر. اتركه فارغًا لاستخدام سعر الصرف.',
-  'Check what your card was charged: USD has 2 decimal places at most.':
-    'تحقق من المبلغ المخصوم من بطاقتك: أقصى عدد للخانات العشرية في USD هو 2.',
+  'Check what your card was charged: {currency} has {n} decimal places at most.':
+    'تحقق من المبلغ المخصوم من بطاقتك: أقصى عدد للخانات العشرية في {currency} هو {n}.',
   "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
     'تعذّر الحفظ: مساحة التخزين على هذا الجهاز ممتلئة. وفّر مساحة، أو أزل الصورة وحاول مرة أخرى.',
   "Couldn't save — something went wrong. Your details are still here; please try again.":
@@ -219,7 +219,7 @@ export const ar: Record<Key, string> = {
   'Recent currencies': 'العملات الأخيرة',
   "Couldn't tell the currency from this receipt. Check that it's right.":
     'تعذّرت معرفة العملة من هذا الإيصال. تأكد من أنها صحيحة.',
-  'Card charge in USD (optional)': 'المبلغ المخصوم من البطاقة بعملة USD (اختياري)',
+  'Card charge in {currency} (optional)': 'المبلغ المخصوم من البطاقة بعملة {currency} (اختياري)',
   'From your card statement': 'من كشف حساب بطاقتك',
   "Used for this expense instead of the report's exchange rate.": 'يُستخدم لهذا المصروف بدلًا من سعر الصرف في التقرير.',
   'Date': 'التاريخ',
@@ -484,7 +484,7 @@ export const ar: Record<Key, string> = {
   '{n} expenses left to enter':
     'بقي مصروفان لإدخالهما | بقيت {n} مصروفات لإدخالها | بقي {n} مصروفًا لإدخالها | بقي {n} مصروف لإدخالها',
   'Expense type': 'نوع المصروف',
-  'Amount in USD': 'المبلغ بالدولار الأمريكي',
+  'Amount in {currency}': 'المبلغ بعملة {currency}',
   'Description': 'الوصف',
   'Copied': 'تم النسخ',
   "Couldn't copy. Type it in instead.": 'تعذّر النسخ. اكتب القيمة يدويًا.',
@@ -510,8 +510,13 @@ export const ar: Record<Key, string> = {
   'Report menu': 'قائمة التقرير',
   'Report Menu': 'قائمة التقرير',
   'Exchange rates': 'أسعار الصرف',
-  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    'وحدة واحدة من كل عملة بالدولار الأمريكي. لا يتصل هذا التطبيق بالشبكة، فلا يمكنه معرفة السعر الحالي. يُستخدم لمبالغ الدولار هنا وفي ملفي PDF و CSV، ما عدا المصروفات التي أدخلت لها المبلغ المخصوم من بطاقتك.',
+  'Home currency': 'العملة الأساسية',
+  "The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.":
+    'عملة إجماليات هذا التقرير، هنا وفي ملفي PDF و CSV. لكل عملة أساسية أسعار صرف ومبالغ مخصومة من البطاقة خاصة بها، وتبقى محفوظة إذا غيّرتها.',
+  'New reports give their totals in this currency. To change a report you already have, use its own menu.':
+    'تُحسب إجماليات التقارير الجديدة بهذه العملة. لتغيير تقرير موجود، استخدم قائمته.',
+  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    'وحدة واحدة من كل عملة بعملة {currency}. لا يتصل هذا التطبيق بالشبكة، فلا يمكنه معرفة السعر الحالي. يُستخدم للمبالغ بعملة {currency} هنا وفي ملفي PDF و CSV، ما عدا المصروفات التي أدخلت لها المبلغ المخصوم من بطاقتك.',
   'excludes {currencies} — no rate set': 'لا يشمل {currencies}: لم يُحدد السعر',
   'e.g. 1.08': 'مثال: 1.08',
   'Trip Dates': 'تواريخ الرحلة',
@@ -540,8 +545,8 @@ export const ar: Record<Key, string> = {
   '(rename)': '(إعادة التسمية)',
   '{shown} of {n} match': 'النتائج: {shown} من {n}',
   '{shown} of {n} matches': 'النتائج: {shown} من {n}',
-  'USD total needs a rate for {currencies}': 'يحتاج الإجمالي بعملة USD إلى سعر {currencies}',
-  '{amount} in USD': '{amount} بعملة USD',
+  '{home} total needs a rate for {currencies}': 'يحتاج الإجمالي بعملة {home} إلى سعر {currencies}',
+  '{amount} in {currency}': '{amount} بعملة {currency}',
   'Personal charges to repay: <b>{amount}</b>': 'مبالغ شخصية يجب إعادتها: <b>{amount}</b>',
   'No expenses yet': 'لا توجد مصروفات بعد',
   'Scan your first receipt, or tap Add many to choose photos you already have.':
@@ -693,14 +698,14 @@ export const ar: Record<Key, string> = {
   '{n} expense has no receipt': 'مصروف واحد بلا إيصال',
   '{n} expenses have no receipt':
     'مصروفان بلا إيصال | {n} مصروفات بلا إيصال | {n} مصروفًا بلا إيصال | {n} مصروف بلا إيصال',
-  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
-    'لا يوجد سعر صرف لعملة {currencies}، لذلك لا يشمل الإجمالي بعملة USD ما يلي: {expenses}',
-  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
-    'لا توجد أسعار صرف لعملات {currencies}، لذلك لا يشمل الإجمالي بعملة USD ما يلي: {expenses}',
-  '{currencies} has no exchange rate, so the USD total leaves it out':
-    'لا يوجد سعر صرف لعملة {currencies}، لذلك لا يشملها الإجمالي بعملة USD',
-  '{currencies} have no exchange rate, so the USD total leaves them out':
-    'لا توجد أسعار صرف لعملات {currencies}، لذلك لا يشملها الإجمالي بعملة USD',
+  '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
+    'لا يوجد سعر صرف لعملة {currencies}، لذلك لا يشمل الإجمالي بعملة {home} ما يلي: {expenses}',
+  '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
+    'لا توجد أسعار صرف لعملات {currencies}، لذلك لا يشمل الإجمالي بعملة {home} ما يلي: {expenses}',
+  '{currencies} has no exchange rate, so the {home} total leaves it out':
+    'لا يوجد سعر صرف لعملة {currencies}، لذلك لا يشملها الإجمالي بعملة {home}',
+  '{currencies} have no exchange rate, so the {home} total leaves them out':
+    'لا توجد أسعار صرف لعملات {currencies}، لذلك لا يشملها الإجمالي بعملة {home}',
   'The meal allowance has no currency set. Add one in the report menu':
     'لم تُحدد عملة لبدل الوجبات. أضفها في قائمة التقرير',
   'Meals': 'وجبات',

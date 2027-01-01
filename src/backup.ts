@@ -1,7 +1,7 @@
 import type { Report, Expense, Mileage, ReceiptImage } from './types'
 import { listReports, listAllExpenses, importBackupData, readEverything } from './db'
 import { cleanExpenseSystem, getProfile, saveProfile, MAX_PROJECTS, normalizeProjects, type Profile } from './profile'
-import { isTimeOfDay, MEALS, todayIso } from './types'
+import { isCurrencyCode, isTimeOfDay, MEALS, todayIso } from './types'
 import { blobToDataURL } from './image'
 import { shareOrDownloadFile } from './share'
 import { isAndroid } from './welcome'
@@ -116,6 +116,8 @@ export const MAX_STRING_LENGTH = 2000
 export const MAX_FILE_BYTES = 600 * 1024 * 1024
 // More exchange rates than there are currencies is not a real report.
 const MAX_EXCHANGE_RATES = 300
+// One for each pair of currencies, so more of them.
+const MAX_HOME_RATES = 10_000
 /**
  * A date as a browser's date field writes it: a year of four to six digits
  * (Chrome and Firefox go up to 275760), then month and day.
@@ -170,6 +172,12 @@ export function isValidReport(v: unknown): v is FileReport {
       (isPlainObject(v.exchangeRates) &&
         Object.keys(v.exchangeRates).length <= MAX_EXCHANGE_RATES &&
         Object.values(v.exchangeRates).every((r) => isFiniteNumber(r) && r > 0))) &&
+    // Added in 1.63.0: the currency of the totals, and the rates for it.
+    (v.homeCurrency === undefined || typeof v.homeCurrency === 'string') &&
+    (v.homeRates === undefined ||
+      (isPlainObject(v.homeRates) &&
+        Object.keys(v.homeRates).length <= MAX_HOME_RATES &&
+        Object.values(v.homeRates).every((r) => isFiniteNumber(r) && r > 0))) &&
     // Added in 1.25.0: when the report was last exported, and when it was
     // marked as filed. Older files have neither.
     (v.exportedAt === undefined || isFiniteNumber(v.exportedAt)) &&
@@ -209,7 +217,12 @@ export function isValidExpense(v: unknown): v is FileExpense {
     // Added in 1.58.0: a fingerprint, set when it was marked as entered.
     (v.enteredContent === undefined || typeof v.enteredContent === 'string') &&
     // Added in 1.59.0: the expense this one was split off.
-    (v.billId === undefined || typeof v.billId === 'string')
+    (v.billId === undefined || typeof v.billId === 'string') &&
+    // Added in 1.63.0: the same in another home currency.
+    (v.homeCharge === undefined ||
+      (isPlainObject(v.homeCharge) &&
+        isFiniteNumber(v.homeCharge.amount) &&
+        typeof v.homeCharge.currency === 'string'))
   )
 }
 
@@ -283,6 +296,8 @@ export function pickReport(r: FileReport): Report {
     ...(r.mealAmounts !== undefined ? { mealAmounts: pickMealAmounts(r.mealAmounts) } : {}),
     ...(r.projectNumber !== undefined ? { projectNumber: r.projectNumber } : {}),
     ...(r.exchangeRates !== undefined ? { exchangeRates: { ...r.exchangeRates } } : {}),
+    ...(r.homeCurrency !== undefined ? { homeCurrency: r.homeCurrency } : {}),
+    ...(r.homeRates !== undefined ? { homeRates: { ...r.homeRates } } : {}),
     ...(r.exportedAt !== undefined ? { exportedAt: r.exportedAt } : {}),
     ...(r.filedAt !== undefined ? { filedAt: r.filedAt } : {}),
     ...(r.exportedContent !== undefined ? { exportedContent: r.exportedContent } : {}),
@@ -316,6 +331,9 @@ export function pickExpense(e: FileExpense): Expense {
       : {}),
     ...(e.enteredContent !== undefined ? { enteredContent: e.enteredContent } : {}),
     ...(e.billId !== undefined ? { billId: e.billId } : {}),
+    ...(e.homeCharge !== undefined
+      ? { homeCharge: { amount: e.homeCharge.amount, currency: e.homeCharge.currency } }
+      : {}),
   }
 }
 
@@ -332,6 +350,8 @@ export function pickProfile(p: Profile): Profile {
     ...(expenseSystem ? { expenseSystem } : {}),
     // Added in 1.61.0. Anything but true is left out rather than the file refused.
     ...(p.hidePreparedWith === true ? { hidePreparedWith: true } : {}),
+    // Added in 1.63.0. Anything but a code is left out rather than the file refused.
+    ...(p.homeCurrency && isCurrencyCode(p.homeCurrency) ? { homeCurrency: p.homeCurrency } : {}),
   }
 }
 
@@ -622,13 +642,15 @@ export async function commitBackup(plan: BackupPlan): Promise<CommitResult> {
   await importBackupData(plan.reports, plan.expenses, plan.images)
   if (!plan.profile) return { profile: 'none' }
   try {
-    // A file from before 1.58.0 says nothing about the expense system, and one
-    // says something about the PDF footer only when that was turned off (1.61.0),
-    // so what was chosen on this device stays.
-    const { expenseSystem, hidePreparedWith } = getProfile()
+    // A file from before 1.58.0 says nothing about the expense system, one from
+    // before 1.63.0 nothing about the home currency, and one says something
+    // about the PDF footer only when that was turned off (1.61.0), so what was
+    // chosen on this device stays.
+    const { expenseSystem, hidePreparedWith, homeCurrency } = getProfile()
     saveProfile({
       ...(expenseSystem ? { expenseSystem } : {}),
       ...(hidePreparedWith ? { hidePreparedWith } : {}),
+      ...(homeCurrency ? { homeCurrency } : {}),
       ...plan.profile,
     })
     return { profile: 'restored' }
@@ -742,7 +764,8 @@ async function buildBackupBlob(): Promise<{ blob: Blob; unreadable: string[] }> 
     Boolean(profile.name || profile.employeeId || profile.costCenter || profile.projectNumber) ||
     profile.projects.length > 0 ||
     profile.expenseSystem !== undefined ||
-    profile.hidePreparedWith === true
+    profile.hidePreparedWith === true ||
+    profile.homeCurrency !== undefined
   const backup: BackupFile = {
     app: APP_ID,
     version: 1,

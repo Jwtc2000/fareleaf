@@ -1,5 +1,5 @@
 import type { Expense, ReceiptImage, Report } from './types'
-import { compareIsoDates, currencyOf, daysBetween, formatShortDate, isCurrencyCode, isEntryDate, newId, todayIso } from './types'
+import { compareIsoDates, currencyOf, daysBetween, formatShortDate, homeOf, isCurrencyCode, isEntryDate, newId, todayIso } from './types'
 import { getImage, imageSizes, isPrivateWindowError, PRIVATE_WINDOW_MESSAGE, listAllExpenses, listReports, saveBatch } from './db'
 import { fileTogether, makeReportFor, NEW_REPORT, newReportName, newReportPrefix, SLACK_DAYS } from './filing'
 import {
@@ -297,8 +297,9 @@ async function place(state: BatchState, added: Expense, images: ReceiptImage[], 
     if (expense === added) {
       // Not every receipt says its currency; a trip's receipts are most
       // often in the one its others are in.
-      const currency = currencyUsedIn([...others, ...changed, ...mine.slice(0, i)], reportId, dollarSign)
-      next.currency ||= currency && isCurrencyCode(currency) ? currency : 'USD'
+      const home = homeOf([...(report ? [report] : []), ...allReports].find((r) => r.id === reportId))
+      const currency = currencyUsedIn([...others, ...changed, ...mine.slice(0, i)], reportId, dollarSign, home)
+      next.currency ||= currency && isCurrencyCode(currency) ? currency : home
       next.category = categoryUsedAt(allExpenses, next.merchant) ?? next.category
     }
     mine[i] = next
@@ -383,7 +384,7 @@ export function itemDoubts(item: BatchItem, expense: Expense, report: Report | u
   if (item.totalIsGuess && expense.amount) doubts.push(t('Check the amount'))
   // With none on the receipt, it was given the one its report's others are in.
   // That made a US receipt with no "$" on it pounds, in the middle of a trip.
-  if (item.noCurrency && (item.isForeign || currencyOf(expense.currency) !== 'USD')) doubts.push(t('Check the currency'))
+  if (item.noCurrency && (item.isForeign || currencyOf(expense.currency) !== homeOf(report))) doubts.push(t('Check the currency'))
   // Naming the other date says more than that the two may be swapped.
   if (item.otherDate && expense.date === item.readDate && asksAboutDate(item, expense.currency)) {
     doubts.push(t('Or {date}?', { date: formatShortDate(item.otherDate) }))

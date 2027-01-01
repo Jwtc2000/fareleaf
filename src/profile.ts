@@ -1,3 +1,5 @@
+import { isCurrencyCode } from './types'
+
 /**
  * Optional user attributes (not tied to any one report) that, when filled
  * in, are printed on the summary page of every PDF export. Stored in
@@ -15,6 +17,11 @@ export interface Profile {
    * `projectNumber` when that's set.
    */
   projects: string[]
+  /**
+   * The currency new reports give their totals in, as a three-letter code.
+   * Unset is US dollars. Each report keeps its own. Added in 1.63.0.
+   */
+  homeCurrency?: string
   /**
    * Leave "Prepared with Fareleaf, fareleaf.com" off the foot of exported PDF
    * pages. Set only when it was turned off. Added in 1.61.0.
@@ -54,6 +61,12 @@ const emptyProfile: Profile = {
 
 function str(v: unknown): string {
   return typeof v === 'string' ? v : ''
+}
+
+/** The home currency a new report starts with: nothing for US dollars, as in every report before the choice. */
+export function newReportHome(): { homeCurrency?: string } {
+  const { homeCurrency } = getProfile()
+  return homeCurrency && homeCurrency !== 'USD' ? { homeCurrency } : {}
 }
 
 /** Far longer than any name in a list of expense types. */
@@ -108,6 +121,7 @@ export function getProfile(): Profile {
       projects: normalizeProjects([projectNumber, ...stored]),
       ...(parsed.hidePreparedWith === true ? { hidePreparedWith: true } : {}),
       ...(expenseSystem ? { expenseSystem } : {}),
+      ...(isCurrencyCode(str(parsed.homeCurrency)) ? { homeCurrency: str(parsed.homeCurrency) } : {}),
     }
   } catch {
     return { ...emptyProfile, projects: [] }
