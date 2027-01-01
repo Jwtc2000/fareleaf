@@ -658,6 +658,20 @@ describe('the home menu', () => {
     }
   })
 
+  it('switches between light, dark and the device setting', async () => {
+    await renderList()
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    const pick = (name: string) => fireEvent.click(screen.getByRole('radio', { name }))
+    expect(screen.getByRole('radio', { name: 'Automatic' })).toBeChecked()
+    pick('Dark')
+    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked()
+    expect(localStorage.getItem('br.theme')).toBe('dark')
+    pick('Light')
+    expect(localStorage.getItem('br.theme')).toBe('light')
+    pick('Automatic')
+    expect(localStorage.getItem('br.theme')).toBeNull()
+  })
+
   it('shows the version the app was built as', async () => {
     await renderList()
     const menu = await openMenu()

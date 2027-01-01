@@ -316,6 +316,11 @@ export const es = {
   "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
     'Cambia las pantallas de la app. Los PDF y CSV exportados siguen en inglés, y los recibos se leen igual que antes.',
   'Appearance': 'Aspecto',
+  'Light or dark': 'Claro u oscuro',
+  'Automatic': 'Automático',
+  'Light': 'Claro',
+  'Dark': 'Oscuro',
+  'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '«Automático» sigue el ajuste de tu dispositivo. Los PDF exportados siempre tienen páginas blancas.',
   'Holiday decorations': 'Decoración navideña',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     'Luces, nieve y un saludo en las pantallas de la app del 15 de noviembre al 6 de enero. Los PDF exportados nunca los muestran.',

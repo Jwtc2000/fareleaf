@@ -308,6 +308,11 @@ export const ar: Record<Key, string> = {
   "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
     'يغيّر لغة شاشات التطبيق. تبقى ملفات PDF و CSV المصدَّرة بالإنجليزية، وتُقرأ الإيصالات كما كانت.',
   'Appearance': 'المظهر',
+  'Light or dark': 'فاتح أو داكن',
+  'Automatic': 'تلقائي',
+  'Light': 'فاتح',
+  'Dark': 'داكن',
+  'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': 'يتبع «تلقائي» إعداد جهازك. صفحات ملفات PDF المصدَّرة بيضاء دائمًا.',
   'Holiday decorations': 'زينة الأعياد',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     'أضواء وثلج وتحية على شاشات التطبيق من 15 نوفمبر إلى 6 يناير. ولا تظهر أبدًا في ملفات PDF المصدَّرة.',

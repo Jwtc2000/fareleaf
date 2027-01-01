@@ -279,6 +279,11 @@ export const ja: Record<Key, string> = {
   "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
     'アプリの画面の言語を変えます。書き出すPDFとCSVは英語のままで、領収書の読み取りも変わりません。',
   'Appearance': '外観',
+  'Light or dark': 'ライトまたはダーク',
+  'Automatic': '自動',
+  'Light': 'ライト',
+  'Dark': 'ダーク',
+  'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '「自動」はデバイスの設定に従います。書き出したPDFのページは常に白です。',
   'Holiday decorations': 'ホリデーの飾り',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     '11月15日から1月6日まで、アプリの画面に明かり、雪、あいさつを表示します。書き出したPDFには表示されません。',

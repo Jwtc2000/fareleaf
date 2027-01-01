@@ -65,10 +65,16 @@ describe('one palette everywhere', () => {
   const GREEN = `#${BRAND_GREEN.map((c) => c.toString(16).padStart(2, '0')).join('')}`
   const LEGAL = ['docs/privacy.html', 'docs/terms.html', 'docs/consumer-health-data.html']
 
-  function tokens(path: string): Record<string, string> {
+  /** What is declared between the braces after the first `selector`. */
+  function blockOf(path: string, selector: string): string {
     const css = readRepo(path)
-    const at = css.indexOf(':root {')
-    const block = css.slice(at, css.indexOf('}', at))
+    const at = css.indexOf(`${selector} {`)
+    expect(at, `${path} has no ${selector}`).toBeGreaterThanOrEqual(0)
+    return css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at))
+  }
+
+  function tokens(path: string, selector = ':root'): Record<string, string> {
+    const block = blockOf(path, selector)
     return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2].toLowerCase()]))
   }
 
@@ -93,7 +99,20 @@ describe('one palette everywhere', () => {
     },
   )
 
-  it('every text and background pairing is readable (WCAG AA)', () => {
+  const DARK = ":root[data-theme='dark']"
+
+  it('the dark colours are the same for a dark device and for someone who picked Dark', () => {
+    const lines = (selector: string) => blockOf('src/styles.css', selector).trim().split(/\n\s*/)
+    expect(lines(":root:not([data-theme='light'])")).toEqual(lines(DARK))
+  })
+
+  it('the dark colours replace every colour but what is drawn on the header', () => {
+    const light = Object.keys(tokens('src/styles.css'))
+    const dark = Object.keys(tokens('src/styles.css', DARK))
+    expect(light.filter((name) => !dark.includes(name))).toEqual(['on-header'])
+  })
+
+  it.each([':root', DARK])('every text and background pairing is readable in %s (WCAG AA)', (selector) => {
     const luminance = (hex: string) => {
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
       const c = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
@@ -103,11 +122,28 @@ describe('one palette everywhere', () => {
       const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
       return (hi + 0.05) / (lo + 0.05)
     }
-    const t = tokens('src/styles.css')
-    expect(t['green-dark']).toBe(GREEN)
+    const t: Record<string, string> = { ...tokens('src/styles.css'), ...tokens('src/styles.css', selector), white: '#ffffff' }
+    if (selector === ':root') expect(t.header).toBe(GREEN)
+    // The light colours keep a fainter edge on the fields of a form.
+    else expect(contrast(t['input-border'], t.card)).toBeGreaterThanOrEqual(3)
     const text: [string, string][] = [
-      ['card', 'green'], // buttons
-      ['card', 'green-dark'], // the header
+      ['white', 'button'],
+      ['white', 'header'],
+      ['white', 'toast'],
+      ['green-dark', 'second'],
+      ['header-button-text', 'header-button'],
+      ['header', 'white'], // the welcome page's button
+      ['muted', 'green-light'],
+      ['over-text', 'over'],
+      ['over-text', 'card'],
+      ['over-text', 'bg'],
+      ['good-text', 'good'],
+      ['warn-text', 'warn'],
+      ['danger-text', 'card'],
+      ['green-dark', 'card'],
+      ['text', 'card'],
+      ['text', 'green-light'],
+      ['text', 'border'], // the "Filed" chip
       ['green', 'card'],
       ['green', 'bg'],
       ['green-dark', 'green-light'],
@@ -120,7 +156,8 @@ describe('one palette everywhere', () => {
       ['muted', 'bg'],
     ]
     for (const [fg, bg] of text) expect(contrast(t[fg], t[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5)
-    // The edge of a form field: 3:1.
+    // A delete button's icon, and the edge of a form field: 3:1.
+    expect(contrast(t.danger, t['danger-hover'])).toBeGreaterThanOrEqual(3)
     expect(contrast(t['field-border'], t.card)).toBeGreaterThanOrEqual(3)
     expect(contrast(t['field-border'], t.bg)).toBeGreaterThanOrEqual(3)
   })

@@ -277,6 +277,11 @@ export const zh: Record<Key, string> = {
   "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
     '更改应用界面的语言。导出的 PDF 和 CSV 仍为英文，收据的读取方式也不变。',
   'Appearance': '外观',
+  'Light or dark': '浅色或深色',
+  'Automatic': '自动',
+  'Light': '浅色',
+  'Dark': '深色',
+  'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '“自动”跟随设备的设置。导出的 PDF 页面始终为白色。',
   'Holiday decorations': '节日装饰',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     '11 月 15 日至 1 月 6 日，应用界面会显示彩灯、雪花和问候。导出的 PDF 不会显示。',

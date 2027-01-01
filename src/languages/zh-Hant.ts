@@ -266,6 +266,11 @@ export const zhHant: Record<Key, string> = {
   "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
     '變更應用程式畫面的語言。匯出的 PDF 和 CSV 仍為英文，收據的讀取方式也不變。',
   'Appearance': '外觀',
+  'Light or dark': '淺色或深色',
+  'Automatic': '自動',
+  'Light': '淺色',
+  'Dark': '深色',
+  'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '「自動」會依照裝置的設定。匯出的 PDF 頁面一律為白色。',
   'Holiday decorations': '節日裝飾',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     '11 月 15 日到 1 月 6 日，應用程式畫面會顯示燈飾、雪花和祝賀語。匯出的 PDF 不會顯示。',
