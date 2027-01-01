@@ -39,6 +39,8 @@ export const zhHant: Record<Key, string> = {
   'Backup profile has more than {most} project numbers': '備份中的個人資料有超過 {most} 個專案編號',
   'Untitled expense': '未命名的費用',
   'Backup file created — check it saved': '已建立備份檔案。請確認檔案已儲存',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    '備份檔案在此裝置的下載項目中。請在其他位置也儲存一份副本，例如 iCloud Drive 或 Google Drive。',
   '{list} and {n} more': '{list}，另有 {n} 個',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     '已建立備份檔案，但此瀏覽器無法讀取{titles}的收據照片，因此照片不在檔案中。其他內容都在。請重新加入照片，然後再備份一次。',
@@ -125,6 +127,20 @@ export const zhHant: Record<Key, string> = {
   'Report': '報告',
   'New report': '新增報告',
   'Amount': '金額',
+  'Mileage': '自駕里程',
+  'Add a receipt instead': '改為新增收據',
+  'Distance': '距離',
+  'Measured in': '距離單位',
+  'Miles': '英里',
+  'Kilometers': '公里',
+  'Rate per mile': '每英里費率',
+  'Rate per kilometer': '每公里費率',
+  'The rate your company pays.': '你公司支付的費率。',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    '請輸入大於零的距離，最多 {n} 位小數。',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.': '請輸入大於零的費率，最多 {n} 位小數。',
+  'Enter a title before saving, such as where you drove.': '儲存前請輸入標題，例如行車路線。',
+  'e.g. Home to the airport': '例如：從家裡到機場',
   'Currency': '幣別',
   'Recent currencies': '最近使用的幣別',
   "Couldn't tell the currency from this receipt. Check that it's right.": '無法從這張收據判斷幣別。請確認是否正確。',
@@ -237,9 +253,12 @@ export const zhHant: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '自上次備份（{date}）以來新增了 {n} 筆費用。',
   '{n} expenses added since your last backup on {date}.': '自上次備份（{date}）以來新增了 {n} 筆費用。',
   'No backup yet.': '還沒有備份。',
-  'A backup file keeps a copy if you lose or change this device.': '如果遺失或更換此裝置，備份檔案會為你保留一份副本。',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    '將備份檔案儲存到 iCloud Drive 或 Google Drive，即使遺失或更換此裝置，你的收據也還在。',
   'Last backup {date}': '上次備份：{date}',
-  'Backs up all reports and receipt photos to a file': '將所有報告和收據照片備份到一個檔案',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    '將所有報告和收據照片備份到一個檔案。換了新裝置？點一下「還原」並選擇該檔案。',
+  'Save a copy elsewhere': '在其他位置儲存副本',
   'Not now': '稍後再說',
   'Restore': '還原',
   'Close search': '關閉搜尋',
@@ -346,6 +365,8 @@ export const zhHant: Record<Key, string> = {
   'Exporting CSV…': '正在匯出 CSV…',
   'Export': '匯出',
   'Before you export': '匯出之前',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    '每筆費用都有日期和金額，除自駕里程外也都有收據。',
   'Every expense has a date, an amount and a receipt.': '每筆費用都有日期、金額和收據。',
   'Export as PDF': '匯出為 PDF',
   'Export as CSV': '匯出為 CSV',

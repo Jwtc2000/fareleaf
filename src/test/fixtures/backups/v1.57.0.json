@@ -10,14 +10,14 @@
       "startDate": "2026-12-07",
       "endDate": "2026-12-09",
       "dailyMealAllowance": 60,
-      "projectNumber": "PRJ-SAMPLE-8",
+      "projectNumber": "PRJ-SAMPLE-7",
       "exchangeRates": {
         "GBP": 1.27
       },
       "exportedAt": 1796900000000,
       "filedAt": 1796990000000,
       "mealAllowanceCurrency": "USD",
-      "exportedContent": "1:sample"
+      "exportedContent": "1:18p5infvr3w"
     },
     {
       "id": "fx8-r2",
@@ -48,8 +48,7 @@
         "fx8-i2"
       ],
       "time": "07:45",
-      "chargedUsd": 18.21,
-      "enteredContent": "1:3zb8tljyj0"
+      "chargedUsd": 18.21
     },
     {
       "title": "No-receipt bus fare",
@@ -79,8 +78,26 @@
       "id": "fx8-e3",
       "reportId": "fx8-r2",
       "position": 0,
+      "personalAmount": 0
+    },
+    {
+      "title": "Sample drive to the airport",
+      "merchant": "",
+      "amount": 30.45,
+      "currency": "USD",
+      "date": "2026-12-12",
+      "category": "Transport",
+      "notes": "",
+      "createdAt": 1796600000001,
+      "id": "fx8-e4",
+      "reportId": "fx8-r2",
+      "position": 1,
       "personalAmount": 0,
-      "enteredContent": "1:8b4oyu3v1n"
+      "mileage": {
+        "distance": 42,
+        "unit": "mi",
+        "rate": 0.725
+      }
     }
   ],
   "images": [
@@ -97,16 +114,9 @@
     "name": "Sample Person",
     "employeeId": "E-0000",
     "costCenter": "CC-SAMPLE",
-    "projectNumber": "PRJ-SAMPLE-8",
+    "projectNumber": "PRJ-SAMPLE-7",
     "projects": [
-      "PRJ-SAMPLE-8"
-    ],
-    "expenseSystem": {
-      "types": {
-        "Meals": "Sample Meals Type",
-        "Transport": "Sample Ground Transport"
-      },
-      "dateStyle": "month"
-    }
+      "PRJ-SAMPLE-7"
+    ]
   }
 }

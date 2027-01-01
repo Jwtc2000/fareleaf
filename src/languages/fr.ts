@@ -50,6 +50,8 @@ export const fr: Record<Key, string> = {
     'Le profil de la sauvegarde contient plus de {most} numéros de projet',
   'Untitled expense': 'Dépense sans titre',
   'Backup file created — check it saved': "Fichier de sauvegarde créé. Vérifiez qu'il est bien enregistré",
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'Le fichier de sauvegarde est dans les téléchargements de cet appareil. Enregistrez aussi une copie ailleurs, par exemple dans iCloud Drive ou Google Drive.',
   '{list} and {n} more': '{list} et {n} de plus',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     "Le fichier de sauvegarde est créé, mais ce navigateur n'a pas pu lire la photo du reçu de {titles} : elle n'est pas dans le fichier. Tout le reste y est. Ajoutez de nouveau la photo, puis refaites la sauvegarde.",
@@ -162,6 +164,22 @@ export const fr: Record<Key, string> = {
   'Report': 'Rapport',
   'New report': 'Nouveau rapport',
   'Amount': 'Montant',
+  'Mileage': 'Frais kilométriques',
+  'Add a receipt instead': 'Ajouter plutôt un reçu',
+  'Distance': 'Distance',
+  'Measured in': 'Mesurée en',
+  'Miles': 'Miles',
+  'Kilometers': 'Kilomètres',
+  'Rate per mile': 'Taux par mile',
+  'Rate per kilometer': 'Taux par kilomètre',
+  'The rate your company pays.': 'Le taux que paie votre entreprise.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'Saisissez la distance sous forme de nombre supérieur à zéro, avec {n} décimales au maximum.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'Saisissez le taux sous forme de nombre supérieur à zéro, avec {n} décimales au maximum.',
+  'Enter a title before saving, such as where you drove.':
+    "Saisissez un titre avant d'enregistrer, par exemple le trajet effectué.",
+  'e.g. Home to the airport': "p. ex. Du domicile à l'aéroport",
   'Currency': 'Devise',
   'Recent currencies': 'Devises récentes',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -287,11 +305,12 @@ export const fr: Record<Key, string> = {
   '{n} expenses added since your last backup on {date}.':
     '{n} dépenses ajoutées depuis votre dernière sauvegarde, le {date}.',
   'No backup yet.': "Aucune sauvegarde pour l'instant.",
-  'A backup file keeps a copy if you lose or change this device.':
-    'Un fichier de sauvegarde conserve vos données si vous perdez ou changez cet appareil.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'Enregistrez le fichier de sauvegarde dans iCloud Drive ou Google Drive : vous aurez toujours vos reçus si vous perdez ou changez cet appareil.',
   'Last backup {date}': 'Dernière sauvegarde : {date}',
-  'Backs up all reports and receipt photos to a file':
-    'Enregistre tous les rapports et photos de reçus dans un fichier',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'Enregistre tous les rapports et photos de reçus dans un fichier. Nouvel appareil ? Touchez Restaurer et choisissez ce fichier.',
+  'Save a copy elsewhere': 'Enregistrer une copie ailleurs',
   'Not now': 'Pas maintenant',
   'Restore': 'Restaurer',
   'Close search': 'Fermer la recherche',
@@ -409,6 +428,8 @@ export const fr: Record<Key, string> = {
   'Exporting CSV…': 'Export du CSV…',
   'Export': 'Exporter',
   'Before you export': "Avant d'exporter",
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'Chaque dépense a une date et un montant, et un reçu sauf pour les frais kilométriques.',
   'Every expense has a date, an amount and a receipt.': 'Chaque dépense a une date, un montant et un reçu.',
   'Export as PDF': 'Exporter en PDF',
   'Export as CSV': 'Exporter en CSV',

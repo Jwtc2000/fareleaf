@@ -45,6 +45,8 @@ export const hi: Record<Key, string> = {
   'Backup profile has more than {most} project numbers': 'बैकअप की प्रोफ़ाइल में {most} से ज़्यादा प्रोजेक्ट नंबर हैं',
   'Untitled expense': 'बिना शीर्षक का खर्च',
   'Backup file created — check it saved': 'बैकअप फ़ाइल बन गई है। देख लें कि वह सेव हुई है',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'बैकअप फ़ाइल इस डिवाइस के डाउनलोड में है। एक कॉपी कहीं और भी सेव करें, जैसे iCloud Drive या Google Drive में।',
   '{list} and {n} more': '{list} और {n} अन्य',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'बैकअप फ़ाइल बन गई है, लेकिन यह ब्राउज़र {titles} की रसीद की फ़ोटो नहीं पढ़ सका, इसलिए वह फ़ाइल में नहीं है। बाकी सब कुछ है। फ़ोटो फिर से जोड़ें, फिर एक बार और बैकअप लें।',
@@ -153,6 +155,22 @@ export const hi: Record<Key, string> = {
   'Report': 'रिपोर्ट',
   'New report': 'नई रिपोर्ट',
   'Amount': 'रकम',
+  'Mileage': 'अपनी गाड़ी से सफ़र',
+  'Add a receipt instead': 'इसके बजाय रसीद जोड़ें',
+  'Distance': 'दूरी',
+  'Measured in': 'किसमें नापी गई',
+  'Miles': 'मील',
+  'Kilometers': 'किलोमीटर',
+  'Rate per mile': 'प्रति मील दर',
+  'Rate per kilometer': 'प्रति किलोमीटर दर',
+  'The rate your company pays.': 'वह दर जो आपकी कंपनी देती है।',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'दूरी शून्य से बड़ी संख्या में भरें, दशमलव के बाद ज़्यादा से ज़्यादा {n} अंक।',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'दर शून्य से बड़ी संख्या में भरें, दशमलव के बाद ज़्यादा से ज़्यादा {n} अंक।',
+  'Enter a title before saving, such as where you drove.':
+    'सेव करने से पहले शीर्षक भरें, जैसे आप गाड़ी से कहाँ गए।',
+  'e.g. Home to the airport': 'जैसे घर से हवाई अड्डा',
   'Currency': 'मुद्रा',
   'Recent currencies': 'हाल की मुद्राएँ',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -273,10 +291,12 @@ export const hi: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '{date} के पिछले बैकअप के बाद {n} खर्च जोड़ा गया।',
   '{n} expenses added since your last backup on {date}.': '{date} के पिछले बैकअप के बाद {n} खर्च जोड़े गए।',
   'No backup yet.': 'अभी तक कोई बैकअप नहीं है।',
-  'A backup file keeps a copy if you lose or change this device.':
-    'डिवाइस खो जाए या बदल जाए, तो बैकअप फ़ाइल में एक कॉपी रहती है।',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'बैकअप फ़ाइल को iCloud Drive या Google Drive में सेव करें, ताकि डिवाइस खो जाए या बदल जाए, तो भी आपकी रसीदें आपके पास रहें।',
   'Last backup {date}': 'पिछला बैकअप {date}',
-  'Backs up all reports and receipt photos to a file': 'सभी रिपोर्ट और रसीदों की फ़ोटो का एक फ़ाइल में बैकअप लेता है',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'सभी रिपोर्ट और रसीदों की फ़ोटो का एक फ़ाइल में बैकअप लेता है। नया डिवाइस है? “रिस्टोर करें” पर टैप करें और वही फ़ाइल चुनें।',
+  'Save a copy elsewhere': 'कहीं और एक कॉपी सेव करें',
   'Not now': 'अभी नहीं',
   'Restore': 'रिस्टोर करें',
   'Close search': 'खोज बंद करें',
@@ -391,6 +411,8 @@ export const hi: Record<Key, string> = {
   'Exporting CSV…': 'CSV एक्सपोर्ट हो रही है…',
   'Export': 'एक्सपोर्ट',
   'Before you export': 'एक्सपोर्ट करने से पहले',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'हर खर्च में तारीख और रकम है, और अपनी गाड़ी से सफ़र को छोड़कर हर खर्च में रसीद है।',
   'Every expense has a date, an amount and a receipt.': 'हर खर्च में तारीख, रकम और रसीद है।',
   'Export as PDF': 'PDF में एक्सपोर्ट करें',
   'Export as CSV': 'CSV में एक्सपोर्ट करें',

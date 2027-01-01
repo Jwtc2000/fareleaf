@@ -66,9 +66,13 @@ const FIXTURES: Record<string, { sha256: string; expected: Expected }> = {
     sha256: '9dfa51967a8e0ace60ae1eec3f658f08476d1208c878a6c541b69be58b310a90',
     expected: { reports: 2, expenses: 3, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
   },
-  'v1.56.0.json': {
-    sha256: '77ea11b6993007f45f093ab2e34154acb512f9f04b7f3d2fab96a8920dfb6e01',
-    expected: { reports: 2, expenses: 3, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
+  'v1.57.0.json': {
+    sha256: '70afb5d179adfb1636a111962a6d7b49fbdfa5fdb4f7dc0f94736b87d4cf0f4f',
+    expected: { reports: 2, expenses: 4, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
+  },
+  'v1.58.0.json': {
+    sha256: 'eb63e2207db300d5e6cf78159ee467c3c558538658d37414b0e8f1ca3a566205',
+    expected: { reports: 2, expenses: 4, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
   },
 }
 
@@ -245,6 +249,7 @@ const EVERY_EXPENSE_FIELD: Required<Expense> = {
   extraImageIds: ['every-i2'],
   createdAt: 1795000000000,
   personalAmount: 2.5,
+  mileage: { distance: 42, unit: 'mi', rate: 0.725 },
   chargedUsd: 18.21,
   enteredContent: '1:sample',
 }

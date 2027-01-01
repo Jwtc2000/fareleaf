@@ -50,6 +50,8 @@ export const ar: Record<Key, string> = {
     'عدد أرقام المشاريع في الملف الشخصي بالنسخة الاحتياطية يتجاوز {most}',
   'Untitled expense': 'مصروف بلا عنوان',
   'Backup file created — check it saved': 'تم إنشاء ملف النسخة الاحتياطية. تأكد من أنه حُفظ',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'ملف النسخة الاحتياطية موجود في تنزيلات هذا الجهاز. احفظ نسخة في مكان آخر أيضًا، مثل iCloud Drive أو Google Drive.',
   '{list} and {n} more': '{list} و{n} غيرها',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'تم إنشاء ملف النسخة الاحتياطية، لكن هذا المتصفح لم يتمكن من قراءة صورة الإيصال الخاصة بـ {titles}، لذلك فهي ليست في الملف. كل ما عداها موجود. أضف الصورة من جديد ثم أنشئ نسخة احتياطية مرة أخرى.',
@@ -156,6 +158,22 @@ export const ar: Record<Key, string> = {
   'Report': 'التقرير',
   'New report': 'تقرير جديد',
   'Amount': 'المبلغ',
+  'Mileage': 'التنقل بالسيارة الخاصة',
+  'Add a receipt instead': 'إضافة إيصال بدلًا من ذلك',
+  'Distance': 'المسافة',
+  'Measured in': 'وحدة القياس',
+  'Miles': 'أميال',
+  'Kilometers': 'كيلومترات',
+  'Rate per mile': 'السعر لكل ميل',
+  'Rate per kilometer': 'السعر لكل كيلومتر',
+  'The rate your company pays.': 'السعر الذي تدفعه شركتك.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'أدخل المسافة رقمًا أكبر من الصفر، بعدد منازل عشرية لا يزيد على {n}.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'أدخل السعر رقمًا أكبر من الصفر، بعدد منازل عشرية لا يزيد على {n}.',
+  'Enter a title before saving, such as where you drove.':
+    'أدخل عنوانًا قبل الحفظ، مثل المكان الذي قدت إليه.',
+  'e.g. Home to the airport': 'مثال: من المنزل إلى المطار',
   'Currency': 'العملة',
   'Recent currencies': 'العملات الأخيرة',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -276,10 +294,12 @@ export const ar: Record<Key, string> = {
   '{n} expenses added since your last backup on {date}.':
     'أُضيف مصروفان منذ آخر نسخة احتياطية في {date}. | أُضيفت {n} مصروفات منذ آخر نسخة احتياطية في {date}. | أُضيف {n} مصروفًا منذ آخر نسخة احتياطية في {date}. | أُضيف {n} مصروف منذ آخر نسخة احتياطية في {date}.',
   'No backup yet.': 'لا توجد نسخة احتياطية بعد.',
-  'A backup file keeps a copy if you lose or change this device.':
-    'يحتفظ ملف النسخة الاحتياطية بنسخة إذا فقدت هذا الجهاز أو غيّرته.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'احفظ ملف النسخة الاحتياطية في iCloud Drive أو Google Drive، وستبقى إيصالاتك لديك إذا فقدت هذا الجهاز أو غيّرته.',
   'Last backup {date}': 'آخر نسخة احتياطية: {date}',
-  'Backs up all reports and receipt photos to a file': 'يحفظ كل التقارير وصور الإيصالات في ملف',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'يحفظ كل التقارير وصور الإيصالات في ملف. جهاز جديد؟ اضغط على «استعادة» واختر ذلك الملف.',
+  'Save a copy elsewhere': 'حفظ نسخة في مكان آخر',
   'Not now': 'ليس الآن',
   'Restore': 'استعادة',
   'Close search': 'إغلاق البحث',
@@ -394,6 +414,8 @@ export const ar: Record<Key, string> = {
   'Exporting CSV…': 'جارٍ تصدير CSV…',
   'Export': 'تصدير',
   'Before you export': 'قبل التصدير',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'لكل مصروف تاريخ ومبلغ، ولكل مصروف إيصال ما عدا التنقل بالسيارة الخاصة.',
   'Every expense has a date, an amount and a receipt.': 'لكل مصروف تاريخ ومبلغ وإيصال.',
   'Export as PDF': 'تصدير بصيغة PDF',
   'Export as CSV': 'تصدير بصيغة CSV',

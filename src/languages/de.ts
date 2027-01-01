@@ -50,6 +50,8 @@ export const de: Record<Key, string> = {
     'Das Profil in der Sicherung hat mehr als {most} Projektnummern',
   'Untitled expense': 'Ausgabe ohne Titel',
   'Backup file created — check it saved': 'Sicherungsdatei erstellt. Prüfen Sie, ob sie gespeichert wurde',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'Die Sicherungsdatei liegt in den Downloads auf diesem Gerät. Speichern Sie auch anderswo eine Kopie, zum Beispiel in iCloud Drive oder Google Drive.',
   '{list} and {n} more': '{list} und {n} weitere',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'Die Sicherungsdatei wurde erstellt, aber dieser Browser konnte das Belegfoto für {titles} nicht lesen, daher fehlt es in der Datei. Alles andere ist enthalten. Fügen Sie das Foto erneut hinzu und sichern Sie dann noch einmal.',
@@ -161,6 +163,22 @@ export const de: Record<Key, string> = {
   'Report': 'Abrechnung',
   'New report': 'Neue Abrechnung',
   'Amount': 'Betrag',
+  'Mileage': 'Kilometergeld',
+  'Add a receipt instead': 'Stattdessen Beleg hinzufügen',
+  'Distance': 'Strecke',
+  'Measured in': 'Gemessen in',
+  'Miles': 'Meilen',
+  'Kilometers': 'Kilometer',
+  'Rate per mile': 'Satz pro Meile',
+  'Rate per kilometer': 'Satz pro Kilometer',
+  'The rate your company pays.': 'Der Satz, den Ihre Firma zahlt.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'Geben Sie die Strecke als Zahl größer als null mit höchstens {n} Nachkommastellen ein.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'Geben Sie den Satz als Zahl größer als null mit höchstens {n} Nachkommastellen ein.',
+  'Enter a title before saving, such as where you drove.':
+    'Geben Sie vor dem Speichern einen Titel ein, zum Beispiel, wohin Sie gefahren sind.',
+  'e.g. Home to the airport': 'z. B. Von zu Hause zum Flughafen',
   'Currency': 'Währung',
   'Recent currencies': 'Zuletzt verwendete Währungen',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -284,10 +302,12 @@ export const de: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '{n} neue Ausgabe seit der letzten Sicherung am {date}.',
   '{n} expenses added since your last backup on {date}.': '{n} neue Ausgaben seit der letzten Sicherung am {date}.',
   'No backup yet.': 'Noch keine Sicherung.',
-  'A backup file keeps a copy if you lose or change this device.':
-    'Mit einer Sicherungsdatei haben Sie eine Kopie, falls Sie dieses Gerät verlieren oder wechseln.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'Speichern Sie die Sicherungsdatei in iCloud Drive oder Google Drive. Dann haben Sie Ihre Belege auch noch, wenn Sie dieses Gerät verlieren oder wechseln.',
   'Last backup {date}': 'Letzte Sicherung am {date}',
-  'Backs up all reports and receipt photos to a file': 'Sichert alle Abrechnungen und Belegfotos in einer Datei',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'Sichert alle Abrechnungen und Belegfotos in einer Datei. Neues Gerät? Tippen Sie auf „Wiederherstellen“ und wählen Sie diese Datei.',
+  'Save a copy elsewhere': 'Kopie anderswo speichern',
   'Not now': 'Nicht jetzt',
   'Restore': 'Wiederherstellen',
   'Close search': 'Suche schließen',
@@ -404,6 +424,8 @@ export const de: Record<Key, string> = {
   'Exporting CSV…': 'CSV wird exportiert…',
   'Export': 'Exportieren',
   'Before you export': 'Vor dem Export',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'Jede Ausgabe hat ein Datum und einen Betrag und, außer beim Kilometergeld, einen Beleg.',
   'Every expense has a date, an amount and a receipt.': 'Jede Ausgabe hat ein Datum, einen Betrag und einen Beleg.',
   'Export as PDF': 'Als PDF exportieren',
   'Export as CSV': 'Als CSV exportieren',

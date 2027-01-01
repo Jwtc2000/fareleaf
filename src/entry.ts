@@ -1,6 +1,7 @@
 import type { Expense, Report } from './types'
 import { currencyOf, displayDecimals, inUsd, isEntryDate, moneyDecimals, roundMoney } from './types'
 import { businessAmount, personalPortion } from './mealAllowance'
+import { formatMileage } from './mileage'
 import { hash } from './exportState'
 import type { DateStyle, Profile } from './profile'
 import { t, tMaybe, type Key } from './i18n'
@@ -105,6 +106,7 @@ export function entryFields(e: Expense, report: Report, profile: Profile): Entry
     { label: 'Amount in USD', value: usd === null ? '' : writeAmount(usd - personalUsd, 'USD') },
     { label: 'Merchant', value: e.merchant.trim() },
     { label: 'Description', value: e.title.trim() },
+    { label: 'Mileage', value: e.mileage ? formatMileage(e.mileage, e.currency) : '' },
     { label: 'Notes', value: e.notes.trim() },
     { label: 'Project number', value: (report.projectNumber ?? '').trim() || profile.projectNumber },
     { label: 'Cost Center', value: profile.costCenter.trim() },
