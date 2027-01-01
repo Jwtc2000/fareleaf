@@ -494,8 +494,6 @@ export const es = {
   'Expenses': 'Gastos',
   'Prepared': 'Preparado el',
   'Business total': 'Total a cargo de la empresa',
-  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
-    'Los importes y las fechas los introdujo el usuario o se extrajeron automáticamente de las imágenes de los recibos, y no se han verificado de forma independiente. Compruébalos con los recibos originales.',
   'Expense': 'Gasto',
   'Personal': 'Personal',
   'In {currency}': 'En {currency}',

@@ -22,6 +22,8 @@ merge to `main` that changes app behavior gets a version bump and a tag.
 ### Changed
 - PDFs no longer say "Prepared with Fareleaf, fareleaf.com" at the bottom of each page. The
   logo on the first page is the only place that names the app.
+- PDFs no longer carry the line saying that amounts and dates are typed in or read from
+  receipts and not verified. The table starts a little higher.
 - The themes replace the PDF footer switch. If you had turned it off, your PDFs now use
   Plain.
 

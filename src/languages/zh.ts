@@ -444,8 +444,6 @@ export const zh: Record<Key, string> = {
   'Expenses': '费用笔数',
   'Prepared': '制表日期',
   'Business total': '公司承担总额',
-  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
-    '金额和日期由用户输入或由机器从收据图片中提取，未经独立核实。请与收据原件核对。',
   'Expense': '费用',
   'Personal': '个人',
   'In {currency}': '折合 {currency}',

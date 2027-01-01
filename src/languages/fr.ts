@@ -501,8 +501,6 @@ export const fr: Record<Key, string> = {
   'Expenses': 'Dépenses',
   'Prepared': 'Établi le',
   'Business total': "Total à la charge de l'entreprise",
-  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
-    "Les montants et les dates ont été saisis par l'utilisateur ou extraits automatiquement des images des reçus, et n'ont pas été vérifiés de manière indépendante. À contrôler avec les reçus originaux.",
   'Expense': 'Dépense',
   'Personal': 'Personnel',
   'In {currency}': 'En {currency}',

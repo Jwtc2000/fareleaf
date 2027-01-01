@@ -237,24 +237,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     headline.forEach((line, i) => drawFigure(doc, line, RIGHT - 14, boxTop + 42 + i * 16, totalW))
   }
 
-  // The exported PDF is read by someone the app never meets — an expense
-  // approver, a bookkeeper, an auditor — who never opened Fareleaf
-  // and never accepted its terms. Every figure on this page was either typed
-  // by the user or read off a photograph by OCR, and nothing checks either
-  // against the receipt. This line is the only place that reaches that
-  // reader, which is why it sits on the summary page and not in a settings
-  // screen. Kept directly under the header so it is read with it rather than
-  // found later.
-  const accuracyNote = t(
-    'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.',
-    undefined,
-    'report',
-  )
-  setType('normal', 7.5, MUTED)
-  const accuracyLines = doc.splitTextToSize(accuracyNote, CONTENT_W) as string[]
-  const accuracyTop = boxTop + boxH + 16
-  doc.text(accuracyLines, MARGIN, accuracyTop)
-  let y = accuracyTop + (accuracyLines.length - 1) * 9 + 26
+  let y = boxTop + boxH + 30
 
   // Table. The Personal and home currency columns are there only when the report has
   // something to put in them.

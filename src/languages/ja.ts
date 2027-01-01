@@ -450,8 +450,6 @@ export const ja: Record<Key, string> = {
   'Expenses': '経費の件数',
   'Prepared': '作成日',
   'Business total': '会社負担額の合計',
-  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
-    '金額と日付は、利用者が入力したもの、または領収書の画像から自動で読み取ったもので、第三者による確認は行われていません。領収書の原本と照合してください。',
   'Expense': '経費',
   'Personal': '個人負担',
   'In {currency}': '{currency}換算',

@@ -497,8 +497,6 @@ export const de: Record<Key, string> = {
   'Expenses': 'Ausgaben',
   'Prepared': 'Erstellt am',
   'Business total': 'Firmenanteil gesamt',
-  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
-    'Beträge und Daten wurden von Hand eingegeben oder automatisch aus Belegbildern ausgelesen und nicht unabhängig geprüft. Bitte mit den Originalbelegen abgleichen.',
   'Expense': 'Ausgabe',
   'Personal': 'Privat',
   'In {currency}': 'In {currency}',

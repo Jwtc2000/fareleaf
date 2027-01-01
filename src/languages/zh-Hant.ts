@@ -432,8 +432,6 @@ export const zhHant: Record<Key, string> = {
   'Expenses': '費用筆數',
   'Prepared': '製表日期',
   'Business total': '公司負擔總額',
-  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
-    '金額和日期由使用者輸入或由機器從收據圖片中擷取，未經獨立查核。請與收據正本核對。',
   'Expense': '費用',
   'Personal': '個人',
   'In {currency}': '折合 {currency}',

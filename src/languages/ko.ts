@@ -452,8 +452,6 @@ export const ko: Record<Key, string> = {
   'Expenses': '경비 건수',
   'Prepared': '작성일',
   'Business total': '회사 부담 합계',
-  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
-    '금액과 날짜는 사용자가 입력했거나 영수증 이미지에서 자동으로 추출한 것이며, 별도로 검증되지 않았습니다. 영수증 원본과 대조하세요.',
   'Expense': '경비',
   'Personal': '개인 부담',
   'In {currency}': '{currency} 환산',

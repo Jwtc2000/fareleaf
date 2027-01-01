@@ -483,8 +483,6 @@ export const ar: Record<Key, string> = {
   'Expenses': 'المصروفات',
   'Prepared': 'تاريخ الإعداد',
   'Business total': 'الإجمالي على الشركة',
-  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
-    'المبالغ والتواريخ أدخلها المستخدم أو استُخرجت آليًا من صور الإيصالات، ولم يتم التحقق منها بشكل مستقل. يُرجى مطابقتها مع الإيصالات الأصلية.',
   'Expense': 'المصروف',
   'Personal': 'شخصي',
   'In {currency}': 'بعملة {currency}',

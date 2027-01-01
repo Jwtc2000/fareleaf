@@ -481,8 +481,6 @@ export const hi: Record<Key, string> = {
   'Expenses': 'खर्च',
   'Prepared': 'तैयार करने की तारीख',
   'Business total': 'कंपनी का कुल खर्च',
-  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
-    'रकम और तारीखें उपयोगकर्ता ने भरी हैं या रसीद की तस्वीरों से मशीन ने पढ़ी हैं, और इनकी स्वतंत्र जाँच नहीं हुई है। मूल रसीदों से मिलान करें।',
   'Expense': 'खर्च',
   'Personal': 'निजी',
   'In {currency}': '{currency} में',

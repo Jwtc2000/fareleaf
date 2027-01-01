@@ -471,8 +471,6 @@ export const ptPT: Record<Key, string> = {
   'Expenses': 'Despesas',
   'Prepared': 'Preparado em',
   'Business total': 'Total a cargo da empresa',
-  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
-    'Os montantes e as datas foram introduzidos pelo utilizador ou extraídos automaticamente das imagens dos recibos e não foram verificados de forma independente. Confirme com os recibos originais.',
   'Expense': 'Despesa',
   'Personal': 'Pessoal',
   'In {currency}': 'Em {currency}',
