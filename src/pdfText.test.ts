@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { currenciesAsCodes, graphemes, isolate, isRightToLeft, pdfCanDraw, pdfSafeText, wrapLine } from './pdfText'
+import { forCanvas, currenciesAsCodes, graphemes, isolate, isRightToLeft, pdfCanDraw, pdfSafeText, wrapLine } from './pdfText'
 
 describe('pdfSafeText', () => {
   it('leaves text the built-in font can draw exactly as it is', () => {
@@ -110,7 +110,17 @@ describe('currenciesAsCodes', () => {
     } as unknown as typeof Intl.NumberFormat)
     const money = (currency: string) => new NumberFormat('ar-EG', { style: 'currency', currency }).format(185.5)
     const readable = currenciesAsCodes(['AED', 'USD', 'not a code'])
-    expect(pdfSafeText(readable(money('AED'))).trim()).toBe('185.50\u00a0AED')
+    expect(pdfSafeText(readable(money('AED'))).trim()).toBe('185.50 AED')
     expect(readable(money('USD'))).toBe(money('USD'))
+  })
+})
+
+describe('forCanvas', () => {
+  it('marks what is set apart in the way every browser follows, one inside another too', () => {
+    expect(forCanvas('سعر: \u20681 EUR\u2069')).toBe('سعر: \u202a1 EUR\u202c\u200f')
+    expect(forCanvas('a \u2068\u2066US$ 1\u2069 مطعم\u2069')).not.toMatch(/[\u2066-\u2069]/)
+    expect(forCanvas('Lunch')).toBe('Lunch')
+    // Cut short by an ellipsis, so never closed.
+    expect(forCanvas('\u2068Lisbon…')).toBe('Lisbon…')
   })
 })

@@ -1,3 +1,5 @@
+import { t } from './i18n'
+
 /**
  * Optional user attributes (not tied to any one report) that, when filled
  * in, are printed on the summary page of every PDF export. Stored in
@@ -103,16 +105,16 @@ export function removeProject(profile: Profile, code: string): Profile {
 }
 
 /**
- * The non-empty attributes, as "Label: value" pairs, in a fixed display
+ * The non-empty attributes, as "Label: value" pairs for the PDF, in a fixed display
  * order. `reportProjectNumber` — the project a single report is charged to
  * — takes precedence over the profile's default for that report's export.
  */
 export function profileSummaryLines(profile: Profile, reportProjectNumber?: string): string[] {
   const projectNumber = (reportProjectNumber ?? '').trim() || profile.projectNumber.trim()
   return [
-    profile.name.trim() && `Name: ${profile.name.trim()}`,
-    profile.employeeId.trim() && `Employee ID: ${profile.employeeId.trim()}`,
-    profile.costCenter.trim() && `Cost Center: ${profile.costCenter.trim()}`,
-    projectNumber && `Project Number: ${projectNumber}`,
+    profile.name.trim() && `${t('Name', undefined, 'report')}: ${profile.name.trim()}`,
+    profile.employeeId.trim() && `${t('Employee ID', undefined, 'report')}: ${profile.employeeId.trim()}`,
+    profile.costCenter.trim() && `${t('Cost Center', undefined, 'report')}: ${profile.costCenter.trim()}`,
+    projectNumber && `${t('Project Number', undefined, 'report')}: ${projectNumber}`,
   ].filter((line): line is string => Boolean(line))
 }

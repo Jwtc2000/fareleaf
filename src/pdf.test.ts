@@ -469,4 +469,53 @@ describe('exportReportPdf', () => {
       spy.mockRestore()
     }
   })
+
+  it('prints the same figures in the language picked for exports', async () => {
+    const { setExportLanguage, loadExportLanguage } = await import('./i18n')
+    const { es } = await import('./languages/es')
+    const expenses = sortExpensesByDate(SAMPLE_EXPENSES)
+    const { shareOrDownloadFile } = await import('./share')
+    const { exportReportPdf } = await import('./pdf')
+    const figures = (text: string) => [...text.matchAll(/\d[\d.,]*\d/g)].map((m) => m[0].replace(/\D/g, '')).filter((n) => n.length > 2).sort()
+    const textOf = async () => {
+      await exportReportPdf(SAMPLE_REPORT, expenses)
+      const file = (shareOrDownloadFile as ReturnType<typeof vi.fn>).mock.lastCall![0] as File
+      const raw = new TextDecoder('windows-1252').decode(await file.arrayBuffer())
+      return [...raw.matchAll(/\(((?:\\.|[^()\\])*)\) Tj/g)].map((m) => m[1].replace(/\\(.)/g, '$1')).join('\n')
+    }
+    const english = await textOf()
+    setExportLanguage('es')
+    try {
+      const spanish = await textOf()
+      expect(figures(spanish)).toEqual(figures(english))
+      for (const key of ['Expense Report', 'Business total', 'Total spent', 'Meals', 'Lodging', 'No receipt image'] as const) {
+        expect(english).toContain(key)
+        expect(spanish).toContain(es[key])
+        expect(spanish).not.toContain(key)
+      }
+    } finally {
+      setExportLanguage('en')
+      await loadExportLanguage()
+    }
+  })
+
+  it('turns an Arabic page around', async () => {
+    const { mirrorPage } = await import('./pdfMirror')
+    const calls: unknown[][] = []
+    const record = (name: string) => (...args: unknown[]) => void calls.push([name, ...args])
+    const doc = { internal: { pageSize: { getWidth: () => 600 } } } as Record<string, unknown>
+    for (const name of ['text', 'rect', 'roundedRect', 'line', 'circle', 'addImage']) doc[name] = record(name)
+    const page = doc as unknown as Parameters<typeof mirrorPage>[0]
+    mirrorPage(page)
+    page.text('a', 48, 10)
+    page.text('b', 552, 10, { align: 'right' })
+    page.rect(48, 0, 100, 20, 'F')
+    page.line(48, 5, 552, 5)
+    expect(calls).toEqual([
+      ['text', 'a', 552, 10, { align: 'right' }],
+      ['text', 'b', 48, 10, { align: 'left' }],
+      ['rect', 452, 0, 100, 20, 'F'],
+      ['line', 552, 5, 48, 5],
+    ])
+  })
 })

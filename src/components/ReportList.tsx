@@ -692,7 +692,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                   <LanguageSelect />
                 </label>
                 <p className="muted">
-                  {t('Changes the app\'s screens. Exported PDFs and CSVs stay in English, and receipts are read as before.')}
+                  {t("Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.")}
                 </p>
               </DrawerSection>
 

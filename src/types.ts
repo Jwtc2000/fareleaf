@@ -1,4 +1,4 @@
-import { currentLanguage, localeOf, t, tn, type Key, type Out } from './i18n'
+import { currentLanguage, localeOf, t, tn, type Key, type Out, runsRightToLeft } from './i18n'
 
 export interface Report {
   id: string
@@ -145,7 +145,15 @@ export function formatMoney(amount: number, currency: string, out?: Out): string
   const rounded = roundMoney(amount, displayDecimals(code))
   try {
     const format = new Intl.NumberFormat(localeOf(out), { style: 'currency', currency: code })
-    if (out === 'report' || currentLanguage() !== 'ar') return format.format(rounded)
+    if (!runsRightToLeft(out ?? 'screen')) return format.format(rounded)
+    // On a page of a PDF an amount is often drawn by itself, from left to right.
+    // Written the way it is to look, and kept so among Arabic words.
+    if (out === 'report') {
+      const parts = format.formatToParts(rounded)
+      const symbol = parts.find((part) => part.type === 'currency')?.value ?? code
+      const number = parts.filter((part) => part.type !== 'currency').map((part) => part.value).join('')
+      return `\u2066${symbol}\u00a0${number.replace(/[\s\u200e\u200f\u061c]/g, '')}\u2069`
+    }
     // Among Arabic, "US$" set out from right to left reads "$US".
     return format
       .formatToParts(rounded)

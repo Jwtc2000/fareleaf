@@ -1,6 +1,7 @@
 import type { Report, Expense } from './types'
 import { currencyOf, inUsd, moneyDecimals, roundMoney } from './types'
 import { personalPortion } from './mealAllowance'
+import { loadExportLanguage, t, tMaybe, type Key } from './i18n'
 import { safeFileName, shareOrDownloadFile } from './share'
 
 // The US dollar columns, added in 1.35.0, come last: a spreadsheet or an import
@@ -16,7 +17,7 @@ const HEADERS = [
   'Notes',
   'Amount in USD',
   'Personal Amount in USD',
-]
+] satisfies Key[]
 
 // Prepended to the CSV text so Excel on Windows reads non-ASCII
 // merchant/title text as UTF-8 instead of guessing the wrong encoding.
@@ -58,15 +59,17 @@ function csvEscape(value: string): string {
 }
 
 /** Plain, tabular CSV — no report name or grand-total row — so it opens
- * directly in Excel/Sheets/accounting tools without extra parsing. */
+ * directly in Excel/Sheets/accounting tools without extra parsing. The export
+ * language changes the headings and the app's own categories. Dates, amounts
+ * and currency codes are the same in every language, for whatever reads them. */
 export function buildExpenseCsv(report: Pick<Report, 'exchangeRates'>, expenses: Expense[]): string {
   const rows = [
-    HEADERS,
+    HEADERS.map((header) => t(header, undefined, 'report')),
     ...expenses.map((e) => [
       neutralizeFormula(e.date),
       neutralizeFormula(e.title),
       neutralizeFormula(e.merchant),
-      neutralizeFormula(e.category),
+      neutralizeFormula(tMaybe(e.category, 'report')),
       csvAmount(e.amount, e.currency),
       csvAmount(personalPortion(e), e.currency),
       neutralizeFormula(currencyOf(e.currency)),
@@ -83,6 +86,7 @@ export function buildExpenseCsv(report: Pick<Report, 'exchangeRates'>, expenses:
  * elsewhere it downloads.
  */
 export async function exportReportCsv(report: Report, expenses: Expense[]): Promise<boolean> {
+  await loadExportLanguage()
   const csv = UTF8_BOM + buildExpenseCsv(report, expenses)
   const safeName = safeFileName(report.name, 'expense_report')
   const file = new File([csv], `${safeName}.csv`, { type: 'text/csv;charset=utf-8' })

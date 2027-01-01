@@ -8,6 +8,21 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.56.0] - 2027-01-01
+
+### Added
+- PDFs and CSVs in the app's other languages. Pick one in a report's Export menu.
+  It is separate from the language of the app's screens, stays picked for the next
+  report, and is English until you change it. An Arabic PDF runs from right to left.
+  What you typed yourself, such as titles and notes, stays as you typed it.
+- In a CSV, only the headings and the category names are translated. Dates, amounts
+  and currency codes are written the same way in every language.
+
+### Changed
+- In a PDF, a long date or category name no longer runs into the column beside it,
+  and amounts with a space in them, such as 425,29 $, line up with the rest.
+- The privacy policy lists the one new setting this saves on the device.
+
 ## [1.55.0] - 2027-01-01
 
 ### Added

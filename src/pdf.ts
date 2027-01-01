@@ -1,6 +1,7 @@
 import type { jsPDF } from 'jspdf'
 import type { Report, Expense } from './types'
 import { cardCharge, currencyOf, formatMoney as formatLocalMoney, formatDate as formatLocalDate, dayLabel, dayNumbersByDate, isoDateOf, tripRange } from './types'
+import { languageOf, loadExportLanguage, runsRightToLeft, t, tMaybe, tn, type Key } from './i18n'
 import { getImage } from './db'
 import { blobToDataURL, imageDimensions } from './image'
 import { getProfile, profileSummaryLines } from './profile'
@@ -11,6 +12,7 @@ import { safeFileName, shareOrDownloadFile } from './share'
 import { drawAnyText } from './pdfInk'
 import { currenciesAsCodes, graphemes, isolate, isRightToLeft, pdfCanDraw } from './pdfText'
 import { drawLogo, LOGO_RATIO } from './pdfLogo'
+import { mirrorPage } from './pdfMirror'
 
 const MARGIN = 48
 /** Nothing but the page footer is drawn below this distance from the bottom edge. */
@@ -54,10 +56,13 @@ function fitLine(doc: jsPDF, text: string, width: number): string {
   return `${first.join('').trimEnd()}…`
 }
 
-/** A date in the person's own style, or yyyy-mm-dd when the font lacks a letter of it ("2026年12月14日"). */
+/**
+ * A date in the person's own style, or yyyy-mm-dd when an English report would
+ * have letters in it that its reader may not know ("2026年12月14日").
+ */
 function formatDate(iso: string): string {
   const local = formatLocalDate(iso, 'report')
-  return pdfCanDraw(local) ? local : iso
+  return languageOf('report') !== 'en' || pdfCanDraw(local) ? local : iso
 }
 
 /** A total in several currencies, broken between them into lines that fit `width`. */
@@ -71,12 +76,12 @@ function totalLinesFor(doc: jsPDF, text: string, width: number): string[] {
   return lines.map((line, i) => (i < lines.length - 1 ? `${line} +` : line))
 }
 
-/** Draw `text` right-aligned at `x`, in smaller type if it would be wider than `width`. */
-function drawFigure(doc: jsPDF, text: string, x: number, y: number, width: number): void {
+/** Draw `text` right-aligned at `x`, or from there on, in smaller type if it would be wider than `width`. */
+function drawFigure(doc: jsPDF, text: string, x: number, y: number, width: number, align: 'left' | 'right' = 'right'): void {
   const size = doc.getFontSize()
   const drawn = doc.getTextWidth(text)
   if (drawn > width) doc.setFontSize(Math.max(5, (size * width) / drawn))
-  doc.text(text, x, y, { align: 'right' })
+  doc.text(text, x, y, { align })
   doc.setFontSize(size)
 }
 
@@ -101,6 +106,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   // import would ship it to every app launch even for someone who never
   // exports a PDF that session.
   const { jsPDF } = await import('jspdf')
+  await loadExportLanguage()
   const doc = new jsPDF({ unit: 'pt', format: paperFor(globalThis.navigator?.language) })
   const PAGE_W = doc.internal.pageSize.getWidth()
   const PAGE_H = doc.internal.pageSize.getHeight()
@@ -108,6 +114,15 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   const CONTENT_W = RIGHT - MARGIN
   // From here on doc.text and the measuring calls take text in any language.
   drawAnyText(doc)
+  // Everything below is written for a page that starts on the left. An Arabic
+  // one is the same page seen in a mirror.
+  const mirrored = runsRightToLeft('report')
+  if (mirrored) mirrorPage(doc)
+  /** Separate things on one line, in reading order, whichever way each of them runs. */
+  const inARow = (parts: (string | null)[]) => {
+    const shown = parts.filter((part): part is string => !!part)
+    return mirrored ? `\u200f${shown.map((part) => `\u2068${part}\u2069`).join('  ·  ')}` : shown.join('  ·  ')
+  }
   const setType = (style: 'normal' | 'bold', size: number, color: Rgb) => {
     doc.setFont('helvetica', style)
     doc.setFontSize(size)
@@ -115,6 +130,8 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   }
   const readable = currenciesAsCodes(['USD', ...[report.mealAllowanceCurrency, ...expenses.map((e) => e.currency)].map((c) => currencyOf(c ?? ''))])
   const formatMoney = (amount: number, currency: string) => readable(formatLocalMoney(amount, currency, 'report'))
+  // Stored in English. One from an old backup may not be the app's own, and stays.
+  const categoryOf = (e: Expense) => tMaybe(e.category, 'report')
   const usdOf = (e: Expense) => {
     const usd = expenseUsd(e, report)
     return usd && readable(usd)
@@ -135,17 +152,17 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   doc.setFillColor(...GREEN)
   doc.rect(0, 0, PAGE_W, 6, 'F')
   const logoH = 26
-  drawLogo(doc, RIGHT - logoH * LOGO_RATIO, 26, logoH, GREEN, ACCENT)
+  drawLogo(doc, mirrored ? MARGIN : RIGHT - logoH * LOGO_RATIO, 26, logoH, GREEN, ACCENT)
 
   setType('bold', 10, GREEN)
-  doc.text('Expense Report', MARGIN, 44)
+  doc.text(t('Expense Report', undefined, 'report'), MARGIN, 44)
   setType('bold', 21, TEXT)
   doc.text(fitLine(doc, report.name, CONTENT_W), MARGIN, 78)
   const range = tripRange(report, expenses)
   if (range.start) {
     setType('normal', 11, MUTED)
     doc.text(
-      range.end === range.start ? formatDate(range.start) : `${formatDate(range.start)} to ${formatDate(range.end)}`,
+      range.end === range.start ? formatDate(range.start) : t('{start} to {end}', { start: formatDate(range.start), end: formatDate(range.end) }, 'report'),
       MARGIN,
       96,
     )
@@ -158,9 +175,9 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
       const at = line.indexOf(': ')
       return [line.slice(0, at), line.slice(at + 2)]
     }),
-    ['Expenses', String(expenses.length)] as [string, string],
+    [t('Expenses', undefined, 'report'), String(expenses.length)] as [string, string],
     [
-      'Prepared',
+      t('Prepared', undefined, 'report'),
       formatDate(isoDateOf(Date.now())),
     ] as [string, string],
   ]
@@ -184,7 +201,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     doc.text(fitLine(doc, value, factW - 10), x, top + 12)
   })
   setType('normal', 8.5, MUTED)
-  doc.text('Business total', RIGHT - 14, boxTop + 24, { align: 'right' })
+  doc.text(t('Business total', undefined, 'report'), RIGHT - 14, boxTop + 24, { align: 'right' })
   setType('bold', 20, GREEN)
   if (headline.length === 1) drawFigure(doc, headline[0], RIGHT - 14, boxTop + 47, totalW)
   else {
@@ -200,10 +217,13 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   // reader, which is why it sits on the summary page and not in a settings
   // screen. Kept directly under the header so it is read with it rather than
   // found later.
-  const ACCURACY_NOTE =
-    'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.'
+  const accuracyNote = t(
+    'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.',
+    undefined,
+    'report',
+  )
   setType('normal', 7.5, MUTED)
-  const accuracyLines = doc.splitTextToSize(ACCURACY_NOTE, CONTENT_W) as string[]
+  const accuracyLines = doc.splitTextToSize(accuracyNote, CONTENT_W) as string[]
   const accuracyTop = boxTop + boxH + 16
   doc.text(accuracyLines, MARGIN, accuracyTop)
   let y = accuracyTop + (accuracyLines.length - 1) * 9 + 26
@@ -214,20 +234,24 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   const amountX = RIGHT - 8 - (hasForeign ? FIGURE_W : 0)
   const personalX = amountX - FIGURE_W
   const categoryX = amountX - (hasPersonal ? FIGURE_W : 0) - FIGURE_W - 62
-  const cols = { number: MARGIN + 8, date: MARGIN + 28, title: MARGIN + 94, category: categoryX }
+  // Wider where dates are longer ("14 de dez. de 2026").
+  setType('normal', 9, MUTED)
+  const dateW = Math.max(66, ...expenses.map((e) => doc.getTextWidth(formatDate(e.date)) + 8))
+  const cols = { number: MARGIN + 8, date: MARGIN + 28, title: MARGIN + 28 + dateW, category: categoryX }
   const titleW = categoryX - cols.title - 8
+  const heading = (key: Key) => t(key, undefined, 'report').toUpperCase()
   const drawTableHeader = () => {
     // Pale, so that the day bands below it are what stands out.
     doc.setFillColor(...GREEN_PALE)
     doc.rect(MARGIN, y - 14, CONTENT_W, 22, 'F')
     setType('bold', 8, GREEN)
     doc.text('#', cols.number, y)
-    doc.text('DATE', cols.date, y)
-    doc.text('EXPENSE', cols.title, y)
-    doc.text('CATEGORY', cols.category, y)
-    if (hasPersonal) doc.text('PERSONAL', personalX, y, { align: 'right' })
-    doc.text('AMOUNT', amountX, y, { align: 'right' })
-    if (hasForeign) doc.text('IN USD', RIGHT - 8, y, { align: 'right' })
+    doc.text(heading('Date'), cols.date, y)
+    doc.text(heading('Expense'), cols.title, y)
+    drawFigure(doc, heading('Category'), cols.category, y, 60, 'left')
+    if (hasPersonal) drawFigure(doc, heading('Personal'), personalX, y, FIGURE_W - 6)
+    drawFigure(doc, heading('Amount'), amountX, y, FIGURE_W - 6)
+    if (hasForeign) drawFigure(doc, heading('In USD'), RIGHT - 8, y, FIGURE_W - 6)
     y += 24
   }
   drawTableHeader()
@@ -236,8 +260,8 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   expenses.forEach((e, i) => {
     const opensGroup = i === 0 || e.date !== expenses[i - 1].date
     // What the row says under its title: who was paid, and a missing receipt.
-    const title = e.title || e.merchant || 'Untitled expense'
-    const under = [e.merchant && e.merchant !== title ? isolate(e.merchant) : '', e.imageId ? '' : 'No receipt']
+    const title = e.title || e.merchant || t('Untitled expense', undefined, 'report')
+    const under = [e.merchant && e.merchant !== title ? isolate(e.merchant) : '', e.imageId ? '' : t('No receipt', undefined, 'report')]
       .filter(Boolean)
       .join(' · ')
     const rowH = under ? 28 : 20
@@ -257,9 +281,9 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
       doc.rect(MARGIN, y - 14, CONTENT_W, 20, 'F')
       setType('bold', 8.5, onBand)
       if (dayNumber === undefined) {
-        doc.text('NO DATE', cols.number, y)
+        doc.text(heading('No date'), cols.number, y)
       } else {
-        doc.text(dayLabel(dayNumber, 'report').toUpperCase(), cols.number, y)
+        drawFigure(doc, dayLabel(dayNumber, 'report').toUpperCase(), cols.number, y, cols.title - cols.number - 6, 'left')
         doc.text(formatDate(e.date), cols.title, y)
         const food = reportFoodBalance(report, expenses, e.date)
         if (food) {
@@ -277,7 +301,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     setType('normal', 9, MUTED)
     doc.text(String(i + 1), cols.number, y)
     doc.text(formatDate(e.date), cols.date, y)
-    doc.text(fitLine(doc, e.category, 60), cols.category, y)
+    drawFigure(doc, categoryOf(e), cols.category, y, 60, 'left')
     if (hasPersonal) {
       drawFigure(doc, personalPortion(e) ? formatMoney(personalPortion(e), e.currency) : '—', personalX, y, FIGURE_W - 6)
     }
@@ -286,7 +310,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
     if (hasForeign) {
       const usd = usdOf(e)
       setType(usd ? 'bold' : 'normal', 9, usd ? TEXT : ACCENT)
-      drawFigure(doc, usd ?? 'No rate', RIGHT - 8, y, FIGURE_W - 6)
+      drawFigure(doc, usd ?? t('No rate', undefined, 'report'), RIGHT - 8, y, FIGURE_W - 6)
     }
     setType('bold', 9, TEXT)
     doc.text(fitLine(doc, title, titleW), cols.title, y)
@@ -299,27 +323,35 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
 
   // Totals: what was spent, less the employee's own charges.
   const totalLines: [string, string][] = []
-  if (hasForeign || hasPersonal) totalLines.push(['Total spent', totals.spent])
-  if (totals.spentUsd) totalLines.push(['Total spent in US dollars', totals.spentUsd])
-  if (totals.personal) totalLines.push(['Less personal charges, paid by the employee', totals.personal])
+  if (hasForeign || hasPersonal) totalLines.push([t('Total spent', undefined, 'report'), totals.spent])
+  if (totals.spentUsd) totalLines.push([t('Total spent in US dollars', undefined, 'report'), totals.spentUsd])
+  if (totals.personal) totalLines.push([t('Less personal charges, paid by the employee', undefined, 'report'), totals.personal])
   setType('normal', 7.5, MUTED)
   const notes: string[] = []
   const addNote = (note: string) => notes.push(...(doc.splitTextToSize(note, CONTENT_W - 28) as string[]))
   if (totals.partialUsd) {
-    addNote(`In US dollars without ${totals.leftOut.join(', ')}: ${totals.partialUsd}`)
+    addNote(t('In US dollars without {currencies}: {amount}', { currencies: totals.leftOut.join(', '), amount: totals.partialUsd }, 'report'))
   }
   if (totals.missingRates.length > 0) {
-    addNote(`No exchange rate set for ${totals.missingRates.join(', ')}, so the total is given in each currency.`)
+    addNote(
+      t('No exchange rate set for {currencies}, so the total is given in each currency.', { currencies: totals.missingRates.join(', ') }, 'report'),
+    )
   }
   if (totals.rates.length > 0) {
-    addNote(`Exchange rates entered by the employee: ${totals.rates.join(', ')}`)
+    addNote(t('Exchange rates entered by the employee: {rates}', { rates: totals.rates.join(', ') }, 'report'))
   }
   // The number each has in the table, so an approver knows which to look for on
   // the card statement and which went by a rate.
   const chargedRows = expenses.flatMap((e, i) => (cardCharge(e) !== null ? [String(i + 1)] : []))
   if (chargedRows.length > 0) {
     addNote(
-      `US dollar amount charged to the card, entered by the employee: expense${chargedRows.length === 1 ? '' : 's'} ${chargedRows.join(', ')}`,
+      tn(
+        chargedRows.length,
+        'US dollar amount charged to the card, entered by the employee: expense {numbers}',
+        'US dollar amount charged to the card, entered by the employee: expenses {numbers}',
+        { numbers: chargedRows.join(', ') },
+        'report',
+      ),
     )
   }
   // A total in many currencies takes as many lines as it needs. Shrunk to one,
@@ -343,7 +375,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   y += 20
   for (const { label, lines } of wrappedTotals) {
     setType('normal', 9.5, MUTED)
-    doc.text(label, MARGIN + 14, y)
+    drawFigure(doc, label, MARGIN + 14, y, 212, 'left')
     setType('normal', 9.5, TEXT)
     lines.forEach((line, i) => drawFigure(doc, line, RIGHT - 8, y + i * 12, CONTENT_W - 240))
     y += 17 + (lines.length - 1) * 12
@@ -355,7 +387,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   }
   y += 7
   setType('bold', 13, GREEN)
-  doc.text('Business total', MARGIN + 14, y)
+  drawFigure(doc, t('Business total', undefined, 'report'), MARGIN + 14, y, 114, 'left')
   businessLines.forEach((line, i) => drawFigure(doc, line, RIGHT - 8, y + i * 16, CONTENT_W - 140))
   y += 14 + (businessLines.length - 1) * 16
   setType('normal', 7.5, MUTED)
@@ -372,7 +404,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   for (const [index, expense] of expenses.entries()) {
     const pageImageIds = [expense.imageId, ...(expense.extraImageIds ?? [])].filter((id): id is string => !!id)
     const totalPages = Math.max(pageImageIds.length, 1)
-    const title = expense.title || expense.merchant || 'Untitled expense'
+    const title = expense.title || expense.merchant || t('Untitled expense', undefined, 'report')
 
     for (let p = 0; p < totalPages; p++) {
       doc.addPage()
@@ -385,13 +417,16 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
       doc.rect(0, 0, PAGE_W, 28, 'F')
       setType('bold', 9, contrastText(band))
       doc.text(
-        dayNumber === undefined ? 'NO DATE' : `${dayLabel(dayNumber, 'report').toUpperCase()}  ·  ${formatDate(expense.date)}`,
+        dayNumber === undefined ? t('No date', undefined, 'report').toUpperCase() : inARow([dayLabel(dayNumber, 'report').toUpperCase(), formatDate(expense.date)]),
         MARGIN,
         18,
       )
       doc.setFont('helvetica', 'normal')
       doc.text(
-        `Expense ${index + 1} of ${expenses.length}${totalPages > 1 ? `  ·  page ${p + 1} of ${totalPages}` : ''}`,
+        inARow([
+          t('Expense {at} of {total}', { at: index + 1, total: expenses.length }, 'report'),
+          totalPages > 1 ? t('page {page} of {total}', { page: p + 1, total: totalPages }, 'report') : null,
+        ]),
         RIGHT,
         18,
         { align: 'right' },
@@ -424,7 +459,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
         const centerY = imgArea.y + imgArea.h / 2 - 24
         drawNoReceiptIcon(doc, centerX, centerY, 36)
         setType('normal', 12, MUTED)
-        doc.text(stored ? "This receipt's photo could not be read" : 'No receipt image', centerX, centerY + 56, { align: 'center' })
+        doc.text(t(stored ? "This receipt's photo could not be read" : 'No receipt image', undefined, 'report'), centerX, centerY + 56, { align: 'center' })
       }
 
       if (!isLastPage) continue
@@ -445,20 +480,18 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
       dy += 18
       setType('normal', 9.5, MUTED)
       const isForeign = currencyOf(expense.currency) !== 'USD'
-      const aside = [
+      const aside = inARow([
         isForeign
           ? cardCharge(expense) !== null
-            ? `${usdOf(expense)} charged to card`
-            : (usdOf(expense) ?? 'No exchange rate')
+            ? t('{amount} charged to card', { amount: usdOf(expense)! }, 'report')
+            : (usdOf(expense) ?? t('No exchange rate', undefined, 'report'))
           : null,
-        personalPortion(expense) ? `${formatMoney(personalPortion(expense), expense.currency)} personal` : null,
-      ]
-        .filter(Boolean)
-        .join('  ·  ')
+        personalPortion(expense) ? t('{amount} personal', { amount: formatMoney(personalPortion(expense), expense.currency) }, 'report') : null,
+      ])
       if (aside) doc.text(aside, RIGHT, dy, { align: 'right' })
-      const parts = [expense.merchant !== title ? isolate(expense.merchant) : null, formatDate(expense.date), expense.category]
+      const parts = [expense.merchant !== title ? isolate(expense.merchant) : null, formatDate(expense.date), categoryOf(expense)]
       doc.text(
-        fitLine(doc, parts.filter(Boolean).join('  ·  '), CONTENT_W - doc.getTextWidth(aside) - 16),
+        fitLine(doc, inARow(parts), CONTENT_W - doc.getTextWidth(aside) - 16),
         MARGIN,
         dy,
       )
@@ -472,7 +505,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
         const room = Math.max(1, Math.floor((PAGE_H - FOOTER_H - dy) / 12) + 1)
         const shown = noteLines.slice(0, room)
         if (noteLines.length > room) shown[room - 1] = `${shown[room - 1].trimEnd()}…`
-        if (isRightToLeft(expense.notes)) doc.text(shown, RIGHT, dy, { align: 'right' })
+        if (isRightToLeft(expense.notes) !== mirrored) doc.text(shown, RIGHT, dy, { align: 'right' })
         else doc.text(shown, MARGIN, dy)
       }
     }
@@ -483,8 +516,8 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   for (let page = 1; page <= pageCount; page++) {
     doc.setPage(page)
     setType('normal', 7.5, MUTED)
-    const pageLabel = `Page ${page} of ${pageCount}`
-    doc.text(fitLine(doc, `${isolate(report.name)}  ·  Prepared with Fareleaf, fareleaf.com`, CONTENT_W - 80), MARGIN, PAGE_H - 24)
+    const pageLabel = t('Page {page} of {total}', { page, total: pageCount }, 'report')
+    doc.text(fitLine(doc, inARow([isolate(report.name), t('Prepared with Fareleaf, fareleaf.com', undefined, 'report')]), CONTENT_W - 80), MARGIN, PAGE_H - 24)
     doc.text(pageLabel, RIGHT, PAGE_H - 24, { align: 'right' })
   }
 

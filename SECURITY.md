@@ -15,8 +15,8 @@ accordingly:
   served from this app's own origin as well.
 - **Storage is the browser's own on-device storage.** Reports, expenses
   and receipt images are in IndexedDB. The optional profile (name,
-  employee ID, cost center, project numbers) and seven small settings and
-  timestamps are in localStorage; the Privacy Policy lists all eight keys.
+  employee ID, cost center, project numbers) and eight small settings and
+  timestamps are in localStorage; the Privacy Policy lists all nine keys.
   Nothing is written to a server or a third-party service.
 - **Exports are made on the device**: a PDF or CSV of a report, or a JSON
   backup of everything, generated in-browser and handed to the browser's
