@@ -1,4 +1,4 @@
-// Where the two vendored engines live under public/, shared by the copy
+// Where the vendored engines live under public/, shared by the copy
 // scripts. Each directory is named for the installed package versions, and
 // src/engineDirs.ts computes the same names for the app. The reason is the
 // service worker: engine files are cached cache-first, so a file that keeps
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-function version(pkg) {
+export function version(pkg) {
   return JSON.parse(fs.readFileSync(path.join(root, 'node_modules', pkg, 'package.json'), 'utf8')).version
 }
 
@@ -22,3 +22,6 @@ export const PDFJS_DIR = `pdfjs/${version('pdfjs-dist')}`
 // (see TESSERACT_MODEL), so changing model is a new URL as well.
 export const TESSERACT_MODEL = '4.0.0_best_int'
 export const TESSERACT_DIR = `tesseract/${version('tesseract.js')}-${version('tesseract.js-core')}-${version('@tesseract.js-data/eng')}-int`
+// The newer reader: its engine, its model and how the model is packed.
+export const READER_MODEL = '@img-text-selection/model-ppocrv6-small'
+export const READER_DIR = `reader/${version('onnxruntime-web')}-${version(READER_MODEL)}-small-half`

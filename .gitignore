@@ -1,6 +1,7 @@
 node_modules
 public/tesseract
 public/pdfjs
+public/reader
 public/fonts
 dist
 dist-old-address

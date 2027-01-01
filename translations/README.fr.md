@@ -32,7 +32,7 @@ Fareleaf s'en charge pendant que vous voyagez. Photographiez chaque reçu dès q
 - **Elle en ajoute plusieurs à la fois.** Choisissez les photos et les PDF de toute une semaine. À la fin, une liste montre ceux qu'il faut vérifier.
 - **Elle range le voyage.** Les dépenses sont classées par date et par heure, jour par jour.
 - **Elle suit les repas.** Indiquez une indemnité repas par jour, et chaque jour affiche ce qu'il en reste.
-- **Elle lit les reçus d'autres pays.** En français, anglais, espagnol, allemand, italien, portugais et néerlandais. Vous pouvez saisir un taux de change, ou le montant exact débité sur votre carte.
+- **Elle lit les reçus d'autres pays.** En français, anglais, espagnol, allemand, italien, portugais, néerlandais, japonais et chinois. Vous pouvez saisir un taux de change, ou le montant exact débité sur votre carte.
 - **Elle exporte un rapport facile à contrôler.** Le PDF s'ouvre sur un résumé et le total, puis chaque reçu a sa propre page. Il y a aussi un CSV pour les tableurs. Les rapports exportés sont en anglais, ou dans une autre langue de l'app, au choix.
 - **Elle fonctionne hors connexion**, une fois le lecteur de reçus téléchargé.
 

@@ -10,7 +10,7 @@ import { listReports } from './db'
 const NEW_ADDRESS = 'https://fareleaf.com/'
 
 /** The app's own caches. Other sites of the same account share this storage. */
-const APP_CACHES = ['docs-pages', 'webfonts', 'tesseract-engine', 'pdfjs-engine']
+const APP_CACHES = ['docs-pages', 'webfonts', 'tesseract-engine', 'text-reader', 'pdfjs-engine']
 
 /** Where a page of the old address is now. */
 export function newAddressFor(path: string, base: string): string {

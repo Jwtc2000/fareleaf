@@ -32,7 +32,7 @@ Fareleaf fa questa parte mentre viaggi. Fotografa ogni ricevuta appena la ricevi
 - **Ne aggiunge molte insieme.** Scegli le foto e i PDF di tutta la settimana. Alla fine un elenco mostra quali controllare.
 - **Tiene in ordine il viaggio.** Le spese sono ordinate per data e ora, giorno per giorno.
 - **Tiene conto dei pasti.** Imposta un'indennità pasti giornaliera e ogni giorno mostra quanto ne resta.
-- **Legge le ricevute di altri paesi.** In italiano, inglese, francese, spagnolo, tedesco, portoghese e olandese. Puoi inserire un tasso di cambio, o l'importo esatto addebitato sulla carta.
+- **Legge le ricevute di altri paesi.** In italiano, inglese, francese, spagnolo, tedesco, portoghese, olandese, giapponese e cinese. Puoi inserire un tasso di cambio, o l'importo esatto addebitato sulla carta.
 - **Esporta una nota spese facile da verificare.** Il PDF si apre con un riepilogo e il totale, poi ogni ricevuta ha la sua pagina. C'è anche un CSV per i fogli di calcolo. Le note spese esportate sono in inglese o in un'altra lingua dell'app a tua scelta.
 - **Funziona offline**, una volta scaricato il lettore di ricevute.
 

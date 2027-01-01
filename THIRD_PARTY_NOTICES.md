@@ -14,13 +14,14 @@ people's code, not that.**
 ## 1. What this covers, and how it was checked
 
 The app has no server, so the only software it distributes is the set of files a browser
-downloads from the deployed site: the JavaScript under `assets/`, the OCR engine under
-`tesseract/`, the PDF.js engine under `pdfjs/`, the webfonts under `fonts/`, and the service
+downloads from the deployed site: the JavaScript under `assets/`, the OCR engines under
+`reader/` and `tesseract/`, the PDF.js engine under `pdfjs/`, the webfonts under `fonts/`, and the service
 worker.
 
-The two engine directories each hold one subdirectory, named for the installed package
-versions: `pdfjs/6.5.438/` and `tesseract/7.0.0-7.0.0-1.0.0-int/` in this build, where `-int`
-names the English model that ships (§5.2). Paths below are
+The three engine directories each hold one subdirectory, named for the installed package
+versions: `pdfjs/6.5.438/`, `reader/1.31.1-1.1.0-small-half/` and
+`tesseract/7.0.0-7.0.0-1.0.0-int/` in this build, where `-int` names the English model that
+ships (§5.2) and `-small-half` the newer reader's model and how it is stored (§5.4). Paths below are
 written without it, so `pdfjs/wasm/LICENSE_QCMS` is served as `pdfjs/6.5.438/wasm/LICENSE_QCMS`.
 The version is in the path so that an upgrade changes every engine URL, which the service
 worker's cache needs.
@@ -306,6 +307,18 @@ two vendoring packages pin tslib differently in their own `devDependencies` — 
 html2canvas, `2.1.0` for svg-pathdata — but those are their build-time ranges, not a reading of
 an installed package, so they are not recorded above as versions.
 
+### 2.7 The newer text reader's engine
+
+| Component | Version | Copyright (verbatim) | Project |
+|---|---|---|---|
+| onnxruntime-web | 1.31.1 | `Copyright (c) Microsoft Corporation. All rights reserved.` | https://github.com/microsoft/onnxruntime |
+| onnxruntime-common | 1.31.1 | `Copyright (c) Microsoft Corporation. All rights reserved.` | https://github.com/microsoft/onnxruntime |
+
+Neither package has a licence file; both declare MIT in `package.json`, and the copyright line
+is from the banner of `node_modules/onnxruntime-web/dist/ort.wasm.bundle.min.mjs` and the
+source files. They reach the build in `assets/worker-*.js` and as `reader/engine.wasm`, which
+has other projects' libraries compiled in (§5.4).
+
 ## 3. ISC License
 
 Full text in §11.2.
@@ -324,6 +337,7 @@ Apache-2.0 §4(a) asks for. It is not reproduced again here.
 | pdfjs-dist | 6.5.438 | `Copyright 2024 Mozilla Foundation` — from the `@licstart` header of `node_modules/pdfjs-dist/build/pdf.mjs`. The package's own `LICENSE` is the bare Apache-2.0 text with an unfilled appendix, so it names no holder. | https://mozilla.github.io/pdf.js/ |
 | tesseract.js | 7.0.0 | Upstream publishes no copyright line. `LICENSE.md` is the bare Apache-2.0 text with the appendix placeholder `Copyright {yyyy} {name of copyright owner}` unfilled, in the installed package and at the `v7.0.0` tag of `naptha/tesseract.js`, and `package.json` has no author. There is no notice to reproduce. | https://github.com/naptha/tesseract.js |
 | tesseract.js-core | 7.0.0 | The package publishes no copyright line either: `LICENSE` is the bare Apache-2.0 text with the same unfilled placeholder, and `package.json` names `antimatter15`, which is metadata, not a notice. The Tesseract engine compiled into it does name holders, file by file; see below. | https://github.com/naptha/tesseract.js-core |
+| @img-text-selection/model-ppocrv6-small | 1.1.0 | The PP-OCRv6 small models of PaddleOCR. The package and the models' own pages publish the bare Apache-2.0 text and no copyright line. **Changed here:** the weights are stored with 16 bits in place of 32 (§5.4). | https://github.com/PaddlePaddle/PaddleOCR |
 | idb-keyval | 6.3.0 | `Copyright 2016, Jake Archibald` — verbatim from `node_modules/idb-keyval/LICENCE`, which is the Apache-2.0 short header form with the holder filled in. Reaches the build inside `tesseract/worker.min.js`. | https://github.com/jakearchibald/idb-keyval |
 | wasm-feature-detect | 1.8.0 | `LICENSE` is the bare Apache-2.0 text with no filled copyright line. `package.json` names `Surma <surma@surma.link>`, repository `GoogleChromeLabs/wasm-feature-detect`. Imported by tesseract.js. | https://github.com/GoogleChromeLabs/wasm-feature-detect |
 
@@ -521,6 +535,25 @@ leaves no string of its own that was found, so its row rests on the link line al
 link takes only the functions that are used, and which those are was not established. Its
 whole `LICENSE.md` is reproduced, since that is the only way to be sure the parts used are
 covered.
+
+### 5.4 The newer text reader
+
+`reader/` holds the reader that is used first wherever it runs.
+
+- **The models**, `detector.bin` and `recogniser.bin`, are PaddlePaddle's PP-OCRv6 small
+  models, and `letters.json` is the list of letters they know. They are installed from a
+  package somebody else made of them, so `scripts/copy-reader-assets.mjs` refuses any file
+  whose SHA-256 is not that of the one PaddlePaddle publishes. That script also changes them,
+  which Apache-2.0 §4(b) asks to have said: each 32-bit weight is rounded to the nearest
+  16-bit number, in a file format of this app's own (`scripts/pack-model.mjs`). The licence
+  text ships as `reader/LICENSE-PP-OCRv6.txt`.
+- **The engine**, `engine.wasm`, is ONNX Runtime (§2.7), unchanged. `strings -a` over it names
+  the source folders of Abseil, ONNX, Protocol Buffers and RE2, and FlatBuffers, KleidiAI,
+  nlohmann/json and Eigen. The package carries no notice for any of them, so the list ONNX
+  Runtime publishes for the same version ships beside it, whole and unchanged, as
+  `reader/engine-ThirdPartyNotices.txt`. It also covers parts that are not in this build.
+  Eigen is under the Mozilla Public License 2.0, which asks that people be told where its
+  source is: https://gitlab.com/libeigen/eigen.
 
 ## 6. PDF.js bundled sub-components
 
@@ -739,6 +772,11 @@ Four more that are installed but do not reach users:
   or served.
 - **QuickJS** inside `pdfjs-dist`: `wasm/quickjs-eval.wasm`, `wasm/quickjs-eval.js`,
   `LICENSE_QUICKJS` and `LICENSE_PDFJS_QUICKJS`. Nothing in this app can load it (§6).
+- **The dependencies of `onnxruntime-web`** that its WebAssembly build doesn't contain:
+  `flatbuffers`, `guid-typescript`, `long`, `platform` and `protobufjs` with its
+  `@protobufjs/*` parts. None is among the sources listed in
+  `node_modules/onnxruntime-web/dist/ort.wasm.bundle.min.mjs.map`, the one file used. The
+  package's other engines (`.jsep`, `.jspi`, `.asyncify`) aren't copied either.
 - **The unused Tesseract cores** inside `tesseract.js-core`: the three cores that are not
   LSTM-only and every separate `.wasm` file, which an LSTM-only worker never requests (§5.3).
 - **The Liberation Sans fonts** inside `pdfjs-dist`: four `LiberationSans-*.ttf` files and

@@ -8,6 +8,32 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.68.0] - 2027-01-01
+
+### Added
+- A newer text reader for receipt photos, PP-OCRv6, which reads the amount and
+  date right far more often. On 400 public receipts it read 94 totals right of
+  100 from the US (the reader until now: 50), 96 of 100 from Portugal (63), 89
+  of 100 from Malaysia (75) and 90 of 100 from Japan (51). It runs on the device
+  like the old one, offline too, and receipts still never leave it. The app gets
+  it in the background, once: about 20 MB to download. Until it has arrived, and
+  on devices that can't run it, the old reader goes on reading.
+- Japanese and Chinese receipts can be read, not only their numbers.
+  The README and the welcome page name them.
+
+### Changed
+- Dates such as 2026年7月18日, 令和8年7月18日 and 2026년 7월 18일 are understood,
+  and so are totals labeled in Japanese, Chinese and Korean, and dates with the
+  time printed right behind them.
+- Where a total is rounded to 5 cents, as in Malaysia, the amount is the rounded
+  one. The tax inside a total ("Total included GST") is no longer read as it.
+- A tip written on a signed slip is added to the amount when the total written under
+  it can't be read or was left blank.
+- A date whose last digit reads as a letter ("10/16/202E") is filled in with the latest
+  year it can be.
+- On a Japanese receipt, the heading 領収書 is no longer taken for the merchant, or the
+  shop's opening hours for the time.
+
 ## [1.67.0] - 2027-01-01
 
 ### Added
