@@ -8,6 +8,12 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.66.2] - 2027-01-01
+
+### Fixed
+- Turning off the "Prepared with Fareleaf" line in the menu now takes the Fareleaf logo
+  off the PDF's first page too. Before, only the line at the bottom went.
+
 ## [1.66.1] - 2027-01-01
 
 ### Fixed

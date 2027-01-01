@@ -155,8 +155,10 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   // ---------- Summary page ----------
   doc.setFillColor(...GREEN)
   doc.rect(0, 0, PAGE_W, 6, 'F')
+  const profile = getProfile()
   const logoH = 26
-  drawLogo(doc, mirrored ? MARGIN : RIGHT - logoH * LOGO_RATIO, 26, logoH, GREEN, ACCENT)
+  // Turning the "Prepared with" line off takes the logo off as well.
+  if (!profile.hidePreparedWith) drawLogo(doc, mirrored ? MARGIN : RIGHT - logoH * LOGO_RATIO, 26, logoH, GREEN, ACCENT)
 
   setType('bold', 10, GREEN)
   doc.text(t('Expense Report', undefined, 'report'), MARGIN, 44)
@@ -174,7 +176,6 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
 
   // Who and what it is for on the left, the figure to approve on the right.
   // The report's own project number wins over the profile default when set.
-  const profile = getProfile()
   const facts = [
     ...profileSummaryLines(profile, report.projectNumber).map((line): [string, string] => {
       const at = line.indexOf(': ')

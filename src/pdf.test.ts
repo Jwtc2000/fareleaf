@@ -164,7 +164,7 @@ describe('exportReportPdf', () => {
     ])
   })
 
-  it('leaves the app out of the footer when that was turned off', async () => {
+  it('leaves the app out of the footer, and its logo off, when that was turned off', async () => {
     const { exportReportPdf } = await import('./pdf')
     const { shareOrDownloadFile } = await import('./share')
     const { getProfile, saveProfile } = await import('./profile')
@@ -178,6 +178,11 @@ describe('exportReportPdf', () => {
     const file = calls[calls.length - 1][0] as File
     expect((await summaryPageStrings(file)).slice(-2)).toEqual(['Sample regional visit', 'Page 1 of 9'])
     expect(await pdfText(file)).not.toContain('Prepared with')
+    // Only the logo is filled even-odd, for the holes in its letters.
+    const evenOddFill = /^f\*$/m
+    expect(await pdfText(file)).not.toMatch(evenOddFill)
+    await exportReportPdf(SAMPLE_REPORT, sortExpensesByDate(SAMPLE_EXPENSES))
+    expect(await pdfText(calls[calls.length - 1][0] as File)).toMatch(evenOddFill)
   })
 
   it('shows how a drive was worked out instead of a missing receipt', async () => {
