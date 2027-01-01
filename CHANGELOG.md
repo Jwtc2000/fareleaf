@@ -8,6 +8,85 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.60.0] - 2027-01-01
+
+### Added
+- Receipts that came by email. Copy the email, tap "Paste an email" on the home
+  screen or in a new expense, and paste it. The merchant, date, time and total are
+  filled in from its text, and the text is kept as the receipt's page. Nothing in
+  the email is loaded from the internet, so its pictures are left out.
+- Saved emails (.eml files) can be added like photos and PDFs. When the email
+  itself says what was paid, its PDFs go on the same expense. When it doesn't,
+  each PDF or photo attached to it is added as a receipt of its own.
+- On a computer, drop photos, PDFs and saved emails anywhere on the page, or
+  paste them.
+
+### Changed
+- The privacy policy says how an email is read, and that the app gets only what
+  you paste or drop.
+
+## [1.59.0] - 2027-01-01
+
+### Added
+- Split this bill, on an expense in the Lodging category, for a hotel bill with
+  food or something else on it. Each item you enter becomes an expense of its
+  own, with its own date and category, and is taken off the hotel's amount, so
+  the report's total stays the same and meals count toward the meal allowance.
+- The items share the bill's receipt. They are not flagged as having none, and
+  the PDF prints the bill once and says which expenses it covers.
+- Copy to expense system shows such a bill as one expense for its full amount,
+  with the lines to itemize it into.
+
+### Changed
+- The privacy policy lists what this saves with an expense.
+
+## [1.58.0] - 2027-01-01
+
+### Added
+- Copy to expense system, in a report's Export menu, for Oracle and other
+  systems that take expenses one at a time by hand. It shows each expense with
+  its date, type, amount, currency and the rest in the order Oracle asks for
+  them. Tap a line to copy it, and mark the expense entered to go on to the next.
+  Personal amounts are already taken off. An expense you change after marking it
+  says so.
+- The same screen can hold the names your expense system uses for each type of
+  expense, and the way it writes dates. "Send the list" shares everything as
+  plain text, for when you type on another computer.
+- Backups include the marks and those names. A backup from an earlier version
+  leaves the names set on the device as they are.
+
+### Changed
+- The privacy policy lists what this saves on the device.
+
+## [1.57.0] - 2027-01-01
+
+### Added
+- Mileage, for driving your own car. In a report, press Add Expense, then
+  Mileage, and enter how far you drove and the rate your company pays per mile
+  or kilometer. The app works out the amount and remembers the rate for the next
+  drive. It doesn't track where you are, and it doesn't ask for a receipt.
+- The PDF shows how each amount was worked out, such as 42 mi × $0.725. The CSV
+  of a report with mileage has the distance, its unit and the rate as three more
+  columns at the end. Every other report's file stays as it was.
+
+### Changed
+- The privacy policy lists the distance and rate among what an expense holds.
+
+## [1.56.0] - 2027-01-01
+
+### Changed
+- The Backup card says where to keep the file: iCloud Drive or Google Drive, so
+  you still have your receipts if you lose the phone. With nothing saved yet, it
+  says how to bring a backup onto a new device.
+- When a backup only reached this device's downloads, the app says so. On a phone
+  or tablet it offers Save a copy elsewhere, which opens the share sheet.
+
+### Fixed
+- On Android, Back up now opens the share sheet, so the file can go straight to
+  Google Drive. Chrome there refuses to share a .json file, so every backup was
+  downloaded onto the phone itself. The file now ends in .txt on Android, with the
+  same contents. Restore takes both kinds, and every earlier backup.
+
 ## [1.55.0] - 2027-01-01
 
 ### Added

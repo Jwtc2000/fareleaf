@@ -602,6 +602,26 @@ describe('the profile in a backup', () => {
     expect(getProfile().name).toBe('Already here')
   })
 
+  it("keeps this device's expense type names when the backup has none, and takes the backup's when it has", async () => {
+    const { validateBackup, commitBackup } = await import('./backup')
+    const { getProfile, saveProfile } = await import('./profile')
+    saveProfile(makeProfile({ expenseSystem: { types: { Meals: 'On this device' } } }))
+
+    await commitBackup(await validateBackup(asFile(validBackup({ profile: makeProfile({ name: 'From file' }) }))))
+    expect(getProfile()).toMatchObject({ name: 'From file', expenseSystem: { types: { Meals: 'On this device' } } })
+
+    const named = makeProfile({ expenseSystem: { types: { Meals: 'In the file' } } })
+    await commitBackup(await validateBackup(asFile(validBackup({ profile: named }))))
+    expect(getProfile().expenseSystem).toEqual({ types: { Meals: 'In the file' } })
+  })
+
+  it('leaves out expense type names it cannot use, and restores the rest', async () => {
+    const { validateBackup } = await import('./backup')
+    // @ts-expect-error intentionally malformed for the test
+    const odd = validBackup({ profile: makeProfile({ expenseSystem: { types: 5 } }) })
+    expect((await validateBackup(asFile(odd))).profile).toEqual(makeProfile())
+  })
+
   it('rejects a malformed profile', async () => {
     const { validateBackup } = await import('./backup')
     // @ts-expect-error intentionally malformed for the test

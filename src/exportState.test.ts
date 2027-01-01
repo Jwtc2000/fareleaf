@@ -30,6 +30,7 @@ describe('changedSinceExport', () => {
     ['notes', { notes: 'Something new' }],
     ['personal amount', { personalAmount: 1.23 }],
     ['card charge', { chargedUsd: 4.56 }],
+    ['mileage', { mileage: { distance: 10, unit: 'mi', rate: 0.7 } }],
     ['photo', { imageId: 'new-photo' }],
     ['extra pages', { extraImageIds: ['new-page'] }],
   ])('notices a changed %s', (_, change) => {

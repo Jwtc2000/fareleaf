@@ -4,6 +4,36 @@ import type { Key } from './es'
  * Arabic. Where the word changes with the number, the forms for 2, 3 to 10, 11 to 99 and 100
  * are split by " | " (see tn in i18n.ts), and 1 and 2 are written as words, without {n}. {names} and <marks> stay as they are in the key. */
 export const ar: Record<Key, string> = {
+  'Paste an email': 'لصق رسالة بريد',
+  'Add a receipt from an email': 'إضافة إيصال من رسالة بريد',
+  'Open the email, select all of its text and copy it.': 'افتح الرسالة، وحدّد نصها كله وانسخه.',
+  'Come back here and paste it into the box.': 'عُد إلى هنا والصقه في المربع.',
+  'Paste the email here': 'الصق الرسالة هنا',
+  'Touch and hold here, then tap Paste': 'اضغط مطوّلًا هنا، ثم اضغط على «لصق»',
+  'Click here and paste': 'انقر هنا ثم الصق',
+  'Read on this device. Pictures in the email are left out.':
+    'تُقرأ على هذا الجهاز. لا تُضاف الصور الموجودة في الرسالة.',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    'هل الإيصال مرفق بالرسالة كملف PDF أو صورة؟ احفظه على هذا الجهاز ثم اختره.',
+  'Choose a file': 'اختيار ملف',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    'لا يوجد مبلغ فيما لصقته. انسخ الرسالة كاملة والصقها مرة أخرى. إذا كان الإيصال مرفقًا بها، فاحفظ المرفق وأضفه.',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    'لم يسلّم تطبيق البريد الرسالة. انسخ نصها والصقه هنا، أو احفظ الرسالة أولًا ثم أضف الملف.',
+  'Wait until these receipts are read, then add more.': 'انتظر حتى تُقرأ هذه الإيصالات، ثم أضف المزيد.',
+  'One receipt at a time here. To add several, go back and use Add many.':
+    'يمكن إضافة إيصال واحد فقط في كل مرة هنا. لإضافة عدة إيصالات، ارجع واستخدم «إضافة عدة».',
+  'Drop to add': 'أفلت للإضافة',
+  'Details read from the email. Check them below.': 'قُرئت البيانات من الرسالة. راجعها أدناه.',
+  'No amount found in the email. Enter it below.': 'لم يُعثر على مبلغ في الرسالة. أدخله أدناه.',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'لا يستطيع Fareleaf فتح هذا النوع من ملفات Outlook. افتح الرسالة، وانسخ نصها كله، ثم الصقه.',
+  "Couldn't read that email. Copy its text and paste it instead.": 'تعذّرت قراءة هذه الرسالة. انسخ نصها والصقه.',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    'عدد الإيصالات في هذه الرسالة: {n}. ارجع واستخدم «إضافة عدة» لإضافتها كلها.',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    'لا يوجد نص في هذه الرسالة. إذا كان الإيصال مرفقًا بها، فاحفظ المرفق وأضفه.',
+  'Pasted email': 'رسالة بريد ملصوقة',
   'Language': 'اللغة',
   'Same as this device': 'مثل لغة الجهاز',
   "Couldn't load that language. Connect to the internet and try again.":
@@ -50,6 +80,8 @@ export const ar: Record<Key, string> = {
     'عدد أرقام المشاريع في الملف الشخصي بالنسخة الاحتياطية يتجاوز {most}',
   'Untitled expense': 'مصروف بلا عنوان',
   'Backup file created — check it saved': 'تم إنشاء ملف النسخة الاحتياطية. تأكد من أنه حُفظ',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'ملف النسخة الاحتياطية موجود في تنزيلات هذا الجهاز. احفظ نسخة في مكان آخر أيضًا، مثل iCloud Drive أو Google Drive.',
   '{list} and {n} more': '{list} و{n} غيرها',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'تم إنشاء ملف النسخة الاحتياطية، لكن هذا المتصفح لم يتمكن من قراءة صورة الإيصال الخاصة بـ {titles}، لذلك فهي ليست في الملف. كل ما عداها موجود. أضف الصورة من جديد ثم أنشئ نسخة احتياطية مرة أخرى.',
@@ -131,6 +163,17 @@ export const ar: Record<Key, string> = {
   'Receipt, page {n}': 'الإيصال، الصفحة {n}',
   'Show the receipt full size': 'عرض الإيصال بالحجم الكامل',
   '{n} pages': 'عدد الصفحات: {n}',
+  'Split this bill': 'تقسيم هذه الفاتورة',
+  'Is there food or anything else on this bill? Split it, and each item becomes its own expense with the same receipt.': 'هل تتضمن هذه الفاتورة طعامًا أو أي شيء آخر؟ قسّمها ليصبح كل بند مصروفًا مستقلًا بالإيصال نفسه.',
+  'Add another item': 'إضافة بند آخر',
+  'Item {n}': 'البند {n}',
+  '{amount} stays on this expense.': 'يبقى {amount} في هذا المصروف.',
+  '{amount} of this bill is already split into other expenses.': 'سبق تقسيم {amount} من هذه الفاتورة إلى مصروفات أخرى.',
+  'This was split off "{name}". If you change or delete it, check the amount there too.': 'فُصل هذا المصروف عن "{name}". إذا غيّرته أو حذفته، فتحقق من المبلغ هناك أيضًا.',
+  'Enter an amount for each item, more than zero.': 'أدخل لكل بند مبلغًا أكبر من صفر.',
+  'Enter a date for each item.': 'أدخل تاريخًا لكل بند.',
+  'The items come to {items}. That has to be less than the whole bill, {amount}.': 'مجموع البنود {items}. يجب أن يكون أقل من الفاتورة كاملة، وهي {amount}.',
+  'Itemize this expense into the lines below. They add up to its amount.': 'أدخل هذا المصروف مفصّلًا في البنود أدناه. مجموعها يساوي مبلغه.',
   'Rotate': 'تدوير',
   'Retake': 'إعادة التصوير',
   'Replace': 'استبدال',
@@ -156,6 +199,22 @@ export const ar: Record<Key, string> = {
   'Report': 'التقرير',
   'New report': 'تقرير جديد',
   'Amount': 'المبلغ',
+  'Mileage': 'التنقل بالسيارة الخاصة',
+  'Add a receipt instead': 'إضافة إيصال بدلًا من ذلك',
+  'Distance': 'المسافة',
+  'Measured in': 'وحدة القياس',
+  'Miles': 'أميال',
+  'Kilometers': 'كيلومترات',
+  'Rate per mile': 'السعر لكل ميل',
+  'Rate per kilometer': 'السعر لكل كيلومتر',
+  'The rate your company pays.': 'السعر الذي تدفعه شركتك.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'أدخل المسافة رقمًا أكبر من الصفر، بعدد منازل عشرية لا يزيد على {n}.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'أدخل السعر رقمًا أكبر من الصفر، بعدد منازل عشرية لا يزيد على {n}.',
+  'Enter a title before saving, such as where you drove.':
+    'أدخل عنوانًا قبل الحفظ، مثل المكان الذي قدت إليه.',
+  'e.g. Home to the airport': 'مثال: من المنزل إلى المطار',
   'Currency': 'العملة',
   'Recent currencies': 'العملات الأخيرة',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -276,10 +335,12 @@ export const ar: Record<Key, string> = {
   '{n} expenses added since your last backup on {date}.':
     'أُضيف مصروفان منذ آخر نسخة احتياطية في {date}. | أُضيفت {n} مصروفات منذ آخر نسخة احتياطية في {date}. | أُضيف {n} مصروفًا منذ آخر نسخة احتياطية في {date}. | أُضيف {n} مصروف منذ آخر نسخة احتياطية في {date}.',
   'No backup yet.': 'لا توجد نسخة احتياطية بعد.',
-  'A backup file keeps a copy if you lose or change this device.':
-    'يحتفظ ملف النسخة الاحتياطية بنسخة إذا فقدت هذا الجهاز أو غيّرته.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'احفظ ملف النسخة الاحتياطية في iCloud Drive أو Google Drive، وستبقى إيصالاتك لديك إذا فقدت هذا الجهاز أو غيّرته.',
   'Last backup {date}': 'آخر نسخة احتياطية: {date}',
-  'Backs up all reports and receipt photos to a file': 'يحفظ كل التقارير وصور الإيصالات في ملف',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'يحفظ كل التقارير وصور الإيصالات في ملف. جهاز جديد؟ اضغط على «استعادة» واختر ذلك الملف.',
+  'Save a copy elsewhere': 'حفظ نسخة في مكان آخر',
   'Not now': 'ليس الآن',
   'Restore': 'استعادة',
   'Close search': 'إغلاق البحث',
@@ -394,9 +455,47 @@ export const ar: Record<Key, string> = {
   'Exporting CSV…': 'جارٍ تصدير CSV…',
   'Export': 'تصدير',
   'Before you export': 'قبل التصدير',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'لكل مصروف تاريخ ومبلغ، ولكل مصروف إيصال ما عدا التنقل بالسيارة الخاصة.',
   'Every expense has a date, an amount and a receipt.': 'لكل مصروف تاريخ ومبلغ وإيصال.',
   'Export as PDF': 'تصدير بصيغة PDF',
   'Export as CSV': 'تصدير بصيغة CSV',
+  'Copy to expense system': 'النسخ إلى نظام المصروفات',
+  'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
+    'اضغط على سطر لنسخه، ثم الصقه في Oracle أو في النظام الذي تستخدمه.',
+  'There are no expenses to copy in this report.': 'لا توجد مصروفات لنسخها في هذا التقرير.',
+  'Every expense is entered. Attach the PDF, then mark the report filed in its menu.':
+    'أُدخلت كل المصروفات. أرفق ملف PDF، ثم ضع علامة "مقدَّم" على التقرير من قائمته.',
+  'Expense {at} of {total}': 'المصروف {at} من {total}',
+  'Entered': 'تم الإدخال',
+  'Changed since you entered it': 'تغيّر بعد إدخاله',
+  '{n} expense left to enter': 'بقي مصروف واحد لإدخاله',
+  '{n} expenses left to enter':
+    'بقي مصروفان لإدخالهما | بقيت {n} مصروفات لإدخالها | بقي {n} مصروفًا لإدخالها | بقي {n} مصروف لإدخالها',
+  'Expense type': 'نوع المصروف',
+  'Amount in USD': 'المبلغ بالدولار الأمريكي',
+  'Description': 'الوصف',
+  'Copied': 'تم النسخ',
+  "Couldn't copy. Type it in instead.": 'تعذّر النسخ. اكتب القيمة يدويًا.',
+  "Couldn't save that. Please try again.": 'تعذّر الحفظ. حاول مرة أخرى.',
+  'Your personal part, {amount}, is left out.': 'لا يشمل المبلغ حصتك الشخصية، وهي {amount}.',
+  'Previous': 'السابق',
+  'Next': 'التالي',
+  'Mark entered': 'وضع علامة "تم الإدخال"',
+  'Not entered yet': 'لم يُدخَل بعد',
+  'Typing on another computer? Send yourself the list and copy from there.':
+    'هل تكتب على كمبيوتر آخر؟ أرسل القائمة إلى نفسك وانسخ منها هناك.',
+  'Send the list': 'إرسال القائمة',
+  'List copied. Paste it into an email or a note.': 'نُسخت القائمة. الصقها في رسالة بريد إلكتروني أو ملاحظة.',
+  "Couldn't copy the list. Export the report as a PDF instead.":
+    'تعذّر نسخ القائمة. صدّر التقرير بصيغة PDF بدلًا من ذلك.',
+  'Match your expense system': 'المطابقة مع نظام المصروفات لديك',
+  'Type each name as its list of expense types has it. They are kept for every report.':
+    'اكتب كل اسم كما يظهر في قائمة أنواع المصروفات في ذلك النظام. تُحفظ الأسماء لكل التقارير.',
+  'How it writes dates': 'طريقة كتابته للتواريخ',
+  '{n} expense is all personal, so it is not listed here.': 'مصروف واحد شخصي بالكامل، لذلك لا يظهر هنا.',
+  '{n} expenses are all personal, so they are not listed here.':
+    'مصروفان شخصيان بالكامل، لذلك لا يظهران هنا | {n} مصروفات شخصية بالكامل، لذلك لا تظهر هنا | {n} مصروفًا شخصيًا بالكامل، لذلك لا تظهر هنا | {n} مصروف شخصي بالكامل، لذلك لا تظهر هنا',
   'Report menu': 'قائمة التقرير',
   'Report Menu': 'قائمة التقرير',
   'Exchange rates': 'أسعار الصرف',

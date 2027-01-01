@@ -66,6 +66,18 @@ const FIXTURES: Record<string, { sha256: string; expected: Expected }> = {
     sha256: '9dfa51967a8e0ace60ae1eec3f658f08476d1208c878a6c541b69be58b310a90',
     expected: { reports: 2, expenses: 3, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
   },
+  'v1.57.0.json': {
+    sha256: '70afb5d179adfb1636a111962a6d7b49fbdfa5fdb4f7dc0f94736b87d4cf0f4f',
+    expected: { reports: 2, expenses: 4, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
+  },
+  'v1.58.0.json': {
+    sha256: 'eb63e2207db300d5e6cf78159ee467c3c558538658d37414b0e8f1ca3a566205',
+    expected: { reports: 2, expenses: 4, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
+  },
+  'v1.59.0.json': {
+    sha256: 'dd136c20ef44ca24aa1e13f04de78d33e23b137db5e81b1860483acef80648be',
+    expected: { reports: 2, expenses: 5, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
+  },
 }
 
 const { shareOrDownloadFile } = vi.hoisted(() => ({ shareOrDownloadFile: vi.fn() }))
@@ -241,7 +253,10 @@ const EVERY_EXPENSE_FIELD: Required<Expense> = {
   extraImageIds: ['every-i2'],
   createdAt: 1795000000000,
   personalAmount: 2.5,
+  mileage: { distance: 42, unit: 'mi', rate: 0.725 },
   chargedUsd: 18.21,
+  enteredContent: '1:sample',
+  billId: 'sample-bill',
 }
 
 const EVERY_PROFILE_FIELD: Required<Profile> = {
@@ -250,6 +265,7 @@ const EVERY_PROFILE_FIELD: Required<Profile> = {
   costCenter: 'CC-SAMPLE',
   projectNumber: 'PRJ-SAMPLE-4',
   projects: ['PRJ-SAMPLE-4'],
+  expenseSystem: { types: { Meals: 'Sample Meals Type' }, dateStyle: 'month' },
 }
 
 describe('a record with every field set', () => {

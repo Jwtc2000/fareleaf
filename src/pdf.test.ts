@@ -164,6 +164,21 @@ describe('exportReportPdf', () => {
     ])
   })
 
+  it('shows how a drive was worked out instead of a missing receipt', async () => {
+    const { exportReportPdf } = await import('./pdf')
+    const { shareOrDownloadFile } = await import('./share')
+    vi.mocked(shareOrDownloadFile).mockClear()
+    const drive = makeExpense({ title: 'To the airport', merchant: '', amount: 30.45, mileage: { distance: 42, unit: 'mi', rate: 0.725 } })
+
+    await exportReportPdf(makeReport(), [drive])
+
+    const file = vi.mocked(shareOrDownloadFile).mock.calls[0][0] as File
+    const strings = await summaryPageStrings(file)
+    expect(strings.some((s) => /^42 mi . \$0\.725$/.test(s))).toBe(true)
+    expect(strings.join(' ')).not.toContain('No receipt')
+    expect(await pdfText(file)).not.toContain('No receipt image')
+  })
+
   it('shortens a title too long to fit beside the amount instead of running into it', async () => {
     const { exportReportPdf } = await import('./pdf')
     const { shareOrDownloadFile } = await import('./share')
@@ -419,6 +434,31 @@ describe('exportReportPdf', () => {
     expect(strings).toContain('IN USD')
     expect(strings[strings.lastIndexOf('Business total') + 1]).toBe('$111.23')
     expect(strings.join(' ')).not.toMatch(/exchange rate/i)
+  })
+
+  it('prints a split bill once, and says what else it covers', async () => {
+    const { getImage } = await import('./db')
+    const { blobToDataURL, imageDimensions } = await import('./image')
+    vi.mocked(getImage).mockResolvedValue({ id: 'img', blob: new Blob(['x']) })
+    vi.mocked(blobToDataURL).mockResolvedValue(`data:image/jpeg;base64,${TINY_JPEG_B64}`)
+    vi.mocked(imageDimensions).mockResolvedValue({ width: 800, height: 600 })
+    const { exportReportPdf } = await import('./pdf')
+    const { shareOrDownloadFile } = await import('./share')
+    const hotel = makeExpense({ id: 'h', title: 'Hotel', amount: 541.9, imageId: 'img' })
+    const food = makeExpense({ id: 'f', title: 'Breakfast', amount: 18.1, imageId: undefined, billId: 'h', notes: '' })
+    const export_ = async (expenses: Expense[]) => {
+      await exportReportPdf(makeReport(), expenses)
+      return vi.mocked(shareOrDownloadFile).mock.lastCall![0] as File
+    }
+    const file = await export_([hotel, food])
+    expect(await countPdfPages(file)).toBe(2)
+    expect(await pdfText(file)).toMatch(/This receipt also covers expense 2 .{1,2}\$18\.10/)
+    expect((await summaryPageStrings(file)).join(' ')).toContain('Receipt with expense 1')
+    // Its notes are printed nowhere but on its own page.
+    const noted = await export_([hotel, { ...food, notes: 'With a client' }])
+    expect(await countPdfPages(noted)).toBe(3)
+    expect(await pdfText(noted)).toContain('The receipt is with expense 1')
+    expect((await summaryPageStrings(await export_([food]))).join(' ')).toContain('No receipt')
   })
 
   it('carries the logo, the trip dates and page numbers', async () => {

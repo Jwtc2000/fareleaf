@@ -2,6 +2,7 @@ import type { Expense } from './types'
 import { CATEGORIES, currencyOf } from './types'
 import { compressImage } from './image'
 import { isPdfFile } from './pdfDetect'
+import { isEmailReceipt, openEmail } from './emailReceipt'
 import { extractReceipt, receiptFromText, type ExtractedReceipt } from './ocr'
 import { hasDollarSign } from './receiptLocale'
 import { t } from './i18n'
@@ -30,7 +31,7 @@ const BAD_PDF_ERRORS = new Set(['PasswordException', 'InvalidPDFException', 'Mis
  */
 export function captureErrorMessage(err: unknown, isPdf: boolean): string {
   const name = err instanceof Error ? err.name : ''
-  if (name === 'PdfTooManyPages' && err instanceof Error) return err.message
+  if ((name === 'PdfTooManyPages' || name === 'EmailProblem') && err instanceof Error) return err.message
   if (!isPdf) return t("Couldn't process that photo — try again, or pick a different image.")
   if (BAD_PDF_ERRORS.has(name)) {
     return t("Couldn't read that PDF — it may be password-protected or corrupted. Try a different file.")
@@ -42,12 +43,15 @@ export function captureErrorMessage(err: unknown, isPdf: boolean): string {
 export interface CapturedFile {
   /** One JPEG per page; never empty. */
   pages: Blob[]
-  /** Details read from a PDF's own text, when every page has usable text. */
+  /** Details read from a PDF's or an email's own text, when every page has usable text. */
   fromText: ExtractedReceipt | null
+  /** Drawn from the text of an email: always upright, with nothing for the text reader to add. */
+  isEmail?: true
 }
 
 /** Render and compress a picked file. Throws when it can't be opened (see captureErrorMessage). */
 export async function openReceiptFile(file: File): Promise<CapturedFile> {
+  if (isEmailReceipt(file)) return openEmailFile(file)
   if (!isPdfFile(file)) return { pages: [await compressImage(file)], fromText: null }
   // Loaded on demand so the PDF.js engine — sizeable — never ships to
   // someone who only ever attaches photos.
@@ -61,6 +65,12 @@ export async function openReceiptFile(file: File): Promise<CapturedFile> {
   // A PDF with some pages that are only pictures goes to OCR whole: the total
   // may be on a picture page, and the text pages alone would give a wrong one.
   return { pages, fromText: text && pagesWithoutText === 0 ? receiptFromText(text) : null }
+}
+
+/** An email as a receipt, with any PDF that came with it on the pages after. */
+async function openEmailFile(file: File): Promise<CapturedFile> {
+  const opened = await openEmail(file, async (pdf) => (await openReceiptFile(pdf)).pages)
+  return opened instanceof File ? openReceiptFile(opened) : { ...opened, isEmail: true }
 }
 
 /**
@@ -92,7 +102,8 @@ export function categoryUsedAt(expenses: Expense[], merchant: string): string | 
  */
 export function currencyUsedIn(expenses: Expense[], reportId: string, dollarSign = false): string | null {
   const latest = expenses
-    .filter((e) => e.reportId === reportId && (!dollarSign || hasDollarSign(currencyOf(e.currency))))
+    // Not a drive: it is paid in the company's currency, wherever the trip is.
+    .filter((e) => e.reportId === reportId && !e.mileage && (!dollarSign || hasDollarSign(currencyOf(e.currency))))
     .reduce<Expense | null>((a, b) => (!a || b.createdAt > a.createdAt ? b : a), null)
   return latest?.currency.trim().toUpperCase() || (dollarSign ? 'USD' : null)
 }
