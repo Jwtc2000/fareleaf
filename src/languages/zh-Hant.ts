@@ -2,6 +2,34 @@ import type { Key } from './es'
 
 /** Chinese, in traditional characters and the words used in Taiwan. {names} and <marks> stay as they are in the key. */
 export const zhHant: Record<Key, string> = {
+  'Paste an email': '貼上郵件',
+  'Add a receipt from an email': '從郵件加入收據',
+  'Open the email, select all of its text and copy it.': '開啟郵件，全選內文並複製。',
+  'Come back here and paste it into the box.': '回到這裡，貼到框中。',
+  'Paste the email here': '在此貼上郵件',
+  'Touch and hold here, then tap Paste': '長按此處，然後點「貼上」',
+  'Click here and paste': '按一下此處並貼上',
+  'Read on this device. Pictures in the email are left out.': '在本裝置上讀取。郵件中的圖片不會包含在內。',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    '收據是以 PDF 或照片附在郵件裡嗎？請先儲存到本裝置，再選擇它。',
+  'Choose a file': '選擇檔案',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    '貼上的內容中沒有金額。請複製整封郵件後重新貼上。如果收據是附件，請儲存附件並加入。',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    '郵件應用程式沒有交出這封郵件。請複製內文並貼到這裡，或先儲存郵件再加入該檔案。',
+  'Wait until these receipts are read, then add more.': '請等這些收據讀取完畢，再加入更多。',
+  'One receipt at a time here. To add several, go back and use Add many.': '這裡一次只能加入一張收據。要加入多張，請返回並使用「加入多張」。',
+  'Drop to add': '放開即可加入',
+  'Details read from the email. Check them below.': '已從郵件讀取內容。請在下方檢查。',
+  'No amount found in the email. Enter it below.': '郵件中找不到金額。請在下方輸入。',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'Fareleaf 無法開啟這種 Outlook 檔案。請開啟郵件，複製全部內文後貼上。',
+  "Couldn't read that email. Copy its text and paste it instead.": '無法讀取該郵件。請複製內文後貼上。',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    '這封郵件裡有 {n} 張收據。請返回並使用「加入多張」來全部加入。',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    '該郵件沒有內文。如果收據是附件，請儲存附件並加入。',
+  'Pasted email': '貼上的郵件',
   'Language': '語言',
   'Same as this device': '與裝置相同',
   "Couldn't load that language. Connect to the internet and try again.": '無法載入這個語言。請連上網路後再試一次。',

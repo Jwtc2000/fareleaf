@@ -647,6 +647,70 @@ body {
   transition-duration: 0.08s;
 }
 
+/* ---- Pasting and dropping ---- */
+
+.list-actions,
+.start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.start-actions {
+  justify-content: center;
+}
+
+.paste-sheet ol {
+  margin: 10px 0 14px;
+  padding-inline-start: 1.4em;
+}
+
+.paste-sheet li + li {
+  margin-top: 4px;
+}
+
+.paste-box {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 2px dashed var(--green);
+  border-radius: var(--radius);
+  background: var(--green-light);
+  color: var(--green-dark);
+  font-weight: 600;
+  text-align: center;
+  caret-color: transparent;
+  cursor: pointer;
+  /* Safari: text in a box like this can't be selected, or pasted over, without it. */
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.paste-box::before {
+  content: attr(data-hint);
+}
+
+.paste-attached {
+  margin: 12px 0 16px;
+}
+
+.drop-hint {
+  position: fixed;
+  inset: 10px;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  border: 3px dashed var(--green);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--green-light) 88%, transparent);
+  color: var(--green-dark);
+  font-size: 1.3rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
 /* ---- Content ---- */
 
 .content {
@@ -2197,7 +2261,7 @@ img.expense-thumb {
   cursor: pointer;
 }
 
-/* Mileage, across the full width under the two ways to add a receipt. */
+/* Paste an email and Mileage, across the full width under the two ways to add a receipt. */
 .capture-btn.wide {
   grid-column: 1 / -1;
   flex-direction: row;

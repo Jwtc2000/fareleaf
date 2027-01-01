@@ -52,6 +52,8 @@ PDF, ready for whatever expense system your work uses. It runs in the browser on
 
 - **Reads the receipt.** Take a photo, or choose a photo or a PDF of one or more pages. The merchant, date, time and
   total are filled in for you to check. A PDF that carries its own text is read from that text, not from a picture of it.
+- **Takes emailed receipts.** Copy an email and paste it, or add a saved email file. The app reads its text, keeps it as a
+  page of the report, and adds the receipts attached to it. On a computer you can also drop files onto the page.
 - **Adds many at once.** Choose a week of photos and PDFs together. A list at the end shows which ones to look at:
   missing details, odd dates, possible duplicates and files that wouldn't open.
 - **Keeps the trip in order.** Expenses sort by date, then time. A receipt scanned from the home screen goes into the

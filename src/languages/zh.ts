@@ -2,6 +2,34 @@ import type { Key } from './es'
 
 /** Chinese, in simplified characters. {names} and <marks> stay as they are in the key. */
 export const zh: Record<Key, string> = {
+  'Paste an email': '粘贴邮件',
+  'Add a receipt from an email': '从邮件添加收据',
+  'Open the email, select all of its text and copy it.': '打开邮件，全选正文并复制。',
+  'Come back here and paste it into the box.': '回到这里，粘贴到框中。',
+  'Paste the email here': '在此粘贴邮件',
+  'Touch and hold here, then tap Paste': '长按此处，然后点“粘贴”',
+  'Click here and paste': '点击此处并粘贴',
+  'Read on this device. Pictures in the email are left out.': '在本设备上读取。邮件中的图片不会包含在内。',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    '收据是以 PDF 或照片形式附在邮件里的吗？请先保存到本设备，再选择它。',
+  'Choose a file': '选择文件',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    '粘贴的内容中没有金额。请复制整封邮件后重新粘贴。如果收据是附件，请保存附件并添加。',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    '邮件应用没有交出这封邮件。请复制正文并粘贴到这里，或先保存邮件再添加该文件。',
+  'Wait until these receipts are read, then add more.': '请等这些收据读取完毕，再添加更多。',
+  'One receipt at a time here. To add several, go back and use Add many.': '这里一次只能添加一张收据。要添加多张，请返回并使用“批量添加”。',
+  'Drop to add': '松开即可添加',
+  'Details read from the email. Check them below.': '已从邮件读取内容。请在下方检查。',
+  'No amount found in the email. Enter it below.': '邮件中未找到金额。请在下方输入。',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'Fareleaf 无法打开这种 Outlook 文件。请打开邮件，复制全部正文后粘贴。',
+  "Couldn't read that email. Copy its text and paste it instead.": '无法读取该邮件。请复制正文后粘贴。',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    '这封邮件里有 {n} 张收据。请返回并使用“批量添加”来全部添加。',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    '该邮件没有正文。如果收据是附件，请保存附件并添加。',
+  'Pasted email': '粘贴的邮件',
   'Language': '语言',
   'Same as this device': '跟随设备',
   "Couldn't load that language. Connect to the internet and try again.": '无法加载该语言。请连接互联网后重试。',

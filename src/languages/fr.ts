@@ -2,6 +2,40 @@ import type { Key } from './es'
 
 /** French, with "vous". {names} and <marks> stay as they are in the key. */
 export const fr: Record<Key, string> = {
+  'Paste an email': 'Coller un e-mail',
+  'Add a receipt from an email': 'Ajouter un reçu depuis un e-mail',
+  'Open the email, select all of its text and copy it.':
+    "Ouvrez l'e-mail, sélectionnez tout son texte et copiez-le.",
+  'Come back here and paste it into the box.': 'Revenez ici et collez-le dans le cadre.',
+  'Paste the email here': "Collez l'e-mail ici",
+  'Touch and hold here, then tap Paste': 'Maintenez le doigt ici, puis touchez Coller',
+  'Click here and paste': 'Cliquez ici et collez',
+  'Read on this device. Pictures in the email are left out.':
+    "Lu sur cet appareil. Les images de l'e-mail ne sont pas reprises.",
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    "Le reçu est joint à l'e-mail en PDF ou en photo ? Enregistrez-le sur cet appareil, puis choisissez-le.",
+  'Choose a file': 'Choisir un fichier',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    "Il n'y a aucun montant dans ce que vous avez collé. Copiez l'e-mail en entier et collez-le de nouveau. Si le reçu est en pièce jointe, enregistrez-la et ajoutez-la.",
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    "Votre app de messagerie n'a pas transmis l'e-mail. Copiez son texte et collez-le ici, ou enregistrez d'abord l'e-mail et ajoutez le fichier.",
+  'Wait until these receipts are read, then add more.':
+    "Attendez que ces reçus soient lus avant d'en ajouter d'autres.",
+  'One receipt at a time here. To add several, go back and use Add many.':
+    'Un seul reçu à la fois ici. Pour en ajouter plusieurs, revenez en arrière et utilisez Ajout multiple.',
+  'Drop to add': 'Déposez pour ajouter',
+  'Details read from the email. Check them below.': "Informations lues dans l'e-mail. Vérifiez-les ci-dessous.",
+  'No amount found in the email. Enter it below.':
+    "Aucun montant trouvé dans l'e-mail. Saisissez-le ci-dessous.",
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    "Fareleaf ne peut pas ouvrir ce type de fichier Outlook. Ouvrez l'e-mail, copiez tout son texte et collez-le.",
+  "Couldn't read that email. Copy its text and paste it instead.":
+    'Impossible de lire cet e-mail. Copiez son texte et collez-le.',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    'Cet e-mail contient {n} reçus. Revenez en arrière et utilisez Ajout multiple pour tous les ajouter.',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    'Cet e-mail ne contient pas de texte. Si le reçu est en pièce jointe, enregistrez-la et ajoutez-la.',
+  'Pasted email': 'E-mail collé',
   'Language': 'Langue',
   'Same as this device': 'Celle de cet appareil',
   "Couldn't load that language. Connect to the internet and try again.":

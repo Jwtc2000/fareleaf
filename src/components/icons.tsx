@@ -21,6 +21,7 @@ export type IconName =
   | 'plus'
   | 'meal'
   | 'globe'
+  | 'mail'
   | 'car'
 
 /*
@@ -39,7 +40,7 @@ export type IconName =
  * The wrapper <svg> below follows Feather's convention too: 24x24 viewBox, no fill,
  * currentColor stroke at width 2, round caps and joins.
  *
- * Nothing else here is claimed as Feather's. `receipt`, `express-arrow`, `meal`, `globe` and `car` are original.
+ * Nothing else here is claimed as Feather's. `receipt`, `express-arrow`, `meal`, `globe`, `car` and `mail` are original.
  * `menu`, `close`, `plus` and the three chevrons do share coordinates with Feather's `menu`, `x` and
  * chevrons, but two or three straight strokes on a 24-unit grid is geometry rather than
  * expression — there is no meaningfully different way to draw them at this size, so there is
@@ -133,6 +134,12 @@ const PATHS: Record<IconName, ReactNode> = {
       <circle cx="12" cy="12" r="9" />
       <ellipse cx="12" cy="12" rx="4" ry="9" />
       <line x1="3" y1="12" x2="21" y2="12" />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <path d="M3 7.5l9 6 9-6" />
     </>
   ),
   // The front of a car.

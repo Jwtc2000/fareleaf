@@ -4,6 +4,38 @@
  * "tú". {names} and <marks> stay as they are in the key.
  */
 export const es = {
+  'Paste an email': 'Pegar un correo',
+  'Add a receipt from an email': 'Añadir un recibo desde un correo',
+  'Open the email, select all of its text and copy it.': 'Abre el correo, selecciona todo el texto y cópialo.',
+  'Come back here and paste it into the box.': 'Vuelve aquí y pégalo en el recuadro.',
+  'Paste the email here': 'Pega aquí el correo',
+  'Touch and hold here, then tap Paste': 'Mantén pulsado aquí y toca Pegar',
+  'Click here and paste': 'Haz clic aquí y pega',
+  'Read on this device. Pictures in the email are left out.':
+    'Se lee en este dispositivo. Las imágenes del correo no se incluyen.',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    '¿El recibo viene adjunto al correo como PDF o foto? Guárdalo en este dispositivo y luego elígelo.',
+  'Choose a file': 'Elegir un archivo',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    'No hay ningún importe en lo que pegaste. Copia el correo entero y pégalo de nuevo. Si el recibo viene adjunto, guarda el archivo adjunto y añádelo.',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    'Tu app de correo no entregó el correo. Copia el texto y pégalo aquí, o guarda primero el correo y añade el archivo.',
+  'Wait until these receipts are read, then add more.': 'Espera a que se lean estos recibos y luego añade más.',
+  'One receipt at a time here. To add several, go back and use Add many.':
+    'Aquí solo se puede añadir un recibo a la vez. Para añadir varios, vuelve atrás y usa Añadir varios.',
+  'Drop to add': 'Suelta para añadir',
+  'Details read from the email. Check them below.': 'Datos leídos del correo. Revísalos abajo.',
+  'No amount found in the email. Enter it below.':
+    'No se encontró ningún importe en el correo. Escríbelo abajo.',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'Fareleaf no puede abrir este tipo de archivo de Outlook. Abre el correo, copia todo el texto y pégalo.',
+  "Couldn't read that email. Copy its text and paste it instead.":
+    'No se pudo leer ese correo. Copia el texto y pégalo.',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    'Este correo contiene {n} recibos. Vuelve atrás y usa Añadir varios para añadirlos todos.',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    'Ese correo no tiene texto. Si el recibo viene adjunto, guarda el archivo adjunto y añádelo.',
+  'Pasted email': 'Correo pegado',
   'Language': 'Idioma',
   'Same as this device': 'El del dispositivo',
   "Couldn't load that language. Connect to the internet and try again.":

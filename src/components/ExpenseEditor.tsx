@@ -20,6 +20,7 @@ import { itemsTotal, parentBill, splitBill, type BillItem } from '../bill'
 import { makeReportFor, pickReportFor, NEW_REPORT } from '../filing'
 import { useModal } from '../hooks/useModal'
 import { isPdfFile } from '../pdfDetect'
+import { RECEIPT_FILES } from '../emailReceipt'
 import { captureErrorMessage, categoryUsedAt, currencyUsedIn, openReceiptFile, readDetails, type CapturedFile } from '../capture'
 import { isReaderLoaded, type ExtractedReceipt } from '../ocr'
 import { guessCategory } from '../categoryGuess'
@@ -45,11 +46,13 @@ interface Props {
    */
   reportId?: string
   expenseId?: string
-  /** A receipt picked before this editor opened (the home screen's Scan button). */
+  /** A receipt picked before this editor opened (the home screen's Scan button), or pasted or dropped onto it. */
   initialFile?: File | null
   /** Bring back a receipt that wasn't saved: this one, or without an id the last one open at this address. */
   resume?: { id?: string }
   onInitialFileTaken?: () => void
+  /** Show where to paste an email; it comes back as `initialFile`. */
+  onPasteEmail?: () => void
   onDone: (savedTo?: SavedTo) => void
   /** "Save and scan next" was pressed and the fields check out: open the camera now. */
   onScanNext?: () => void
@@ -126,6 +129,7 @@ export default function ExpenseEditor({
   initialFile,
   resume,
   onInitialFileTaken,
+  onPasteEmail,
   onDone,
   onScanNext,
   onSavedScanNext,
@@ -170,7 +174,7 @@ export default function ExpenseEditor({
   const capturedRef = useRef<CapturedFile | null>(null)
   const [scanPct, setScanPct] = useState(0)
   // Whether the last details came from the PDF's own text rather than OCR.
-  const [readFromText, setReadFromText] = useState(false)
+  const [readFromText, setReadFromText] = useState<'pdf' | 'email' | null>(null)
   // True while a picked file is being rendered/compressed, before OCR even
   // starts — the only feedback during that stretch otherwise was none at
   // all, which is also the window a second, faster pick could race into.
@@ -688,6 +692,8 @@ export default function ExpenseEditor({
     }
     if (gen !== pickGenRef.current) return
     const [firstPage, ...restPages] = captured.pages
+    // Pasted or dropped onto a drive, which has no receipt.
+    if (draftRef.current.distanceUnit) stopMileage()
     clearScanned()
     setDirty(true)
     noteEdit()
@@ -714,7 +720,7 @@ export default function ExpenseEditor({
   const scanDetails = async (captured: CapturedFile) => {
     capturedRef.current = captured
     const scan = ++scanGenRef.current
-    setReadFromText(!!captured.fromText)
+    setReadFromText(captured.isEmail ? 'email' : captured.fromText ? 'pdf' : null)
     setScanned({})
     setScanState('scanning')
     setScanPct(0)
@@ -1211,7 +1217,7 @@ export default function ExpenseEditor({
   }
   // Not for several pages: they come from a PDF, and turn one way or another
   // page by page.
-  const canRotate = !!imageBlob && extraImageUrls.length === 0
+  const canRotate = !!imageBlob && extraImageUrls.length === 0 && readFromText !== 'email'
 
   // Also for a receipt that isn't known to be foreign, when the currency it was
   // given is only the one the report's last receipt was in.
@@ -1294,7 +1300,7 @@ export default function ExpenseEditor({
         <input
           ref={fileInput}
           type="file"
-          accept="image/*,application/pdf"
+          accept={RECEIPT_FILES}
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0]
@@ -1381,6 +1387,12 @@ export default function ExpenseEditor({
                   </span>
                   {t('Choose photo or PDF')}
                 </button>
+                <button type="button" className="capture-btn wide" disabled={picking} onClick={onPasteEmail}>
+                  <span className="capture-icon">
+                    <Icon name="mail" size={22} />
+                  </span>
+                  {t('Paste an email')}
+                </button>
                 <button type="button" className="capture-btn wide" disabled={picking} onClick={startMileage}>
                   <span className="capture-icon">
                     <Icon name="car" size={22} />
@@ -1410,17 +1422,21 @@ export default function ExpenseEditor({
             {scanState === 'done' && (
               <div className="scan-banner success" role="status">
                 {t(
-                  readFromText
-                    ? 'Details read from the PDF — review and adjust below'
-                    : 'Details extracted — review and adjust below',
+                  readFromText === 'email'
+                    ? 'Details read from the email. Check them below.'
+                    : readFromText === 'pdf'
+                      ? 'Details read from the PDF — review and adjust below'
+                      : 'Details extracted — review and adjust below',
                 )}
               </div>
             )}
             {scanState === 'no-amount' && (
               <div className="scan-banner warn" role="status">
-                {canRotate
-                  ? t('No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.')
-                  : t('No amount found. Check that the photo is upright and in focus, or enter the amount below.')}
+                {readFromText === 'email'
+                  ? t('No amount found in the email. Enter it below.')
+                  : canRotate
+                    ? t('No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.')
+                    : t('No amount found. Check that the photo is upright and in focus, or enter the amount below.')}
               </div>
             )}
             {scanState === 'failed' && (
