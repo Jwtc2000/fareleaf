@@ -476,7 +476,7 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
           setType('bold', 14, GREEN)
           doc.text(t('Mileage', undefined, 'report'), centerX, centerY, { align: 'center' })
           setType('normal', 12, TEXT)
-          doc.text(`${mileageOf(expense)} = ${formatMoney(expense.amount, expense.currency)}`, centerX, centerY + 22, { align: 'center' })
+          doc.text(`${mirrored ? '\u200f' : ''}${mileageOf(expense)} = ${formatMoney(expense.amount, expense.currency)}`, centerX, centerY + 22, { align: 'center' })
         } else {
           drawNoReceiptIcon(doc, centerX, centerY, 36)
           setType('normal', 12, MUTED)
