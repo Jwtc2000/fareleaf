@@ -1,5 +1,6 @@
 import type { Expense, Report } from './types'
 import { cardCharge, currencyOf as code, usdTotal } from './types'
+import { billFor } from './bill'
 import { t, tn, type Key } from './i18n'
 
 /** Something an expense is missing that an expense system will usually ask for. */
@@ -17,11 +18,15 @@ function hasRate(report: Pick<Report, 'exchangeRates'>, currency: string): boole
   return rate !== undefined && Number.isFinite(rate) && rate > 0
 }
 
-/** What this expense is missing, in the order a card shows it. */
-export function expenseIssues(expense: Expense, report: Pick<Report, 'exchangeRates'>): ExpenseIssue[] {
+/** What this expense is missing, in the order a card shows it. `expenses` are the report's, one of which may hold its receipt. */
+export function expenseIssues(
+  expense: Expense,
+  report: Pick<Report, 'exchangeRates'>,
+  expenses: Expense[] = [],
+): ExpenseIssue[] {
   const issues: ExpenseIssue[] = []
   // A drive has no receipt to give.
-  if (!expense.imageId && !expense.mileage) issues.push('no-receipt')
+  if (!expense.imageId && !expense.mileage && !billFor(expense, expenses)) issues.push('no-receipt')
   if (!expense.date) issues.push('no-date')
   if (expense.amount === 0) issues.push('no-amount')
   const currency = code(expense.currency)
@@ -42,7 +47,7 @@ export function reportIssueLines(
   const counts = new Map<ExpenseIssue, number>()
   const unrated = new Set<string>()
   for (const e of expenses) {
-    for (const issue of expenseIssues(e, report)) {
+    for (const issue of expenseIssues(e, report, expenses)) {
       counts.set(issue, (counts.get(issue) ?? 0) + 1)
       if (issue === 'no-rate') unrated.add(code(e.currency))
     }

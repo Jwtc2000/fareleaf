@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { dateStyleOf, entryFields, entryFingerprint, entryListText, entryState, isAllPersonal, writeAmount, writeDate } from './entry'
+import { dateStyleOf, entryFields, entryFingerprint, entryListText, entryState, isAllPersonal, toEntries, entryLines, writeAmount, writeDate, type Entry } from './entry'
+import { splitBill } from './bill'
 import { cleanExpenseSystem, getProfile, saveProfile, type Profile } from './profile'
 import type { Expense, Report } from './types'
 
@@ -19,7 +20,8 @@ const expense = (over: Partial<Expense> = {}): Expense => ({
   createdAt: 1,
   ...over,
 })
-const values = (e: Expense, p = profile) => Object.fromEntries(entryFields(e, report, p).map((f) => [f.label, f.value]))
+const alone = (e: Expense): Entry => ({ expense: e, items: [] })
+const values = (e: Expense, p = profile) => Object.fromEntries(entryFields(alone(e), report, p).map((f) => [f.label, f.value]))
 
 beforeEach(() => localStorage.clear())
 
@@ -58,7 +60,7 @@ describe('what is copied', () => {
 
   it('keeps the first four fields when they are empty, and drops the rest', () => {
     const fields = entryFields(
-      expense({ date: '', amount: 0, merchant: '', title: '' }),
+      alone(expense({ date: '', amount: 0, merchant: '', title: '' })),
       { ...report, projectNumber: undefined },
       { ...profile, projectNumber: '', costCenter: '' },
     )
@@ -78,13 +80,13 @@ describe('what is copied', () => {
   })
 
   it('knows an expense that is all personal from a refund', () => {
-    expect(isAllPersonal(expense({ amount: 12.86, personalAmount: 12.86 }))).toBe(true)
-    expect(isAllPersonal(expense({ amount: -5, personalAmount: -5 }))).toBe(false)
-    expect(isAllPersonal(expense({ amount: 0 }))).toBe(false)
+    expect(isAllPersonal(alone(expense({ amount: 12.86, personalAmount: 12.86 })))).toBe(true)
+    expect(isAllPersonal(alone(expense({ amount: -5, personalAmount: -5 })))).toBe(false)
+    expect(isAllPersonal(alone(expense({ amount: 0 })))).toBe(false)
   })
 
   it('lists every expense as text', () => {
-    const text = entryListText([expense(), expense({ title: 'Taxi' })], report, profile)
+    const text = entryListText([alone(expense()), alone(expense({ title: 'Taxi' }))], report, profile)
     expect(text).toContain('Sample trip\n\nExpense 1 of 2\nDate: ')
     expect(text).toContain('\n\nExpense 2 of 2\n')
     expect(text).toContain('Cost Center: CC-1')
@@ -94,12 +96,12 @@ describe('what is copied', () => {
 describe('the mark on an entered expense', () => {
   it('tells an expense changed since from one changed back', () => {
     const e = expense()
-    expect(entryState(e)).toBe('to-enter')
+    expect(entryState(alone(e))).toBe('to-enter')
     const marked = { ...e, enteredContent: entryFingerprint(e) }
-    expect(entryState(marked)).toBe('entered')
-    expect(entryState({ ...marked, amount: 1 })).toBe('changed')
-    expect(entryState({ ...marked, imageId: 'new' })).toBe('entered')
-    expect(entryState({ ...marked, enteredContent: '2:other' })).toBe('entered')
+    expect(entryState(alone(marked))).toBe('entered')
+    expect(entryState(alone({ ...marked, amount: 1 }))).toBe('changed')
+    expect(entryState(alone({ ...marked, imageId: 'new' }))).toBe('entered')
+    expect(entryState(alone({ ...marked, enteredContent: '2:other' }))).toBe('entered')
   })
 
   // Kept with people's expenses: another way of making it needs another KIND.
@@ -121,5 +123,59 @@ describe('the names kept in the profile', () => {
     expect(cleanExpenseSystem({ types: { Meals: 5, Travel: 'T'.repeat(500) }, dateStyle: 'odd' })).toEqual({
       types: { Travel: 'T'.repeat(200) },
     })
+  })
+})
+
+describe('a hotel bill with food split off it', () => {
+  const hotel = expense({ id: 'h', title: 'Hotel', merchant: 'Sample Hotel', category: 'Lodging', amount: 560, imageId: 'i' })
+  const { bill, items } = splitBill(hotel, [
+    { title: 'Breakfast', date: '2026-12-07', category: 'Meals', amount: 18.1 },
+    { title: '', date: '2026-12-08', category: 'Meals', amount: 22.2 },
+  ])
+  const taxi = expense({ id: 't', title: 'Taxi' })
+  const entries = toEntries([bill, ...items, taxi])
+  const named = { ...profile, expenseSystem: { types: {}, dateStyle: 'mdy' as const } }
+
+  it('goes in as one expense for the full bill, with lines that add up to it', () => {
+    expect(entries).toHaveLength(2)
+    expect(Object.fromEntries(entryFields(entries[0], report, named).map((f) => [f.label, f.value]))).toMatchObject({
+      Amount: '560.00',
+      'Expense type': 'Lodging',
+    })
+    const lines = entryLines(entries[0], named).map((line) => line.map((f) => f.value))
+    expect(lines).toEqual([
+      ['12/06/2026', 'Lodging', '519.70', 'Hotel'],
+      ['12/07/2026', 'Meals', '18.10', 'Breakfast'],
+      ['12/08/2026', 'Meals', '22.20', 'Sample Hotel'],
+    ])
+    expect(entryLines(entries[1], named)).toEqual([])
+    expect(entryListText(entries, report, named)).toContain('\n\nItem 2\nDate: 12/07/2026\nExpense type: Meals\nAmount: 18.10')
+  })
+
+  it('leaves the personal part out of the amount and of its line', () => {
+    const [entry] = toEntries([bill, { ...items[0], personalAmount: 18.1 }, { ...items[1], personalAmount: 2.2 }])
+    expect(entryFields(entry, report, named).find((f) => f.label === 'Amount')?.value).toBe('539.70')
+    expect(entryLines(entry, named).map((l) => l.find((f) => f.label === 'Amount')?.value)).toEqual(['519.70', '20.00'])
+  })
+
+  it('notices a changed item on a bill marked as entered', () => {
+    const marked = { ...bill, enteredContent: entryFingerprint(bill, items) }
+    expect(entryState({ expense: marked, items })).toBe('entered')
+    expect(entryState({ expense: marked, items: [items[0], { ...items[1], amount: 1 }] })).toBe('changed')
+    expect(entryState({ expense: marked, items: [items[0]] })).toBe('changed')
+  })
+
+  it('never hides an expense: not without its bill, in another currency, or in a loop', () => {
+    expect(toEntries(items)).toHaveLength(2)
+    expect(toEntries([bill, { ...items[0], currency: 'EUR' }])).toHaveLength(2)
+    expect(toEntries([{ ...bill, billId: items[0].id }, items[0]])).toHaveLength(2)
+    expect(toEntries([{ ...bill, billId: bill.id }])).toHaveLength(1)
+  })
+
+  it('gives no dollar amount when one line has no rate', () => {
+    const gbp = [bill, ...items].map((e) => ({ ...e, currency: 'GBP' }))
+    const usd = (r: Report) => entryFields(toEntries(gbp)[0], r, named).find((f) => f.label === 'Amount in USD')?.value
+    expect(usd(report)).toBe('700.00')
+    expect(usd({ ...report, exchangeRates: {} })).toBeUndefined()
   })
 })

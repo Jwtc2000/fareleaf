@@ -203,7 +203,9 @@ export function isValidExpense(v: unknown): v is FileExpense {
     // Added in 1.57.0.
     (v.mileage === undefined || isMileage(v.mileage)) &&
     // Added in 1.58.0: a fingerprint, set when it was marked as entered.
-    (v.enteredContent === undefined || typeof v.enteredContent === 'string')
+    (v.enteredContent === undefined || typeof v.enteredContent === 'string') &&
+    // Added in 1.59.0: the expense this one was split off.
+    (v.billId === undefined || typeof v.billId === 'string')
   )
 }
 
@@ -297,6 +299,7 @@ export function pickExpense(e: FileExpense): Expense {
       ? { mileage: { distance: e.mileage.distance, unit: e.mileage.unit, rate: e.mileage.rate } }
       : {}),
     ...(e.enteredContent !== undefined ? { enteredContent: e.enteredContent } : {}),
+    ...(e.billId !== undefined ? { billId: e.billId } : {}),
   }
 }
 

@@ -28,6 +28,7 @@ import { foodUsedShare, formatFoodBalance, formatFoodShort, formatPersonalTotal,
 import { formatMileage } from '../mileage'
 import { getProfile, type Profile } from '../profile'
 import { MAX_STRING_LENGTH } from '../backup'
+import { billFor } from '../bill'
 import { expenseIssues, ISSUE_LABEL, reportIssueLines } from '../readiness'
 import { useModal } from '../hooks/useModal'
 import { usePresence, DRAWER_EXIT_MS, POPOVER_EXIT_MS } from '../hooks/usePresence'
@@ -839,7 +840,8 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
               const dayNumber = opensDay ? dayNumberByDate.get(expense.date) : undefined
               const foodBalance =
                 opensDay ? reportFoodBalance(report, expenses, expense.date) : null
-              const issues = expenseIssues(expense, report)
+              const issues = expenseIssues(expense, report, expenses)
+              const thumb = thumbs.get(expense.imageId ?? billFor(expense, expenses)?.imageId ?? '')
               const time = formatTime(expense.time)
               const charged = cardCharge(expense)
               return (
@@ -896,8 +898,8 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                           to sit under every card took 40% of its height and
                           was easy to hit by accident. */}
                       <div className="expense-card-body">
-                        {expense.imageId && thumbs.get(expense.imageId) ? (
-                          <img className="expense-thumb" src={thumbs.get(expense.imageId)} alt="" />
+                        {thumb ? (
+                          <img className="expense-thumb" src={thumb} alt="" />
                         ) : (
                           <div className="expense-thumb placeholder">
                             <Icon name={expense.mileage ? 'car' : 'receipt'} size={22} />

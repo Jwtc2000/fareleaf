@@ -1199,3 +1199,54 @@ describe('ExpenseEditor mileage', () => {
     expect(saved().mileage).toBeUndefined()
   })
 })
+
+describe('splitting a hotel bill', () => {
+  const hotel = baseExpense({ title: 'Hotel', merchant: 'Sample Hotel', category: 'Lodging', amount: 560, imageId: 'img' })
+  const open = async (expense = hotel) => {
+    getExpense.mockResolvedValue(expense)
+    const onDone = vi.fn()
+    render(<ExpenseEditor reportId="report-1" expenseId="expense-1" onDone={onDone} />)
+    await screen.findByDisplayValue(expense.title)
+    return onDone
+  }
+  const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save expense' }))
+
+  it('takes each item off the bill and saves both together', async () => {
+    const onDone = await open()
+    fireEvent.click(await screen.findByRole('button', { name: 'Split this bill' }))
+    const item = within(screen.getByRole('group', { name: 'Item 1' }))
+    fireEvent.change(item.getByLabelText('Amount'), { target: { value: '18.1' } })
+    fireEvent.change(item.getByLabelText('Date'), { target: { value: '2026-07-19' } })
+    expect(screen.getByText('$541.90 stays on this expense.')).toBeInTheDocument()
+    save()
+    await waitFor(() => expect(onDone).toHaveBeenCalled())
+    const [bill, images, stale, , items] = saveExpenseWithImage.mock.calls[0]
+    expect(bill).toMatchObject({ id: 'expense-1', amount: 541.9, imageId: 'img' })
+    expect([images, stale]).toEqual([[], []])
+    expect(items).toMatchObject([{ amount: 18.1, date: '2026-07-19', category: 'Meals', billId: 'expense-1' }])
+  })
+
+  it('refuses items with no amount, or that come to the whole bill', async () => {
+    await open()
+    fireEvent.click(await screen.findByRole('button', { name: 'Split this bill' }))
+    save()
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter an amount for each item')
+    fireEvent.change(within(screen.getByRole('group', { name: 'Item 1' })).getByLabelText('Amount'), { target: { value: '560' } })
+    save()
+    expect(screen.getByRole('alert')).toHaveTextContent('has to be less than the whole bill, $560.00')
+    expect(saveExpenseWithImage).not.toHaveBeenCalled()
+  })
+
+  it('keeps an item tied to its bill when it is edited, and does not offer to split it', async () => {
+    const onDone = await open(baseExpense({ category: 'Lodging', billId: 'bill-1' }))
+    expect(screen.queryByRole('button', { name: 'Split this bill' })).toBeNull()
+    save()
+    await waitFor(() => expect(onDone).toHaveBeenCalled())
+    expect(saveExpenseWithImage.mock.calls[0][0]).toMatchObject({ billId: 'bill-1' })
+  })
+
+  it('is not offered for a meal', async () => {
+    await open(baseExpense())
+    expect(screen.queryByRole('button', { name: 'Split this bill' })).toBeNull()
+  })
+})

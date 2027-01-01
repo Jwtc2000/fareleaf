@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { Expense, Mileage, Report } from '../types'
-import { CATEGORIES, CURRENCY_CODE_MESSAGE, ENTRY_YEAR_MESSAGE, currencyOf, formatDate, formatMoney, isCurrencyCode, isEntryDate, isTimeOfDay, moneyDecimals, newId, roundMoney, todayIso } from '../types'
+import { CATEGORIES, CURRENCY_CODE_MESSAGE, ENTRY_YEAR_MESSAGE, currencyOf, formatDate, formatMoney, formatTotal, isCurrencyCode, isEntryDate, isTimeOfDay, moneyDecimals, newId, roundMoney, todayIso } from '../types'
 import {
   getExpense,
   getReport,
@@ -16,6 +16,7 @@ import {
   snapshotExpense,
   restoreSnapshot,
 } from '../db'
+import { itemsTotal, parentBill, splitBill, type BillItem } from '../bill'
 import { makeReportFor, pickReportFor, NEW_REPORT } from '../filing'
 import { useModal } from '../hooks/useModal'
 import { isPdfFile } from '../pdfDetect'
@@ -75,8 +76,17 @@ interface Draft {
   rate: string
 }
 
+/** An item being split off a bill. */
+interface ItemDraft {
+  key: string
+  title: string
+  date: string
+  category: string
+  amount: string
+}
+
 /** The fields save() can reject, and so the fields it can send focus back to. */
-type InvalidField = 'title' | 'amount' | 'currency' | 'date' | 'time' | 'personalAmount' | 'chargedUsd' | 'distance' | 'rate'
+type InvalidField = 'title' | 'amount' | 'currency' | 'date' | 'time' | 'personalAmount' | 'chargedUsd' | 'distance' | 'rate' | 'items'
 
 /**
  * Longest text any free-text field here may hold: MAX_STRING_LENGTH in
@@ -129,6 +139,9 @@ export default function ExpenseEditor({
     draftRef.current = draft
   }, [draft])
   const [existing, setExisting] = useState<Expense | null>(null)
+  // What is on this bill besides the stay. Each becomes an expense on saving.
+  const [items, setItems] = useState<ItemDraft[]>([])
+  const itemsBox = useRef<HTMLDivElement>(null)
   // Every report and expense, read once: the report picker, the currency a
   // report's receipts are in, and the category last used at a merchant all
   // come from them.
@@ -505,7 +518,7 @@ export default function ExpenseEditor({
   // leaving the user wondering whether anything happened.
   useEffect(() => {
     if (!invalid) return
-    const inputs: Record<InvalidField, typeof titleInput> = {
+    const inputs: Record<Exclude<InvalidField, 'items'>, typeof titleInput> = {
       title: titleInput,
       amount: amountInput,
       currency: currencyInput,
@@ -515,6 +528,10 @@ export default function ExpenseEditor({
       chargedUsd: chargedUsdInput,
       distance: distanceInput,
       rate: rateInput,
+    }
+    if (invalid.field === 'items') {
+      itemsBox.current?.querySelector('input')?.focus()
+      return
     }
     // The personal amount sits under "More details", which may be closed.
     if (invalid.field === 'personalAmount' && moreDetails.current) moreDetails.current.open = true
@@ -838,6 +855,7 @@ export default function ExpenseEditor({
     time: string
     chargedUsd: number | undefined
     mileage: Mileage | undefined
+    split: BillItem[]
   } | null => {
     let mileage: Mileage | undefined
     if (draft.distanceUnit) {
@@ -1003,8 +1021,48 @@ export default function ExpenseEditor({
         return null
       }
     }
+    const split: BillItem[] = []
+    for (const item of mileage ? [] : items) {
+      const cost = parseFloat(item.amount)
+      const problem =
+        !Number.isFinite(cost) || cost <= 0
+          ? t('Enter an amount for each item, more than zero.')
+          : tooFine(cost)
+            ? t('Check the amount: {currency} has {n} decimal places at most.', { currency, n: decimals })
+            : !item.date
+              ? t('Enter a date for each item.')
+              : !isEntryDate(item.date)
+                ? t(ENTRY_YEAR_MESSAGE)
+                : null
+      if (problem) {
+        setInvalid({ field: 'items', message: problem })
+        return null
+      }
+      split.push({ title: item.title, date: item.date, category: item.category, amount: cost })
+    }
+    if (split.length > 0) {
+      const taken = itemsTotal(split, currency)
+      const left = roundMoney(amount - taken, decimals)
+      if (left <= 0) {
+        setInvalid({
+          field: 'items',
+          message: t('The items come to {items}. That has to be less than the whole bill, {amount}.', {
+            items: formatMoney(taken, currency),
+            amount: formatMoney(amount, currency),
+          }),
+        })
+        return null
+      }
+      if (personalAmount > left) {
+        setInvalid({
+          field: 'personalAmount',
+          message: t("The personal amount can't be more than the expense total of {amount}.", { amount: left.toFixed(2) }),
+        })
+        return null
+      }
+    }
     setInvalid(null)
-    return { amount, currency, personalAmount, time, chargedUsd, mileage }
+    return { amount, currency, personalAmount, time, chargedUsd, mileage, split }
   }
 
   const save = async (next: 'done' | 'scan-next' = 'done') => {
@@ -1015,7 +1073,7 @@ export default function ExpenseEditor({
     if (submittingRef.current) return
     const valid = validate()
     if (!valid) return
-    const { amount, currency, personalAmount, time, chargedUsd, mileage } = valid
+    const { amount, currency, personalAmount, time, chargedUsd, mileage, split } = valid
     // Opened now, in the tap, while the save runs: a browser opens the camera
     // only in answer to a tap, and an await in between loses it.
     if (next === 'scan-next') onScanNext?.()
@@ -1066,7 +1124,7 @@ export default function ExpenseEditor({
       // after the others there (position only breaks ties: see types.ts).
       const position =
         existing && existing.reportId === target.id ? existing.position : await nextPosition(target.id)
-      const expense: Expense = {
+      const whole: Expense = {
         id: existing?.id ?? newId(),
         reportId: target.id,
         position,
@@ -1086,8 +1144,10 @@ export default function ExpenseEditor({
         ...(mileage ? { mileage } : {}),
         // Kept as it is: a change to what was entered shows by not matching it.
         ...(latest?.enteredContent !== undefined ? { enteredContent: latest.enteredContent } : {}),
+        ...(existing?.billId ? { billId: existing.billId } : {}),
       }
-      await saveExpenseWithImage(expense, newImages, staleImageIds, made)
+      const { bill, items: splitOff } = splitBill(whole, split)
+      await saveExpenseWithImage(bill, newImages, staleImageIds, made, splitOff)
       if (keptRef.current) void dropDraft(draftIdRef.current)
       keptRef.current = false
       setDirty(false)
@@ -1158,6 +1218,32 @@ export default function ExpenseEditor({
   const carriedCurrency = scanned.total !== undefined && currencyOf(draft.currency) !== 'USD'
   const askCurrency =
     !expenseId && (scanned.isForeign || carriedCurrency) && !scanned.currency && !typedRef.current.has('currency')
+
+  const ownBill = existing ? parentBill(existing, allExpenses) : undefined
+  const splitBefore = existing ? allExpenses.filter((e) => parentBill(e, allExpenses)?.id === existing.id) : []
+  // Offered on a stay, which is what has to be itemized, and not on an item
+  // already split off one.
+  const canSplit =
+    !draft.distanceUnit &&
+    (items.length > 0 || (draft.category === 'Lodging' && !existing?.billId && parseFloat(draft.amount) > 0))
+  const changeItems = (next: ItemDraft[]) => {
+    setItems(next)
+    setDirty(true)
+    noteEdit()
+    if (invalid?.field === 'items') setInvalid(null)
+  }
+  const setItem = (key: string, patch: Partial<ItemDraft>) =>
+    changeItems(items.map((item) => (item.key === key ? { ...item, ...patch } : item)))
+  const addItem = () =>
+    changeItems([
+      ...items,
+      { key: newId(), title: '', date: items[items.length - 1]?.date ?? draft.date, category: 'Meals', amount: '' },
+    ])
+  const itemCurrency = isCurrencyCode(draft.currency.trim()) ? currencyOf(draft.currency) : 'USD'
+  const leftOnBill = roundMoney(
+    parseFloat(draft.amount) - itemsTotal(items.map((i) => ({ amount: parseFloat(i.amount) || 0 })), itemCurrency),
+    moneyDecimals(itemCurrency),
+  )
 
   const reportOptions = reports.filter((r) => !r.filedAt || r.id === reportChoice || r.id === existing?.reportId)
   // The report picker shows for a receipt scanned from the home screen, and
@@ -1605,6 +1691,86 @@ export default function ExpenseEditor({
                 />
               </label>
             </div>
+
+            {ownBill && (
+              <p className="field-hint">
+                {t('This was split off "{name}". If you change or delete it, check the amount there too.', {
+                  name: ownBill.title || ownBill.merchant,
+                })}
+              </p>
+            )}
+            {existing && splitBefore.length > 0 && (
+              <p className="field-hint">
+                {t('{amount} of this bill is already split into other expenses.', {
+                  amount: formatTotal(splitBefore),
+                })}
+              </p>
+            )}
+            {canSplit && (
+              <div className="bill-items" ref={itemsBox}>
+                {items.length === 0 ? (
+                  <p className="field-hint">
+                    {t('Is there food or anything else on this bill? Split it, and each item becomes its own expense with the same receipt.')}
+                  </p>
+                ) : (
+                  items.map((item, i) => (
+                    <div className="field-grid bill-item" role="group" aria-label={t('Item {n}', { n: i + 1 })} key={item.key}>
+                      <label className="field">
+                        <span>{t('Amount')}</span>
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          step="0.01"
+                          min="0"
+                          placeholder="0.00"
+                          aria-describedby={invalid?.field === 'items' ? errorId : undefined}
+                          value={item.amount}
+                          onChange={(e) => setItem(item.key, { amount: e.target.value })}
+                        />
+                      </label>
+                      <label className="field">
+                        <span>{t('Date')}</span>
+                        <input type="date" value={item.date} onChange={(e) => setItem(item.key, { date: e.target.value })} />
+                      </label>
+                      <label className="field">
+                        <span>{t('Category')}</span>
+                        <select value={item.category} onChange={(e) => setItem(item.key, { category: e.target.value })}>
+                          {CATEGORIES.map((c) => (
+                            <option key={c} value={c}>
+                              {t(c)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="field">
+                        <span>{t('Title')}</span>
+                        <input
+                          maxLength={MAX_FIELD_LENGTH}
+                          placeholder={draft.merchant}
+                          value={item.title}
+                          onChange={(e) => setItem(item.key, { title: e.target.value })}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="btn ghost small with-icon"
+                        onClick={() => changeItems(items.filter((other) => other.key !== item.key))}
+                      >
+                        <Icon name="trash" size={16} /> {t('Remove')}
+                      </button>
+                    </div>
+                  ))
+                )}
+                {items.length > 0 && leftOnBill > 0 && (
+                  <p className="bill-left" role="status">
+                    {t('{amount} stays on this expense.', { amount: formatMoney(leftOnBill, itemCurrency) })}
+                  </p>
+                )}
+                <button type="button" className="btn ghost small" onClick={addItem}>
+                  {items.length === 0 ? t('Split this bill') : t('Add another item')}
+                </button>
+              </div>
+            )}
 
             <details
               className="more-details"

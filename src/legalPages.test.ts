@@ -227,6 +227,7 @@ describe('legal pages', () => {
     chargedUsd: 'the US dollar amount your card was charged',
     mileage: 'the distance and the rate of a drive',
     enteredContent: 'once you mark it as entered in your expense system',
+    billId: 'the expense it was split off',
   }
 
   it('the privacy policy describes every field stored with a report and an expense', () => {

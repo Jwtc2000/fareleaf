@@ -74,6 +74,10 @@ const FIXTURES: Record<string, { sha256: string; expected: Expected }> = {
     sha256: 'eb63e2207db300d5e6cf78159ee467c3c558538658d37414b0e8f1ca3a566205',
     expected: { reports: 2, expenses: 4, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
   },
+  'v1.59.0.json': {
+    sha256: 'dd136c20ef44ca24aa1e13f04de78d33e23b137db5e81b1860483acef80648be',
+    expected: { reports: 2, expenses: 5, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
+  },
 }
 
 const { shareOrDownloadFile } = vi.hoisted(() => ({ shareOrDownloadFile: vi.fn() }))
@@ -252,6 +256,7 @@ const EVERY_EXPENSE_FIELD: Required<Expense> = {
   mileage: { distance: 42, unit: 'mi', rate: 0.725 },
   chargedUsd: 18.21,
   enteredContent: '1:sample',
+  billId: 'sample-bill',
 }
 
 const EVERY_PROFILE_FIELD: Required<Profile> = {

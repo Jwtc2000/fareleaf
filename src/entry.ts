@@ -1,6 +1,7 @@
 import type { Expense, Report } from './types'
-import { currencyOf, displayDecimals, inUsd, isEntryDate, moneyDecimals, roundMoney } from './types'
+import { cardCharge, currencyOf, displayDecimals, inUsd, isEntryDate, moneyDecimals, roundMoney } from './types'
 import { businessAmount, personalPortion } from './mealAllowance'
+import { parentBill } from './bill'
 import { formatMileage } from './mileage'
 import { hash } from './exportState'
 import type { DateStyle, Profile } from './profile'
@@ -20,23 +21,56 @@ const KIND = '1:'
  * when it is marked as entered. The report's exchange rate is not in it:
  * adding one later does not change an amount entered in euros.
  */
-export function entryFingerprint(e: Expense): string {
-  const content = [e.date, e.category, e.amount, personalPortion(e), currencyOf(e.currency), e.chargedUsd ?? null, e.title, e.merchant, e.notes]
+export function entryFingerprint(e: Expense, items: Expense[] = []): string {
+  const contentOf = (x: Expense) => [x.date, x.category, x.amount, personalPortion(x), currencyOf(x.currency), x.chargedUsd ?? null, x.title, x.merchant, x.notes]
+  const content = items.length === 0 ? contentOf(e) : [e, ...items].map(contentOf)
   return KIND + hash(JSON.stringify(content))
+}
+
+/** One expense in the expense system: a bill goes in whole, with what was split off it as lines inside. */
+export interface Entry {
+  expense: Expense
+  items: Expense[]
+}
+
+/** A report's expenses as they are entered. An item whose currency was changed can't be added up with its bill, and stands alone. */
+export function toEntries(expenses: Expense[]): Entry[] {
+  const billOf = (e: Expense) => {
+    const bill = parentBill(e, expenses)
+    return bill && currencyOf(bill.currency) === currencyOf(e.currency) ? bill : undefined
+  }
+  return expenses
+    .filter((e) => !billOf(e))
+    .map((expense) => ({ expense, items: expenses.filter((e) => billOf(e) === expense) }))
+}
+
+/** What the company is given for a whole entry, without anything personal. */
+function entryAmount({ expense, items }: Entry): number {
+  return roundMoney(
+    [expense, ...items].reduce((sum, e) => sum + businessAmount(e), 0),
+    moneyDecimals(expense.currency),
+  )
+}
+
+export function entryPersonal({ expense, items }: Entry): number {
+  return roundMoney(
+    [expense, ...items].reduce((sum, e) => sum + personalPortion(e), 0),
+    moneyDecimals(expense.currency),
+  )
 }
 
 export type EntryState = 'to-enter' | 'entered' | 'changed'
 
-export function entryState(e: Expense): EntryState {
+export function entryState({ expense: e, items }: Entry): EntryState {
   if (!e.enteredContent) return 'to-enter'
   // A mark made another way can't be compared, and is taken at its word.
   if (!e.enteredContent.startsWith(KIND)) return 'entered'
-  return e.enteredContent === entryFingerprint(e) ? 'entered' : 'changed'
+  return e.enteredContent === entryFingerprint(e, items) ? 'entered' : 'changed'
 }
 
 /** All of it is the person's own to pay, so the company's system gets nothing. */
-export function isAllPersonal(e: Expense): boolean {
-  return personalPortion(e) !== 0 && roundMoney(businessAmount(e), moneyDecimals(e.currency)) === 0
+export function isAllPersonal(entry: Entry): boolean {
+  return entryPersonal(entry) !== 0 && entryAmount(entry) === 0
 }
 
 /** The way a region writes dates, from how it writes one in figures. */
@@ -92,18 +126,29 @@ export interface EntryField {
 }
 
 /** What a form asks for about one expense, in the order Oracle's does. Empty fields are left out, all but the first four. */
-export function entryFields(e: Expense, report: Report, profile: Profile): EntryField[] {
+export function entryFields(entry: Entry, report: Report, profile: Profile): EntryField[] {
+  const { expense: e, items } = entry
+  const all = [e, ...items]
   const currency = currencyOf(e.currency)
-  const usd = currency === 'USD' ? null : inUsd(e, e.amount, report.exchangeRates)
-  const personalUsd = usd === null ? 0 : (inUsd(e, personalPortion(e), report.exchangeRates) ?? 0)
+  const usdOf = (x: Expense) => {
+    const spent = inUsd(x, x.amount, report.exchangeRates)
+    return spent === null ? null : spent - (inUsd(x, personalPortion(x), report.exchangeRates) ?? 0)
+  }
+  // A bill that goes by the exchange rate is converted whole, not line by line
+  // with each rounded. No figure when a line has neither a rate nor a charge.
+  const parts = all.some((x) => cardCharge(x) !== null)
+    ? all.map(usdOf)
+    : [usdOf({ ...e, amount: all.reduce((sum, x) => sum + x.amount, 0), personalAmount: entryPersonal(entry) })]
+  const businessUsd =
+    currency === 'USD' || parts.includes(null) ? null : parts.reduce<number>((sum, n) => sum + (n ?? 0), 0)
   const always: EntryField[] = [
     { label: 'Date', value: writeDate(e.date, profile.expenseSystem?.dateStyle ?? dateStyleOf()) },
     { label: 'Expense type', value: typeName(e.category, profile) },
-    { label: 'Amount', value: e.amount === 0 ? '' : writeAmount(businessAmount(e), e.currency) },
+    { label: 'Amount', value: all.every((x) => x.amount === 0) ? '' : writeAmount(entryAmount(entry), e.currency) },
     { label: 'Currency', value: currency },
   ]
   const others: EntryField[] = [
-    { label: 'Amount in USD', value: usd === null ? '' : writeAmount(usd - personalUsd, 'USD') },
+    { label: 'Amount in USD', value: businessUsd === null ? '' : writeAmount(businessUsd, 'USD') },
     { label: 'Merchant', value: e.merchant.trim() },
     { label: 'Description', value: e.title.trim() },
     { label: 'Mileage', value: e.mileage ? formatMileage(e.mileage, e.currency) : '' },
@@ -114,12 +159,37 @@ export function entryFields(e: Expense, report: Report, profile: Profile): Entry
   return [...always, ...others.filter((f) => f.value)]
 }
 
+/**
+ * The lines a bill is itemized into, which add up to its amount: what is left
+ * of the bill itself, then each item split off it. None for an expense nothing
+ * was split off. A line that is all personal is not the company's, and left out.
+ */
+export function entryLines({ expense, items }: Entry, profile: Profile): EntryField[][] {
+  if (items.length === 0) return []
+  return [expense, ...items]
+    .filter((e) => roundMoney(businessAmount(e), moneyDecimals(e.currency)) !== 0)
+    .map((e) => {
+      const line: EntryField[] = [
+        { label: 'Date', value: writeDate(e.date, profile.expenseSystem?.dateStyle ?? dateStyleOf()) },
+        { label: 'Expense type', value: typeName(e.category, profile) },
+        { label: 'Amount', value: writeAmount(businessAmount(e), e.currency) },
+        { label: 'Description', value: e.title.trim() },
+      ]
+      return line.filter((f) => f.value)
+    })
+}
+
 /** The whole list as plain text, to send to the computer the expenses are typed on. */
-export function entryListText(expenses: Expense[], report: Report, profile: Profile): string {
-  const blocks = expenses.map((e, i) =>
+export function entryListText(entries: Entry[], report: Report, profile: Profile): string {
+  const blocks = entries.map((e, i) =>
     [
-      t('Expense {at} of {total}', { at: i + 1, total: expenses.length }),
+      t('Expense {at} of {total}', { at: i + 1, total: entries.length }),
       ...entryFields(e, report, profile).map(({ label, value }) => `${t(label)}: ${value || '—'}`),
+      ...entryLines(e, profile).flatMap((line, n) => [
+        '',
+        t('Item {n}', { n: n + 1 }),
+        ...line.map(({ label, value }) => `${t(label)}: ${value}`),
+      ]),
     ].join('\n'),
   )
   return [report.name, ...blocks].join('\n\n')
