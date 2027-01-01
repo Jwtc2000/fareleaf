@@ -143,8 +143,8 @@ export const hi: Record<Key, string> = {
     'कार्ड से कटी रकम शून्य से कम होनी चाहिए। विनिमय दर इस्तेमाल करने के लिए इसे खाली छोड़ दें।',
   'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
     'कार्ड से कटी रकम शून्य से ज़्यादा होनी चाहिए। विनिमय दर इस्तेमाल करने के लिए इसे खाली छोड़ दें।',
-  'Check what your card was charged: USD has 2 decimal places at most.':
-    'कार्ड से कटी रकम जाँचें: USD में दशमलव के बाद ज़्यादा से ज़्यादा 2 अंक होते हैं।',
+  'Check what your card was charged: {currency} has {n} decimal places at most.':
+    'कार्ड से कटी रकम जाँचें: {currency} में दशमलव के बाद ज़्यादा से ज़्यादा {n} अंक होते हैं।',
   "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
     'सेव नहीं हो सका: इस डिवाइस का स्टोरेज भर गया है। जगह खाली करें, या फ़ोटो हटाकर फिर से कोशिश करें।',
   "Couldn't save — something went wrong. Your details are still here; please try again.":
@@ -217,7 +217,7 @@ export const hi: Record<Key, string> = {
   'Recent currencies': 'हाल की मुद्राएँ',
   "Couldn't tell the currency from this receipt. Check that it's right.":
     'इस रसीद से मुद्रा पता नहीं चली। देख लें कि यह सही है।',
-  'Card charge in USD (optional)': 'कार्ड से कटी रकम USD में (वैकल्पिक)',
+  'Card charge in {currency} (optional)': 'कार्ड से कटी रकम {currency} में (वैकल्पिक)',
   'From your card statement': 'आपके कार्ड स्टेटमेंट से',
   "Used for this expense instead of the report's exchange rate.":
     'इस खर्च के लिए रिपोर्ट की विनिमय दर की जगह यही रकम इस्तेमाल होगी।',
@@ -471,7 +471,7 @@ export const hi: Record<Key, string> = {
   'Export as CSV': 'CSV में एक्सपोर्ट करें',
   'PDF and CSV language': 'PDF और CSV की भाषा',
   'Personal Amount': 'निजी रकम',
-  'Personal Amount in USD': 'USD में निजी रकम',
+  'Personal Amount in {currency}': '{currency} में निजी रकम',
   'Expense Report': 'खर्च रिपोर्ट',
   '{start} to {end}': '{start} से {end}',
   'Expenses': 'खर्च',
@@ -481,7 +481,7 @@ export const hi: Record<Key, string> = {
     'रकम और तारीखें उपयोगकर्ता ने भरी हैं या रसीद की तस्वीरों से मशीन ने पढ़ी हैं, और इनकी स्वतंत्र जाँच नहीं हुई है। मूल रसीदों से मिलान करें।',
   'Expense': 'खर्च',
   'Personal': 'निजी',
-  'In USD': 'USD में',
+  'In {currency}': '{currency} में',
   'No rate': 'दर नहीं',
   'Total spent': 'कुल खर्च',
   'Total spent in US dollars': 'कुल खर्च अमेरिकी डॉलर में',
@@ -506,9 +506,15 @@ export const hi: Record<Key, string> = {
   'This receipt also covers expense {expenses}': 'इस रसीद में खर्च {expenses} भी शामिल है',
   'This receipt also covers expenses {expenses}': 'इस रसीद में खर्च {expenses} भी शामिल हैं',
   'Report Name': 'रिपोर्ट का नाम',
-  'Exchange Rate to USD': 'USD में विनिमय दर',
+  'Exchange Rate to {currency}': '{currency} में विनिमय दर',
   'Distance Unit': 'दूरी की इकाई',
   'Rate per Unit': 'प्रति इकाई दर',
+  'Total spent in {currency}': 'कुल खर्च {currency} में',
+  'In {currency} without {currencies}: {amount}': '{currencies} को छोड़कर {currency} में: {amount}',
+  '{currency} amount charged to the card, entered by the employee: expense {numbers}':
+    'कार्ड से {currency} में कटी रकम, कर्मचारी की भरी हुई: खर्च {numbers}',
+  '{currency} amount charged to the card, entered by the employee: expenses {numbers}':
+    'कार्ड से {currency} में कटी रकम, कर्मचारी की भरी हुई: खर्च {numbers}',
   'Copy to expense system': 'खर्च सिस्टम में कॉपी करें',
   'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
     'कॉपी करने के लिए किसी पंक्ति पर टैप करें, फिर उसे Oracle या अपने सिस्टम में पेस्ट करें।',
@@ -521,7 +527,7 @@ export const hi: Record<Key, string> = {
   '{n} expense left to enter': '{n} खर्च दर्ज करना बाकी है',
   '{n} expenses left to enter': '{n} खर्च दर्ज करने बाकी हैं',
   'Expense type': 'खर्च का प्रकार',
-  'Amount in USD': 'USD में रकम',
+  'Amount in {currency}': '{currency} में रकम',
   'Description': 'विवरण',
   'Copied': 'कॉपी किया गया',
   "Couldn't copy. Type it in instead.": 'कॉपी नहीं हो सका। इसे टाइप करके भरें।',
@@ -546,8 +552,13 @@ export const hi: Record<Key, string> = {
   'Report menu': 'रिपोर्ट मेन्यू',
   'Report Menu': 'रिपोर्ट मेन्यू',
   'Exchange rates': 'विनिमय दरें',
-  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    'हर मुद्रा की 1 इकाई अमेरिकी डॉलर में। यह ऐप नेटवर्क से नहीं जुड़ता, इसलिए मौजूदा दर नहीं देख सकता। यहाँ, PDF और CSV में अमेरिकी डॉलर की रकम के लिए इस्तेमाल होती है, सिवाय उन खर्चों के जिनमें आपने कार्ड से कटी रकम भरी है।',
+  'Home currency': 'मुख्य मुद्रा',
+  "The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.":
+    'इस रिपोर्ट की कुल रकम की मुद्रा, यहाँ और PDF व CSV में। हर मुख्य मुद्रा की अपनी विनिमय दरें और कार्ड से कटी रकम होती हैं, जो मुद्रा बदलने पर भी सहेजी रहती हैं।',
+  'New reports give their totals in this currency. To change a report you already have, use its own menu.':
+    'नई रिपोर्ट की कुल रकम इस मुद्रा में दिखती है। पहले से मौजूद रिपोर्ट को बदलने के लिए उसका अपना मेन्यू इस्तेमाल करें।',
+  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    'हर मुद्रा की 1 इकाई {currency} में। यह ऐप नेटवर्क से नहीं जुड़ता, इसलिए मौजूदा दर नहीं देख सकता। यहाँ, PDF और CSV में {currency} की रकम के लिए इस्तेमाल होती है, सिवाय उन खर्चों के जिनमें आपने कार्ड से कटी रकम भरी है।',
   'excludes {currencies} — no rate set': '{currencies} शामिल नहीं: दर तय नहीं है',
   'e.g. 1.08': 'जैसे 1.08',
   'Trip Dates': 'यात्रा की तारीखें',
@@ -576,8 +587,8 @@ export const hi: Record<Key, string> = {
   '(rename)': '(नाम बदलें)',
   '{shown} of {n} match': '{n} में से {shown} मिला',
   '{shown} of {n} matches': '{n} में से {shown} मिले',
-  'USD total needs a rate for {currencies}': 'USD में कुल रकम के लिए {currencies} की दर चाहिए',
-  '{amount} in USD': 'USD में {amount}',
+  '{home} total needs a rate for {currencies}': '{home} में कुल रकम के लिए {currencies} की दर चाहिए',
+  '{amount} in {currency}': '{currency} में {amount}',
   'Personal charges to repay: <b>{amount}</b>': 'लौटाने वाला निजी खर्च: <b>{amount}</b>',
   'No expenses yet': 'अभी तक कोई खर्च नहीं है',
   'Scan your first receipt, or tap Add many to choose photos you already have.':
@@ -729,14 +740,14 @@ export const hi: Record<Key, string> = {
   '{n} expenses have an amount of 0': '{n} खर्चों की रकम 0 है',
   '{n} expense has no receipt': '{n} खर्च में रसीद नहीं है',
   '{n} expenses have no receipt': '{n} खर्चों में रसीद नहीं है',
-  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} की विनिमय दर नहीं है, इसलिए USD की कुल रकम में {expenses} शामिल नहीं',
-  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} की विनिमय दरें नहीं हैं, इसलिए USD की कुल रकम में {expenses} शामिल नहीं',
-  '{currencies} has no exchange rate, so the USD total leaves it out':
-    '{currencies} की विनिमय दर नहीं है, इसलिए यह USD की कुल रकम में शामिल नहीं',
-  '{currencies} have no exchange rate, so the USD total leaves them out':
-    '{currencies} की विनिमय दरें नहीं हैं, इसलिए ये USD की कुल रकम में शामिल नहीं',
+  '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} की विनिमय दर नहीं है, इसलिए {home} की कुल रकम में {expenses} शामिल नहीं',
+  '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} की विनिमय दरें नहीं हैं, इसलिए {home} की कुल रकम में {expenses} शामिल नहीं',
+  '{currencies} has no exchange rate, so the {home} total leaves it out':
+    '{currencies} की विनिमय दर नहीं है, इसलिए यह {home} की कुल रकम में शामिल नहीं',
+  '{currencies} have no exchange rate, so the {home} total leaves them out':
+    '{currencies} की विनिमय दरें नहीं हैं, इसलिए ये {home} की कुल रकम में शामिल नहीं',
   'The meal allowance has no currency set. Add one in the report menu':
     'भोजन भत्ते की मुद्रा तय नहीं है। रिपोर्ट मेन्यू में जोड़ें',
   'Meals': 'भोजन',

@@ -154,8 +154,8 @@ export const fr: Record<Key, string> = {
     'Le montant débité sur votre carte doit être un nombre inférieur à zéro. Laissez vide pour utiliser le taux de change.',
   'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
     'Le montant débité sur votre carte doit être un nombre supérieur à zéro. Laissez vide pour utiliser le taux de change.',
-  'Check what your card was charged: USD has 2 decimal places at most.':
-    'Vérifiez le montant débité sur votre carte : USD a 2 décimales au maximum.',
+  'Check what your card was charged: {currency} has {n} decimal places at most.':
+    'Vérifiez le montant débité sur votre carte : {currency} a {n} décimales au maximum.',
   "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
     "Enregistrement impossible : le stockage de cet appareil est plein. Libérez de l'espace ou retirez la photo, puis réessayez.",
   "Couldn't save — something went wrong. Your details are still here; please try again.":
@@ -229,7 +229,7 @@ export const fr: Record<Key, string> = {
   'Recent currencies': 'Devises récentes',
   "Couldn't tell the currency from this receipt. Check that it's right.":
     "Impossible de reconnaître la devise de ce reçu. Vérifiez qu'elle est correcte.",
-  'Card charge in USD (optional)': 'Débit de la carte en USD (facultatif)',
+  'Card charge in {currency} (optional)': 'Débit de la carte en {currency} (facultatif)',
   'From your card statement': "D'après votre relevé de carte",
   "Used for this expense instead of the report's exchange rate.":
     'Utilisé pour cette dépense à la place du taux de change du rapport.',
@@ -491,7 +491,7 @@ export const fr: Record<Key, string> = {
   'Export as CSV': 'Exporter en CSV',
   'PDF and CSV language': 'Langue du PDF et du CSV',
   'Personal Amount': 'Montant personnel',
-  'Personal Amount in USD': 'Montant personnel en USD',
+  'Personal Amount in {currency}': 'Montant personnel en {currency}',
   'Expense Report': 'Note de frais',
   '{start} to {end}': 'Du {start} au {end}',
   'Expenses': 'Dépenses',
@@ -501,7 +501,7 @@ export const fr: Record<Key, string> = {
     "Les montants et les dates ont été saisis par l'utilisateur ou extraits automatiquement des images des reçus, et n'ont pas été vérifiés de manière indépendante. À contrôler avec les reçus originaux.",
   'Expense': 'Dépense',
   'Personal': 'Personnel',
-  'In USD': 'En USD',
+  'In {currency}': 'En {currency}',
   'No rate': 'Pas de taux',
   'Total spent': 'Total dépensé',
   'Total spent in US dollars': 'Total dépensé en dollars américains',
@@ -526,9 +526,15 @@ export const fr: Record<Key, string> = {
   'This receipt also covers expense {expenses}': 'Ce reçu couvre aussi la dépense {expenses}',
   'This receipt also covers expenses {expenses}': 'Ce reçu couvre aussi les dépenses {expenses}',
   'Report Name': 'Nom du rapport',
-  'Exchange Rate to USD': 'Taux de change vers USD',
+  'Exchange Rate to {currency}': 'Taux de change vers {currency}',
   'Distance Unit': 'Unité de distance',
   'Rate per Unit': 'Tarif par unité',
+  'Total spent in {currency}': 'Total dépensé en {currency}',
+  'In {currency} without {currencies}: {amount}': 'En {currency}, sans {currencies} : {amount}',
+  '{currency} amount charged to the card, entered by the employee: expense {numbers}':
+    "Montant en {currency} débité sur la carte, saisi par l'employé : dépense {numbers}",
+  '{currency} amount charged to the card, entered by the employee: expenses {numbers}':
+    "Montant en {currency} débité sur la carte, saisi par l'employé : dépenses {numbers}",
   'Copy to expense system': 'Copier vers le système de frais',
   'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
     'Touchez une ligne pour la copier, puis collez-la dans Oracle ou dans le système que vous utilisez.',
@@ -541,7 +547,7 @@ export const fr: Record<Key, string> = {
   '{n} expense left to enter': '{n} dépense à saisir',
   '{n} expenses left to enter': '{n} dépenses à saisir',
   'Expense type': 'Type de dépense',
-  'Amount in USD': 'Montant en USD',
+  'Amount in {currency}': 'Montant en {currency}',
   'Description': 'Description',
   'Copied': 'Copié',
   "Couldn't copy. Type it in instead.": 'Copie impossible. Saisissez la valeur à la main.',
@@ -568,8 +574,13 @@ export const fr: Record<Key, string> = {
   'Report menu': 'Menu du rapport',
   'Report Menu': 'Menu du rapport',
   'Exchange rates': 'Taux de change',
-  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    "1 unité de chaque devise en dollars américains. Cette app n'utilise pas le réseau et ne peut donc pas consulter le taux du jour. Sert aux montants en dollars affichés ici et dans le PDF et le CSV, sauf pour une dépense où vous avez saisi le montant débité sur votre carte.",
+  'Home currency': 'Devise principale',
+  "The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.":
+    'La devise des totaux de ce rapport, ici et dans le PDF et le CSV. Chaque devise principale a ses propres taux de change et débits de carte, conservés si vous en changez.',
+  'New reports give their totals in this currency. To change a report you already have, use its own menu.':
+    'Les nouveaux rapports donnent leurs totaux dans cette devise. Pour modifier un rapport existant, utilisez son propre menu.',
+  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    "1 unité de chaque devise en {currency}. Cette app n'utilise pas le réseau et ne peut donc pas consulter le taux du jour. Sert aux montants en {currency} affichés ici et dans le PDF et le CSV, sauf pour une dépense où vous avez saisi le montant débité sur votre carte.",
   'excludes {currencies} — no rate set': 'sans {currencies} : aucun taux défini',
   'e.g. 1.08': 'p. ex. 1.08',
   'Trip Dates': 'Dates du voyage',
@@ -598,8 +609,8 @@ export const fr: Record<Key, string> = {
   '(rename)': '(renommer)',
   '{shown} of {n} match': '{shown} sur {n} correspond',
   '{shown} of {n} matches': '{shown} résultats sur {n}',
-  'USD total needs a rate for {currencies}': 'Il manque le taux de {currencies} pour le total en USD',
-  '{amount} in USD': '{amount} en USD',
+  '{home} total needs a rate for {currencies}': 'Il manque le taux de {currencies} pour le total en {home}',
+  '{amount} in {currency}': '{amount} en {currency}',
   'Personal charges to repay: <b>{amount}</b>': 'Dépenses personnelles à rembourser : <b>{amount}</b>',
   'No expenses yet': "Aucune dépense pour l'instant",
   'Scan your first receipt, or tap Add many to choose photos you already have.':
@@ -754,14 +765,14 @@ export const fr: Record<Key, string> = {
   '{n} expenses have an amount of 0': '{n} dépenses ont un montant de 0',
   '{n} expense has no receipt': "{n} dépense n'a pas de reçu",
   '{n} expenses have no receipt': "{n} dépenses n'ont pas de reçu",
-  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
-    "{currencies} n'a pas de taux de change, le total en USD ne compte donc pas {expenses}",
-  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
-    "{currencies} n'ont pas de taux de change, le total en USD ne compte donc pas {expenses}",
-  '{currencies} has no exchange rate, so the USD total leaves it out':
-    "{currencies} n'a pas de taux de change, le total en USD n'en tient donc pas compte",
-  '{currencies} have no exchange rate, so the USD total leaves them out':
-    "{currencies} n'ont pas de taux de change, le total en USD n'en tient donc pas compte",
+  '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
+    "{currencies} n'a pas de taux de change, le total en {home} ne compte donc pas {expenses}",
+  '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
+    "{currencies} n'ont pas de taux de change, le total en {home} ne compte donc pas {expenses}",
+  '{currencies} has no exchange rate, so the {home} total leaves it out':
+    "{currencies} n'a pas de taux de change, le total en {home} n'en tient donc pas compte",
+  '{currencies} have no exchange rate, so the {home} total leaves them out':
+    "{currencies} n'ont pas de taux de change, le total en {home} n'en tient donc pas compte",
   'The meal allowance has no currency set. Add one in the report menu':
     "L'indemnité repas n'a pas de devise. Ajoutez-en une dans le menu du rapport",
   'Meals': 'Repas',

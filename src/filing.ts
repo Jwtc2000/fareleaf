@@ -1,6 +1,6 @@
 import type { Expense, Report } from './types'
 import { compareIsoDates, daysBetween, isEntryDate, newId, todayIso, tripRange } from './types'
-import { getProfile } from './profile'
+import { getProfile, newReportHome } from './profile'
 import { localeOf, t } from './i18n'
 
 /** The report picker's value for "make a new report for this receipt". */
@@ -112,6 +112,7 @@ export function makeReportFor(date: string): Report {
     startDate: '',
     endDate: '',
     ...(projectNumber ? { projectNumber } : {}),
+    ...newReportHome(),
   }
 }
 
@@ -130,5 +131,5 @@ export function newReportName(date: string): string {
 
 /** A new report for expenses found without theirs: hidden ones, or ones from a damaged backup. */
 export function makeRecoveredReport(): Report {
-  return { id: newId(), name: t('Recovered expenses'), createdAt: Date.now(), startDate: '', endDate: '' }
+  return { id: newId(), name: t('Recovered expenses'), createdAt: Date.now(), startDate: '', endDate: '', ...newReportHome() }
 }

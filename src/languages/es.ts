@@ -152,8 +152,8 @@ export const es = {
     'Lo que se cargó a tu tarjeta tiene que ser un número menor que cero. Déjalo en blanco para usar el tipo de cambio.',
   'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
     'Lo que se cargó a tu tarjeta tiene que ser un número mayor que cero. Déjalo en blanco para usar el tipo de cambio.',
-  'Check what your card was charged: USD has 2 decimal places at most.':
-    'Revisa lo que se cargó a tu tarjeta: USD tiene 2 decimales como máximo.',
+  'Check what your card was charged: {currency} has {n} decimal places at most.':
+    'Revisa lo que se cargó a tu tarjeta: {currency} tiene {n} decimales como máximo.',
   "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
     'No se pudo guardar: el almacenamiento de este dispositivo está lleno. Libera espacio o quita la foto e inténtalo de nuevo.',
   "Couldn't save — something went wrong. Your details are still here; please try again.":
@@ -225,7 +225,7 @@ export const es = {
   'Recent currencies': 'Monedas recientes',
   "Couldn't tell the currency from this receipt. Check that it's right.":
     'No se pudo saber la moneda de este recibo. Comprueba que sea la correcta.',
-  'Card charge in USD (optional)': 'Cargo a la tarjeta en USD (opcional)',
+  'Card charge in {currency} (optional)': 'Cargo a la tarjeta en {currency} (opcional)',
   'From your card statement': 'Según el extracto de tu tarjeta',
   "Used for this expense instead of the report's exchange rate.":
     'Se usa en este gasto en lugar del tipo de cambio del informe.',
@@ -484,7 +484,7 @@ export const es = {
   'Export as CSV': 'Exportar como CSV',
   'PDF and CSV language': 'Idioma del PDF y el CSV',
   'Personal Amount': 'Importe personal',
-  'Personal Amount in USD': 'Importe personal en USD',
+  'Personal Amount in {currency}': 'Importe personal en {currency}',
   'Expense Report': 'Informe de gastos',
   '{start} to {end}': 'Del {start} al {end}',
   'Expenses': 'Gastos',
@@ -494,7 +494,7 @@ export const es = {
     'Los importes y las fechas los introdujo el usuario o se extrajeron automáticamente de las imágenes de los recibos, y no se han verificado de forma independiente. Compruébalos con los recibos originales.',
   'Expense': 'Gasto',
   'Personal': 'Personal',
-  'In USD': 'En USD',
+  'In {currency}': 'En {currency}',
   'No rate': 'Sin tipo',
   'Total spent': 'Total gastado',
   'Total spent in US dollars': 'Total gastado en dólares estadounidenses',
@@ -519,9 +519,15 @@ export const es = {
   'This receipt also covers expense {expenses}': 'Este recibo también cubre el gasto {expenses}',
   'This receipt also covers expenses {expenses}': 'Este recibo también cubre los gastos {expenses}',
   'Report Name': 'Nombre del informe',
-  'Exchange Rate to USD': 'Tipo de cambio a USD',
+  'Exchange Rate to {currency}': 'Tipo de cambio a {currency}',
   'Distance Unit': 'Unidad de distancia',
   'Rate per Unit': 'Tarifa por unidad',
+  'Total spent in {currency}': 'Total gastado en {currency}',
+  'In {currency} without {currencies}: {amount}': 'En {currency}, sin {currencies}: {amount}',
+  '{currency} amount charged to the card, entered by the employee: expense {numbers}':
+    'Importe en {currency} cargado a la tarjeta, introducido por el empleado: gasto {numbers}',
+  '{currency} amount charged to the card, entered by the employee: expenses {numbers}':
+    'Importe en {currency} cargado a la tarjeta, introducido por el empleado: gastos {numbers}',
   'Copy to expense system': 'Copiar al sistema de gastos',
   'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
     'Toca una línea para copiarla y pégala en Oracle o en el sistema que uses.',
@@ -534,7 +540,7 @@ export const es = {
   '{n} expense left to enter': 'Queda {n} gasto por introducir',
   '{n} expenses left to enter': 'Quedan {n} gastos por introducir',
   'Expense type': 'Tipo de gasto',
-  'Amount in USD': 'Importe en USD',
+  'Amount in {currency}': 'Importe en {currency}',
   'Description': 'Descripción',
   'Copied': 'Copiado',
   "Couldn't copy. Type it in instead.": 'No se pudo copiar. Escríbelo a mano.',
@@ -561,8 +567,13 @@ export const es = {
   'Report menu': 'Menú del informe',
   'Report Menu': 'Menú del informe',
   'Exchange rates': 'Tipos de cambio',
-  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    '1 unidad de cada moneda en dólares estadounidenses. Esta app no se conecta a la red, así que no puede consultar el tipo actual. Se usa para los importes en dólares de aquí y del PDF y el CSV, salvo en un gasto donde hayas escrito lo que se cargó a tu tarjeta.',
+  'Home currency': 'Moneda principal',
+  "The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.":
+    'La moneda de los totales de este informe, aquí y en el PDF y el CSV. Cada moneda principal tiene sus propios tipos de cambio y cargos a la tarjeta, que se conservan si la cambias.',
+  'New reports give their totals in this currency. To change a report you already have, use its own menu.':
+    'Los informes nuevos dan sus totales en esta moneda. Para cambiar un informe que ya tienes, usa su propio menú.',
+  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    '1 unidad de cada moneda en {currency}. Esta app no se conecta a la red, así que no puede consultar el tipo actual. Se usa para los importes en {currency} de aquí y del PDF y el CSV, salvo en un gasto donde hayas escrito lo que se cargó a tu tarjeta.',
   'excludes {currencies} — no rate set': 'no incluye {currencies}: falta el tipo de cambio',
   'e.g. 1.08': 'p. ej. 1.08',
   'Trip Dates': 'Fechas del viaje',
@@ -591,8 +602,8 @@ export const es = {
   '(rename)': '(cambiar nombre)',
   '{shown} of {n} match': '{shown} de {n} coincide',
   '{shown} of {n} matches': '{shown} de {n} coinciden',
-  'USD total needs a rate for {currencies}': 'Falta el tipo de cambio de {currencies} para el total en USD',
-  '{amount} in USD': '{amount} en USD',
+  '{home} total needs a rate for {currencies}': 'Falta el tipo de cambio de {currencies} para el total en {home}',
+  '{amount} in {currency}': '{amount} en {currency}',
   'Personal charges to repay: <b>{amount}</b>': 'Gastos personales que devolver: <b>{amount}</b>',
   'No expenses yet': 'Aún no hay gastos',
   'Scan your first receipt, or tap Add many to choose photos you already have.':
@@ -748,14 +759,14 @@ export const es = {
   '{n} expenses have an amount of 0': '{n} gastos tienen un importe de 0',
   '{n} expense has no receipt': '{n} gasto no tiene recibo',
   '{n} expenses have no receipt': '{n} gastos no tienen recibo',
-  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} no tiene tipo de cambio, así que el total en USD no incluye {expenses}',
-  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} no tienen tipo de cambio, así que el total en USD no incluye {expenses}',
-  '{currencies} has no exchange rate, so the USD total leaves it out':
-    '{currencies} no tiene tipo de cambio, así que el total en USD no lo incluye',
-  '{currencies} have no exchange rate, so the USD total leaves them out':
-    '{currencies} no tienen tipo de cambio, así que el total en USD no los incluye',
+  '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} no tiene tipo de cambio, así que el total en {home} no incluye {expenses}',
+  '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} no tienen tipo de cambio, así que el total en {home} no incluye {expenses}',
+  '{currencies} has no exchange rate, so the {home} total leaves it out':
+    '{currencies} no tiene tipo de cambio, así que el total en {home} no lo incluye',
+  '{currencies} have no exchange rate, so the {home} total leaves them out':
+    '{currencies} no tienen tipo de cambio, así que el total en {home} no los incluye',
   'The meal allowance has no currency set. Add one in the report menu':
     'La asignación para comidas no tiene moneda. Añádela en el menú del informe',
   'Meals': 'Comidas',

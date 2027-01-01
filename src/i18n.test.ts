@@ -12,7 +12,7 @@ import { pt } from './languages/pt'
 import { ptPT } from './languages/pt-PT'
 import { zh } from './languages/zh'
 import { zhHant } from './languages/zh-Hant'
-import { CATEGORIES, dayLabel, formatDate, formatMoney, formatTotal, formatTripRange, usdTotal } from './types'
+import { CATEGORIES, dayLabel, formatDate, formatMoney, formatTotal, formatTripRange, homeTotal } from './types'
 import { reportTotals } from './reportTotals'
 import { contentFingerprint } from './exportState'
 import { formatFoodBalance, reportFoodBalance } from './mealAllowance'
@@ -221,7 +221,7 @@ describe('what leaves the app', () => {
     csv: buildExpenseCsv(SAMPLE_REPORT, SAMPLE_EXPENSES, ''),
     totals: reportTotals(SAMPLE_REPORT, SAMPLE_EXPENSES),
     withoutRates: reportTotals(report, SAMPLE_EXPENSES),
-    leftOut: usdTotal(SAMPLE_EXPENSES, {}, 'report').leftOut,
+    leftOut: homeTotal(SAMPLE_EXPENSES, {}, 'report').leftOut,
     money: formatMoney(1234.5, 'EUR', 'report'),
     total: formatTotal(SAMPLE_EXPENSES, 'report'),
     date: formatDate('2026-12-14', 'report'),
@@ -276,11 +276,19 @@ describe('the language of exported files', () => {
     const [headings, ...rows] = csv()
     const text = CATALOGS[code]
     expect(headings.split(',')).toEqual(
-      (['Date', 'Title', 'Merchant', 'Category', 'Amount', 'Personal Amount', 'Currency', 'Notes', 'Amount in USD', 'Personal Amount in USD', 'Report Name', 'Project Number', 'Exchange Rate to USD'] as const).map((h) => text[h]),
+      (['Date', 'Title', 'Merchant', 'Category', 'Amount', 'Personal Amount', 'Currency', 'Notes', 'Amount in {currency}', 'Personal Amount in {currency}', 'Report Name', 'Project Number', 'Exchange Rate to {currency}'] as const).map((h) => text[h].replace('{currency}', 'USD')),
     )
     expect(rows).toEqual(
       english.map((row, i) => row.replace(`,${SAMPLE_EXPENSES[i].category},`, `,${text[SAMPLE_EXPENSES[i].category as 'Meals']},`)),
     )
+  })
+
+  it.each(codes)('in %s names the home currency in the headings, with no invisible marks', async (code) => {
+    setExportLanguage(code)
+    await loadExportLanguage()
+    const headings = buildExpenseCsv({ ...SAMPLE_REPORT, homeCurrency: 'EUR' }, SAMPLE_EXPENSES, '').split('\r\n')[0]
+    expect(headings.match(/EUR/g)).toHaveLength(3)
+    expect(headings.replace('\ufeff', '')).not.toMatch(/USD|[{}\u2066-\u2069]/)
   })
 
   it('leaves the screen alone, and the screen leaves it alone', async () => {

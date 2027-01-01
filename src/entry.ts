@@ -1,5 +1,5 @@
 import type { Expense, Report } from './types'
-import { cardCharge, currencyOf, displayDecimals, inUsd, isEntryDate, moneyDecimals, roundMoney } from './types'
+import { cardCharge, currencyOf, displayDecimals, homeOf, inHome, isEntryDate, moneyDecimals, roundMoney } from './types'
 import { businessAmount, personalPortion } from './mealAllowance'
 import { parentBill } from './bill'
 import { formatMileage } from './mileage'
@@ -22,7 +22,11 @@ const KIND = '1:'
  * adding one later does not change an amount entered in euros.
  */
 export function entryFingerprint(e: Expense, items: Expense[] = []): string {
-  const contentOf = (x: Expense) => [x.date, x.category, x.amount, personalPortion(x), currencyOf(x.currency), x.chargedUsd ?? null, x.title, x.merchant, x.notes]
+  const contentOf = (x: Expense) => [
+    x.date, x.category, x.amount, personalPortion(x), currencyOf(x.currency), x.chargedUsd ?? null, x.title, x.merchant, x.notes,
+    // Only where there is one, so that earlier marks still match.
+    ...(x.homeCharge ? [x.homeCharge.amount, x.homeCharge.currency] : []),
+  ]
   const content = items.length === 0 ? contentOf(e) : [e, ...items].map(contentOf)
   return KIND + hash(JSON.stringify(content))
 }
@@ -122,7 +126,13 @@ export function typeName(category: string, profile: Profile): string {
 
 export interface EntryField {
   label: Key
+  /** What goes in the label's {currency}. */
+  currency?: string
   value: string
+}
+
+export function labelOf({ label, currency }: EntryField): string {
+  return currency ? t(label, { currency }) : t(label)
 }
 
 /** What a form asks for about one expense, in the order Oracle's does. Empty fields are left out, all but the first four. */
@@ -130,17 +140,18 @@ export function entryFields(entry: Entry, report: Report, profile: Profile): Ent
   const { expense: e, items } = entry
   const all = [e, ...items]
   const currency = currencyOf(e.currency)
-  const usdOf = (x: Expense) => {
-    const spent = inUsd(x, x.amount, report.exchangeRates)
-    return spent === null ? null : spent - (inUsd(x, personalPortion(x), report.exchangeRates) ?? 0)
+  const home = homeOf(report)
+  const homeAmountOf = (x: Expense) => {
+    const spent = inHome(x, x.amount, report)
+    return spent === null ? null : spent - (inHome(x, personalPortion(x), report) ?? 0)
   }
   // A bill that goes by the exchange rate is converted whole, not line by line
   // with each rounded. No figure when a line has neither a rate nor a charge.
-  const parts = all.some((x) => cardCharge(x) !== null)
-    ? all.map(usdOf)
-    : [usdOf({ ...e, amount: all.reduce((sum, x) => sum + x.amount, 0), personalAmount: entryPersonal(entry) })]
-  const businessUsd =
-    currency === 'USD' || parts.includes(null) ? null : parts.reduce<number>((sum, n) => sum + (n ?? 0), 0)
+  const parts = all.some((x) => cardCharge(x, home) !== null)
+    ? all.map(homeAmountOf)
+    : [homeAmountOf({ ...e, amount: all.reduce((sum, x) => sum + x.amount, 0), personalAmount: entryPersonal(entry) })]
+  const businessHome =
+    currency === home || parts.includes(null) ? null : parts.reduce<number>((sum, n) => sum + (n ?? 0), 0)
   const always: EntryField[] = [
     { label: 'Date', value: writeDate(e.date, profile.expenseSystem?.dateStyle ?? dateStyleOf()) },
     { label: 'Expense type', value: typeName(e.category, profile) },
@@ -148,7 +159,7 @@ export function entryFields(entry: Entry, report: Report, profile: Profile): Ent
     { label: 'Currency', value: currency },
   ]
   const others: EntryField[] = [
-    { label: 'Amount in USD', value: businessUsd === null ? '' : writeAmount(businessUsd, 'USD') },
+    { label: 'Amount in {currency}', currency: home, value: businessHome === null ? '' : writeAmount(businessHome, home) },
     { label: 'Merchant', value: e.merchant.trim() },
     { label: 'Description', value: e.title.trim() },
     { label: 'Mileage', value: e.mileage ? formatMileage(e.mileage, e.currency) : '' },
@@ -184,7 +195,7 @@ export function entryListText(entries: Entry[], report: Report, profile: Profile
   const blocks = entries.map((e, i) =>
     [
       t('Expense {at} of {total}', { at: i + 1, total: entries.length }),
-      ...entryFields(e, report, profile).map(({ label, value }) => `${t(label)}: ${value || '—'}`),
+      ...entryFields(e, report, profile).map((f) => `${labelOf(f)}: ${f.value || '—'}`),
       ...entryLines(e, profile).flatMap((line, n) => [
         '',
         t('Item {n}', { n: n + 1 }),

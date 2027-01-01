@@ -1,5 +1,5 @@
-import type { Expense, Report } from './types'
-import { cardCharge, currencyOf as code, usdTotal } from './types'
+import type { Expense, HomeFields, Report } from './types'
+import { cardCharge, currencyOf as code, homeOf, homeTotal, rateOf } from './types'
 import { billFor } from './bill'
 import { t, tn, type Key } from './i18n'
 
@@ -13,24 +13,15 @@ export const ISSUE_LABEL: Record<ExpenseIssue, Key> = {
   'no-rate': 'No exchange rate',
 }
 
-function hasRate(report: Pick<Report, 'exchangeRates'>, currency: string): boolean {
-  const rate = report.exchangeRates?.[currency]
-  return rate !== undefined && Number.isFinite(rate) && rate > 0
-}
-
 /** What this expense is missing, in the order a card shows it. `expenses` are the report's, one of which may hold its receipt. */
-export function expenseIssues(
-  expense: Expense,
-  report: Pick<Report, 'exchangeRates'>,
-  expenses: Expense[] = [],
-): ExpenseIssue[] {
+export function expenseIssues(expense: Expense, report: HomeFields, expenses: Expense[] = []): ExpenseIssue[] {
   const issues: ExpenseIssue[] = []
   // A drive has no receipt to give.
   if (!expense.imageId && !expense.mileage && !billFor(expense, expenses)) issues.push('no-receipt')
   if (!expense.date) issues.push('no-date')
   if (expense.amount === 0) issues.push('no-amount')
   const currency = code(expense.currency)
-  if (currency !== 'USD' && !hasRate(report, currency) && cardCharge(expense) === null) issues.push('no-rate')
+  if (rateOf(report, currency) === null && cardCharge(expense, homeOf(report)) === null) issues.push('no-rate')
   return issues
 }
 
@@ -41,9 +32,10 @@ export function expenseIssues(
  * receipt to give.
  */
 export function reportIssueLines(
-  report: Pick<Report, 'exchangeRates' | 'dailyMealAllowance' | 'mealAllowanceCurrency'>,
+  report: Pick<Report, 'dailyMealAllowance' | 'mealAllowanceCurrency'> & HomeFields,
    expenses: Expense[],
 ): string[] {
+  const home = homeOf(report)
   const counts = new Map<ExpenseIssue, number>()
   const unrated = new Set<string>()
   for (const e of expenses) {
@@ -59,21 +51,21 @@ export function reportIssueLines(
   if (n('no-receipt')) lines.push(tn(n('no-receipt'), '{n} expense has no receipt', '{n} expenses have no receipt'))
   if (unrated.size) {
     const list = [...unrated].sort().join(', ')
-    const leftOut = usdTotal(expenses, report.exchangeRates).leftOut.join(', ')
+    const leftOut = homeTotal(expenses, report).leftOut.join(', ')
     // Named only when some of a currency's expenses have a card charge, and so are in the total.
     lines.push(
       leftOut !== list
         ? tn(
             unrated.size,
-            '{currencies} has no exchange rate, so the USD total leaves out {expenses}',
-            '{currencies} have no exchange rate, so the USD total leaves out {expenses}',
-            { currencies: list, expenses: leftOut },
+            '{currencies} has no exchange rate, so the {home} total leaves out {expenses}',
+            '{currencies} have no exchange rate, so the {home} total leaves out {expenses}',
+            { currencies: list, expenses: leftOut, home },
           )
         : tn(
             unrated.size,
-            '{currencies} has no exchange rate, so the USD total leaves it out',
-            '{currencies} have no exchange rate, so the USD total leaves them out',
-            { currencies: list },
+            '{currencies} has no exchange rate, so the {home} total leaves it out',
+            '{currencies} have no exchange rate, so the {home} total leaves them out',
+            { currencies: list, home },
           ),
     )
   }
@@ -82,7 +74,7 @@ export function reportIssueLines(
   if (
     report.dailyMealAllowance &&
     !report.mealAllowanceCurrency &&
-    expenses.some((e) => e.category === 'Meals' && code(e.currency) !== 'USD')
+    expenses.some((e) => e.category === 'Meals' && code(e.currency) !== home)
   ) {
     lines.push(t('The meal allowance has no currency set. Add one in the report menu'))
   }

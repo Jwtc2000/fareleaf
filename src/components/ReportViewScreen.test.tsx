@@ -261,6 +261,29 @@ describe('the report menu', () => {
     expect(within(menu).queryByText(/excludes GBP/)).toBeNull()
   })
 
+  it('gives totals in another home currency, with rates of its own, and finds the old ones on going back', async () => {
+    const { db } = await renderReport()
+    const menu = await openMenu()
+    const home = within(menu).getByRole('combobox', { name: 'Home currency' })
+    expect(home).toHaveValue('USD')
+    fireEvent.change(home, { target: { value: 'GBP' } })
+    await waitFor(async () => expect((await stored(db)).homeCurrency).toBe('GBP'))
+    // 1 EUR = 1.1 US dollars says nothing of pounds.
+    expect(within(menu).queryByLabelText('1 GBP =')).toBeNull()
+    expect(within(menu).getByLabelText('1 EUR =')).toHaveValue(null)
+    for (const [currency, rate] of [['EUR', '0.85'], ['USD', '0.8']]) {
+      const field = within(menu).getByLabelText(`1 ${currency} =`)
+      fireEvent.change(field, { target: { value: rate } })
+      fireEvent.blur(field)
+    }
+    await waitFor(async () => expect((await stored(db)).homeRates).toEqual({ 'EUR/GBP': 0.85, 'USD/GBP': 0.8 }))
+    expect(within(menu).queryByText(/excludes/)).toBeNull()
+    fireEvent.change(home, { target: { value: 'USD' } })
+    await waitFor(async () => expect(await stored(db)).not.toHaveProperty('homeCurrency'))
+    expect((await stored(db)).exchangeRates).toEqual(SAMPLE_REPORT.exchangeRates)
+    expect(within(menu).getByLabelText('1 EUR =')).toHaveValue(1.1)
+  })
+
   it('clears a rate rather than storing 0', async () => {
     const { db } = await renderReport()
     const menu = await openMenu()

@@ -127,7 +127,7 @@ export const ko: Record<Key, string> = {
     '카드 청구 금액은 0보다 작은 숫자여야 합니다. 환율을 사용하려면 비워 두세요.',
   'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
     '카드 청구 금액은 0보다 큰 숫자여야 합니다. 환율을 사용하려면 비워 두세요.',
-  'Check what your card was charged: USD has 2 decimal places at most.': '카드 청구 금액을 확인하세요. USD의 소수점 아래는 최대 2자리입니다.',
+  'Check what your card was charged: {currency} has {n} decimal places at most.': '카드 청구 금액을 확인하세요. {currency}의 소수점 아래는 최대 {n}자리입니다.',
   "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
     '저장하지 못했습니다. 이 기기의 저장 공간이 가득 찼습니다. 공간을 확보하거나 사진을 제거한 뒤 다시 시도하세요.',
   "Couldn't save — something went wrong. Your details are still here; please try again.":
@@ -196,7 +196,7 @@ export const ko: Record<Key, string> = {
   'Currency': '통화',
   'Recent currencies': '최근 사용한 통화',
   "Couldn't tell the currency from this receipt. Check that it's right.": '이 영수증에서 통화를 알 수 없었습니다. 맞는지 확인하세요.',
-  'Card charge in USD (optional)': '카드 청구 금액(USD, 선택 사항)',
+  'Card charge in {currency} (optional)': '카드 청구 금액({currency}, 선택 사항)',
   'From your card statement': '카드 명세서의 금액',
   "Used for this expense instead of the report's exchange rate.": '이 경비에는 보고서의 환율 대신 이 금액을 사용합니다.',
   'Date': '날짜',
@@ -442,7 +442,7 @@ export const ko: Record<Key, string> = {
   'Export as CSV': 'CSV로 내보내기',
   'PDF and CSV language': 'PDF 및 CSV 언어',
   'Personal Amount': '개인 부담 금액',
-  'Personal Amount in USD': '개인 부담 금액(USD)',
+  'Personal Amount in {currency}': '개인 부담 금액({currency})',
   'Expense Report': '경비 보고서',
   '{start} to {end}': '{start} ~ {end}',
   'Expenses': '경비 건수',
@@ -452,7 +452,7 @@ export const ko: Record<Key, string> = {
     '금액과 날짜는 사용자가 입력했거나 영수증 이미지에서 자동으로 추출한 것이며, 별도로 검증되지 않았습니다. 영수증 원본과 대조하세요.',
   'Expense': '경비',
   'Personal': '개인 부담',
-  'In USD': 'USD 환산',
+  'In {currency}': '{currency} 환산',
   'No rate': '환율 없음',
   'Total spent': '총지출',
   'Total spent in US dollars': '총지출(미국 달러)',
@@ -477,9 +477,15 @@ export const ko: Record<Key, string> = {
   'This receipt also covers expense {expenses}': '이 영수증에는 다음 경비도 포함됩니다: {expenses}',
   'This receipt also covers expenses {expenses}': '이 영수증에는 다음 경비도 포함됩니다: {expenses}',
   'Report Name': '보고서 이름',
-  'Exchange Rate to USD': 'USD 환율',
+  'Exchange Rate to {currency}': '{currency} 환율',
   'Distance Unit': '거리 단위',
   'Rate per Unit': '단위당 요율',
+  'Total spent in {currency}': '총지출({currency})',
+  'In {currency} without {currencies}: {amount}': '{currencies} 제외, {currency} 합계: {amount}',
+  '{currency} amount charged to the card, entered by the employee: expense {numbers}':
+    '카드에 청구된 {currency} 금액(직원이 입력): 경비 {numbers}',
+  '{currency} amount charged to the card, entered by the employee: expenses {numbers}':
+    '카드에 청구된 {currency} 금액(직원이 입력): 경비 {numbers}',
   'Copy to expense system': '경비 시스템으로 복사',
   'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
     '줄을 탭해 복사한 다음 Oracle 등 사용하는 시스템에 붙여넣으세요.',
@@ -492,7 +498,7 @@ export const ko: Record<Key, string> = {
   '{n} expense left to enter': '입력할 경비 {n}개 남음',
   '{n} expenses left to enter': '입력할 경비 {n}개 남음',
   'Expense type': '경비 유형',
-  'Amount in USD': '금액(USD)',
+  'Amount in {currency}': '금액({currency})',
   'Description': '설명',
   'Copied': '복사됨',
   "Couldn't copy. Type it in instead.": '복사하지 못했습니다. 직접 입력하세요.',
@@ -515,8 +521,13 @@ export const ko: Record<Key, string> = {
   'Report menu': '보고서 메뉴',
   'Report Menu': '보고서 메뉴',
   'Exchange rates': '환율',
-  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    '각 통화 1단위의 미국 달러 금액입니다. 이 앱은 네트워크에 연결하지 않으므로 실시간 환율을 조회할 수 없습니다. 여기와 PDF, CSV의 미국 달러 금액에 사용되며, 카드 청구 금액을 입력한 경비에는 사용되지 않습니다.',
+  'Home currency': '기준 통화',
+  "The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.":
+    '이 보고서의 합계에 쓰는 통화로, 여기와 PDF, CSV에 적용됩니다. 환율과 카드 청구 금액은 기준 통화마다 따로 저장되며, 통화를 바꿔도 남아 있습니다.',
+  'New reports give their totals in this currency. To change a report you already have, use its own menu.':
+    '새 보고서의 합계는 이 통화로 표시됩니다. 이미 있는 보고서는 해당 보고서의 메뉴에서 바꾸세요.',
+  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    '각 통화 1단위의 {currency} 금액입니다. 이 앱은 네트워크에 연결하지 않으므로 실시간 환율을 조회할 수 없습니다. 여기와 PDF, CSV의 {currency} 금액에 사용되며, 카드 청구 금액을 입력한 경비에는 사용되지 않습니다.',
   'excludes {currencies} — no rate set': '{currencies} 제외(환율 미설정)',
   'e.g. 1.08': '예: 1.08',
   'Trip Dates': '출장 날짜',
@@ -544,8 +555,8 @@ export const ko: Record<Key, string> = {
   '(rename)': '(이름 변경)',
   '{shown} of {n} match': '{n}개 중 {shown}개 일치',
   '{shown} of {n} matches': '{n}개 중 {shown}개 일치',
-  'USD total needs a rate for {currencies}': 'USD 합계를 내려면 {currencies} 환율이 필요합니다',
-  '{amount} in USD': 'USD 기준 {amount}',
+  '{home} total needs a rate for {currencies}': '{home} 합계를 내려면 {currencies} 환율이 필요합니다',
+  '{amount} in {currency}': '{currency} 기준 {amount}',
   'Personal charges to repay: <b>{amount}</b>': '상환할 개인 부담 금액: <b>{amount}</b>',
   'No expenses yet': '아직 경비가 없습니다',
   'Scan your first receipt, or tap Add many to choose photos you already have.':
@@ -691,12 +702,12 @@ export const ko: Record<Key, string> = {
   '{n} expenses have an amount of 0': '금액이 0인 경비 {n}개',
   '{n} expense has no receipt': '영수증 없는 경비 {n}개',
   '{n} expenses have no receipt': '영수증 없는 경비 {n}개',
-  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} 환율이 없어 USD 합계에서 {expenses}가 빠집니다',
-  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} 환율이 없어 USD 합계에서 {expenses}가 빠집니다',
-  '{currencies} has no exchange rate, so the USD total leaves it out': '{currencies} 환율이 없어 USD 합계에서 빠집니다',
-  '{currencies} have no exchange rate, so the USD total leaves them out': '{currencies} 환율이 없어 USD 합계에서 빠집니다',
+  '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} 환율이 없어 {home} 합계에서 {expenses}가 빠집니다',
+  '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} 환율이 없어 {home} 합계에서 {expenses}가 빠집니다',
+  '{currencies} has no exchange rate, so the {home} total leaves it out': '{currencies} 환율이 없어 {home} 합계에서 빠집니다',
+  '{currencies} have no exchange rate, so the {home} total leaves them out': '{currencies} 환율이 없어 {home} 합계에서 빠집니다',
   'The meal allowance has no currency set. Add one in the report menu': '식비 한도에 통화가 설정되지 않았습니다. 보고서 메뉴에서 추가하세요',
   'Meals': '식비',
   'Travel': '출장비',

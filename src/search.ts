@@ -1,5 +1,5 @@
 import type { Expense } from './types'
-import { cardCharge, formatMoney } from './types'
+import { cardCharge, currencyOf, formatMoney } from './types'
 
 /**
  * As it can be typed. Amounts are shown with spaces that don't break, or thin
@@ -21,7 +21,8 @@ const plain = (text: string) =>
 export function expenseMatches(expense: Expense, query: string): boolean {
   const q = plain(query).trim()
   if (!q) return true
-  const charged = cardCharge(expense)
+  // In whichever currency it was entered: the statement shows it all the same.
+  const charges = ['USD', currencyOf(expense.homeCharge?.currency ?? '')]
   const amountMatches = (amount: number, currency: string) => {
     const shown = plain(formatMoney(amount, currency))
     // Without the marks between thousands too: "1234,50" finds "1.234,50 €".
@@ -31,6 +32,9 @@ export function expenseMatches(expense: Expense, query: string): boolean {
     plain(expense.title).includes(q) ||
     plain(expense.merchant).includes(q) ||
     amountMatches(expense.amount, expense.currency) ||
-    (charged !== null && amountMatches(charged, 'USD'))
+    charges.some((home) => {
+      const charged = cardCharge(expense, home)
+      return charged !== null && amountMatches(charged, home)
+    })
   )
 }

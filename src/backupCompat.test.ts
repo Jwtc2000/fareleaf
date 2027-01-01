@@ -86,6 +86,10 @@ const FIXTURES: Record<string, { sha256: string; expected: Expected }> = {
     sha256: '477c10685367b44fb082b873bd70f2389f639d9f491df06b5b6c2cae1f41f9ba',
     expected: { reports: 2, expenses: 5, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
   },
+  'v1.63.0.json': {
+    sha256: 'd193d95eb3e62bfab203b8e168b12d351e3547a873279f867d118fb835ecf494',
+    expected: { reports: 2, expenses: 5, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
+  },
 }
 
 const { shareOrDownloadFile } = vi.hoisted(() => ({ shareOrDownloadFile: vi.fn() }))
@@ -243,6 +247,8 @@ const EVERY_REPORT_FIELD: Required<Report> = {
   mealAmounts: { breakfast: 12.5, dinner: 0 },
   projectNumber: 'PRJ-SAMPLE-4',
   exchangeRates: { GBP: 1.27 },
+  homeCurrency: 'EUR',
+  homeRates: { 'GBP/EUR': 1.17 },
   exportedAt: 1796900000000,
   filedAt: 1796990000000,
   exportedContent: '1:sample',
@@ -266,6 +272,7 @@ const EVERY_EXPENSE_FIELD: Required<Expense> = {
   personalAmount: 2.5,
   mileage: { distance: 42, unit: 'mi', rate: 0.725 },
   chargedUsd: 18.21,
+  homeCharge: { amount: 16.75, currency: 'EUR' },
   enteredContent: '1:sample',
   billId: 'sample-bill',
 }
@@ -276,6 +283,7 @@ const EVERY_PROFILE_FIELD: Required<Profile> = {
   costCenter: 'CC-SAMPLE',
   projectNumber: 'PRJ-SAMPLE-4',
   projects: ['PRJ-SAMPLE-4'],
+  homeCurrency: 'EUR',
   expenseSystem: { types: { Meals: 'Sample Meals Type' }, dateStyle: 'month' },
   hidePreparedWith: true,
 }

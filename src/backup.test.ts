@@ -313,7 +313,7 @@ describe('validateBackup', () => {
   })
 
   it('rejects a report with a non-numeric exchange rate (regression)', async () => {
-    // A malformed rate would otherwise silently corrupt usdTotal's
+    // A malformed rate would otherwise silently corrupt homeTotal's
     // arithmetic (or a string rate would produce NaN) the first time the
     // report's USD total is computed.
     const { validateBackup } = await import('./backup')

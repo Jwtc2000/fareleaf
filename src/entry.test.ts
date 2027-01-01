@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { dateStyleOf, entryFields, entryFingerprint, entryListText, entryState, isAllPersonal, toEntries, entryLines, writeAmount, writeDate, type Entry } from './entry'
+import { dateStyleOf, entryFields, entryFingerprint, entryListText, entryState, isAllPersonal, labelOf, toEntries, entryLines, writeAmount, writeDate, type Entry } from './entry'
 import { splitBill } from './bill'
 import { cleanExpenseSystem, getProfile, saveProfile, type Profile } from './profile'
 import type { Expense, Report } from './types'
@@ -21,11 +21,23 @@ const expense = (over: Partial<Expense> = {}): Expense => ({
   ...over,
 })
 const alone = (e: Expense): Entry => ({ expense: e, items: [] })
-const values = (e: Expense, p = profile) => Object.fromEntries(entryFields(alone(e), report, p).map((f) => [f.label, f.value]))
+const values = (e: Expense, p = profile) => Object.fromEntries(entryFields(alone(e), report, p).map((f) => [labelOf(f), f.value]))
 
 beforeEach(() => localStorage.clear())
 
 describe('what is copied', () => {
+  it("gives the amount in the report's home currency", () => {
+    const euro: Report = { ...report, homeCurrency: 'EUR', homeRates: { 'GBP/EUR': 1.2 } }
+    const inEuro = (e: Expense) => Object.fromEntries(entryFields(alone(e), euro, profile).map((f) => [labelOf(f), f.value]))
+    const gbp = expense({ amount: 46.75, personalAmount: 12.5, currency: 'GBP', chargedUsd: 60 })
+    expect(inEuro(gbp)).toMatchObject({ Amount: '34.25', 'Amount in EUR': '41.10' })
+    expect(inEuro({ ...gbp, personalAmount: 0, homeCharge: { amount: 57, currency: 'EUR' } })['Amount in EUR']).toBe('57.00')
+    expect(inEuro(expense({ currency: 'EUR' }))).not.toHaveProperty('Amount in EUR')
+    // Marked before the card charge was typed.
+    expect(entryState(alone({ ...gbp, enteredContent: entryFingerprint(gbp) }))).toBe('entered')
+    expect(entryState(alone({ ...gbp, homeCharge: { amount: 57, currency: 'EUR' }, enteredContent: entryFingerprint(gbp) }))).toBe('changed')
+  })
+
   it('writes an amount without a currency sign or thousands mark', () => {
     expect(writeAmount(1234.5, 'USD', 'en-US')).toBe('1234.50')
     expect(writeAmount(1234.5, 'EUR', 'de-DE')).toBe('1234,50')
@@ -138,7 +150,7 @@ describe('a hotel bill with food split off it', () => {
 
   it('goes in as one expense for the full bill, with lines that add up to it', () => {
     expect(entries).toHaveLength(2)
-    expect(Object.fromEntries(entryFields(entries[0], report, named).map((f) => [f.label, f.value]))).toMatchObject({
+    expect(Object.fromEntries(entryFields(entries[0], report, named).map((f) => [labelOf(f), f.value]))).toMatchObject({
       Amount: '560.00',
       'Expense type': 'Lodging',
     })
@@ -174,7 +186,7 @@ describe('a hotel bill with food split off it', () => {
 
   it('gives no dollar amount when one line has no rate', () => {
     const gbp = [bill, ...items].map((e) => ({ ...e, currency: 'GBP' }))
-    const usd = (r: Report) => entryFields(toEntries(gbp)[0], r, named).find((f) => f.label === 'Amount in USD')?.value
+    const usd = (r: Report) => entryFields(toEntries(gbp)[0], r, named).find((f) => labelOf(f) === 'Amount in USD')?.value
     expect(usd(report)).toBe('700.00')
     expect(usd({ ...report, exchangeRates: {} })).toBeUndefined()
   })

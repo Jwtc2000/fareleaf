@@ -124,7 +124,7 @@ export const zh: Record<Key, string> = {
     '银行卡扣款金额必须是小于零的数字。留空则使用汇率。',
   'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
     '银行卡扣款金额必须是大于零的数字。留空则使用汇率。',
-  'Check what your card was charged: USD has 2 decimal places at most.': '请检查银行卡扣款金额：USD 最多有 2 位小数。',
+  'Check what your card was charged: {currency} has {n} decimal places at most.': '请检查银行卡扣款金额：{currency} 最多有 {n} 位小数。',
   "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
     '无法保存：此设备的存储空间已满。请释放空间，或移除照片后重试。',
   "Couldn't save — something went wrong. Your details are still here; please try again.": '无法保存：出了点问题。你输入的内容还在，请重试。',
@@ -191,7 +191,7 @@ export const zh: Record<Key, string> = {
   'Currency': '货币',
   'Recent currencies': '最近使用的货币',
   "Couldn't tell the currency from this receipt. Check that it's right.": '无法从这张收据判断货币。请检查是否正确。',
-  'Card charge in USD (optional)': '银行卡扣款金额（USD，选填）',
+  'Card charge in {currency} (optional)': '银行卡扣款金额（{currency}，选填）',
   'From your card statement': '来自银行卡账单',
   "Used for this expense instead of the report's exchange rate.": '这笔费用将使用此金额，而不使用报告的汇率。',
   'Date': '日期',
@@ -434,7 +434,7 @@ export const zh: Record<Key, string> = {
   'Export as CSV': '导出为 CSV',
   'PDF and CSV language': 'PDF 和 CSV 的语言',
   'Personal Amount': '个人金额',
-  'Personal Amount in USD': '个人金额（USD）',
+  'Personal Amount in {currency}': '个人金额（{currency}）',
   'Expense Report': '费用报告',
   '{start} to {end}': '{start} 至 {end}',
   'Expenses': '费用笔数',
@@ -444,7 +444,7 @@ export const zh: Record<Key, string> = {
     '金额和日期由用户输入或由机器从收据图片中提取，未经独立核实。请与收据原件核对。',
   'Expense': '费用',
   'Personal': '个人',
-  'In USD': '折合 USD',
+  'In {currency}': '折合 {currency}',
   'No rate': '无汇率',
   'Total spent': '支出总额',
   'Total spent in US dollars': '支出总额（美元）',
@@ -467,9 +467,15 @@ export const zh: Record<Key, string> = {
   'This receipt also covers expense {expenses}': '这张收据还包含费用 {expenses}',
   'This receipt also covers expenses {expenses}': '这张收据还包含费用 {expenses}',
   'Report Name': '报告名称',
-  'Exchange Rate to USD': '兑 USD 汇率',
+  'Exchange Rate to {currency}': '兑 {currency} 汇率',
   'Distance Unit': '距离单位',
   'Rate per Unit': '每单位费率',
+  'Total spent in {currency}': '支出总额（{currency}）',
+  'In {currency} without {currencies}: {amount}': '不含 {currencies} 的 {currency} 总额：{amount}',
+  '{currency} amount charged to the card, entered by the employee: expense {numbers}':
+    '银行卡 {currency} 扣款金额（员工输入）：费用 {numbers}',
+  '{currency} amount charged to the card, entered by the employee: expenses {numbers}':
+    '银行卡 {currency} 扣款金额（员工输入）：费用 {numbers}',
   'Copy to expense system': '复制到费用系统',
   'Tap a line to copy it, then paste it into Oracle or whichever system you use.': '点按一行即可复制，然后粘贴到 Oracle 或您使用的系统中。',
   'There are no expenses to copy in this report.': '此报告中没有可复制的费用。',
@@ -481,7 +487,7 @@ export const zh: Record<Key, string> = {
   '{n} expense left to enter': '还有 {n} 笔费用待录入',
   '{n} expenses left to enter': '还有 {n} 笔费用待录入',
   'Expense type': '费用类型',
-  'Amount in USD': '美元金额',
+  'Amount in {currency}': '金额（{currency}）',
   'Description': '说明',
   'Copied': '已复制',
   "Couldn't copy. Type it in instead.": '无法复制，请手动输入。',
@@ -504,8 +510,13 @@ export const zh: Record<Key, string> = {
   'Report menu': '报告菜单',
   'Report Menu': '报告菜单',
   'Exchange rates': '汇率',
-  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    '每种货币 1 单位对应的美元金额。此应用不联网，因此无法查询实时汇率。用于此处以及 PDF 和 CSV 中的美元金额，但已输入银行卡扣款金额的费用除外。',
+  'Home currency': '本位币',
+  "The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.":
+    '此报告总额使用的货币，用于此处以及 PDF 和 CSV。每种本位币都有各自的汇率和银行卡扣款金额，更换后仍会保留。',
+  'New reports give their totals in this currency. To change a report you already have, use its own menu.':
+    '新报告的总额使用这种货币。要更改已有的报告，请使用该报告的菜单。',
+  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    '每种货币 1 单位对应的 {currency} 金额。此应用不联网，因此无法查询实时汇率。用于此处以及 PDF 和 CSV 中的 {currency} 金额，但已输入银行卡扣款金额的费用除外。',
   'excludes {currencies} — no rate set': '不含 {currencies}（未设置汇率）',
   'e.g. 1.08': '例如 1.08',
   'Trip Dates': '行程日期',
@@ -532,8 +543,8 @@ export const zh: Record<Key, string> = {
   '(rename)': '（重命名）',
   '{shown} of {n} match': '{n} 项中有 {shown} 项匹配',
   '{shown} of {n} matches': '{n} 项中有 {shown} 项匹配',
-  'USD total needs a rate for {currencies}': '计算 USD 总额需要 {currencies} 的汇率',
-  '{amount} in USD': '折合 USD：{amount}',
+  '{home} total needs a rate for {currencies}': '计算 {home} 总额需要 {currencies} 的汇率',
+  '{amount} in {currency}': '折合 {currency}：{amount}',
   'Personal charges to repay: <b>{amount}</b>': '需偿还的个人消费：<b>{amount}</b>',
   'No expenses yet': '还没有费用',
   'Scan your first receipt, or tap Add many to choose photos you already have.': '扫描第一张收据，或点按“批量添加”选择已有的照片。',
@@ -675,12 +686,12 @@ export const zh: Record<Key, string> = {
   '{n} expenses have an amount of 0': '{n} 笔费用的金额为 0',
   '{n} expense has no receipt': '{n} 笔费用没有收据',
   '{n} expenses have no receipt': '{n} 笔费用没有收据',
-  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} 没有汇率，因此 USD 总额不含{expenses}',
-  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} 没有汇率，因此 USD 总额不含{expenses}',
-  '{currencies} has no exchange rate, so the USD total leaves it out': '{currencies} 没有汇率，因此不计入 USD 总额',
-  '{currencies} have no exchange rate, so the USD total leaves them out': '{currencies} 没有汇率，因此不计入 USD 总额',
+  '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} 没有汇率，因此 {home} 总额不含{expenses}',
+  '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} 没有汇率，因此 {home} 总额不含{expenses}',
+  '{currencies} has no exchange rate, so the {home} total leaves it out': '{currencies} 没有汇率，因此不计入 {home} 总额',
+  '{currencies} have no exchange rate, so the {home} total leaves them out': '{currencies} 没有汇率，因此不计入 {home} 总额',
   'The meal allowance has no currency set. Add one in the report menu': '餐费补贴未设置货币。请在报告菜单中添加',
   'Meals': '餐费',
   'Travel': '差旅',
