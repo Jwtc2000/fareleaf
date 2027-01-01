@@ -583,5 +583,5 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   const blob = doc.output('blob')
   const file = new File([blob], `${safeName}.pdf`, { type: 'application/pdf' })
   // True once the browser took the file; false when the share sheet was closed.
-  return shareOrDownloadFile(file, `${report.name} — PDF export`)
+  return shareOrDownloadFile(file)
 }
