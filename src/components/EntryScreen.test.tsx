@@ -69,6 +69,19 @@ describe('copying expenses into an expense system', () => {
     await waitFor(async () => expect((await db.getExpense('a'))?.enteredContent).toBeUndefined())
   })
 
+  // The button for the next expense comes up under the same finger.
+  it('takes a double tap as one, and leaves the next expense unmarked', async () => {
+    const db = await open([expense('a'), expense('b', { position: 1 })])
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark entered' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mark entered' }))
+    expect(await screen.findByText('Expense 2 of 2')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Mark entered' }))
+    await new Promise((r) => setTimeout(r, 450))
+    expect((await db.getExpense('b'))?.enteredContent).toBeUndefined()
+    fireEvent.click(screen.getByRole('button', { name: 'Mark entered' }))
+    expect(await screen.findByText(/^Every expense is entered/)).toBeInTheDocument()
+  })
+
   it('shows one changed since it was entered, and is done when all are entered', async () => {
     await open([expense('a', { enteredContent: '1:older' })])
     expect(await screen.findByText('Changed since you entered it')).toBeInTheDocument()

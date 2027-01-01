@@ -30,6 +30,13 @@ describe('splitting a bill', () => {
     expect(items[0].chargedUsd).toBeUndefined()
   })
 
+  // 333.33 three times printed as 333 three times over a total of 1,000.
+  it('shares out a yen charge in whole yen', () => {
+    const charged = { ...hotel, amount: 300, chargedUsd: undefined, homeCharge: { amount: 1000, currency: 'JPY' } }
+    const { bill, items } = splitBill(charged, [{ ...food, amount: 100 }, { ...food, amount: 100 }])
+    expect([bill, ...items].map((e) => e.homeCharge!.amount)).toEqual([334, 333, 333])
+  })
+
   it('changes nothing with no items', () => {
     expect(splitBill(hotel, [])).toEqual({ bill: hotel, items: [] })
   })

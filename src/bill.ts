@@ -1,5 +1,5 @@
 import type { Expense } from './types'
-import { moneyDecimals, newId, roundMoney } from './types'
+import { currencyOf, displayDecimals, moneyDecimals, newId, roundMoney } from './types'
 
 /** One item taken off a bill, as typed in the editor. */
 export interface BillItem {
@@ -40,7 +40,8 @@ export function itemsTotal(items: Pick<BillItem, 'amount'>[], currency: string):
  * Take the items off a bill. The bill keeps its receipt and what is left of
  * its amount, and each item becomes an expense pointing to it, so the total of
  * the report stays as it was. A card charge is shared out by amount, to the
- * cent, with the remainder on the bill, for the same reason.
+ * smallest coin there is (a whole yen), with the remainder on the bill, for the
+ * same reason.
  */
 export function splitBill(bill: Expense, items: BillItem[], now = Date.now()): { bill: Expense; items: Expense[] } {
   if (items.length === 0) return { bill, items: [] }
@@ -49,7 +50,9 @@ export function splitBill(bill: Expense, items: BillItem[], now = Date.now()): {
   // At least the smallest coin, as the field takes no charge of nothing.
   const share = (charge: number, item: BillItem, decimals: number) =>
     Math.max(10 ** -decimals, roundMoney((charge * item.amount) / bill.amount, decimals))
-  const homeDecimals = homeCharge ? moneyDecimals(homeCharge.currency) : 0
+  // As shown, not as kept: three shares of 333.33 in yen print as 333 each, and
+  // no longer add up to the 1,000 under them.
+  const homeDecimals = homeCharge ? displayDecimals(currencyOf(homeCharge.currency)) : 0
   const split = items.map((item, i): Expense => ({
     id: newId(),
     reportId: bill.reportId,
@@ -78,7 +81,7 @@ export function splitBill(bill: Expense, items: BillItem[], now = Date.now()): {
         ? {
             homeCharge: {
               ...homeCharge,
-              amount: roundMoney(homeCharge.amount - split.reduce((sum, e) => sum + (e.homeCharge?.amount ?? 0), 0), homeDecimals),
+              amount: roundMoney(homeCharge.amount - split.reduce((sum, e) => sum + (e.homeCharge?.amount ?? 0), 0), moneyDecimals(homeCharge.currency)),
             },
           }
         : {}),

@@ -24,6 +24,9 @@ import { HeaderPlanes } from './decorative'
 import { useScreen } from '../hooks/useScreen'
 import { t, tMaybe, tn } from '../i18n'
 
+/** A second tap this soon after the next expense came up was meant for the last one. */
+const DOUBLE_TAP_MS = 400
+
 interface Props {
   reportId: string
   onBack: () => void
@@ -40,6 +43,7 @@ export default function EntryScreen({ reportId, onBack }: Props) {
   const [message, setMessage] = useState<{ text: string; bad?: boolean; spoken?: boolean } | null>(null)
   // Open for someone who has not set it up, and then left as they put it.
   const [setupOpen] = useState(() => !getProfile().expenseSystem)
+  const markedAt = useRef(-Infinity)
   const leave = useRef(onBack)
   leave.current = onBack
 
@@ -80,7 +84,8 @@ export default function EntryScreen({ reportId, onBack }: Props) {
   }
 
   const mark = async (entered: boolean) => {
-    if (!entry || !expense) return
+    if (!entry || !expense || performance.now() - markedAt.current < DOUBLE_TAP_MS) return
+    markedAt.current = Infinity
     let saved: Expense | undefined
     try {
       // What was on screen is what was entered, even if another tab has changed it since.
@@ -90,8 +95,10 @@ export default function EntryScreen({ reportId, onBack }: Props) {
       })
     } catch {
       setMessage({ text: t("Couldn't save that. Please try again."), bad: true })
+      markedAt.current = -Infinity
       return
     }
+    markedAt.current = performance.now()
     // Deleted in another tab: it goes from the list here too.
     const next = expenses.flatMap((e) => (e.id !== expense.id ? e : (saved ?? [])))
     setStored({ report, expenses: next })

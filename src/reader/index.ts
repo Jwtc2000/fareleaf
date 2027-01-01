@@ -27,6 +27,8 @@ let loaded = false
 // Set when it fails here; Tesseract reads for the rest of the visit.
 let broken = false
 let idle: ReturnType<typeof setTimeout> | undefined
+// Pictures being read now. One scan can start before another has finished.
+let reading = 0
 
 function letGo(): void {
   const going = running
@@ -125,7 +127,8 @@ function giveUp(err: unknown): void {
 
 function letGoLater(): void {
   clearTimeout(idle)
-  idle = setTimeout(letGo, IDLE_MS)
+  // Not from under a picture still being read: it would never be answered.
+  if (reading === 0) idle = setTimeout(letGo, IDLE_MS)
 }
 
 async function pictureOf(image: Blob): Promise<Picture> {
@@ -150,18 +153,26 @@ async function pictureOf(image: Blob): Promise<Picture> {
 export async function readWithNewer(image: Blob, onProgress?: (pct: number) => void): Promise<Line[] | null> {
   if (!(await loadNewer())) return null
   clearTimeout(idle)
+  reading++
+  try {
+    return await read(image, onProgress)
+  } finally {
+    reading--
+    if (running) letGoLater()
+  }
+}
+
+async function read(image: Blob, onProgress?: (pct: number) => void): Promise<Line[] | null> {
   let picture: Picture
   try {
     picture = await pictureOf(image)
   } catch {
-    letGoLater()
     return null
   }
   try {
     await noteStart()
     const reader = await running!
     const lines = await reader.ask({ kind: 'read', picture }, [picture.data.buffer], onProgress)
-    letGoLater()
     return lines ?? []
   } catch (err) {
     giveUp(err)
