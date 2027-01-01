@@ -55,6 +55,13 @@ describe('builds for a domain and for a path', () => {
   }, 30_000)
 })
 
+// Cloudflare deploys with the wrangler version in package.json. Without one it
+// picks its own, so an outside release could break a deploy of this app.
+it('names one exact version of the tool that publishes the site', () => {
+  const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf-8'))
+  expect(pkg.devDependencies.wrangler).toMatch(/^\d+\.\d+\.\d+$/)
+})
+
 describe('the build for the old address', () => {
   let outDir = ''
   beforeAll(async () => {
