@@ -102,20 +102,32 @@ describe('the report list', () => {
   })
 })
 
-describe('the line at the bottom of PDF pages', () => {
-  it('can be turned off and on again in the menu, and a name typed after that keeps the choice', async () => {
+describe('the PDF theme', () => {
+  it('is picked in the menu, and a name typed after that keeps the choice', async () => {
     const { getProfile } = await import('../profile')
     await renderList()
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
-    const line = screen.getByRole('checkbox', { name: /Prepared with Fareleaf/, hidden: true })
-    expect(line).toBeChecked()
-    fireEvent.click(line)
+    const theme = (name: string) => screen.getByRole('radio', { name, hidden: true })
+    expect(theme('Fareleaf')).toBeChecked()
+    fireEvent.click(theme('Ocean'))
     const name = screen.getByPlaceholderText('Jane Doe')
     fireEvent.change(name, { target: { value: 'Sample Person' } })
     fireEvent.blur(name)
-    expect(getProfile()).toMatchObject({ name: 'Sample Person', hidePreparedWith: true })
-    fireEvent.click(line)
+    expect(getProfile()).toMatchObject({ name: 'Sample Person', pdfTheme: 'ocean' })
+    expect(theme('Ocean')).toBeChecked()
+    fireEvent.click(theme('Plain'))
+    expect(getProfile()).toMatchObject({ pdfTheme: 'plain', hidePreparedWith: true })
+    fireEvent.click(theme('Fareleaf'))
+    expect('pdfTheme' in getProfile()).toBe(false)
     expect('hidePreparedWith' in getProfile()).toBe(false)
+  })
+
+  it('is the plain one for whoever had turned the line with the name off', async () => {
+    const { getProfile, saveProfile } = await import('../profile')
+    saveProfile({ ...getProfile(), hidePreparedWith: true })
+    await renderList()
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    expect(screen.getByRole('radio', { name: 'Plain', hidden: true })).toBeChecked()
   })
 })
 

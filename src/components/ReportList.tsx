@@ -68,6 +68,8 @@ import { currentLanguage, LANGUAGES, localeOf, t, tn } from '../i18n'
 import { chosenTheme } from '../theme'
 import LanguageSelect from './LanguageSelect'
 import ThemeSelect from './ThemeSelect'
+import PdfThemeSelect, { pdfThemeName } from './PdfThemeSelect'
+import { pdfThemeOf, withPdfTheme } from '../pdfThemes'
 
 interface ReportSummary {
   report: Report
@@ -756,20 +758,10 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                   )}
                 </DrawerSection>
 
-                <DrawerSection title={t('PDF footer')} value={profile.hidePreparedWith ? t('Off') : t('On')}>
-                  <label className="toggle-row">
-                    <input
-                      type="checkbox"
-                      checked={!profile.hidePreparedWith}
-                      onChange={(e) => {
-                        const { hidePreparedWith: _, ...rest } = profile
-                        updateProfile(e.target.checked ? rest : { ...rest, hidePreparedWith: true })
-                      }}
-                    />
-                    {t('Print "Prepared with Fareleaf" at the bottom of PDF pages')}
-                  </label>
+                <DrawerSection title={t('PDF theme')} value={pdfThemeName(pdfThemeOf(profile))}>
+                  <PdfThemeSelect value={pdfThemeOf(profile)} onChange={(theme) => updateProfile(withPdfTheme(profile, theme))} />
                   <p className="muted">
-                    {t('Please consider leaving this on. It supports the project by helping other people find Fareleaf.')}
+                    {t('Sets the colors of the PDFs you export. Plain has no Fareleaf logo.')}
                   </p>
                 </DrawerSection>
               </DrawerGroup>

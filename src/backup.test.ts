@@ -610,6 +610,26 @@ describe('the profile in a backup', () => {
     expect(getProfile()).toMatchObject({ name: 'From the file', hidePreparedWith: true })
   })
 
+  it("takes the PDF theme from the file as one choice, and keeps this device's when the file has none it knows", async () => {
+    const { validateBackup, commitBackup } = await import('./backup')
+    const { getProfile, saveProfile } = await import('./profile')
+    const restore = async (fields: object) =>
+      commitBackup(await validateBackup(asFile(validBackup({ profile: { ...makeProfile(), ...fields } }))))
+
+    saveProfile(makeProfile({ pdfTheme: 'ocean' }))
+    await restore({})
+    expect(getProfile().pdfTheme).toBe('ocean')
+    await restore({ pdfTheme: 'a theme from later' })
+    expect(getProfile().pdfTheme).toBe('ocean')
+    // From before the themes, with the app's name turned off.
+    await restore({ hidePreparedWith: true })
+    expect(getProfile()).toMatchObject({ hidePreparedWith: true })
+    expect(getProfile().pdfTheme).toBeUndefined()
+    await restore({ pdfTheme: 'autumn' })
+    expect(getProfile().pdfTheme).toBe('autumn')
+    expect(getProfile().hidePreparedWith).toBeUndefined()
+  })
+
   it("keeps this device's expense type names when the backup has none, and takes the backup's when it has", async () => {
     const { validateBackup, commitBackup } = await import('./backup')
     const { getProfile, saveProfile } = await import('./profile')

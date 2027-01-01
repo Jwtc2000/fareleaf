@@ -160,29 +160,43 @@ describe('exportReportPdf', () => {
       'In US dollars without GBP: $691.66',
       'No exchange rate set for GBP, so the total is given in each currency.',
       'Exchange rates entered by the employee: 1 EUR = 1.1 USD',
-      'Sample regional visit · Prepared with Fareleaf, fareleaf.com', 'Page 1 of 9',
+      'Sample regional visit', 'Page 1 of 9',
     ])
   })
 
-  it('leaves the app out of the footer, and its logo off, when that was turned off', async () => {
+  it('draws each theme in its own colours, and the logo in all but the plain one', async () => {
     const { exportReportPdf } = await import('./pdf')
     const { shareOrDownloadFile } = await import('./share')
     const { getProfile, saveProfile } = await import('./profile')
-    saveProfile({ ...getProfile(), hidePreparedWith: true })
-    try {
+    const { PDF_THEME_IDS, PDF_THEMES, withPdfTheme } = await import('./pdfThemes')
+    const exported = async () => {
       await exportReportPdf(SAMPLE_REPORT, sortExpensesByDate(SAMPLE_EXPENSES))
+      return vi.mocked(shareOrDownloadFile).mock.lastCall![0] as File
+    }
+    /** Every colour something is filled with, as jsPDF writes it. */
+    const fills = (pdf: string) => new Set([...pdf.matchAll(/^([\d.]+ [\d.]+ [\d.]+) rg$|^([\d.]+) g$/gm)].map((m) => m[1] ?? m[2]))
+    try {
+      const seen: string[] = []
+      let words: string[] | undefined
+      for (const id of PDF_THEME_IDS) {
+        saveProfile(withPdfTheme(getProfile(), id))
+        const file = await exported()
+        const pdf = await pdfText(file)
+        // Only the logo is filled even-odd, for the holes in its letters.
+        expect(/^f\*$/m.test(pdf)).toBe(PDF_THEMES[id].logo)
+        expect(pdf).not.toContain('Prepared with')
+        words ??= await summaryPageStrings(file)
+        expect(await summaryPageStrings(file)).toEqual(words)
+        seen.push([...fills(pdf)].sort().join())
+      }
+      expect(new Set(seen).size).toBe(PDF_THEME_IDS.length)
+      // Turned off before there were themes.
+      localStorage.clear()
+      saveProfile({ ...getProfile(), hidePreparedWith: true })
+      expect(await pdfText(await exported())).not.toMatch(/^f\*$/m)
     } finally {
       localStorage.clear()
     }
-    const calls = (shareOrDownloadFile as ReturnType<typeof vi.fn>).mock.calls
-    const file = calls[calls.length - 1][0] as File
-    expect((await summaryPageStrings(file)).slice(-2)).toEqual(['Sample regional visit', 'Page 1 of 9'])
-    expect(await pdfText(file)).not.toContain('Prepared with')
-    // Only the logo is filled even-odd, for the holes in its letters.
-    const evenOddFill = /^f\*$/m
-    expect(await pdfText(file)).not.toMatch(evenOddFill)
-    await exportReportPdf(SAMPLE_REPORT, sortExpensesByDate(SAMPLE_EXPENSES))
-    expect(await pdfText(calls[calls.length - 1][0] as File)).toMatch(evenOddFill)
   })
 
   it('shows how a drive was worked out instead of a missing receipt', async () => {

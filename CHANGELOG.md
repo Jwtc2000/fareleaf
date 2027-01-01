@@ -8,6 +8,20 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.67.0] - 2027-01-01
+
+### Added
+- Exported PDFs have themes, picked under PDF theme in the menu: Fareleaf, as before, and
+  Ocean, Autumn, Blossom, Lavender and Plain. Each has its own colors, with a different one
+  for each day of a trip. Plain is gray and has no logo. The words and figures are the same
+  in all of them. The choice is part of a backup.
+
+### Changed
+- PDFs no longer say "Prepared with Fareleaf, fareleaf.com" at the bottom of each page. The
+  logo on the first page is the only place that names the app.
+- The themes replace the PDF footer switch. If you had turned it off, your PDFs now use
+  Plain.
+
 ## [1.66.2] - 2027-01-01
 
 ### Fixed
