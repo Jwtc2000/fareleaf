@@ -29,10 +29,11 @@ describe('shareOrDownloadFile', () => {
     Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true })
     Object.defineProperty(navigator, 'share', { value: share, configurable: true })
 
-    const result = await shareOrDownloadFile(makeFile(), 'My Title')
+    const result = await shareOrDownloadFile(makeFile())
 
     expect(result).toBe(true)
-    expect(share).toHaveBeenCalledWith({ files: [expect.any(File)], title: 'My Title' })
+    // Nothing but the file: an iPhone saves a title as a text file of its own.
+    expect(share.mock.calls).toEqual([[{ files: [expect.any(File)] }]])
   })
 
   it('returns false, not an error, when the user cancels the share sheet', async () => {
@@ -42,7 +43,7 @@ describe('shareOrDownloadFile', () => {
       configurable: true,
     })
 
-    await expect(shareOrDownloadFile(makeFile(), 'My Title')).resolves.toBe(false)
+    await expect(shareOrDownloadFile(makeFile())).resolves.toBe(false)
   })
 
   // The usual cause is NotAllowedError: the share sheet needs a recent tap,
@@ -56,7 +57,7 @@ describe('shareOrDownloadFile', () => {
     })
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
 
-    await expect(shareOrDownloadFile(makeFile(), 'My Title')).resolves.toBe(true)
+    await expect(shareOrDownloadFile(makeFile())).resolves.toBe(true)
     expect(click).toHaveBeenCalled()
   })
 
@@ -64,7 +65,7 @@ describe('shareOrDownloadFile', () => {
     Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true })
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
 
-    const result = await shareOrDownloadFile(makeFile(), 'My Title')
+    const result = await shareOrDownloadFile(makeFile())
 
     expect(result).toBe(true)
     expect(clickSpy).toHaveBeenCalledOnce()
@@ -77,7 +78,7 @@ describe('shareOrDownloadFile', () => {
     })
     const revokeSpy = vi.spyOn(URL, 'revokeObjectURL')
 
-    const result = await shareOrDownloadFile(makeFile(), 'My Title')
+    const result = await shareOrDownloadFile(makeFile())
 
     expect(result).toBe(false)
     // The failed download's object URL is revoked immediately rather than

@@ -1,3 +1,5 @@
+import { localeOf } from './i18n'
+
 // jsPDF's built-in Helvetica can only encode Windows-1252. A character
 // outside it is not dropped or substituted: it goes into the page as raw
 // UTF-16 bytes, which shows as a wrong glyph followed by gaps between every
@@ -88,7 +90,7 @@ export function currenciesAsCodes(codes: Iterable<string>): (money: string) => s
   const pairs: [string, string][] = []
   for (const code of new Set(codes)) {
     try {
-      const parts = new Intl.NumberFormat(undefined, { style: 'currency', currency: code }).formatToParts(0)
+      const parts = new Intl.NumberFormat(localeOf('report'), { style: 'currency', currency: code }).formatToParts(0)
       const symbol = parts.find((part) => part.type === 'currency')?.value
       if (symbol && !pdfCanDraw(symbol)) pairs.push([symbol, code])
     } catch {
@@ -105,6 +107,12 @@ export function pdfSafeText(text: string): string {
   let composed = text.normalize('NFC')
   for (const [symbol, code] of LETTER_SYMBOLS) composed = composed.replace(symbol, code)
   for (const ch of composed) {
+    // jsPDF measures a no-break space wider than it draws it, which left an
+    // amount such as "425,29 $" short of the edge of its column.
+    if (ch === '\u00a0') {
+      out += ' '
+      continue
+    }
     if (encodable(ch)) {
       out += ch
       continue
@@ -150,6 +158,21 @@ export function isRightToLeft(line: string): boolean {
  */
 export function isolate(name: string): string {
   return RTL_LETTER.test(name) ? `\u2068${name}\u2069` : name
+}
+
+/**
+ * The same line with what is set apart in it marked in the older way, which a
+ * canvas in Safari's engine follows. It ignores the newer marks, and
+ * "1 EUR = 1.1 USD" after Arabic words came out as "EUR = 1.1 USD 1".
+ */
+export function forCanvas(line: string): string {
+  const after = isRightToLeft(line) ? RTL_MARK : '\u200e'
+  const innermost = /[\u2066\u2068]([^\u2066\u2068\u2069]*)\u2069/
+  let out = line
+  while (innermost.test(out)) {
+    out = out.replace(innermost, (_, name: string) => `${isRightToLeft(name) ? '\u202b' : '\u202a'}${name}\u202c${after}`)
+  }
+  return out.replace(/[\u2066\u2068\u2069]/g, '')
 }
 
 function segments(text: string, granularity: 'grapheme' | 'word'): string[] {

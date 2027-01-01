@@ -7,8 +7,9 @@ import {
   formatFoodShort,
   personalTotalsByCurrency,
   formatPersonalTotal,
+  reportFoodBalance,
 } from './mealAllowance'
-import type { Expense } from './types'
+import type { Expense, Report } from './types'
 
 function makeExpense(overrides: Partial<Expense> = {}): Expense {
   return {
@@ -164,7 +165,7 @@ describe('personalTotalsByCurrency / formatPersonalTotal', () => {
 describe('an allowance with a currency', () => {
   const lunch = makeExpense({ amount: 24.6, currency: 'CAD' })
   const text = (expenses: Expense[], currency: string, rates?: Record<string, number>) =>
-    formatFoodBalance(foodBalanceForDate(expenses, '2026-07-18', 60, currency, rates))
+    formatFoodBalance(foodBalanceForDate(expenses, '2026-07-18', 60, currency, { exchangeRates: rates }))
 
   it('converts a meal in another currency before counting it', () => {
     expect(text([lunch], 'USD', { CAD: 0.72 })).toBe('Food $17.71 used · $42.29 left')
@@ -210,5 +211,72 @@ describe('the short form for a day header', () => {
     expect(foodUsedShare(day([makeExpense({ amount: 20 })]))).toBe(0.4)
     expect(foodUsedShare(day([makeExpense({ amount: 60 })]))).toBe(1)
     expect(foodUsedShare(day([]))).toBe(0)
+  })
+})
+
+describe("a trip's first and last day", () => {
+  const trip: Report = {
+    id: 'r',
+    name: 'Example trip',
+    createdAt: 1,
+    startDate: '2026-12-14',
+    endDate: '2026-12-16',
+    dailyMealAllowance: 75,
+    mealAllowanceCurrency: 'USD',
+    firstDayMealsOff: ['breakfast'],
+    lastDayMealsOff: ['dinner'],
+  }
+  const allowance = (report: Report, date: string) => reportFoodBalance(report, [], date)!.allowance
+
+  it('leaves out a third of the day for each meal', () => {
+    expect(allowance(trip, '2026-12-14')).toBe(50)
+    expect(allowance(trip, '2026-12-15')).toBe(75)
+    expect(allowance(trip, '2026-12-16')).toBe(50)
+    // Before or after the trip, as ever.
+    expect(allowance(trip, '2026-12-13')).toBe(75)
+  })
+
+  it('leaves out the amount entered for the meal instead, none included', () => {
+    const report: Report = { ...trip, mealAmounts: { breakfast: 15, dinner: 0 } }
+    expect(allowance(report, '2026-12-14')).toBe(60)
+    expect(allowance(report, '2026-12-16')).toBe(75)
+  })
+
+  it('leaves out both on a trip of one day, each meal once', () => {
+    const day: Report = { ...trip, endDate: trip.startDate }
+    expect(allowance(day, '2026-12-14')).toBe(25)
+    expect(allowance({ ...day, lastDayMealsOff: ['breakfast'] }, '2026-12-14')).toBe(50)
+  })
+
+  it('never goes below nothing, or leaves a hair over it', () => {
+    const none: Report = { ...trip, dailyMealAllowance: 80, firstDayMealsOff: ['breakfast', 'lunch', 'dinner'] }
+    expect(allowance(none, '2026-12-14')).toBe(0)
+    expect(allowance({ ...none, mealAmounts: { lunch: 90 } }, '2026-12-14')).toBe(0)
+  })
+
+  it('changes no day without the trip dates, however few receipts there are', () => {
+    const lunch = [{ date: '2026-12-15', category: 'Meals', amount: 10, currency: 'USD' } as Expense]
+    const undated: Report = { ...trip, startDate: '', endDate: undefined }
+    expect(reportFoodBalance(undated, lunch, '2026-12-15')).toMatchObject({ allowance: 75, remaining: 65 })
+    expect(reportFoodBalance(undated, lunch, '')).toMatchObject({ allowance: 75 })
+  })
+
+  it("says what the day's allowance is, and only on such a day", () => {
+    const meals = [
+      { date: '2026-12-14', category: 'Meals', amount: 30, currency: 'USD' },
+      { date: '2026-12-15', category: 'Meals', amount: 30, currency: 'USD' },
+      { date: '2026-12-16', category: 'Meals', amount: 60, currency: 'USD' },
+    ] as Expense[]
+    const line = (date: string) => formatFoodBalance(reportFoodBalance(trip, meals, date)!, 'report')
+    expect(line('2026-12-14')).toBe('Food $30.00 used of $50.00 · $20.00 left')
+    expect(line('2026-12-15')).toBe('Food $30.00 used · $45.00 left')
+    expect(line('2026-12-16')).toBe('Food $60.00 used of $50.00 · $10.00 over')
+  })
+
+  it('fills the bar for anything spent on a day with no allowance', () => {
+    const report: Report = { ...trip, firstDayMealsOff: ['breakfast', 'lunch', 'dinner'] }
+    const spent = [{ date: '2026-12-14', category: 'Meals', amount: 5, currency: 'USD' } as Expense]
+    expect(foodUsedShare(reportFoodBalance(report, spent, '2026-12-14')!)).toBe(1)
+    expect(foodUsedShare(reportFoodBalance(report, [], '2026-12-14')!)).toBe(0)
   })
 })

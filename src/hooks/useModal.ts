@@ -10,7 +10,11 @@ import { scrollLockTarget } from '../scroller'
  * deliberately a bespoke trap with different rules (see below).
  */
 const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  'a[href], summary, button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+/** Everything Tab reaches in there now. A folded row's fields are on the page, but can't take the focus. */
+const focusableIn = (surface: HTMLElement) =>
+  Array.from(surface.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !el.closest('details:not([open]) > :not(summary)'))
 
 /**
  * Controls that answer Escape with something of their own: the date/time
@@ -82,7 +86,7 @@ export function useModal<T extends HTMLElement = HTMLElement>(
   useEffect(() => {
     if (!open) return
     const returnFocusTo = document.activeElement as HTMLElement | null
-    ref.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
+    if (ref.current) focusableIn(ref.current)[0]?.focus()
     return () => returnFocusTo?.focus?.()
   }, [open])
 
@@ -112,14 +116,16 @@ export function useModal<T extends HTMLElement = HTMLElement>(
       // on: the close button, the backdrop, and Escape from anywhere else in
       // the drawer all still work, whereas a dismissed drawer cannot be got
       // back without reopening it.
+      // A popover is different: it is one tap to open again and holds nothing
+      // typed, so there Escape always closes it.
       const target = event.target
-      if (target instanceof Element && target.closest(NATIVE_POPUP_CONTROLS)) return
+      if (modal && target instanceof Element && target.closest(NATIVE_POPUP_CONTROLS)) return
       onCloseRef.current()
     }
 
     document.addEventListener('keydown', onEscape)
     return () => document.removeEventListener('keydown', onEscape)
-  }, [open])
+  }, [open, modal])
 
   useEffect(() => {
     if (!open || !modal) return
@@ -129,7 +135,7 @@ export function useModal<T extends HTMLElement = HTMLElement>(
       const surface = ref.current
       if (!surface) return
 
-      const focusable = Array.from(surface.querySelectorAll<HTMLElement>(FOCUSABLE))
+      const focusable = focusableIn(surface)
       if (focusable.length === 0) return
       const first = focusable[0]
       const last = focusable[focusable.length - 1]

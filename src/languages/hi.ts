@@ -2,6 +2,37 @@ import type { Key } from './es'
 
 /** Hindi, with "आप". {names} and <marks> stay as they are in the key. */
 export const hi: Record<Key, string> = {
+  'Paste an email': 'ईमेल पेस्ट करें',
+  'Add a receipt from an email': 'ईमेल से रसीद जोड़ें',
+  'Open the email, select all of its text and copy it.': 'ईमेल खोलें, उसका पूरा टेक्स्ट चुनें और कॉपी करें।',
+  'Come back here and paste it into the box.': 'यहाँ वापस आएँ और उसे बॉक्स में पेस्ट करें।',
+  'Paste the email here': 'ईमेल यहाँ पेस्ट करें',
+  'Touch and hold here, then tap Paste': 'यहाँ दबाकर रखें, फिर पेस्ट पर टैप करें',
+  'Click here and paste': 'यहाँ क्लिक करें और पेस्ट करें',
+  'Read on this device. Pictures in the email are left out.':
+    'इसी डिवाइस पर पढ़ा जाता है। ईमेल की तस्वीरें शामिल नहीं होतीं।',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    'क्या रसीद ईमेल के साथ PDF या फ़ोटो के रूप में लगी है? उसे इस डिवाइस पर सेव करें, फिर चुनें।',
+  'Choose a file': 'फ़ाइल चुनें',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    'आपने जो पेस्ट किया उसमें कोई रकम नहीं है। पूरा ईमेल कॉपी करके फिर से पेस्ट करें। अगर रसीद अटैचमेंट में है, तो अटैचमेंट सेव करें और उसे जोड़ें।',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    'आपके मेल ऐप ने ईमेल नहीं दिया। उसका टेक्स्ट कॉपी करके यहाँ पेस्ट करें, या पहले ईमेल सेव करें और फ़ाइल जोड़ें।',
+  'Wait until these receipts are read, then add more.': 'इन रसीदों के पढ़े जाने तक रुकें, फिर और जोड़ें।',
+  'One receipt at a time here. To add several, go back and use Add many.':
+    'यहाँ एक बार में एक ही रसीद जुड़ती है। कई रसीदें जोड़ने के लिए वापस जाएँ और “कई जोड़ें” इस्तेमाल करें।',
+  'Drop to add': 'जोड़ने के लिए छोड़ें',
+  'Details read from the email. Check them below.': 'ईमेल से जानकारी पढ़ ली गई है। नीचे जाँचें।',
+  'No amount found in the email. Enter it below.': 'ईमेल में रकम नहीं मिली। नीचे भरें।',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'Fareleaf इस तरह की Outlook फ़ाइल नहीं खोल सकता। ईमेल खोलें, उसका पूरा टेक्स्ट कॉपी करें और पेस्ट करें।',
+  "Couldn't read that email. Copy its text and paste it instead.":
+    'यह ईमेल नहीं पढ़ा जा सका। उसका टेक्स्ट कॉपी करके पेस्ट करें।',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    'इस ईमेल में {n} रसीदें हैं। सभी जोड़ने के लिए वापस जाएँ और “कई जोड़ें” इस्तेमाल करें।',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    'इस ईमेल में कोई टेक्स्ट नहीं है। अगर रसीद अटैचमेंट में है, तो अटैचमेंट सेव करें और उसे जोड़ें।',
+  'Pasted email': 'पेस्ट किया गया ईमेल',
   'Language': 'भाषा',
   'Same as this device': 'इस डिवाइस जैसी',
   "Couldn't load that language. Connect to the internet and try again.":
@@ -45,6 +76,8 @@ export const hi: Record<Key, string> = {
   'Backup profile has more than {most} project numbers': 'बैकअप की प्रोफ़ाइल में {most} से ज़्यादा प्रोजेक्ट नंबर हैं',
   'Untitled expense': 'बिना शीर्षक का खर्च',
   'Backup file created — check it saved': 'बैकअप फ़ाइल बन गई है। देख लें कि वह सेव हुई है',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'बैकअप फ़ाइल इस डिवाइस के डाउनलोड में है। एक कॉपी कहीं और भी सेव करें, जैसे iCloud Drive या Google Drive में।',
   '{list} and {n} more': '{list} और {n} अन्य',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'बैकअप फ़ाइल बन गई है, लेकिन यह ब्राउज़र {titles} की रसीद की फ़ोटो नहीं पढ़ सका, इसलिए वह फ़ाइल में नहीं है। बाकी सब कुछ है। फ़ोटो फिर से जोड़ें, फिर एक बार और बैकअप लें।',
@@ -110,8 +143,8 @@ export const hi: Record<Key, string> = {
     'कार्ड से कटी रकम शून्य से कम होनी चाहिए। विनिमय दर इस्तेमाल करने के लिए इसे खाली छोड़ दें।',
   'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
     'कार्ड से कटी रकम शून्य से ज़्यादा होनी चाहिए। विनिमय दर इस्तेमाल करने के लिए इसे खाली छोड़ दें।',
-  'Check what your card was charged: USD has 2 decimal places at most.':
-    'कार्ड से कटी रकम जाँचें: USD में दशमलव के बाद ज़्यादा से ज़्यादा 2 अंक होते हैं।',
+  'Check what your card was charged: {currency} has {n} decimal places at most.':
+    'कार्ड से कटी रकम जाँचें: {currency} में दशमलव के बाद ज़्यादा से ज़्यादा {n} अंक होते हैं।',
   "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
     'सेव नहीं हो सका: इस डिवाइस का स्टोरेज भर गया है। जगह खाली करें, या फ़ोटो हटाकर फिर से कोशिश करें।',
   "Couldn't save — something went wrong. Your details are still here; please try again.":
@@ -127,6 +160,17 @@ export const hi: Record<Key, string> = {
   'Receipt, page {n}': 'रसीद, पेज {n}',
   'Show the receipt full size': 'रसीद पूरे आकार में दिखाएँ',
   '{n} pages': '{n} पेज',
+  'Split this bill': 'इस बिल को बाँटें',
+  'Is there food or anything else on this bill? Split it, and each item becomes its own expense with the same receipt.': 'क्या इस बिल में खाना या कुछ और भी है? इसे बाँटें, तो हर मद उसी रसीद के साथ अलग खर्च बन जाएगी।',
+  'Add another item': 'एक और मद जोड़ें',
+  'Item {n}': 'मद {n}',
+  '{amount} stays on this expense.': '{amount} इस खर्च में रहेंगे।',
+  '{amount} of this bill is already split into other expenses.': 'इस बिल के {amount} पहले ही दूसरे खर्चों में बाँटे जा चुके हैं।',
+  'This was split off "{name}". If you change or delete it, check the amount there too.': 'यह खर्च "{name}" से अलग किया गया है। इसे बदलें या हटाएँ, तो उसकी रकम भी जाँच लें।',
+  'Enter an amount for each item, more than zero.': 'हर मद के लिए शून्य से ज़्यादा रकम डालें।',
+  'Enter a date for each item.': 'हर मद के लिए तारीख डालें।',
+  'The items come to {items}. That has to be less than the whole bill, {amount}.': 'मदों का जोड़ {items} है। यह पूरे बिल {amount} से कम होना चाहिए।',
+  'Itemize this expense into the lines below. They add up to its amount.': 'इस खर्च को नीचे दी गई मदों में बाँटकर दर्ज करें। इनका जोड़ खर्च की रकम के बराबर है।',
   'Rotate': 'घुमाएँ',
   'Retake': 'फिर से खींचें',
   'Replace': 'बदलें',
@@ -153,11 +197,27 @@ export const hi: Record<Key, string> = {
   'Report': 'रिपोर्ट',
   'New report': 'नई रिपोर्ट',
   'Amount': 'रकम',
+  'Mileage': 'अपनी गाड़ी से सफ़र',
+  'Add a receipt instead': 'इसके बजाय रसीद जोड़ें',
+  'Distance': 'दूरी',
+  'Measured in': 'किसमें नापी गई',
+  'Miles': 'मील',
+  'Kilometers': 'किलोमीटर',
+  'Rate per mile': 'प्रति मील दर',
+  'Rate per kilometer': 'प्रति किलोमीटर दर',
+  'The rate your company pays.': 'वह दर जो आपकी कंपनी देती है।',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'दूरी शून्य से बड़ी संख्या में भरें, दशमलव के बाद ज़्यादा से ज़्यादा {n} अंक।',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'दर शून्य से बड़ी संख्या में भरें, दशमलव के बाद ज़्यादा से ज़्यादा {n} अंक।',
+  'Enter a title before saving, such as where you drove.':
+    'सेव करने से पहले शीर्षक भरें, जैसे आप गाड़ी से कहाँ गए।',
+  'e.g. Home to the airport': 'जैसे घर से हवाई अड्डा',
   'Currency': 'मुद्रा',
   'Recent currencies': 'हाल की मुद्राएँ',
   "Couldn't tell the currency from this receipt. Check that it's right.":
     'इस रसीद से मुद्रा पता नहीं चली। देख लें कि यह सही है।',
-  'Card charge in USD (optional)': 'कार्ड से कटी रकम USD में (वैकल्पिक)',
+  'Card charge in {currency} (optional)': 'कार्ड से कटी रकम {currency} में (वैकल्पिक)',
   'From your card statement': 'आपके कार्ड स्टेटमेंट से',
   "Used for this expense instead of the report's exchange rate.":
     'इस खर्च के लिए रिपोर्ट की विनिमय दर की जगह यही रकम इस्तेमाल होगी।',
@@ -273,10 +333,12 @@ export const hi: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '{date} के पिछले बैकअप के बाद {n} खर्च जोड़ा गया।',
   '{n} expenses added since your last backup on {date}.': '{date} के पिछले बैकअप के बाद {n} खर्च जोड़े गए।',
   'No backup yet.': 'अभी तक कोई बैकअप नहीं है।',
-  'A backup file keeps a copy if you lose or change this device.':
-    'डिवाइस खो जाए या बदल जाए, तो बैकअप फ़ाइल में एक कॉपी रहती है।',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'बैकअप फ़ाइल को iCloud Drive या Google Drive में सेव करें, ताकि डिवाइस खो जाए या बदल जाए, तो भी आपकी रसीदें आपके पास रहें।',
   'Last backup {date}': 'पिछला बैकअप {date}',
-  'Backs up all reports and receipt photos to a file': 'सभी रिपोर्ट और रसीदों की फ़ोटो का एक फ़ाइल में बैकअप लेता है',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'सभी रिपोर्ट और रसीदों की फ़ोटो का एक फ़ाइल में बैकअप लेता है। नया डिवाइस है? “रिस्टोर करें” पर टैप करें और वही फ़ाइल चुनें।',
+  'Save a copy elsewhere': 'कहीं और एक कॉपी सेव करें',
   'Not now': 'अभी नहीं',
   'Restore': 'रिस्टोर करें',
   'Close search': 'खोज बंद करें',
@@ -302,14 +364,18 @@ export const hi: Record<Key, string> = {
   'Add': 'जोड़ें',
   "New reports start on the default and can be switched from the report's own menu.":
     'नई रिपोर्ट डिफ़ॉल्ट से शुरू होती हैं। इसे हर रिपोर्ट के मेन्यू से बदला जा सकता है।',
-  "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
-    'ऐप की स्क्रीन की भाषा बदलता है। एक्सपोर्ट की गई PDF और CSV अंग्रेज़ी में ही रहती हैं, और रसीदें पहले की तरह पढ़ी जाती हैं।',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
+    'ऐप की स्क्रीन की भाषा बदलता है। एक्सपोर्ट की गई PDF और CSV की भाषा अलग होती है, जिसे रिपोर्ट के एक्सपोर्ट मेन्यू में चुना जाता है। रसीदें पहले की तरह पढ़ी जाती हैं।',
   'Appearance': 'दिखावट',
   'Light or dark': 'लाइट या डार्क',
   'Automatic': 'ऑटोमैटिक',
   'Light': 'लाइट',
   'Dark': 'डार्क',
   'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '“ऑटोमैटिक” आपके डिवाइस की सेटिंग के अनुसार चलता है। एक्सपोर्ट की गई PDF के पेज हमेशा सफ़ेद होते हैं।',
+  'Print "Prepared with Fareleaf" at the bottom of PDF pages': 'PDF के पेज के नीचे “Prepared with Fareleaf” प्रिंट करें',
+  'PDF footer': 'PDF का फ़ुटर',
+  'Please consider leaving this on. It supports the project by helping other people find Fareleaf.':
+    'हो सके तो इसे चालू रहने दें। इससे दूसरे लोगों को Fareleaf का पता चलता है और प्रोजेक्ट को सहारा मिलता है।',
   'Holiday decorations': 'त्योहार की सजावट',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     '15 नवंबर से 6 जनवरी तक ऐप की स्क्रीन पर रोशनी, बर्फ़ और एक शुभकामना। एक्सपोर्ट की गई PDF में ये कभी नहीं दिखते।',
@@ -376,6 +442,13 @@ export const hi: Record<Key, string> = {
   'Trip end': 'यात्रा का अंत',
   'Daily meal allowance': 'रोज़ का भोजन भत्ता',
   'Allowance currency': 'भत्ते की मुद्रा',
+  'First day meals': 'पहले दिन के भोजन',
+  'Last day meals': 'आखिरी दिन के भोजन',
+  'Breakfast amount': 'नाश्ते की रकम',
+  'Lunch amount': 'दोपहर के खाने की रकम',
+  'Dinner amount': 'रात के खाने की रकम',
+  "Uncheck a meal your company doesn't pay for on that day of the trip. A third of the daily allowance comes off, or the amount you enter for that meal. This goes by the trip dates you enter.":
+    'यात्रा के उस दिन जिस भोजन का खर्च आपकी कंपनी नहीं देती, उसका निशान हटाएँ। रोज़ के भत्ते का एक तिहाई घटेगा, या वह रकम जो आप उस भोजन के लिए दर्ज करें। इसमें आपकी दर्ज की गई यात्रा की तारीखें देखी जाती हैं।',
   'Cancel': 'रद्द करें',
   'Create': 'बनाएँ',
   'Scan receipt': 'रसीद स्कैन करें',
@@ -391,14 +464,111 @@ export const hi: Record<Key, string> = {
   'Exporting CSV…': 'CSV एक्सपोर्ट हो रही है…',
   'Export': 'एक्सपोर्ट',
   'Before you export': 'एक्सपोर्ट करने से पहले',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'हर खर्च में तारीख और रकम है, और अपनी गाड़ी से सफ़र को छोड़कर हर खर्च में रसीद है।',
   'Every expense has a date, an amount and a receipt.': 'हर खर्च में तारीख, रकम और रसीद है।',
   'Export as PDF': 'PDF में एक्सपोर्ट करें',
   'Export as CSV': 'CSV में एक्सपोर्ट करें',
-  'Report menu': 'रिपोर्ट मेन्यू',
-  'Report Menu': 'रिपोर्ट मेन्यू',
+  'PDF and CSV language': 'PDF और CSV की भाषा',
+  'Personal Amount': 'निजी रकम',
+  'Personal Amount in {currency}': '{currency} में निजी रकम',
+  'Expense Report': 'खर्च रिपोर्ट',
+  '{start} to {end}': '{start} से {end}',
+  'Expenses': 'खर्च',
+  'Prepared': 'तैयार करने की तारीख',
+  'Business total': 'कंपनी का कुल खर्च',
+  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
+    'रकम और तारीखें उपयोगकर्ता ने भरी हैं या रसीद की तस्वीरों से मशीन ने पढ़ी हैं, और इनकी स्वतंत्र जाँच नहीं हुई है। मूल रसीदों से मिलान करें।',
+  'Expense': 'खर्च',
+  'Personal': 'निजी',
+  'In {currency}': '{currency} में',
+  'No rate': 'दर नहीं',
+  'Total spent': 'कुल खर्च',
+  'Total spent in US dollars': 'कुल खर्च अमेरिकी डॉलर में',
+  'Less personal charges, paid by the employee': 'घटाएँ: निजी खर्च, जो कर्मचारी देगा',
+  'In US dollars without {currencies}: {amount}': '{currencies} को छोड़कर अमेरिकी डॉलर में: {amount}',
+  'No exchange rate set for {currencies}, so the total is given in each currency.':
+    '{currencies} की विनिमय दर नहीं दी गई है, इसलिए कुल रकम हर मुद्रा में अलग दी गई है।',
+  'Exchange rates entered by the employee: {rates}': 'कर्मचारी की भरी हुई विनिमय दरें: {rates}',
+  'US dollar amount charged to the card, entered by the employee: expense {numbers}':
+    'कार्ड से अमेरिकी डॉलर में कटी रकम, कर्मचारी की भरी हुई: खर्च {numbers}',
+  'US dollar amount charged to the card, entered by the employee: expenses {numbers}':
+    'कार्ड से अमेरिकी डॉलर में कटी रकम, कर्मचारी की भरी हुई: खर्च {numbers}',
+  'page {page} of {total}': '{total} में से पेज {page}',
+  'Page {page} of {total}': '{total} में से पेज {page}',
+  "This receipt's photo could not be read": 'इस रसीद की फ़ोटो पढ़ी नहीं जा सकी',
+  'No receipt image': 'रसीद की तस्वीर नहीं है',
+  '{amount} charged to card': 'कार्ड से {amount} कटे',
+  '{amount} personal': '{amount} निजी',
+  'Prepared with Fareleaf, fareleaf.com': 'Fareleaf से तैयार, fareleaf.com',
+  'Receipt with expense {n}': 'रसीद खर्च {n} के साथ है',
+  'The receipt is with expense {n}': 'इसकी रसीद खर्च {n} के साथ है',
+  'This receipt also covers expense {expenses}': 'इस रसीद में खर्च {expenses} भी शामिल है',
+  'This receipt also covers expenses {expenses}': 'इस रसीद में खर्च {expenses} भी शामिल हैं',
+  'Report Name': 'रिपोर्ट का नाम',
+  'Exchange Rate to {currency}': '{currency} में विनिमय दर',
+  'Distance Unit': 'दूरी की इकाई',
+  'Rate per Unit': 'प्रति इकाई दर',
+  'Total spent in {currency}': 'कुल खर्च {currency} में',
+  'In {currency} without {currencies}: {amount}': '{currencies} को छोड़कर {currency} में: {amount}',
+  '{currency} amount charged to the card, entered by the employee: expense {numbers}':
+    'कार्ड से {currency} में कटी रकम, कर्मचारी की भरी हुई: खर्च {numbers}',
+  '{currency} amount charged to the card, entered by the employee: expenses {numbers}':
+    'कार्ड से {currency} में कटी रकम, कर्मचारी की भरी हुई: खर्च {numbers}',
+  'Copy to expense system': 'खर्च सिस्टम में कॉपी करें',
+  'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
+    'कॉपी करने के लिए किसी पंक्ति पर टैप करें, फिर उसे Oracle या अपने सिस्टम में पेस्ट करें।',
+  'There are no expenses to copy in this report.': 'इस रिपोर्ट में कॉपी करने के लिए कोई खर्च नहीं है।',
+  'Every expense is entered. Attach the PDF, then mark the report filed in its menu.':
+    'सभी खर्च दर्ज हो गए हैं। PDF जोड़ें, फिर रिपोर्ट के मेन्यू में उसे जमा की गई के रूप में चिह्नित करें।',
+  'Expense {at} of {total}': 'खर्च {at} / {total}',
+  'Entered': 'दर्ज किया गया',
+  'Changed since you entered it': 'दर्ज करने के बाद बदला गया',
+  '{n} expense left to enter': '{n} खर्च दर्ज करना बाकी है',
+  '{n} expenses left to enter': '{n} खर्च दर्ज करने बाकी हैं',
+  'Expense type': 'खर्च का प्रकार',
+  'Amount in {currency}': '{currency} में रकम',
+  'Description': 'विवरण',
+  'Copied': 'कॉपी किया गया',
+  "Couldn't copy. Type it in instead.": 'कॉपी नहीं हो सका। इसे टाइप करके भरें।',
+  "Couldn't save that. Please try again.": 'सेव नहीं हो सका। फिर से कोशिश करें।',
+  'Your personal part, {amount}, is left out.': 'आपका निजी हिस्सा, {amount}, इसमें शामिल नहीं है।',
+  'Previous': 'पिछला',
+  'Next': 'अगला',
+  'Mark entered': 'दर्ज किया गया चिह्नित करें',
+  'Not entered yet': 'अभी दर्ज नहीं किया',
+  'Typing on another computer? Send yourself the list and copy from there.':
+    'किसी दूसरे कंप्यूटर पर टाइप कर रहे हैं? सूची खुद को भेजें और वहाँ से कॉपी करें।',
+  'Send the list': 'सूची भेजें',
+  'List copied. Paste it into an email or a note.': 'सूची कॉपी हो गई। इसे ईमेल या नोट में पेस्ट करें।',
+  "Couldn't copy the list. Export the report as a PDF instead.":
+    'सूची कॉपी नहीं हो सकी। इसके बजाय रिपोर्ट को PDF में एक्सपोर्ट करें।',
+  'Match your expense system': 'अपने खर्च सिस्टम से मिलाएँ',
+  'Type each name as its list of expense types has it. They are kept for every report.':
+    'हर नाम वैसे ही लिखें जैसे उसकी खर्च के प्रकारों की सूची में है। ये सभी रिपोर्ट के लिए सेव रहते हैं।',
+  'How it writes dates': 'वह तारीख कैसे लिखता है',
+  '{n} expense is all personal, so it is not listed here.': '{n} खर्च पूरी तरह निजी है, इसलिए यहाँ नहीं दिखता।',
+  '{n} expenses are all personal, so they are not listed here.': '{n} खर्च पूरी तरह निजी हैं, इसलिए यहाँ नहीं दिखते।',
+  'Report settings': 'रिपोर्ट सेटिंग',
+  'Printed on reports': 'रिपोर्ट पर छपता है',
+  'App': 'ऐप',
+  'Help': 'मदद',
+  'On': 'चालू',
+  'Off': 'बंद',
+  'Trip': 'यात्रा',
+  'Money': 'राशि',
+  'Missing: {currencies}': 'बाकी: {currencies}',
+  'Not filed': 'जमा नहीं की गई',
+  'First and last day': 'पहला और आखिरी दिन',
+  'Add trip dates and meal allowance': 'यात्रा की तारीखें और भोजन भत्ता जोड़ें',
   'Exchange rates': 'विनिमय दरें',
-  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    'हर मुद्रा की 1 इकाई अमेरिकी डॉलर में। यह ऐप नेटवर्क से नहीं जुड़ता, इसलिए मौजूदा दर नहीं देख सकता। यहाँ, PDF और CSV में अमेरिकी डॉलर की रकम के लिए इस्तेमाल होती है, सिवाय उन खर्चों के जिनमें आपने कार्ड से कटी रकम भरी है।',
+  'Home currency': 'मुख्य मुद्रा',
+  "The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.":
+    'इस रिपोर्ट की कुल रकम की मुद्रा, यहाँ और PDF व CSV में। हर मुख्य मुद्रा की अपनी विनिमय दरें और कार्ड से कटी रकम होती हैं, जो मुद्रा बदलने पर भी सहेजी रहती हैं।',
+  'New reports give their totals in this currency. To change a report you already have, use its own menu.':
+    'नई रिपोर्ट की कुल रकम इस मुद्रा में दिखती है। पहले से मौजूद रिपोर्ट को बदलने के लिए उसका अपना मेन्यू इस्तेमाल करें।',
+  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    'हर मुद्रा की 1 इकाई {currency} में। यह ऐप नेटवर्क से नहीं जुड़ता, इसलिए मौजूदा दर नहीं देख सकता। यहाँ, PDF और CSV में {currency} की रकम के लिए इस्तेमाल होती है, सिवाय उन खर्चों के जिनमें आपने कार्ड से कटी रकम भरी है।',
   'excludes {currencies} — no rate set': '{currencies} शामिल नहीं: दर तय नहीं है',
   'e.g. 1.08': 'जैसे 1.08',
   'Trip Dates': 'यात्रा की तारीखें',
@@ -427,8 +597,8 @@ export const hi: Record<Key, string> = {
   '(rename)': '(नाम बदलें)',
   '{shown} of {n} match': '{n} में से {shown} मिला',
   '{shown} of {n} matches': '{n} में से {shown} मिले',
-  'USD total needs a rate for {currencies}': 'USD में कुल रकम के लिए {currencies} की दर चाहिए',
-  '{amount} in USD': 'USD में {amount}',
+  '{home} total needs a rate for {currencies}': '{home} में कुल रकम के लिए {currencies} की दर चाहिए',
+  '{amount} in {currency}': '{currency} में {amount}',
   'Personal charges to repay: <b>{amount}</b>': 'लौटाने वाला निजी खर्च: <b>{amount}</b>',
   'No expenses yet': 'अभी तक कोई खर्च नहीं है',
   'Scan your first receipt, or tap Add many to choose photos you already have.':
@@ -560,6 +730,8 @@ export const hi: Record<Key, string> = {
   'Food not totalled · no exchange rate for {currencies}': 'भोजन का जोड़ नहीं · {currencies} की विनिमय दर नहीं है',
   'Food {used} used · {rest} over': 'भोजन पर {used} खर्च · {rest} ज़्यादा',
   'Food {used} used · {rest} left': 'भोजन पर {used} खर्च · {rest} बाकी',
+  'Food {used} used of {allowance} · {rest} over': 'भोजन पर {allowance} में से {used} खर्च · {rest} ज़्यादा',
+  'Food {used} used of {allowance} · {rest} left': 'भोजन पर {allowance} में से {used} खर्च · {rest} बाकी',
   'Mixed currencies': 'अलग-अलग मुद्राएँ',
   'No {currencies} rate': '{currencies} की दर नहीं है',
   'Meals today': 'आज का भोजन',
@@ -578,14 +750,14 @@ export const hi: Record<Key, string> = {
   '{n} expenses have an amount of 0': '{n} खर्चों की रकम 0 है',
   '{n} expense has no receipt': '{n} खर्च में रसीद नहीं है',
   '{n} expenses have no receipt': '{n} खर्चों में रसीद नहीं है',
-  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} की विनिमय दर नहीं है, इसलिए USD की कुल रकम में {expenses} शामिल नहीं',
-  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} की विनिमय दरें नहीं हैं, इसलिए USD की कुल रकम में {expenses} शामिल नहीं',
-  '{currencies} has no exchange rate, so the USD total leaves it out':
-    '{currencies} की विनिमय दर नहीं है, इसलिए यह USD की कुल रकम में शामिल नहीं',
-  '{currencies} have no exchange rate, so the USD total leaves them out':
-    '{currencies} की विनिमय दरें नहीं हैं, इसलिए ये USD की कुल रकम में शामिल नहीं',
+  '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} की विनिमय दर नहीं है, इसलिए {home} की कुल रकम में {expenses} शामिल नहीं',
+  '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} की विनिमय दरें नहीं हैं, इसलिए {home} की कुल रकम में {expenses} शामिल नहीं',
+  '{currencies} has no exchange rate, so the {home} total leaves it out':
+    '{currencies} की विनिमय दर नहीं है, इसलिए यह {home} की कुल रकम में शामिल नहीं',
+  '{currencies} have no exchange rate, so the {home} total leaves them out':
+    '{currencies} की विनिमय दरें नहीं हैं, इसलिए ये {home} की कुल रकम में शामिल नहीं',
   'The meal allowance has no currency set. Add one in the report menu':
     'भोजन भत्ते की मुद्रा तय नहीं है। रिपोर्ट मेन्यू में जोड़ें',
   'Meals': 'भोजन',

@@ -1,20 +1,5 @@
-import Icon from './icons'
 import { t, type Key } from '../i18n'
 import { currentSeason, type Season } from '../season'
-
-// A rightward-arrow section divider, built from the app's own express-arrow
-// glyph — used to break up multi-section drawer menus.
-export function ArrowDivider() {
-  return (
-    <div className="drawer-arrow-divider" aria-hidden="true">
-      <span className="drawer-arrow-divider-line" />
-      <span className="drawer-arrow-icon">
-        <Icon name="express-arrow" size={16} />
-      </span>
-      <span className="drawer-arrow-divider-line" />
-    </div>
-  )
-}
 
 /*
  * The glyphs that travel along the header. They are drawn on the same terms as

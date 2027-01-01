@@ -1,4 +1,8 @@
-import { currentLanguage, localeOf, t, tn, type Key, type Out } from './i18n'
+import { currentLanguage, localeOf, t, tn, type Key, type Out, runsRightToLeft } from './i18n'
+
+/** The meals an allowance is made up of, as they are stored. */
+export const MEALS = ['breakfast', 'lunch', 'dinner'] as const
+export type Meal = (typeof MEALS)[number]
 
 export interface Report {
   id: string
@@ -18,6 +22,19 @@ export interface Report {
    */
   mealAllowanceCurrency?: string
   /**
+   * Meals the company does not pay for on `startDate`, such as breakfast on the
+   * day out. Each comes off that day's allowance. Added in 1.62.0. Unset, as in
+   * every earlier report, the day has the whole daily allowance.
+   */
+  firstDayMealsOff?: Meal[]
+  /** The same for `endDate`, such as dinner on the day home. */
+  lastDayMealsOff?: Meal[]
+  /**
+   * What a meal comes to in the daily allowance, in its currency, where someone
+   * entered it. A meal with no amount here is a third of `dailyMealAllowance`.
+   */
+  mealAmounts?: Partial<Record<Meal, number>>
+  /**
    * Project number this report is charged to, picked from the saved list in
    * the profile. Unset falls back to the profile's default project number.
    */
@@ -29,6 +46,19 @@ export interface Report {
    * beyond loading itself, so there is no live-rate source to call.
    */
   exchangeRates?: Record<string, number>
+  /**
+   * The currency this report's totals are in, as a three-letter code. Unset,
+   * as in every report from before 1.63.0, it is US dollars.
+   */
+  homeCurrency?: string
+  /**
+   * Exchange rates for a home currency other than US dollars, typed by the
+   * person: `{ 'GBP/EUR': 1.17 }` is 1 GBP = 1.17 EUR. Apart from
+   * `exchangeRates`, whose numbers are always US dollars, and keyed by both
+   * currencies so that going back to an earlier home currency finds its rates.
+   * Not nested: salvage.ts reads records no deeper than this.
+   */
+  homeRates?: Record<string, number>
   /**
    * When a PDF or CSV of this report was last handed over (ms since the
    * epoch). Set by the app after an export the browser accepted; added in
@@ -46,6 +76,14 @@ export interface Report {
    * (ms since the epoch). Unset while the report is still open. Added in 1.25.0.
    */
   filedAt?: number
+}
+
+/** A drive in the person's own car. The expense's `amount` is `distance` times `rate`. */
+export interface Mileage {
+  distance: number
+  unit: 'mi' | 'km'
+  /** Paid per mile or kilometer, in the expense's currency. Typed by the person. */
+  rate: number
 }
 
 export interface Expense {
@@ -83,6 +121,29 @@ export interface Expense {
    * expense from before 1.35.0, the rate applies.
    */
   chargedUsd?: number
+  /**
+   * The same for a report whose home currency is not US dollars: what the card
+   * was charged, and in which currency. Counts only in a report with that home
+   * currency. Added in 1.63.0.
+   */
+  homeCharge?: { amount: number; currency: string }
+  /**
+   * Set on an expense for driving, which needs no receipt. `amount` already
+   * holds what it comes to, so every total counts it like any other expense.
+   * Added in 1.57.0.
+   */
+  mileage?: Mileage
+  /**
+   * A fingerprint of what this expense held when it was marked as entered in
+   * an expense system (see entry.ts), to tell whether it has changed since.
+   * Unset while it is not marked. Added in 1.58.0.
+   */
+  enteredContent?: string
+  /**
+   * The expense this one was split off (see bill.ts): its receipt is this
+   * one's too, as long as this one has none of its own. Added in 1.59.0.
+   */
+  billId?: string
 }
 
 export interface ReceiptImage {
@@ -108,7 +169,7 @@ export function currencyOf(currency: string): string {
 const currencyDigits = new Map<string, number>()
 
 /** How many decimals a currency is shown with: 2 for USD, 0 for JPY, 3 for KWD. */
-function displayDecimals(currency: string): number {
+export function displayDecimals(currency: string): number {
   let digits = currencyDigits.get(currency)
   if (digits === undefined) {
     try {
@@ -140,19 +201,33 @@ export function roundMoney(amount: number, decimals: number): number {
   return (Math.sign(amount) * Math.round(withoutNoise(Math.abs(amount) * scale))) / scale || 0
 }
 
-export function formatMoney(amount: number, currency: string, out?: Out): string {
+/** An amount as it is shown. `most` allows more decimals than the currency has, for a rate such as $0.725. */
+export function formatMoney(amount: number, currency: string, out?: Out, most = 0): string {
   const code = currencyOf(currency)
-  const rounded = roundMoney(amount, displayDecimals(code))
+  const decimals = Math.max(displayDecimals(code), most)
+  const rounded = roundMoney(amount, decimals)
   try {
-    const format = new Intl.NumberFormat(localeOf(out), { style: 'currency', currency: code })
-    if (out === 'report' || currentLanguage() !== 'ar') return format.format(rounded)
+    const format = new Intl.NumberFormat(localeOf(out), {
+      style: 'currency',
+      currency: code,
+      ...(most ? { maximumFractionDigits: decimals } : {}),
+    })
+    if (!runsRightToLeft(out ?? 'screen')) return format.format(rounded)
+    // On a page of a PDF an amount is often drawn by itself, from left to right.
+    // Written the way it is to look, and kept so among Arabic words.
+    if (out === 'report') {
+      const parts = format.formatToParts(rounded)
+      const symbol = parts.find((part) => part.type === 'currency')?.value ?? code
+      const number = parts.filter((part) => part.type !== 'currency').map((part) => part.value).join('')
+      return `\u2066${symbol}\u00a0${number.replace(/[\s\u200e\u200f\u061c]/g, '')}\u2069`
+    }
     // Among Arabic, "US$" set out from right to left reads "$US".
     return format
       .formatToParts(rounded)
       .map((part) => (part.type === 'currency' ? `\u2068${part.value}\u2069` : part.value))
       .join('')
   } catch {
-    return `${code} ${rounded.toFixed(2)}`
+    return `${code} ${most ? rounded : rounded.toFixed(2)}`
   }
 }
 
@@ -161,8 +236,8 @@ export function formatMoney(amount: number, currency: string, out?: Out): string
  * report aren't necessarily all in the same currency and naively adding
  * raw numbers across currencies would produce a meaningless total.
  */
-export function formatTotal(expenses: { amount: number; currency: string }[], out?: Out): string {
-  if (expenses.length === 0) return formatMoney(0, 'USD', out)
+export function formatTotal(expenses: { amount: number; currency: string }[], out?: Out, home = 'USD'): string {
+  if (expenses.length === 0) return formatMoney(0, home, out)
   const totals = new Map<string, number>()
   for (const e of expenses) {
     // Normalize case so "USD" and "usd" (e.g. from an older backup) merge
@@ -182,39 +257,99 @@ export function isCurrencyCode(v: string): boolean {
 
 export const CURRENCY_CODE_MESSAGE = 'Enter the three-letter currency code, such as USD, EUR or GBP.' satisfies Key
 
-/** The parts of an expense that decide what it is in US dollars. */
-export type Convertible = Pick<Expense, 'amount' | 'currency' | 'chargedUsd'>
+/** The parts of a report that decide what its expenses are in its home currency. */
+export type HomeFields = Pick<Report, 'exchangeRates' | 'homeCurrency' | 'homeRates'>
+
+/** The currency a report's totals are in: US dollars unless another was chosen. */
+export function homeOf(report: HomeFields | undefined): string {
+  return currencyOf(report?.homeCurrency ?? '')
+}
+
+/** The key in `homeRates` of the rate that turns `currency` into `home`. */
+export function homeRateKey(currency: string, home: string): string {
+  return `${currency}/${home}`
+}
+
+/** What 1 unit of a currency is in the report's home currency, or null when no usable rate was entered. */
+export function rateOf(report: HomeFields | undefined, currency: string): number | null {
+  const home = homeOf(report)
+  if (currency === home) return 1
+  const rate = home === 'USD' ? report?.exchangeRates?.[currency] : report?.homeRates?.[homeRateKey(currency, home)]
+  return rate !== undefined && Number.isFinite(rate) && rate > 0 ? rate : null
+}
+
+/** The report with the rate for a currency set, or taken away when it is null. */
+export function withRate(report: Report, currency: string, rate: number | null): Report {
+  const home = homeOf(report)
+  const field = home === 'USD' ? 'exchangeRates' : 'homeRates'
+  const key = home === 'USD' ? currency : homeRateKey(currency, home)
+  const rates = { ...report[field] }
+  if (rate === null) delete rates[key]
+  else rates[key] = rate
+  return { ...report, [field]: rates }
+}
+
+/** The parts of an expense that decide what it is in the home currency. */
+export type Convertible = Pick<Expense, 'amount' | 'currency' | 'chargedUsd' | 'homeCharge'>
+
+/** The card charge entered for an expense in this home currency, as it is stored; undefined when there is none. */
+export function storedCharge(e: Pick<Expense, 'chargedUsd' | 'homeCharge'>, home: string): number | undefined {
+  if (home === 'USD') return e.chargedUsd
+  return e.homeCharge && currencyOf(e.homeCharge.currency) === home ? e.homeCharge.amount : undefined
+}
 
 /**
- * What the card was charged for an expense in another currency, or null when
- * that was not entered. A value that cannot be a charge for it (it has no
- * amount, or only one of the two is a refund) is passed over.
+ * The charges to save with an expense: the one typed for the home currency it
+ * is saved in, and the one it had in another, which its screen didn't show.
+ * `was` is the expense as stored, or undefined when that other charge no longer
+ * holds because the amount or the currency changed.
  */
-export function cardCharge(e: Convertible): number | null {
-  const charged = e.chargedUsd
-  if (charged === undefined || !Number.isFinite(charged) || currencyOf(e.currency) === 'USD') return null
+export function chargesToSave(
+  typed: number | undefined,
+  home: string,
+  was: Pick<Expense, 'chargedUsd' | 'homeCharge'> | undefined,
+): Pick<Expense, 'chargedUsd' | 'homeCharge'> {
+  const other = was?.homeCharge && currencyOf(was.homeCharge.currency) !== home ? was.homeCharge : undefined
+  const chargedUsd = home === 'USD' ? typed : was?.chargedUsd
+  const homeCharge = home === 'USD' || typed === undefined ? other : { amount: typed, currency: home }
+  return { ...(chargedUsd !== undefined ? { chargedUsd } : {}), ...(homeCharge ? { homeCharge } : {}) }
+}
+
+/**
+ * What the card was charged for an expense in another currency than `home`, or
+ * null when that was not entered. A value that cannot be a charge for it (it
+ * has no amount, or only one of the two is a refund) is passed over.
+ */
+export function cardCharge(e: Convertible, home: string): number | null {
+  const charged = storedCharge(e, home)
+  if (charged === undefined || !Number.isFinite(charged) || currencyOf(e.currency) === home) return null
   return charged * e.amount > 0 ? charged : null
 }
 
 /**
- * `part` of an expense (all of it, or its personal portion) in US dollars:
- * that share of the card charge where one was entered, otherwise converted
- * with the report's rate. Null when there is neither.
+ * `part` of an expense (all of it, or its personal portion) in the report's
+ * home currency: that share of the card charge where one was entered,
+ * otherwise converted with the report's rate. Null when there is neither.
+ *
+ * Rounded to what the home currency is shown with (none for JPY), so that the
+ * figures on the page add up.
  */
-export function inUsd(e: Convertible, part: number, exchangeRates: Record<string, number> | undefined): number | null {
+export function inHome(e: Convertible, part: number, report: HomeFields | undefined): number | null {
+  const home = homeOf(report)
   const currency = currencyOf(e.currency)
-  if (currency === 'USD') return part
-  const charged = cardCharge(e)
-  if (charged !== null) return part === e.amount ? charged : roundMoney(withoutNoise((charged * part) / e.amount), 2)
-  const rate = exchangeRates?.[currency]
-  if (rate === undefined || !Number.isFinite(rate) || rate <= 0) return null
-  return roundMoney(withoutNoise(part * rate), 2)
+  if (currency === home) return part
+  const charged = cardCharge(e, home)
+  if (charged !== null) {
+    return part === e.amount ? charged : roundMoney(withoutNoise((charged * part) / e.amount), displayDecimals(home))
+  }
+  const rate = rateOf(report, currency)
+  return rate === null ? null : roundMoney(withoutNoise(part * rate), displayDecimals(home))
 }
 
-export interface UsdTotal {
-  /** Sum of every expense that can be given in US dollars. */
+export interface HomeTotal {
+  /** Sum of every expense that can be given in the home currency. */
   total: number
-  /** Non-USD currencies with an expense that has neither a card charge nor a usable rate, which `total` leaves out. */
+  /** Other currencies with an expense that has neither a card charge nor a usable rate, which `total` leaves out. */
   missingRates: string[]
   /**
    * What `total` leaves out, in words: "EUR", or "2 EUR expenses" when other
@@ -224,30 +359,26 @@ export interface UsdTotal {
 }
 
 /**
- * Convert a mixed-currency report total to USD using manually-entered rates
- * (1 unit of foreign currency = N USD) — there is no live-rate source since
- * this app makes no network calls beyond loading itself. A currency with no
- * rate set is excluded from the total and reported in `missingRates` rather
- * than silently treated as 1:1 with USD. An expense with its own card charge
- * needs no rate.
+ * Convert a mixed-currency report total to its home currency using
+ * manually-entered rates — there is no live-rate source since this app makes
+ * no network calls beyond loading itself. A currency with no rate set is
+ * excluded from the total and reported in `missingRates` rather than silently
+ * treated as 1:1. An expense with its own card charge needs no rate.
  *
- * Each expense is rounded to the cent before it is added, because the PDF
- * prints each one: someone adding up its "In USD" column gets this total.
+ * Each expense is rounded before it is added, because the PDF prints each one:
+ * someone adding up its "In USD" column gets this total.
  */
-export function usdTotal(
-  expenses: Convertible[],
-  exchangeRates: Record<string, number> | undefined,
-  out?: Out,
-): UsdTotal {
+export function homeTotal(expenses: Convertible[], report: HomeFields | undefined, out?: Out): HomeTotal {
+  const home = homeOf(report)
   let total = 0
   const missing = new Map<string, number>()
   for (const e of expenses) {
-    const usd = inUsd(e, e.amount, exchangeRates)
-    if (usd === null) missing.set(currencyOf(e.currency), (missing.get(currencyOf(e.currency)) ?? 0) + 1)
-    else total += usd
+    const converted = inHome(e, e.amount, report)
+    if (converted === null) missing.set(currencyOf(e.currency), (missing.get(currencyOf(e.currency)) ?? 0) + 1)
+    else total += converted
   }
   const missingRates = [...missing.keys()].sort()
-  const charged = new Set(expenses.filter((e) => cardCharge(e) !== null).map((e) => currencyOf(e.currency)))
+  const charged = new Set(expenses.filter((e) => cardCharge(e, home) !== null).map((e) => currencyOf(e.currency)))
   const leftOut = missingRates.map((c) =>
     charged.has(c) ? tn(missing.get(c)!, '{n} {currency} expense', '{n} {currency} expenses', { currency: c }, out) : c,
   )

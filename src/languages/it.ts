@@ -2,6 +2,38 @@ import type { Key } from './es'
 
 /** Italian, with "tu". {names} and <marks> stay as they are in the key. */
 export const it: Record<Key, string> = {
+  'Paste an email': "Incolla un'email",
+  'Add a receipt from an email': "Aggiungi una ricevuta da un'email",
+  'Open the email, select all of its text and copy it.': "Apri l'email, seleziona tutto il testo e copialo.",
+  'Come back here and paste it into the box.': 'Torna qui e incollalo nel riquadro.',
+  'Paste the email here': "Incolla qui l'email",
+  'Touch and hold here, then tap Paste': 'Tieni premuto qui, poi tocca Incolla',
+  'Click here and paste': 'Fai clic qui e incolla',
+  'Read on this device. Pictures in the email are left out.':
+    "Letta su questo dispositivo. Le immagini dell'email non vengono incluse.",
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    "La ricevuta è allegata all'email come PDF o foto? Salvala su questo dispositivo, poi sceglila.",
+  'Choose a file': 'Scegli un file',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    "In ciò che hai incollato non c'è nessun importo. Copia tutta l'email e incollala di nuovo. Se la ricevuta è allegata, salva l'allegato e aggiungilo.",
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    "La tua app di posta non ha passato l'email. Copia il testo e incollalo qui, oppure salva prima l'email e aggiungi il file.",
+  'Wait until these receipts are read, then add more.':
+    'Attendi che queste ricevute vengano lette, poi aggiungine altre.',
+  'One receipt at a time here. To add several, go back and use Add many.':
+    'Qui si aggiunge una ricevuta alla volta. Per aggiungerne diverse, torna indietro e usa Più foto.',
+  'Drop to add': 'Rilascia per aggiungere',
+  'Details read from the email. Check them below.': "Dati letti dall'email. Controllali qui sotto.",
+  'No amount found in the email. Enter it below.': "Nessun importo trovato nell'email. Inseriscilo qui sotto.",
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    "Fareleaf non può aprire questo tipo di file di Outlook. Apri l'email, copia tutto il testo e incollalo.",
+  "Couldn't read that email. Copy its text and paste it instead.":
+    'Impossibile leggere questa email. Copia il testo e incollalo.',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    'Questa email contiene {n} ricevute. Torna indietro e usa Più foto per aggiungerle tutte.',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    "In questa email non c'è testo. Se la ricevuta è allegata, salva l'allegato e aggiungilo.",
+  'Pasted email': 'Email incollata',
   'Language': 'Lingua',
   'Same as this device': 'Quella del dispositivo',
   "Couldn't load that language. Connect to the internet and try again.":
@@ -48,6 +80,8 @@ export const it: Record<Key, string> = {
   'Backup profile has more than {most} project numbers': 'Il profilo nel backup ha più di {most} numeri di progetto',
   'Untitled expense': 'Spesa senza titolo',
   'Backup file created — check it saved': 'File di backup creato. Controlla che sia stato salvato',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'Il file di backup è nei download di questo dispositivo. Salvane una copia anche altrove, ad esempio in iCloud Drive o Google Drive.',
   '{list} and {n} more': '{list} e altri {n}',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     "Il file di backup è stato creato, ma questo browser non è riuscito a leggere la foto della ricevuta di {titles}, quindi non è nel file. Tutto il resto c'è. Aggiungi di nuovo la foto, poi rifai il backup.",
@@ -115,8 +149,8 @@ export const it: Record<Key, string> = {
     "L'addebito sulla carta deve essere un numero inferiore a zero. Lascialo vuoto per usare il tasso di cambio.",
   'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
     "L'addebito sulla carta deve essere un numero superiore a zero. Lascialo vuoto per usare il tasso di cambio.",
-  'Check what your card was charged: USD has 2 decimal places at most.':
-    "Controlla l'addebito sulla carta: USD ha al massimo 2 decimali.",
+  'Check what your card was charged: {currency} has {n} decimal places at most.':
+    "Controlla l'addebito sulla carta: {currency} ha al massimo {n} decimali.",
   "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
     'Impossibile salvare: la memoria di questo dispositivo è piena. Libera spazio, o rimuovi la foto e riprova.',
   "Couldn't save — something went wrong. Your details are still here; please try again.":
@@ -132,6 +166,17 @@ export const it: Record<Key, string> = {
   'Receipt, page {n}': 'Ricevuta, pagina {n}',
   'Show the receipt full size': 'Mostra la ricevuta a grandezza intera',
   '{n} pages': '{n} pagine',
+  'Split this bill': 'Dividi questo conto',
+  'Is there food or anything else on this bill? Split it, and each item becomes its own expense with the same receipt.': 'Ci sono pasti o altro su questo conto? Dividilo e ogni voce diventa una spesa a sé con la stessa ricevuta.',
+  'Add another item': 'Aggiungi un’altra voce',
+  'Item {n}': 'Voce {n}',
+  '{amount} stays on this expense.': '{amount} restano in questa spesa.',
+  '{amount} of this bill is already split into other expenses.': '{amount} di questo conto sono già divisi in altre spese.',
+  'This was split off "{name}". If you change or delete it, check the amount there too.': 'Questa spesa è stata separata da "{name}". Se la modifichi o la elimini, controlla anche l’importo di quella.',
+  'Enter an amount for each item, more than zero.': 'Inserisci un importo maggiore di zero per ogni voce.',
+  'Enter a date for each item.': 'Inserisci una data per ogni voce.',
+  'The items come to {items}. That has to be less than the whole bill, {amount}.': 'Le voci ammontano a {items}. Devono essere meno del conto intero, {amount}.',
+  'Itemize this expense into the lines below. They add up to its amount.': 'Suddividi questa spesa nelle righe qui sotto. Insieme danno il suo importo.',
   'Rotate': 'Ruota',
   'Retake': 'Rifai la foto',
   'Replace': 'Sostituisci',
@@ -157,11 +202,27 @@ export const it: Record<Key, string> = {
   'Report': 'Nota spese',
   'New report': 'Nuova nota spese',
   'Amount': 'Importo',
+  'Mileage': 'Rimborso chilometrico',
+  'Add a receipt instead': 'Aggiungi invece una ricevuta',
+  'Distance': 'Distanza',
+  'Measured in': 'Misurata in',
+  'Miles': 'Miglia',
+  'Kilometers': 'Chilometri',
+  'Rate per mile': 'Tariffa per miglio',
+  'Rate per kilometer': 'Tariffa per chilometro',
+  'The rate your company pays.': 'La tariffa pagata dalla tua azienda.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'Inserisci la distanza come numero maggiore di zero, con al massimo {n} decimali.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'Inserisci la tariffa come numero maggiore di zero, con al massimo {n} decimali.',
+  'Enter a title before saving, such as where you drove.':
+    'Inserisci un titolo prima di salvare, ad esempio il tragitto percorso.',
+  'e.g. Home to the airport': "es. Da casa all'aeroporto",
   'Currency': 'Valuta',
   'Recent currencies': 'Valute recenti',
   "Couldn't tell the currency from this receipt. Check that it's right.":
     'Non è stato possibile capire la valuta da questa ricevuta. Controlla che sia giusta.',
-  'Card charge in USD (optional)': 'Addebito sulla carta in USD (facoltativo)',
+  'Card charge in {currency} (optional)': 'Addebito sulla carta in {currency} (facoltativo)',
   'From your card statement': "Dall'estratto conto della carta",
   "Used for this expense instead of the report's exchange rate.":
     'Usato per questa spesa al posto del tasso di cambio della nota spese.',
@@ -278,10 +339,12 @@ export const it: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': "{n} spesa aggiunta dall'ultimo backup del {date}.",
   '{n} expenses added since your last backup on {date}.': "{n} spese aggiunte dall'ultimo backup del {date}.",
   'No backup yet.': 'Ancora nessun backup.',
-  'A backup file keeps a copy if you lose or change this device.':
-    'Un file di backup conserva una copia se perdi o cambi questo dispositivo.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'Salva il file di backup in iCloud Drive o Google Drive e avrai ancora le tue ricevute se perdi o cambi questo dispositivo.',
   'Last backup {date}': 'Ultimo backup: {date}',
-  'Backs up all reports and receipt photos to a file': 'Salva tutte le note spese e le foto delle ricevute in un file',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'Salva tutte le note spese e le foto delle ricevute in un file. Nuovo dispositivo? Tocca Ripristina e scegli quel file.',
+  'Save a copy elsewhere': 'Salva una copia altrove',
   'Not now': 'Non ora',
   'Restore': 'Ripristina',
   'Close search': 'Chiudi ricerca',
@@ -307,14 +370,18 @@ export const it: Record<Key, string> = {
   'Add': 'Aggiungi',
   "New reports start on the default and can be switched from the report's own menu.":
     'Le nuove note spese partono da quello predefinito. Puoi cambiarlo dal menu di ogni nota spese.',
-  "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
-    "Cambia le schermate dell'app. I PDF e i CSV esportati restano in inglese e le ricevute vengono lette come prima.",
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
+    "Cambia le schermate dell'app. I PDF e i CSV esportati hanno una lingua propria, da scegliere nel menu Esporta di una nota spese. Le ricevute vengono lette come prima.",
   'Appearance': 'Aspetto',
   'Light or dark': 'Chiaro o scuro',
   'Automatic': 'Automatico',
   'Light': 'Chiaro',
   'Dark': 'Scuro',
   'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '"Automatico" segue l\'impostazione del dispositivo. I PDF esportati hanno sempre pagine bianche.',
+  'Print "Prepared with Fareleaf" at the bottom of PDF pages': 'Stampa "Prepared with Fareleaf" in fondo alle pagine del PDF',
+  'PDF footer': 'Piè di pagina del PDF',
+  'Please consider leaving this on. It supports the project by helping other people find Fareleaf.':
+    'Se puoi, lascia attiva questa opzione. Sostiene il progetto aiutando altre persone a scoprire Fareleaf.',
   'Holiday decorations': 'Decorazioni natalizie',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     "Luci, neve e un saluto nelle schermate dell'app dal 15 novembre al 6 gennaio. I PDF esportati non le mostrano mai.",
@@ -381,6 +448,13 @@ export const it: Record<Key, string> = {
   'Trip end': 'Fine viaggio',
   'Daily meal allowance': 'Indennità pasti giornaliera',
   'Allowance currency': "Valuta dell'indennità",
+  'First day meals': 'Pasti del primo giorno',
+  'Last day meals': "Pasti dell'ultimo giorno",
+  'Breakfast amount': 'Importo colazione',
+  'Lunch amount': 'Importo pranzo',
+  'Dinner amount': 'Importo cena',
+  "Uncheck a meal your company doesn't pay for on that day of the trip. A third of the daily allowance comes off, or the amount you enter for that meal. This goes by the trip dates you enter.":
+    "Togli la spunta a un pasto che la tua azienda non paga in quel giorno del viaggio. Viene tolto un terzo dell'indennità giornaliera, o l'importo che inserisci per quel pasto. Valgono le date del viaggio inserite.",
   'Cancel': 'Annulla',
   'Create': 'Crea',
   'Scan receipt': 'Scansiona ricevuta',
@@ -397,14 +471,112 @@ export const it: Record<Key, string> = {
   'Exporting CSV…': 'Esportazione CSV…',
   'Export': 'Esporta',
   'Before you export': 'Prima di esportare',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'Ogni spesa ha una data e un importo e, tranne i rimborsi chilometrici, una ricevuta.',
   'Every expense has a date, an amount and a receipt.': 'Ogni spesa ha una data, un importo e una ricevuta.',
   'Export as PDF': 'Esporta in PDF',
   'Export as CSV': 'Esporta in CSV',
-  'Report menu': 'Menu della nota spese',
-  'Report Menu': 'Menu della nota spese',
+  'PDF and CSV language': 'Lingua di PDF e CSV',
+  'Personal Amount': 'Importo personale',
+  'Personal Amount in {currency}': 'Importo personale in {currency}',
+  'Expense Report': 'Nota spese',
+  '{start} to {end}': 'Dal {start} al {end}',
+  'Expenses': 'Spese',
+  'Prepared': 'Preparata il',
+  'Business total': "Totale a carico dell'azienda",
+  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
+    "Importi e date sono stati inseriti dall'utente o estratti automaticamente dalle immagini delle ricevute e non sono stati verificati in modo indipendente. Confrontali con le ricevute originali.",
+  'Expense': 'Spesa',
+  'Personal': 'Personale',
+  'In {currency}': 'In {currency}',
+  'No rate': 'Nessun tasso',
+  'Total spent': 'Totale speso',
+  'Total spent in US dollars': 'Totale speso in dollari USA',
+  'Less personal charges, paid by the employee': 'Meno le spese personali, a carico del dipendente',
+  'In US dollars without {currencies}: {amount}': 'In dollari USA, senza {currencies}: {amount}',
+  'No exchange rate set for {currencies}, so the total is given in each currency.':
+    'Nessun tasso di cambio per {currencies}, quindi il totale è indicato in ogni valuta.',
+  'Exchange rates entered by the employee: {rates}': 'Tassi di cambio inseriti dal dipendente: {rates}',
+  'US dollar amount charged to the card, entered by the employee: expense {numbers}':
+    'Importo in dollari USA addebitato sulla carta, inserito dal dipendente: spesa {numbers}',
+  'US dollar amount charged to the card, entered by the employee: expenses {numbers}':
+    'Importo in dollari USA addebitato sulla carta, inserito dal dipendente: spese {numbers}',
+  'page {page} of {total}': 'pagina {page} di {total}',
+  'Page {page} of {total}': 'Pagina {page} di {total}',
+  "This receipt's photo could not be read": 'Non è stato possibile leggere la foto di questa ricevuta',
+  'No receipt image': 'Nessuna immagine della ricevuta',
+  '{amount} charged to card': '{amount} addebitati sulla carta',
+  '{amount} personal': '{amount} personali',
+  'Prepared with Fareleaf, fareleaf.com': 'Preparata con Fareleaf, fareleaf.com',
+  'Receipt with expense {n}': 'Ricevuta con la spesa {n}',
+  'The receipt is with expense {n}': 'La ricevuta è con la spesa {n}',
+  'This receipt also covers expense {expenses}': 'Questa ricevuta copre anche la spesa {expenses}',
+  'This receipt also covers expenses {expenses}': 'Questa ricevuta copre anche le spese {expenses}',
+  'Report Name': 'Nome della nota spese',
+  'Exchange Rate to {currency}': 'Tasso di cambio in {currency}',
+  'Distance Unit': 'Unità di distanza',
+  'Rate per Unit': 'Tariffa per unità',
+  'Total spent in {currency}': 'Totale speso in {currency}',
+  'In {currency} without {currencies}: {amount}': 'In {currency}, senza {currencies}: {amount}',
+  '{currency} amount charged to the card, entered by the employee: expense {numbers}':
+    'Importo in {currency} addebitato sulla carta, inserito dal dipendente: spesa {numbers}',
+  '{currency} amount charged to the card, entered by the employee: expenses {numbers}':
+    'Importo in {currency} addebitato sulla carta, inserito dal dipendente: spese {numbers}',
+  'Copy to expense system': 'Copia nel sistema spese',
+  'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
+    'Tocca una riga per copiarla, poi incollala in Oracle o nel sistema che usi.',
+  'There are no expenses to copy in this report.': 'In questa nota spese non ci sono spese da copiare.',
+  'Every expense is entered. Attach the PDF, then mark the report filed in its menu.':
+    'Tutte le spese sono inserite. Allega il PDF, poi segna la nota spese come presentata nel suo menu.',
+  'Expense {at} of {total}': 'Spesa {at} di {total}',
+  'Entered': 'Inserita',
+  'Changed since you entered it': "Modificata dopo l'inserimento",
+  '{n} expense left to enter': '{n} spesa da inserire',
+  '{n} expenses left to enter': '{n} spese da inserire',
+  'Expense type': 'Tipo di spesa',
+  'Amount in {currency}': 'Importo in {currency}',
+  'Description': 'Descrizione',
+  'Copied': 'Copiato',
+  "Couldn't copy. Type it in instead.": 'Impossibile copiare. Scrivilo a mano.',
+  "Couldn't save that. Please try again.": 'Impossibile salvare. Riprova.',
+  'Your personal part, {amount}, is left out.': 'La tua parte personale, {amount}, non è inclusa.',
+  'Previous': 'Precedente',
+  'Next': 'Successiva',
+  'Mark entered': 'Segna come inserita',
+  'Not entered yet': 'Non ancora inserita',
+  'Typing on another computer? Send yourself the list and copy from there.':
+    'Scrivi su un altro computer? Inviati la lista e copia da lì.',
+  'Send the list': 'Invia la lista',
+  'List copied. Paste it into an email or a note.': "Lista copiata. Incollala in un'email o in una nota.",
+  "Couldn't copy the list. Export the report as a PDF instead.":
+    'Impossibile copiare la lista. Esporta invece la nota spese in PDF.',
+  'Match your expense system': 'Adatta al tuo sistema spese',
+  'Type each name as its list of expense types has it. They are kept for every report.':
+    'Scrivi ogni nome come appare nel suo elenco dei tipi di spesa. Restano salvati per tutte le note spese.',
+  'How it writes dates': 'Come scrive le date',
+  '{n} expense is all personal, so it is not listed here.': '{n} spesa è tutta personale, quindi non è elencata qui.',
+  '{n} expenses are all personal, so they are not listed here.':
+    '{n} spese sono tutte personali, quindi non sono elencate qui.',
+  'Report settings': 'Impostazioni della nota spese',
+  'Printed on reports': 'Stampato sulle note spese',
+  'App': 'App',
+  'Help': 'Aiuto',
+  'On': 'Sì',
+  'Off': 'No',
+  'Trip': 'Viaggio',
+  'Money': 'Denaro',
+  'Missing: {currencies}': 'Manca: {currencies}',
+  'Not filed': 'Non presentata',
+  'First and last day': 'Primo e ultimo giorno',
+  'Add trip dates and meal allowance': 'Aggiungi date del viaggio e indennità pasti',
   'Exchange rates': 'Tassi di cambio',
-  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    "1 unità di ogni valuta in dollari USA. Questa app non si collega a Internet, quindi non può cercare il tasso attuale. Usato per gli importi in dollari USA qui, nel PDF e nel CSV, tranne per le spese in cui hai inserito l'addebito sulla carta.",
+  'Home currency': 'Valuta principale',
+  "The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.":
+    'La valuta dei totali di questa nota spese, qui, nel PDF e nel CSV. Ogni valuta principale ha i propri tassi di cambio e addebiti sulla carta, che restano salvati se la cambi.',
+  'New reports give their totals in this currency. To change a report you already have, use its own menu.':
+    'Le nuove note spese danno i totali in questa valuta. Per cambiare una nota spese che hai già, usa il suo menu.',
+  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    "1 unità di ogni valuta in {currency}. Questa app non si collega a Internet, quindi non può cercare il tasso attuale. Usato per gli importi in {currency} qui, nel PDF e nel CSV, tranne per le spese in cui hai inserito l'addebito sulla carta.",
   'excludes {currencies} — no rate set': 'esclude {currencies}: nessun tasso impostato',
   'e.g. 1.08': 'es. 1.08',
   'Trip Dates': 'Date del viaggio',
@@ -433,8 +605,8 @@ export const it: Record<Key, string> = {
   '(rename)': '(rinomina)',
   '{shown} of {n} match': '{shown} di {n} risultato',
   '{shown} of {n} matches': '{shown} di {n} risultati',
-  'USD total needs a rate for {currencies}': 'Per il totale in USD manca il tasso di {currencies}',
-  '{amount} in USD': '{amount} in USD',
+  '{home} total needs a rate for {currencies}': 'Per il totale in {home} manca il tasso di {currencies}',
+  '{amount} in {currency}': '{amount} in {currency}',
   'Personal charges to repay: <b>{amount}</b>': 'Spese personali da restituire: <b>{amount}</b>',
   'No expenses yet': 'Ancora nessuna spesa',
   'Scan your first receipt, or tap Add many to choose photos you already have.':
@@ -567,6 +739,8 @@ export const it: Record<Key, string> = {
     'Pasti non sommati · nessun tasso di cambio per {currencies}',
   'Food {used} used · {rest} over': 'Pasti {used} usati · {rest} in eccesso',
   'Food {used} used · {rest} left': 'Pasti {used} usati · {rest} rimasti',
+  'Food {used} used of {allowance} · {rest} over': 'Pasti {used} usati su {allowance} · {rest} in eccesso',
+  'Food {used} used of {allowance} · {rest} left': 'Pasti {used} usati su {allowance} · {rest} rimasti',
   'Mixed currencies': 'Valute diverse',
   'No {currencies} rate': 'Nessun tasso per {currencies}',
   'Meals today': 'Pasti di oggi',
@@ -585,14 +759,14 @@ export const it: Record<Key, string> = {
   '{n} expenses have an amount of 0': '{n} spese hanno un importo di 0',
   '{n} expense has no receipt': '{n} spesa non ha ricevuta',
   '{n} expenses have no receipt': '{n} spese non hanno ricevuta',
-  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} non ha un tasso di cambio, quindi il totale in USD esclude {expenses}',
-  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
-    '{currencies} non hanno un tasso di cambio, quindi il totale in USD esclude {expenses}',
-  '{currencies} has no exchange rate, so the USD total leaves it out':
-    '{currencies} non ha un tasso di cambio, quindi il totale in USD lo esclude',
-  '{currencies} have no exchange rate, so the USD total leaves them out':
-    '{currencies} non hanno un tasso di cambio, quindi il totale in USD li esclude',
+  '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} non ha un tasso di cambio, quindi il totale in {home} esclude {expenses}',
+  '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
+    '{currencies} non hanno un tasso di cambio, quindi il totale in {home} esclude {expenses}',
+  '{currencies} has no exchange rate, so the {home} total leaves it out':
+    '{currencies} non ha un tasso di cambio, quindi il totale in {home} lo esclude',
+  '{currencies} have no exchange rate, so the {home} total leaves them out':
+    '{currencies} non hanno un tasso di cambio, quindi il totale in {home} li esclude',
   'The meal allowance has no currency set. Add one in the report menu':
     "L'indennità pasti non ha una valuta. Aggiungila nel menu della nota spese",
   'Meals': 'Pasti',

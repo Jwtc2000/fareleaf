@@ -39,7 +39,7 @@
   --header: #14532d;
   --header-button: #ffffff;
   --header-button-text: #14532d;
-  --input-border: #e6dfd1;
+  --input-border: #6f7a72; /* 3:1 or more against the page, so a field's edge can be seen */
   --fab-shadow: 0 6px 20px rgba(20, 83, 45, 0.35);
   --fab-shadow-raised: 0 10px 28px rgba(20, 83, 45, 0.42);
   --thumb-filter: none;
@@ -177,6 +177,12 @@
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* A screen's heading takes the focus when it opens, for a screen reader to
+   read. Nothing can be done with it, so it isn't ringed. */
+h1[tabindex='-1']:focus {
+  outline: none;
 }
 
 .topbar :focus-visible,
@@ -647,6 +653,70 @@ body {
   transition-duration: 0.08s;
 }
 
+/* ---- Pasting and dropping ---- */
+
+.list-actions,
+.start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.start-actions {
+  justify-content: center;
+}
+
+.paste-sheet ol {
+  margin: 10px 0 14px;
+  padding-inline-start: 1.4em;
+}
+
+.paste-sheet li + li {
+  margin-top: 4px;
+}
+
+.paste-box {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 2px dashed var(--green);
+  border-radius: var(--radius);
+  background: var(--green-light);
+  color: var(--green-dark);
+  font-weight: 600;
+  text-align: center;
+  caret-color: transparent;
+  cursor: pointer;
+  /* Safari: text in a box like this can't be selected, or pasted over, without it. */
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.paste-box::before {
+  content: attr(data-hint);
+}
+
+.paste-attached {
+  margin: 12px 0 16px;
+}
+
+.drop-hint {
+  position: fixed;
+  inset: 10px;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  border: 3px dashed var(--green);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--green-light) 88%, transparent);
+  color: var(--green-dark);
+  font-size: 1.3rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
 /* ---- Content ---- */
 
 .content {
@@ -1076,6 +1146,8 @@ body {
 }
 
 .drawer-header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 1.2rem;
   letter-spacing: -0.01em;
 }
@@ -1101,54 +1173,112 @@ body {
   margin-bottom: 12px;
 }
 
-/* Fallback spacing for any two drawer-subsections that aren't separated by
-   an explicit <ArrowDivider> — the selector doesn't match when a divider
-   sits between them, so this never doubles up with .drawer-arrow-divider's
-   own margin. */
-.drawer-subsection + .drawer-subsection {
-  margin-top: 20px;
+/* A heading over a few rows, each one setting. A row says what the setting is
+   now and opens onto its fields. */
+.drawer-group + .drawer-group {
+  margin-top: 24px;
 }
 
-.drawer-arrow-divider {
+.drawer-section .drawer-group > h3 {
+  margin-bottom: 4px;
+}
+
+.drawer-row {
+  border-bottom: 1px solid var(--border);
+}
+
+.drawer-row > summary {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 20px 0;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 0;
+  cursor: pointer;
+  list-style: none;
 }
 
-.drawer-arrow-divider-line {
+.drawer-row > summary::-webkit-details-marker {
+  display: none;
+}
+
+.drawer-row > summary > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.drawer-row[open] > summary > svg {
+  transform: rotate(180deg);
+}
+
+/* The value goes under the title when there isn't room beside it. */
+.drawer-row-text {
   flex: 1;
-  height: 1px;
-  background: var(--border);
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
 }
 
-.drawer-arrow-icon {
-  display: inline-flex;
-  color: var(--accent);
+.drawer-row-title {
+  font-weight: 600;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .drawer-arrow-icon {
-    animation: arrow-flow 1.6s ease-in-out infinite;
-  }
+.drawer-row-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 
-@keyframes arrow-flow {
-  0% {
-    transform: translateX(-4px);
-    opacity: 0.45;
-  }
-  50% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(4px);
-    opacity: 0.45;
-  }
+.drawer-row-value.due {
+  color: var(--accent-text);
+  font-weight: 600;
 }
 
-.drawer-subsection .field-grid {
+.drawer-row-body {
+  padding: 4px 0 16px;
+}
+
+.drawer-row-body > :last-child {
+  margin-bottom: 0;
+}
+
+.drawer-row .field-grid {
   gap: 12px;
+}
+
+.more-details .field-grid {
+  margin-top: 0;
+}
+
+.field-grid > .more-details {
+  grid-column: 1 / -1;
+}
+
+.field-grid > .more-details > summary {
+  justify-content: space-between;
+}
+
+.field-grid > .more-details[open] > summary > svg {
+  transform: rotate(180deg);
+}
+
+.report-add-trip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--green);
+  text-align: start;
+  cursor: pointer;
 }
 
 /* ---- Saved project numbers ---- */
@@ -1610,6 +1740,7 @@ body {
 
 .backup-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -1639,12 +1770,17 @@ body {
   padding: 6px;
   box-shadow: var(--shadow-float);
   min-width: 180px;
+  /* The menu button and the page's edge are to its right. With large text it
+     ran off the other side of the screen, where nothing could bring it back. */
+  max-width: calc(var(--clear-width) - 84px);
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 96px);
+  overflow-y: auto;
   transform-origin: top right;
 }
 
 .export-check {
-  width: 250px;
-  max-width: calc(var(--clear-width) - 48px);
+  width: 19em;
+  max-width: 100%;
   padding: 8px 10px 10px;
   margin-bottom: 4px;
   border-bottom: 1px solid var(--border);
@@ -1673,8 +1809,31 @@ body {
   gap: 2px;
 }
 
+.export-language {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 10px 8px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-shadow: none;
+}
+
+.export-language select {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--field-border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  /* Below 16px, an iPhone zooms the page in when the field is tapped. */
+  font: inherit;
+  font-size: 1rem;
+}
+
 .export-menu .btn {
   text-align: start;
+  min-height: 44px;
   border-color: transparent;
 }
 
@@ -2097,10 +2256,13 @@ img.expense-thumb {
    title's own box the day someone gives .expense-info or the <h3> a position.
    Clipping nothing on the way down is one less thing to know. */
 .expense-open-label {
-  display: block;
+  /* Two lines at most. On one, a longer title was cut on most phones. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .expense-open::after {
@@ -2194,6 +2356,26 @@ img.expense-thumb {
   font-weight: 600;
   color: var(--green-dark);
   cursor: pointer;
+}
+
+/* Paste an email and Mileage, across the full width under the two ways to add a receipt. */
+.capture-btn.wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: center;
+  padding: 14px 12px;
+}
+
+.mileage-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 12px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
 }
 
 .capture-icon {
@@ -2323,6 +2505,38 @@ img.expense-thumb {
   gap: 14px;
 }
 
+/* The meals that count on a trip's first or last day, and what they come to. */
+.day-meals {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.day-meals legend {
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.field-grid .day-meals .toggle-row {
+  margin-top: 0;
+}
+
+.day-meals-total {
+  font-weight: 600;
+}
+
+/* A line about the fields above it, across the whole grid. */
+.field-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -2353,6 +2567,11 @@ img.expense-thumb {
   color: var(--muted);
 }
 
+.field-hint.span-2 {
+  grid-column: 1 / -1;
+  margin-top: -6px;
+}
+
 .field input,
 .field select,
 .field textarea {
@@ -2364,6 +2583,13 @@ img.expense-thumb {
   background: var(--card);
   color: var(--text);
   width: 100%;
+}
+
+/* Worked out, not typed. */
+.field input[readonly] {
+  background: transparent;
+  border-style: dashed;
+  font-weight: 600;
 }
 
 /* On an iPhone, Safari draws date and time fields as its own button: it adds
@@ -2524,8 +2750,7 @@ img.expense-thumb {
    depends on the motion alone.
 
    The .topbar-plane glyphs are handled separately further up: they are pure
-   decoration and are hidden outright, and .drawer-arrow-icon only animates
-   under a `no-preference` query, so neither needs anything here. */
+   decoration and are hidden outright, so they need nothing here. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -2983,12 +3208,15 @@ body {
   align-items: center;
   gap: 10px;
   margin-top: 10px;
+  /* Room above and below a label that takes more than one line. */
+  padding: 6px 0;
   min-height: 44px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .toggle-row input {
+  flex: none;
   width: 22px;
   height: 22px;
   accent-color: var(--green);
@@ -3077,6 +3305,45 @@ body {
   min-width: 0;
 }
 
+/* On a phone the photo stands beside its buttons. Across the whole width it
+   pushed the amount, the figure to check, off the first screen. */
+@media (max-width: 559px) {
+  .receipt-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .receipt-preview-main {
+    flex: 0 0 40%;
+  }
+
+  .receipt-preview-main img {
+    display: block;
+    max-height: 200px;
+  }
+
+  .receipt-pages {
+    order: 1;
+    flex: 1 0 100%;
+    margin-top: 0;
+  }
+
+  .receipt-preview .preview-actions {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin-top: 0;
+  }
+
+  .preview-actions .btn {
+    min-height: 44px;
+  }
+}
+
 /* Side by side once there is room for both, so the receipt stays in view while
    its figures are checked. 560px takes in an iPhone Duo held sideways while
    folded (594px), and unfolded either way up (669px and 869px or more). */
@@ -3154,6 +3421,28 @@ body {
   border: 0;
   background: none;
   cursor: zoom-in;
+}
+
+.bill-items {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.bill-item {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.bill-item .btn {
+  justify-self: start;
+}
+
+.bill-left {
+  font-weight: 600;
 }
 
 .more-details {
@@ -3285,6 +3574,237 @@ body {
 .import-failed {
   display: block;
   padding: 14px 16px;
+}
+
+/* ---- Copying into an expense system ---- */
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 40px;
+}
+
+.entry-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 14px 16px 12px;
+}
+
+.entry-head h2 {
+  font-size: 1.05rem;
+}
+
+.entry-left {
+  margin-inline-start: auto;
+}
+
+.entry-state {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--good);
+  color: var(--good-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.entry-fields {
+  list-style: none;
+}
+
+.entry-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.entry-field:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.entry-field:not(:disabled):active {
+  background: var(--green-light);
+}
+
+.entry-field:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .entry-field:not(:disabled):hover {
+    background: var(--green-light);
+  }
+}
+
+.entry-label {
+  flex: 0 0 7.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.entry-value {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.entry-copied {
+  color: var(--green);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.entry-note {
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.entry-line {
+  padding: 12px 16px 6px;
+  border-top: 1px solid var(--border);
+  background: var(--green-light);
+  font-size: 0.9rem;
+}
+
+.entry-message:empty {
+  display: none;
+}
+
+.entry-message.bad {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+
+/* Stays in reach while a long expense is scrolled. */
+.entry-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0 calc(env(safe-area-inset-bottom, 0px) + 8px);
+  background: var(--bg);
+}
+
+.entry-actions .btn {
+  min-height: 46px;
+  padding-inline: 14px;
+}
+
+.entry-mark {
+  flex: 1 1 auto;
+}
+
+/* The three don't fit side by side in every language. */
+@media (max-width: 359px) {
+  .entry-mark {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .entry-actions .btn:not(.entry-mark) {
+    flex: 1;
+  }
+}
+
+.entry-send {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.entry-setup summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.entry-setup .field {
+  margin-top: 12px;
+}
+
+/* ---- Large text ----
+   Sizes here are in em, which a media query measures by the text size set in
+   the browser: at the usual one, 19em is 304px. */
+
+@media (max-width: 19em) {
+  /* One row, each button's words on two lines. One above the other they
+     covered two receipts. */
+  .fab-pair {
+    flex-wrap: nowrap;
+    width: calc(var(--clear-width) - 16px);
+  }
+
+  .fab-pair .fab {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    padding: 8px 10px;
+    border-radius: 24px;
+    font-size: 0.9rem;
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .fab-pair .fab svg {
+    display: none;
+  }
+
+  /* Labels broke in the middle of a word in half the width. */
+  .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field.span-2 {
+    grid-column: 1 / -1;
+  }
+
+  /* The amount goes under a title that needs the width. */
+  .expense-card-body {
+    flex-wrap: wrap;
+  }
+
+  .expense-info {
+    flex: 1 1 6em;
+  }
+
+  .expense-open-label {
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+  }
+
+  .theme-options {
+    flex-wrap: wrap;
+    border-radius: 16px;
+  }
 }
 
 /* ---- Undo toast ---- */
@@ -3557,10 +4077,8 @@ body {
   left: max(8px, var(--inset-left));
 }
 
-/* The back arrow, the arrow between menu sections and the row of planes in
-   the header turn round, with the way they move. */
+/* The back arrow and the row of planes in the header turn round, with the way they move. */
 :root[dir='rtl'] .icon-back,
-:root[dir='rtl'] .drawer-arrow-icon,
 :root[dir='rtl'] .topbar-planes {
   scale: -1 1;
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fileTogether, NEW_REPORT, newReportName, pickReportFor } from './filing'
+import { fileTogether, makeReportFor, NEW_REPORT, newReportName, pickReportFor } from './filing'
 import type { Expense, Report } from './types'
 
 const NOW = new Date(2026, 11, 21, 12).getTime()
@@ -127,5 +127,38 @@ describe('fileTogether', () => {
 describe('newReportName', () => {
   it('names the month of the receipt', () => {
     expect(newReportName('2026-12-15')).toBe('Expenses, December 2026')
+  })
+})
+
+describe('the meal allowance of a report made for a receipt', () => {
+  const made = (before: Report[]) => makeReportFor('2026-12-14', before)
+
+  it('is the one of the newest report that has one', () => {
+    const last = report('b', {
+      createdAt: NOW - 2,
+      dailyMealAllowance: 80,
+      mealAllowanceCurrency: 'EUR',
+      firstDayMealsOff: ['breakfast'],
+      lastDayMealsOff: ['dinner'],
+      mealAmounts: { dinner: 40 },
+    })
+    const before = [report('a', { createdAt: NOW - 3, dailyMealAllowance: 50, mealAllowanceCurrency: 'USD' }), last, report('c', { createdAt: NOW - 1 })]
+    expect(made(before)).toMatchObject({
+      dailyMealAllowance: 80,
+      mealAllowanceCurrency: 'EUR',
+      firstDayMealsOff: ['breakfast'],
+      lastDayMealsOff: ['dinner'],
+      mealAmounts: { dinner: 40 },
+      startDate: '',
+      endDate: '',
+    })
+  })
+
+  it('is none when the last one was turned off, or nobody has set one', () => {
+    const off = [report('a', { createdAt: NOW - 3, dailyMealAllowance: 50 }), report('b', { createdAt: NOW - 2, dailyMealAllowance: 0 })]
+    for (const before of [off, [], [report('a')]]) {
+      expect(made(before)).not.toHaveProperty('dailyMealAllowance')
+      expect(made(before)).not.toHaveProperty('mealAllowanceCurrency')
+    }
   })
 })

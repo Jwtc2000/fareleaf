@@ -3,7 +3,7 @@ import { t } from '../i18n'
 import { chosenTheme, setTheme, type Theme } from '../theme'
 
 /** Light, dark, or whichever the device is set to. */
-export default function ThemeSelect() {
+export default function ThemeSelect({ onChange }: { onChange?: () => void }) {
   const [choice, setChoice] = useState<Theme | null>(chosenTheme)
   const options: [Theme | null, string][] = [
     ['light', t('Light')],
@@ -23,6 +23,7 @@ export default function ThemeSelect() {
               onChange={() => {
                 setChoice(theme)
                 setTheme(theme)
+                onChange?.()
               }}
             />
             {label}

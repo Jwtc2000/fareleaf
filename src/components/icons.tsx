@@ -12,7 +12,6 @@ export type IconName =
   | 'menu'
   | 'close'
   | 'warning'
-  | 'express-arrow'
   | 'search'
   | 'rotate'
   | 'backup'
@@ -21,6 +20,8 @@ export type IconName =
   | 'plus'
   | 'meal'
   | 'globe'
+  | 'mail'
+  | 'car'
 
 /*
  * Several of these glyphs are Feather Icons — MIT, Copyright (c) 2013-2023 Cole Bemis,
@@ -38,7 +39,7 @@ export type IconName =
  * The wrapper <svg> below follows Feather's convention too: 24x24 viewBox, no fill,
  * currentColor stroke at width 2, round caps and joins.
  *
- * Nothing else here is claimed as Feather's. `receipt`, `express-arrow`, `meal` and `globe` are original.
+ * Nothing else here is claimed as Feather's. `receipt`, `meal`, `globe`, `car` and `mail` are original.
  * `menu`, `close`, `plus` and the three chevrons do share coordinates with Feather's `menu`, `x` and
  * chevrons, but two or three straight strokes on a 24-unit grid is geometry rather than
  * expression — there is no meaningfully different way to draw them at this size, so there is
@@ -112,15 +113,6 @@ const PATHS: Record<IconName, ReactNode> = {
       <line x1="12" y1="17" x2="12.01" y2="17" />
     </>
   ),
-  // A forward-aiming arrow with trailing speed lines — the "express" mark.
-  'express-arrow': (
-    <>
-      <line x1="4" y1="12" x2="19" y2="12" />
-      <polyline points="13 6 19 12 13 18" />
-      <line x1="1" y1="7" x2="6" y2="7" />
-      <line x1="1" y1="17" x2="6" y2="17" />
-    </>
-  ),
   rotate: (
     <>
       <polyline points="23 4 23 10 17 10" />
@@ -132,6 +124,21 @@ const PATHS: Record<IconName, ReactNode> = {
       <circle cx="12" cy="12" r="9" />
       <ellipse cx="12" cy="12" rx="4" ry="9" />
       <line x1="3" y1="12" x2="21" y2="12" />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <path d="M3 7.5l9 6 9-6" />
+    </>
+  ),
+  // The front of a car.
+  car: (
+    <>
+      <path d="M3 17v-4l2.2-5.6A2.2 2.2 0 0 1 7.2 6h9.6a2.2 2.2 0 0 1 2 1.4L21 13v4z" />
+      <line x1="3" y1="12.5" x2="21" y2="12.5" />
+      <line x1="6" y1="17" x2="6" y2="19.5" />
+      <line x1="18" y1="17" x2="18" y2="19.5" />
     </>
   ),
   search: (

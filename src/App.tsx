@@ -3,11 +3,15 @@ import { flushSync } from 'react-dom'
 import ReportList from './components/ReportList'
 import ReportView from './components/ReportView'
 import ExpenseEditor, { type SavedTo } from './components/ExpenseEditor'
+import EntryScreen from './components/EntryScreen'
 import ImportScreen from './components/ImportScreen'
-import UndoToast, { type Toast } from './components/UndoToast'
+import UndoToast, { UNDO_MS, type Toast } from './components/UndoToast'
 import { prefersReducedMotion } from './hooks/usePresence'
 import { closeTopLayer, onLayerOpened, openLayers } from './layers'
 import { useBatch } from './hooks/useBatch'
+import { useArrivals, type Arrival } from './hooks/useArrivals'
+import PasteSheet from './components/PasteSheet'
+import { isEmailReceipt, receiptFiles, RECEIPT_FILES } from './emailReceipt'
 import { deleteExpense, deleteReport, listExpenses, restoreSnapshot, snapshotExpense, snapshotReport, type Snapshot } from './db'
 import { DEPTH, hashForView, parentView, sameView, viewFromHash, type View } from './navigation'
 import { rememberScroll, restoreScroll, scrollToTop } from './scroller'
@@ -78,10 +82,17 @@ export default function App() {
   const [resume, setResume] = useState<{ forKey: number; id?: string } | null>(() =>
     view.name === 'expense' && !view.expenseId ? { forKey: 0 } : null,
   )
+  // The search a result was opened from, for the home screen to come back to.
+  // Let go once it is showing again, so that a later visit starts without it.
+  const [keptSearch, setKeptSearch] = useState('')
+  useEffect(() => {
+    if (view.name === 'reports') setKeptSearch('')
+  }, [view.name])
   const scanInput = useRef<HTMLInputElement>(null)
   const scanForKey = useRef(0)
   // Many receipts picked together, and the report they were picked for, if any.
   const manyInput = useRef<HTMLInputElement>(null)
+  const pasteFileInput = useRef<HTMLInputElement>(null)
   const manyFor = useRef<string | undefined>(undefined)
   const batch = useBatch()
   const batchRef = useRef(batch)
@@ -337,6 +348,7 @@ export default function App() {
     (message: string, undo: () => Promise<void>) =>
       notify({
         message,
+        ms: UNDO_MS,
         action: {
           label: t('Undo'),
           run: async () => {
@@ -393,8 +405,8 @@ export default function App() {
     manyInput.current?.click()
   }
 
-  const onManyPicked = (files: File[]) => {
-    const reportId = manyFor.current
+  /** Add receipts to one report, or (from home) each to the one its date belongs in. */
+  const addFiles = (files: File[], reportId?: string) => {
     if (files.length === 0) return
     if (files.length === 1) {
       // One is reviewed before it is saved, like any other scan.
@@ -407,6 +419,57 @@ export default function App() {
     batch.start(files, reportId)
     go({ name: 'import' })
   }
+
+  const onManyPicked = (files: File[]) => {
+    const reportId = manyFor.current
+    setPasteOpen(false)
+    // An email may only carry its receipts, which are then added in its place.
+    if (files.some(isEmailReceipt)) void receiptFiles(files).then((receipts) => addFilesRef.current(receipts, reportId))
+    else addFiles(files, reportId)
+  }
+
+  // ---- Receipts pasted, or dropped onto the page ----
+  const [pasteOpen, setPasteOpen] = useState(false)
+  const [pasteProblem, setPasteProblem] = useState<string | null>(null)
+  const openPaste = () => {
+    setPasteProblem(null)
+    setPasteOpen(true)
+  }
+
+  const onArrival = async (arrival: Arrival) => {
+    if ('problem' in arrival) {
+      const message =
+        arrival.problem === 'no-amount'
+          ? t("There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.")
+          : t("Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.")
+      if (pasteOpen) setPasteProblem(message)
+      else notify({ message })
+      return
+    }
+    const on = viewRef.current
+    if (on.name === 'import' && batch.state?.running) {
+      notify({ message: t('Wait until these receipts are read, then add more.') })
+      return
+    }
+    const receipts = await receiptFiles(arrival.files)
+    setPasteOpen(false)
+    if (on.name !== 'expense') {
+      addFilesRef.current(receipts, on.name === 'report' || on.name === 'entry' ? on.reportId : undefined)
+    } else if (receipts.length === 1) {
+      setPending({ file: receipts[0], forKey: editorKey })
+    } else {
+      notify({ message: t('One receipt at a time here. To add several, go back and use Add many.') })
+    }
+  }
+  // After a file has been read, the screens may have moved on.
+  const addFilesRef = useRef(addFiles)
+  addFilesRef.current = addFiles
+  const appRef = useRef<HTMLDivElement>(null)
+  const dragging = useArrivals({
+    // main.tsx makes the app inert while the terms are waiting for an answer.
+    enabled: () => !appRef.current?.closest('[inert]') && openLayers() <= (pasteOpen ? 1 : 0),
+    onArrival: (arrival) => void onArrival(arrival),
+  })
 
   /** Take out what a batch added, with the report made for it if that leaves it empty. */
   // The receipts being taken out, or just taken out. A second tap found them
@@ -442,11 +505,14 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className="app" ref={appRef}>
+      {/* First in the page, though drawn at the foot of it, so that a keyboard
+          reaches its Undo from the top rather than after every receipt. */}
+      {toast && <UndoToast toast={toast} onClose={() => setToast(null)} />}
       <input
         ref={manyInput}
         type="file"
-        accept="image/*,application/pdf"
+        accept={RECEIPT_FILES}
         multiple
         hidden
         data-testid="many-input"
@@ -455,6 +521,18 @@ export default function App() {
           const files = Array.from(e.target.files ?? [])
           e.target.value = ''
           onManyPicked(files)
+        }}
+      />
+      {/* For the expense that is open, from the sheet for pasting an email. */}
+      <input
+        ref={pasteFileInput}
+        type="file"
+        accept={RECEIPT_FILES}
+        hidden
+        onChange={(e) => {
+          const files = Array.from(e.target.files ?? [])
+          e.target.value = ''
+          if (files.length > 0) void onArrival({ files })
         }}
       />
       <input
@@ -473,8 +551,10 @@ export default function App() {
       {view.name === 'reports' && (
         <ReportList
           dataVersion={dataVersion}
+          initialSearch={keptSearch}
           onOpenReport={(reportId) => go({ name: 'report', reportId })}
-          onEditExpense={(reportId, expenseId) => {
+          onEditExpense={(reportId, expenseId, search) => {
+            setKeptSearch(search)
             freshEditor()
             go({ name: 'expense', reportId, expenseId })
           }}
@@ -485,6 +565,7 @@ export default function App() {
           }}
           onScan={startScanFromHome}
           onAddMany={() => openMany()}
+          onPasteEmail={openPaste}
         />
       )}
       {view.name === 'import' && batch.state && (
@@ -514,6 +595,7 @@ export default function App() {
             go({ name: 'expense', reportId: view.reportId })
           }}
           onAddMany={() => openMany(view.reportId)}
+          onCopy={() => go({ name: 'entry', reportId: view.reportId })}
           onEditExpense={(expenseId) => {
             freshEditor()
             go({ name: 'expense', reportId: view.reportId, expenseId })
@@ -524,6 +606,9 @@ export default function App() {
           }}
         />
       )}
+      {view.name === 'entry' && (
+        <EntryScreen key={`${view.reportId}:${dataVersion}`} reportId={view.reportId} onBack={() => up()} />
+      )}
       {view.name === 'expense' && (
         <ExpenseEditor
           key={editorKey}
@@ -532,6 +617,7 @@ export default function App() {
           initialFile={pending && pending.forKey === editorKey ? pending.file : null}
           resume={resume?.forKey === editorKey ? resume : undefined}
           onInitialFileTaken={() => setPending(null)}
+          onPasteEmail={openPaste}
           onDone={(savedTo) => {
             if (savedTo && nextIsWaiting) {
               nextReceipt(view.reportId, savedTo)
@@ -562,7 +648,21 @@ export default function App() {
           }}
         />
       )}
-      {toast && <UndoToast toast={toast} onClose={() => setToast(null)} />}
+      {pasteOpen && (
+        <PasteSheet
+          problem={pasteProblem}
+          onClose={() => setPasteOpen(false)}
+          onChooseFile={() => {
+            if (viewRef.current.name === 'expense') pasteFileInput.current?.click()
+            else openMany()
+          }}
+        />
+      )}
+      {dragging && (
+        <div className="drop-hint" aria-hidden="true">
+          <span>{t('Drop to add')}</span>
+        </div>
+      )}
     </div>
   )
 }

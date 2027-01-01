@@ -63,6 +63,28 @@ describe('Back and the address bar', () => {
     expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
   })
 
+  it('keeps the search a result was opened from, and starts without it on a later visit', async () => {
+    await renderApp()
+    fireEvent.click(await screen.findByRole('button', { name: 'Search expenses' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search all expenses' }), { target: { value: 'Roasters' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Coffee/ }))
+    await waitFor(() => expect(window.location.hash).toContain('/expense/s6'))
+
+    await browserBack()
+    expect(await screen.findByRole('button', { name: /Coffee/ })).toBeInTheDocument()
+    const box = screen.getByRole('textbox', { name: 'Search all expenses' })
+    expect(box).toHaveValue('Roasters')
+    // On a phone, focus would bring the keyboard up over the results.
+    expect(box).not.toHaveFocus()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close search' }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Sample regional visit/ }))
+    await waitFor(() => expect(window.location.hash).toBe(`#/report/${SAMPLE_REPORT.id}`))
+    await browserBack()
+    await screen.findByRole('button', { name: /^Sample regional visit/ })
+    expect(screen.queryByRole('textbox', { name: 'Search all expenses' })).toBeNull()
+  })
+
   it('opens the screen in the address after a reload, with home behind it', async () => {
     window.history.replaceState(null, '', `/#/report/${SAMPLE_REPORT.id}`)
     await renderApp()
@@ -134,10 +156,10 @@ describe('Back over something open on the screen', () => {
 
   it("closes the report's menu first, and leaves the report on the next one", async () => {
     await openReport()
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
-    await screen.findByRole('dialog', { name: 'Report Menu' })
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
+    await screen.findByRole('dialog', { name: 'Report settings' })
     await browserBack()
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report Menu' })).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report settings' })).toBeNull())
     expect(window.location.hash).toBe(`#/report/${SAMPLE_REPORT.id}`)
     await browserBack()
     expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
@@ -146,10 +168,10 @@ describe('Back over something open on the screen', () => {
   it('needs one Back, not two, once the menu was closed by its own button', async () => {
     await openReport()
     for (let i = 0; i < 2; i++) {
-      fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
-      const menu = await screen.findByRole('dialog', { name: 'Report Menu' })
+      fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
+      const menu = await screen.findByRole('dialog', { name: 'Report settings' })
       fireEvent.click(within(menu).getByRole('button', { name: /close/i }))
-      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report Menu' })).toBeNull())
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report settings' })).toBeNull())
     }
     await browserBack()
     expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
@@ -158,8 +180,8 @@ describe('Back over something open on the screen', () => {
 
   it('leaves no trace of a menu on the way to the next screen and back', async () => {
     await openReport()
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
-    const menu = await screen.findByRole('dialog', { name: 'Report Menu' })
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
+    const menu = await screen.findByRole('dialog', { name: 'Report settings' })
     fireEvent.click(within(menu).getByRole('button', { name: /close/i }))
     fireEvent.click(await screen.findByRole('button', { name: /add expense/i }))
     await screen.findByLabelText('Amount')
@@ -173,7 +195,7 @@ describe('Back over something open on the screen', () => {
     window.history.replaceState(null, '', `/#/report/${SAMPLE_REPORT.id}`)
     await renderApp()
     await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Delete report' }))
     expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
     await settle()
@@ -182,14 +204,14 @@ describe('Back over something open on the screen', () => {
 
   it('keeps the menu open over a trip date that cannot be saved, and asks again next time', async () => {
     await openReport()
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
-    const menu = await screen.findByRole('dialog', { name: 'Report Menu' })
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
+    const menu = await screen.findByRole('dialog', { name: 'Report settings' })
     fireEvent.change(within(menu).getAllByLabelText(/start|from/i)[0], { target: { value: '0026-07-01' } })
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     await browserBack()
     await browserBack()
     expect(confirm).toHaveBeenCalledTimes(2)
-    expect(screen.getByRole('dialog', { name: 'Report Menu' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Report settings' })).toBeInTheDocument()
     expect(window.location.hash).toBe(`#/report/${SAMPLE_REPORT.id}`)
   })
 })
@@ -222,6 +244,86 @@ describe('An address that names the wrong report', () => {
     fireEvent.click(screen.getByRole('button', { name: /^save expense$/i }))
     await waitFor(async () => expect((await db.getExpense(expense.id))?.notes).toBe('checked'))
     expect((await db.getExpense(expense.id))?.reportId).toBe(SAMPLE_REPORT.id)
+  })
+})
+
+describe('Receipts from an email', () => {
+  const EMAIL = '<p>Metro Ride</p><p>July 18, 2026</p><p>Total $34.18</p>'
+  /** What a paste or a drop carries. */
+  const carrying = (data: Record<string, string>, files: File[] = []) => ({
+    files,
+    types: [...Object.keys(data), ...(files.length ? ['Files'] : [])],
+    getData: (type: string) => data[type] ?? '',
+  })
+  const withDrawnPages = async (run: () => Promise<void>) => {
+    // jsdom's blobs are not ones vitest can make an address for.
+    const url = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:page')
+    vi.doMock('./emailPage', () => ({ drawEmail: () => Promise.resolve([new Blob(['page'])]) }))
+    try {
+      await run()
+    } finally {
+      vi.doUnmock('./emailPage')
+      url.mockRestore()
+    }
+  }
+
+  it('fills in an expense from an email pasted into the box', () =>
+    withDrawnPages(async () => {
+      await renderApp()
+      fireEvent.click(await screen.findByRole('button', { name: 'Paste an email' }))
+      fireEvent.paste(screen.getByRole('textbox', { name: 'Paste the email here' }), { clipboardData: carrying({ 'text/html': EMAIL }) })
+      expect(await screen.findByRole('heading', { name: 'New Expense' })).toBeInTheDocument()
+      await waitFor(() => expect(screen.getByLabelText('Amount')).toHaveValue(34.18))
+      expect(screen.getByLabelText('Merchant')).toHaveValue('Metro Ride')
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    }))
+
+  it('says so when what was pasted has no amount, and stays open', async () => {
+    await renderApp()
+    fireEvent.click(await screen.findByRole('button', { name: 'Paste an email' }))
+    fireEvent.paste(screen.getByRole('textbox', { name: 'Paste the email here' }), { clipboardData: carrying({ 'text/plain': 'See you there' }) })
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no amount in what you pasted/)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('leaves text pasted into a field alone', async () => {
+    await renderApp()
+    fireEvent.click(await screen.findByRole('button', { name: 'Search expenses' }))
+    const left = fireEvent.paste(screen.getByLabelText('Search all expenses'), { clipboardData: carrying({ 'text/plain': 'Total $5.00' }) })
+    expect(left).toBe(true)
+    expect(screen.queryByRole('heading', { name: 'New Expense' })).not.toBeInTheDocument()
+  })
+
+  it('takes a file dropped on the page, but not under an open menu', async () => {
+    vi.stubGlobal('__APP_VERSION__', '0.0.0')
+    vi.stubGlobal('__COMMIT_HASH__', 'test')
+    await renderApp()
+    const photo = new File(['x'], 'a.jpg', { type: 'image/jpeg' })
+    fireEvent.click(await screen.findByRole('button', { name: 'Menu' }))
+    // Refused, and still kept from opening in place of the app.
+    expect(fireEvent.drop(document.body, { dataTransfer: carrying({}, [photo]) })).toBe(false)
+    expect(screen.queryByRole('heading', { name: 'New Expense' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close menu' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    fireEvent.drop(document.body, { dataTransfer: carrying({}, [photo]) })
+    expect(await screen.findByRole('heading', { name: 'New Expense' })).toBeInTheDocument()
+  })
+
+  it('turns a drive into an expense with a receipt when an email is dropped on it', () =>
+    withDrawnPages(async () => {
+      window.history.replaceState(null, '', '#/new')
+      await renderApp()
+      fireEvent.click(await screen.findByRole('button', { name: 'Mileage' }))
+      await screen.findByLabelText('Distance')
+      fireEvent.drop(document.body, { dataTransfer: carrying({ 'text/html': EMAIL }) })
+      await waitFor(() => expect(screen.getByLabelText('Amount')).toHaveValue(34.18))
+      expect(screen.queryByLabelText('Distance')).not.toBeInTheDocument()
+    }))
+
+  it('says what to do when a mail app drops only a link', async () => {
+    await renderApp()
+    fireEvent.drop(document.body, { dataTransfer: carrying({ 'text/uri-list': 'message:%3Cx%3E' }) })
+    expect(await screen.findByText(/didn't hand over the email/)).toBeInTheDocument()
   })
 })
 
@@ -343,7 +445,7 @@ describe('Undo after a delete', () => {
     const db = await renderApp()
     fireEvent.click(await screen.findByText(SAMPLE_REPORT.name))
     await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
     const button = await screen.findByRole('button', { name: /delete report/i })
     tapAgainOnceDeleted(button, 'reports')
     fireEvent.click(button)
@@ -373,7 +475,7 @@ describe('Undo after a delete', () => {
     await renderApp()
     fireEvent.click(await screen.findByText(SAMPLE_REPORT.name))
     await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
     fireEvent.click(await screen.findByRole('button', { name: /delete report/i }))
     await screen.findByRole('button', { name: 'Undo' })
     fireEvent.click(await screen.findByRole('button', { name: /new report/i }))
@@ -389,7 +491,7 @@ describe('Leaving a screen part-way through something', () => {
     const db = await renderApp()
     fireEvent.click(await screen.findByText(SAMPLE_REPORT.name))
     await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
-    fireEvent.click(screen.getByRole('button', { name: 'Report menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
     const allowance = await screen.findByLabelText('Daily meal allowance')
     // Opening the drawer moves focus into it just after it is drawn. Wait for
     // that, or it can take the focus back from the field.
@@ -494,5 +596,38 @@ describe('A new receipt that was not saved', () => {
     const { listDrafts } = await import('./draftStore')
     await waitFor(async () => expect(await listDrafts()).toEqual([]))
     expect(screen.queryByText('Unsaved receipt')).toBeNull()
+  })
+})
+
+describe('By keyboard and screen reader', () => {
+  // A change of screen was silent: the focus fell to the top of the page.
+  it('names each screen and puts the focus on its heading', async () => {
+    await renderApp()
+    fireEvent.click(await screen.findByText(SAMPLE_REPORT.name))
+    const heading = await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect(document.title).toBe(`${SAMPLE_REPORT.name} · Fareleaf`)
+
+    fireEvent.click(screen.getByText('Travel adapter'))
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Edit Expense' })).toHaveFocus())
+    expect(document.title).toBe('Edit Expense · Fareleaf')
+
+    await browserBack()
+    await browserBack()
+    await screen.findByRole('button', { name: /scan receipt/i })
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
+    expect(document.title).toBe('Fareleaf')
+  })
+
+  it('starts the export menu on its first button, and closes it with Escape from anywhere in it', async () => {
+    await renderApp()
+    fireEvent.click(await screen.findByText(SAMPLE_REPORT.name))
+    const button = await screen.findByRole('button', { name: 'Export' })
+    fireEvent.click(button)
+    expect(screen.getByRole('button', { name: 'Export as PDF' })).toHaveFocus()
+    const language = screen.getByLabelText(/PDF and CSV language/)
+    language.focus()
+    fireEvent.keyDown(language, { key: 'Escape' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
   })
 })

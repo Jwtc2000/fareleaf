@@ -164,6 +164,37 @@ describe('exportReportPdf', () => {
     ])
   })
 
+  it('leaves the app out of the footer when that was turned off', async () => {
+    const { exportReportPdf } = await import('./pdf')
+    const { shareOrDownloadFile } = await import('./share')
+    const { getProfile, saveProfile } = await import('./profile')
+    saveProfile({ ...getProfile(), hidePreparedWith: true })
+    try {
+      await exportReportPdf(SAMPLE_REPORT, sortExpensesByDate(SAMPLE_EXPENSES))
+    } finally {
+      localStorage.clear()
+    }
+    const calls = (shareOrDownloadFile as ReturnType<typeof vi.fn>).mock.calls
+    const file = calls[calls.length - 1][0] as File
+    expect((await summaryPageStrings(file)).slice(-2)).toEqual(['Sample regional visit', 'Page 1 of 9'])
+    expect(await pdfText(file)).not.toContain('Prepared with')
+  })
+
+  it('shows how a drive was worked out instead of a missing receipt', async () => {
+    const { exportReportPdf } = await import('./pdf')
+    const { shareOrDownloadFile } = await import('./share')
+    vi.mocked(shareOrDownloadFile).mockClear()
+    const drive = makeExpense({ title: 'To the airport', merchant: '', amount: 30.45, mileage: { distance: 42, unit: 'mi', rate: 0.725 } })
+
+    await exportReportPdf(makeReport(), [drive])
+
+    const file = vi.mocked(shareOrDownloadFile).mock.calls[0][0] as File
+    const strings = await summaryPageStrings(file)
+    expect(strings.some((s) => /^42 mi . \$0\.725$/.test(s))).toBe(true)
+    expect(strings.join(' ')).not.toContain('No receipt')
+    expect(await pdfText(file)).not.toContain('No receipt image')
+  })
+
   it('shortens a title too long to fit beside the amount instead of running into it', async () => {
     const { exportReportPdf } = await import('./pdf')
     const { shareOrDownloadFile } = await import('./share')
@@ -412,6 +443,23 @@ describe('exportReportPdf', () => {
     expect(strings).toContain('US dollar amount charged to the card, entered by the employee: expense 1')
   })
 
+  it('gives everything in the home currency of the report', async () => {
+    const strings = await summaryOf(
+      makeReport({ homeCurrency: 'EUR', exchangeRates: { EUR: 5 }, homeRates: { 'USD/EUR': 0.9, 'USD/GBP': 7 } }),
+      [
+        makeExpense({ imageId: undefined, currency: 'USD', amount: 100, chargedUsd: 999 }),
+        makeExpense({ id: 'e2', imageId: undefined, currency: 'USD', amount: 10, homeCharge: { amount: 9.5, currency: 'EUR' } }),
+        makeExpense({ id: 'e3', imageId: undefined, currency: 'EUR', amount: 20 }),
+      ],
+    )
+    expect(strings).toContain('IN EUR')
+    expect(strings).toContain('Total spent in EUR')
+    expect(strings.filter((s) => s === '€119.50')).toHaveLength(3)
+    expect(strings).toContain('Exchange rates entered by the employee: 1 USD = 0.9 EUR')
+    expect(strings).toContain('EUR amount charged to the card, entered by the employee: expense 2')
+    expect(strings.join(' ')).not.toMatch(/US dollar|IN USD/)
+  })
+
   it('shows the USD column with card charges and no exchange rate at all', async () => {
     const strings = await summaryOf(makeReport(), [
       makeExpense({ imageId: undefined, currency: 'EUR', amount: 100, chargedUsd: 111.23 }),
@@ -419,6 +467,31 @@ describe('exportReportPdf', () => {
     expect(strings).toContain('IN USD')
     expect(strings[strings.lastIndexOf('Business total') + 1]).toBe('$111.23')
     expect(strings.join(' ')).not.toMatch(/exchange rate/i)
+  })
+
+  it('prints a split bill once, and says what else it covers', async () => {
+    const { getImage } = await import('./db')
+    const { blobToDataURL, imageDimensions } = await import('./image')
+    vi.mocked(getImage).mockResolvedValue({ id: 'img', blob: new Blob(['x']) })
+    vi.mocked(blobToDataURL).mockResolvedValue(`data:image/jpeg;base64,${TINY_JPEG_B64}`)
+    vi.mocked(imageDimensions).mockResolvedValue({ width: 800, height: 600 })
+    const { exportReportPdf } = await import('./pdf')
+    const { shareOrDownloadFile } = await import('./share')
+    const hotel = makeExpense({ id: 'h', title: 'Hotel', amount: 541.9, imageId: 'img' })
+    const food = makeExpense({ id: 'f', title: 'Breakfast', amount: 18.1, imageId: undefined, billId: 'h', notes: '' })
+    const export_ = async (expenses: Expense[]) => {
+      await exportReportPdf(makeReport(), expenses)
+      return vi.mocked(shareOrDownloadFile).mock.lastCall![0] as File
+    }
+    const file = await export_([hotel, food])
+    expect(await countPdfPages(file)).toBe(2)
+    expect(await pdfText(file)).toMatch(/This receipt also covers expense 2 .{1,2}\$18\.10/)
+    expect((await summaryPageStrings(file)).join(' ')).toContain('Receipt with expense 1')
+    // Its notes are printed nowhere but on its own page.
+    const noted = await export_([hotel, { ...food, notes: 'With a client' }])
+    expect(await countPdfPages(noted)).toBe(3)
+    expect(await pdfText(noted)).toContain('The receipt is with expense 1')
+    expect((await summaryPageStrings(await export_([food]))).join(' ')).toContain('No receipt')
   })
 
   it('carries the logo, the trip dates and page numbers', async () => {
@@ -468,5 +541,54 @@ describe('exportReportPdf', () => {
     } finally {
       spy.mockRestore()
     }
+  })
+
+  it('prints the same figures in the language picked for exports', async () => {
+    const { setExportLanguage, loadExportLanguage } = await import('./i18n')
+    const { es } = await import('./languages/es')
+    const expenses = sortExpensesByDate(SAMPLE_EXPENSES)
+    const { shareOrDownloadFile } = await import('./share')
+    const { exportReportPdf } = await import('./pdf')
+    const figures = (text: string) => [...text.matchAll(/\d[\d.,]*\d/g)].map((m) => m[0].replace(/\D/g, '')).filter((n) => n.length > 2).sort()
+    const textOf = async () => {
+      await exportReportPdf(SAMPLE_REPORT, expenses)
+      const file = (shareOrDownloadFile as ReturnType<typeof vi.fn>).mock.lastCall![0] as File
+      const raw = new TextDecoder('windows-1252').decode(await file.arrayBuffer())
+      return [...raw.matchAll(/\(((?:\\.|[^()\\])*)\) Tj/g)].map((m) => m[1].replace(/\\(.)/g, '$1')).join('\n')
+    }
+    const english = await textOf()
+    setExportLanguage('es')
+    try {
+      const spanish = await textOf()
+      expect(figures(spanish)).toEqual(figures(english))
+      for (const key of ['Expense Report', 'Business total', 'Total spent', 'Meals', 'Lodging', 'No receipt image'] as const) {
+        expect(english).toContain(key)
+        expect(spanish).toContain(es[key])
+        expect(spanish).not.toContain(key)
+      }
+    } finally {
+      setExportLanguage('en')
+      await loadExportLanguage()
+    }
+  })
+
+  it('turns an Arabic page around', async () => {
+    const { mirrorPage } = await import('./pdfMirror')
+    const calls: unknown[][] = []
+    const record = (name: string) => (...args: unknown[]) => void calls.push([name, ...args])
+    const doc = { internal: { pageSize: { getWidth: () => 600 } } } as Record<string, unknown>
+    for (const name of ['text', 'rect', 'roundedRect', 'line', 'circle', 'addImage']) doc[name] = record(name)
+    const page = doc as unknown as Parameters<typeof mirrorPage>[0]
+    mirrorPage(page)
+    page.text('a', 48, 10)
+    page.text('b', 552, 10, { align: 'right' })
+    page.rect(48, 0, 100, 20, 'F')
+    page.line(48, 5, 552, 5)
+    expect(calls).toEqual([
+      ['text', 'a', 552, 10, { align: 'right' }],
+      ['text', 'b', 48, 10, { align: 'left' }],
+      ['rect', 452, 0, 100, 20, 'F'],
+      ['line', 552, 5, 48, 5],
+    ])
   })
 })

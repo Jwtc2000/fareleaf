@@ -9,11 +9,17 @@
  * a plain <a download> fires no completion event. So a `true` here means
  * "handed to the browser", not "safely saved". Callers that record a backup as
  * complete (see backup.ts) should treat it as best-effort, not proof.
+ *
+ * The file is shared with no title. An iPhone treats a title as a second thing
+ * to share, and saves it as a text file beside the real one.
+ *
+ * `onDownload` is called when the file went to a download, which on a phone
+ * means it is still only on that phone.
  */
-export async function shareOrDownloadFile(file: File, shareTitle: string): Promise<boolean> {
+export async function shareOrDownloadFile(file: File, onDownload?: () => void): Promise<boolean> {
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: shareTitle })
+      await navigator.share({ files: [file] })
       return true
     } catch (err) {
       if ((err as DOMException).name === 'AbortError') return false
@@ -40,6 +46,7 @@ export async function shareOrDownloadFile(file: File, shareTitle: string): Promi
   // Revoking synchronously right after click() can cancel the download before
   // the browser has read the blob (a known footgun on some browsers). Defer it.
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  onDownload?.()
   return true
 }
 
@@ -49,4 +56,14 @@ export function safeFileName(name: string, fallback: string): string {
   // in Japanese or Greek into "_".
   const cleaned = name.replace(/[\s\/\\:*?"<>|\u0000-\u001f]+/g, '_').replace(/^[._]+|[._]+$/g, '')
   return /[\p{L}\p{N}]/u.test(cleaned) ? cleaned : fallback
+}
+
+/** Put text on the clipboard. False when the browser would not. */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    return false
+  }
 }

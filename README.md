@@ -52,19 +52,24 @@ PDF, ready for whatever expense system your work uses. It runs in the browser on
 
 - **Reads the receipt.** Take a photo, or choose a photo or a PDF of one or more pages. The merchant, date, time and
   total are filled in for you to check. A PDF that carries its own text is read from that text, not from a picture of it.
+- **Takes emailed receipts.** Copy an email and paste it, or add a saved email file. The app reads its text, keeps it as a
+  page of the report, and adds the receipts attached to it. On a computer you can also drop files onto the page.
 - **Adds many at once.** Choose a week of photos and PDFs together. A list at the end shows which ones to look at:
   missing details, odd dates, possible duplicates and files that wouldn't open.
 - **Keeps the trip in order.** Expenses sort by date, then time. A receipt scanned from the home screen goes into the
   report whose dates cover it.
-- **Tracks meals.** Set a daily allowance, and each day shows what is left of it. During a trip, today's
-  figure is at the top of the home screen.
+- **Tracks meals.** Set a daily allowance, and each day shows what is left of it. Leave out the meals your company
+  skips on the first and last day. During a trip, today's figure is at the top of the home screen.
 - **Handles other countries.** It reads receipts in English, French, Spanish, German, Italian, Portuguese and Dutch, and
   asks when a date such as 03/11 could mean two things. You can enter an exchange rate, or exactly what your card was
-  charged.
+  charged, and choose the currency your totals are in.
+- **Adds up mileage.** Enter how far you drove and the rate your company pays per mile or kilometer. The report shows
+  how the amount was worked out. It doesn't track where you are.
 - **Exports a report people can check.** The PDF opens with a summary and the total, then gives every receipt its own
-  page. There is a CSV for spreadsheets too.
+  page. There is a CSV for spreadsheets too, and a screen for copying each expense into Oracle or another system.
 - **Speaks eleven languages.** The app's screens are in English, Spanish, French, German, Italian, Portuguese (Brazil's
-  or Portugal's), Hindi, Japanese, Korean, Chinese (simplified or traditional) or Arabic. Exported reports stay in English.
+  or Portugal's), Hindi, Japanese, Korean, Chinese (simplified or traditional) or Arabic. Exported reports
+  are in English or any of the others, whichever you pick.
   [Help improve the translations](./translations/README.md).
 - **Works offline.** The app opens and shows your reports with no connection. Reading photos works offline once the text
   reader has downloaded, which starts by itself a few seconds after you first accept the terms. PDFs work offline after

@@ -4,6 +4,36 @@ import type { Key } from './es'
  * Arabic. Where the word changes with the number, the forms for 2, 3 to 10, 11 to 99 and 100
  * are split by " | " (see tn in i18n.ts), and 1 and 2 are written as words, without {n}. {names} and <marks> stay as they are in the key. */
 export const ar: Record<Key, string> = {
+  'Paste an email': 'لصق رسالة بريد',
+  'Add a receipt from an email': 'إضافة إيصال من رسالة بريد',
+  'Open the email, select all of its text and copy it.': 'افتح الرسالة، وحدّد نصها كله وانسخه.',
+  'Come back here and paste it into the box.': 'عُد إلى هنا والصقه في المربع.',
+  'Paste the email here': 'الصق الرسالة هنا',
+  'Touch and hold here, then tap Paste': 'اضغط مطوّلًا هنا، ثم اضغط على «لصق»',
+  'Click here and paste': 'انقر هنا ثم الصق',
+  'Read on this device. Pictures in the email are left out.':
+    'تُقرأ على هذا الجهاز. لا تُضاف الصور الموجودة في الرسالة.',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    'هل الإيصال مرفق بالرسالة كملف PDF أو صورة؟ احفظه على هذا الجهاز ثم اختره.',
+  'Choose a file': 'اختيار ملف',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    'لا يوجد مبلغ فيما لصقته. انسخ الرسالة كاملة والصقها مرة أخرى. إذا كان الإيصال مرفقًا بها، فاحفظ المرفق وأضفه.',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    'لم يسلّم تطبيق البريد الرسالة. انسخ نصها والصقه هنا، أو احفظ الرسالة أولًا ثم أضف الملف.',
+  'Wait until these receipts are read, then add more.': 'انتظر حتى تُقرأ هذه الإيصالات، ثم أضف المزيد.',
+  'One receipt at a time here. To add several, go back and use Add many.':
+    'يمكن إضافة إيصال واحد فقط في كل مرة هنا. لإضافة عدة إيصالات، ارجع واستخدم «إضافة عدة».',
+  'Drop to add': 'أفلت للإضافة',
+  'Details read from the email. Check them below.': 'قُرئت البيانات من الرسالة. راجعها أدناه.',
+  'No amount found in the email. Enter it below.': 'لم يُعثر على مبلغ في الرسالة. أدخله أدناه.',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'لا يستطيع Fareleaf فتح هذا النوع من ملفات Outlook. افتح الرسالة، وانسخ نصها كله، ثم الصقه.',
+  "Couldn't read that email. Copy its text and paste it instead.": 'تعذّرت قراءة هذه الرسالة. انسخ نصها والصقه.',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    'عدد الإيصالات في هذه الرسالة: {n}. ارجع واستخدم «إضافة عدة» لإضافتها كلها.',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    'لا يوجد نص في هذه الرسالة. إذا كان الإيصال مرفقًا بها، فاحفظ المرفق وأضفه.',
+  'Pasted email': 'رسالة بريد ملصوقة',
   'Language': 'اللغة',
   'Same as this device': 'مثل لغة الجهاز',
   "Couldn't load that language. Connect to the internet and try again.":
@@ -50,6 +80,8 @@ export const ar: Record<Key, string> = {
     'عدد أرقام المشاريع في الملف الشخصي بالنسخة الاحتياطية يتجاوز {most}',
   'Untitled expense': 'مصروف بلا عنوان',
   'Backup file created — check it saved': 'تم إنشاء ملف النسخة الاحتياطية. تأكد من أنه حُفظ',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'ملف النسخة الاحتياطية موجود في تنزيلات هذا الجهاز. احفظ نسخة في مكان آخر أيضًا، مثل iCloud Drive أو Google Drive.',
   '{list} and {n} more': '{list} و{n} غيرها',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'تم إنشاء ملف النسخة الاحتياطية، لكن هذا المتصفح لم يتمكن من قراءة صورة الإيصال الخاصة بـ {titles}، لذلك فهي ليست في الملف. كل ما عداها موجود. أضف الصورة من جديد ثم أنشئ نسخة احتياطية مرة أخرى.',
@@ -114,8 +146,8 @@ export const ar: Record<Key, string> = {
     'يجب أن يكون المبلغ المخصوم من بطاقتك رقمًا أقل من صفر. اتركه فارغًا لاستخدام سعر الصرف.',
   'What your card was charged has to be a number more than zero. Leave it blank to use the exchange rate.':
     'يجب أن يكون المبلغ المخصوم من بطاقتك رقمًا أكبر من صفر. اتركه فارغًا لاستخدام سعر الصرف.',
-  'Check what your card was charged: USD has 2 decimal places at most.':
-    'تحقق من المبلغ المخصوم من بطاقتك: أقصى عدد للخانات العشرية في USD هو 2.',
+  'Check what your card was charged: {currency} has {n} decimal places at most.':
+    'تحقق من المبلغ المخصوم من بطاقتك: أقصى عدد للخانات العشرية في {currency} هو {n}.',
   "Couldn't save — this device's storage is full. Free up space, or remove the photo and try again.":
     'تعذّر الحفظ: مساحة التخزين على هذا الجهاز ممتلئة. وفّر مساحة، أو أزل الصورة وحاول مرة أخرى.',
   "Couldn't save — something went wrong. Your details are still here; please try again.":
@@ -131,6 +163,17 @@ export const ar: Record<Key, string> = {
   'Receipt, page {n}': 'الإيصال، الصفحة {n}',
   'Show the receipt full size': 'عرض الإيصال بالحجم الكامل',
   '{n} pages': 'عدد الصفحات: {n}',
+  'Split this bill': 'تقسيم هذه الفاتورة',
+  'Is there food or anything else on this bill? Split it, and each item becomes its own expense with the same receipt.': 'هل تتضمن هذه الفاتورة طعامًا أو أي شيء آخر؟ قسّمها ليصبح كل بند مصروفًا مستقلًا بالإيصال نفسه.',
+  'Add another item': 'إضافة بند آخر',
+  'Item {n}': 'البند {n}',
+  '{amount} stays on this expense.': 'يبقى {amount} في هذا المصروف.',
+  '{amount} of this bill is already split into other expenses.': 'سبق تقسيم {amount} من هذه الفاتورة إلى مصروفات أخرى.',
+  'This was split off "{name}". If you change or delete it, check the amount there too.': 'فُصل هذا المصروف عن "{name}". إذا غيّرته أو حذفته، فتحقق من المبلغ هناك أيضًا.',
+  'Enter an amount for each item, more than zero.': 'أدخل لكل بند مبلغًا أكبر من صفر.',
+  'Enter a date for each item.': 'أدخل تاريخًا لكل بند.',
+  'The items come to {items}. That has to be less than the whole bill, {amount}.': 'مجموع البنود {items}. يجب أن يكون أقل من الفاتورة كاملة، وهي {amount}.',
+  'Itemize this expense into the lines below. They add up to its amount.': 'أدخل هذا المصروف مفصّلًا في البنود أدناه. مجموعها يساوي مبلغه.',
   'Rotate': 'تدوير',
   'Retake': 'إعادة التصوير',
   'Replace': 'استبدال',
@@ -156,11 +199,27 @@ export const ar: Record<Key, string> = {
   'Report': 'التقرير',
   'New report': 'تقرير جديد',
   'Amount': 'المبلغ',
+  'Mileage': 'التنقل بالسيارة الخاصة',
+  'Add a receipt instead': 'إضافة إيصال بدلًا من ذلك',
+  'Distance': 'المسافة',
+  'Measured in': 'وحدة القياس',
+  'Miles': 'أميال',
+  'Kilometers': 'كيلومترات',
+  'Rate per mile': 'السعر لكل ميل',
+  'Rate per kilometer': 'السعر لكل كيلومتر',
+  'The rate your company pays.': 'السعر الذي تدفعه شركتك.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'أدخل المسافة رقمًا أكبر من الصفر، بعدد منازل عشرية لا يزيد على {n}.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'أدخل السعر رقمًا أكبر من الصفر، بعدد منازل عشرية لا يزيد على {n}.',
+  'Enter a title before saving, such as where you drove.':
+    'أدخل عنوانًا قبل الحفظ، مثل المكان الذي قدت إليه.',
+  'e.g. Home to the airport': 'مثال: من المنزل إلى المطار',
   'Currency': 'العملة',
   'Recent currencies': 'العملات الأخيرة',
   "Couldn't tell the currency from this receipt. Check that it's right.":
     'تعذّرت معرفة العملة من هذا الإيصال. تأكد من أنها صحيحة.',
-  'Card charge in USD (optional)': 'المبلغ المخصوم من البطاقة بعملة USD (اختياري)',
+  'Card charge in {currency} (optional)': 'المبلغ المخصوم من البطاقة بعملة {currency} (اختياري)',
   'From your card statement': 'من كشف حساب بطاقتك',
   "Used for this expense instead of the report's exchange rate.": 'يُستخدم لهذا المصروف بدلًا من سعر الصرف في التقرير.',
   'Date': 'التاريخ',
@@ -276,10 +335,12 @@ export const ar: Record<Key, string> = {
   '{n} expenses added since your last backup on {date}.':
     'أُضيف مصروفان منذ آخر نسخة احتياطية في {date}. | أُضيفت {n} مصروفات منذ آخر نسخة احتياطية في {date}. | أُضيف {n} مصروفًا منذ آخر نسخة احتياطية في {date}. | أُضيف {n} مصروف منذ آخر نسخة احتياطية في {date}.',
   'No backup yet.': 'لا توجد نسخة احتياطية بعد.',
-  'A backup file keeps a copy if you lose or change this device.':
-    'يحتفظ ملف النسخة الاحتياطية بنسخة إذا فقدت هذا الجهاز أو غيّرته.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'احفظ ملف النسخة الاحتياطية في iCloud Drive أو Google Drive، وستبقى إيصالاتك لديك إذا فقدت هذا الجهاز أو غيّرته.',
   'Last backup {date}': 'آخر نسخة احتياطية: {date}',
-  'Backs up all reports and receipt photos to a file': 'يحفظ كل التقارير وصور الإيصالات في ملف',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'يحفظ كل التقارير وصور الإيصالات في ملف. جهاز جديد؟ اضغط على «استعادة» واختر ذلك الملف.',
+  'Save a copy elsewhere': 'حفظ نسخة في مكان آخر',
   'Not now': 'ليس الآن',
   'Restore': 'استعادة',
   'Close search': 'إغلاق البحث',
@@ -305,14 +366,18 @@ export const ar: Record<Key, string> = {
   'Add': 'إضافة',
   "New reports start on the default and can be switched from the report's own menu.":
     'تبدأ التقارير الجديدة بالرقم الافتراضي، ويمكن تغييره من قائمة كل تقرير.',
-  "Changes the app's screens. Exported PDFs and CSVs stay in English, and receipts are read as before.":
-    'يغيّر لغة شاشات التطبيق. تبقى ملفات PDF و CSV المصدَّرة بالإنجليزية، وتُقرأ الإيصالات كما كانت.',
+  "Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.":
+    'يغيّر لغة شاشات التطبيق. لملفات PDF و CSV المصدَّرة لغة خاصة بها تختارها من قائمة التصدير في التقرير. وتُقرأ الإيصالات كما كانت.',
   'Appearance': 'المظهر',
   'Light or dark': 'فاتح أو داكن',
   'Automatic': 'تلقائي',
   'Light': 'فاتح',
   'Dark': 'داكن',
   'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': 'يتبع «تلقائي» إعداد جهازك. صفحات ملفات PDF المصدَّرة بيضاء دائمًا.',
+  'Print "Prepared with Fareleaf" at the bottom of PDF pages': 'طباعة «Prepared with Fareleaf» في أسفل صفحات PDF',
+  'PDF footer': 'تذييل PDF',
+  'Please consider leaving this on. It supports the project by helping other people find Fareleaf.':
+    'نرجو إبقاء هذا الخيار مفعّلًا، فهو يدعم المشروع ويساعد الآخرين على العثور على Fareleaf.',
   'Holiday decorations': 'زينة الأعياد',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     'أضواء وثلج وتحية على شاشات التطبيق من 15 نوفمبر إلى 6 يناير. ولا تظهر أبدًا في ملفات PDF المصدَّرة.',
@@ -379,6 +444,13 @@ export const ar: Record<Key, string> = {
   'Trip end': 'نهاية الرحلة',
   'Daily meal allowance': 'بدل الوجبات اليومي',
   'Allowance currency': 'عملة البدل',
+  'First day meals': 'وجبات اليوم الأول',
+  'Last day meals': 'وجبات اليوم الأخير',
+  'Breakfast amount': 'مبلغ الفطور',
+  'Lunch amount': 'مبلغ الغداء',
+  'Dinner amount': 'مبلغ العشاء',
+  "Uncheck a meal your company doesn't pay for on that day of the trip. A third of the daily allowance comes off, or the amount you enter for that meal. This goes by the trip dates you enter.":
+    'ألغِ تحديد الوجبة التي لا تدفعها شركتك في ذلك اليوم من الرحلة. يُخصم ثلث البدل اليومي، أو المبلغ الذي تدخله لتلك الوجبة. يعتمد هذا على تواريخ الرحلة التي تدخلها.',
   'Cancel': 'إلغاء',
   'Create': 'إنشاء',
   'Scan receipt': 'مسح إيصال ضوئيًا',
@@ -394,14 +466,113 @@ export const ar: Record<Key, string> = {
   'Exporting CSV…': 'جارٍ تصدير CSV…',
   'Export': 'تصدير',
   'Before you export': 'قبل التصدير',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'لكل مصروف تاريخ ومبلغ، ولكل مصروف إيصال ما عدا التنقل بالسيارة الخاصة.',
   'Every expense has a date, an amount and a receipt.': 'لكل مصروف تاريخ ومبلغ وإيصال.',
   'Export as PDF': 'تصدير بصيغة PDF',
   'Export as CSV': 'تصدير بصيغة CSV',
-  'Report menu': 'قائمة التقرير',
-  'Report Menu': 'قائمة التقرير',
+  'PDF and CSV language': 'لغة ملفات PDF و CSV',
+  'Personal Amount': 'المبلغ الشخصي',
+  'Personal Amount in {currency}': 'المبلغ الشخصي بعملة {currency}',
+  'Expense Report': 'تقرير المصروفات',
+  '{start} to {end}': 'من {start} إلى {end}',
+  'Expenses': 'المصروفات',
+  'Prepared': 'تاريخ الإعداد',
+  'Business total': 'الإجمالي على الشركة',
+  'Amounts and dates are user-entered or machine-extracted from receipt images and are not independently verified. Check against the original receipts.':
+    'المبالغ والتواريخ أدخلها المستخدم أو استُخرجت آليًا من صور الإيصالات، ولم يتم التحقق منها بشكل مستقل. يُرجى مطابقتها مع الإيصالات الأصلية.',
+  'Expense': 'المصروف',
+  'Personal': 'شخصي',
+  'In {currency}': 'بعملة {currency}',
+  'No rate': 'بلا سعر',
+  'Total spent': 'إجمالي الإنفاق',
+  'Total spent in US dollars': 'إجمالي الإنفاق بالدولار الأمريكي',
+  'Less personal charges, paid by the employee': 'ناقص المبالغ الشخصية التي يدفعها الموظف',
+  'In US dollars without {currencies}: {amount}': 'بالدولار الأمريكي دون {currencies}: {amount}',
+  'No exchange rate set for {currencies}, so the total is given in each currency.':
+    'لم يُحدَّد سعر صرف لعملة {currencies}، لذلك يُذكر الإجمالي بكل عملة على حدة.',
+  'Exchange rates entered by the employee: {rates}': 'أسعار الصرف التي أدخلها الموظف: {rates}',
+  'US dollar amount charged to the card, entered by the employee: expense {numbers}':
+    'المبلغ المخصوم من البطاقة بالدولار الأمريكي كما أدخله الموظف: المصروف {numbers}',
+  'US dollar amount charged to the card, entered by the employee: expenses {numbers}':
+    'المبلغ المخصوم من البطاقة بالدولار الأمريكي كما أدخله الموظف: المصروفات {numbers}',
+  'page {page} of {total}': 'الصفحة {page} من {total}',
+  'Page {page} of {total}': 'الصفحة {page} من {total}',
+  "This receipt's photo could not be read": 'تعذّرت قراءة صورة هذا الإيصال',
+  'No receipt image': 'لا توجد صورة للإيصال',
+  '{amount} charged to card': 'خُصم {amount} من البطاقة',
+  '{amount} personal': '{amount} شخصي',
+  'Prepared with Fareleaf, fareleaf.com': 'أُعدّ باستخدام Fareleaf، fareleaf.com',
+  'Receipt with expense {n}': 'الإيصال مع المصروف {n}',
+  'The receipt is with expense {n}': 'الإيصال مرفق مع المصروف {n}',
+  'This receipt also covers expense {expenses}': 'يشمل هذا الإيصال أيضًا المصروف {expenses}',
+  'This receipt also covers expenses {expenses}': 'يشمل هذا الإيصال أيضًا المصروفات {expenses}',
+  'Report Name': 'اسم التقرير',
+  'Exchange Rate to {currency}': 'سعر الصرف إلى {currency}',
+  'Distance Unit': 'وحدة المسافة',
+  'Rate per Unit': 'السعر لكل وحدة',
+  'Total spent in {currency}': 'إجمالي الإنفاق بعملة {currency}',
+  'In {currency} without {currencies}: {amount}': 'بعملة {currency} دون {currencies}: {amount}',
+  '{currency} amount charged to the card, entered by the employee: expense {numbers}':
+    'المبلغ المخصوم من البطاقة بعملة {currency} كما أدخله الموظف: المصروف {numbers}',
+  '{currency} amount charged to the card, entered by the employee: expenses {numbers}':
+    'المبلغ المخصوم من البطاقة بعملة {currency} كما أدخله الموظف: المصروفات {numbers}',
+  'Copy to expense system': 'النسخ إلى نظام المصروفات',
+  'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
+    'اضغط على سطر لنسخه، ثم الصقه في Oracle أو في النظام الذي تستخدمه.',
+  'There are no expenses to copy in this report.': 'لا توجد مصروفات لنسخها في هذا التقرير.',
+  'Every expense is entered. Attach the PDF, then mark the report filed in its menu.':
+    'أُدخلت كل المصروفات. أرفق ملف PDF، ثم ضع علامة "مقدَّم" على التقرير من قائمته.',
+  'Expense {at} of {total}': 'المصروف {at} من {total}',
+  'Entered': 'تم الإدخال',
+  'Changed since you entered it': 'تغيّر بعد إدخاله',
+  '{n} expense left to enter': 'بقي مصروف واحد لإدخاله',
+  '{n} expenses left to enter':
+    'بقي مصروفان لإدخالهما | بقيت {n} مصروفات لإدخالها | بقي {n} مصروفًا لإدخالها | بقي {n} مصروف لإدخالها',
+  'Expense type': 'نوع المصروف',
+  'Amount in {currency}': 'المبلغ بعملة {currency}',
+  'Description': 'الوصف',
+  'Copied': 'تم النسخ',
+  "Couldn't copy. Type it in instead.": 'تعذّر النسخ. اكتب القيمة يدويًا.',
+  "Couldn't save that. Please try again.": 'تعذّر الحفظ. حاول مرة أخرى.',
+  'Your personal part, {amount}, is left out.': 'لا يشمل المبلغ حصتك الشخصية، وهي {amount}.',
+  'Previous': 'السابق',
+  'Next': 'التالي',
+  'Mark entered': 'وضع علامة "تم الإدخال"',
+  'Not entered yet': 'لم يُدخَل بعد',
+  'Typing on another computer? Send yourself the list and copy from there.':
+    'هل تكتب على كمبيوتر آخر؟ أرسل القائمة إلى نفسك وانسخ منها هناك.',
+  'Send the list': 'إرسال القائمة',
+  'List copied. Paste it into an email or a note.': 'نُسخت القائمة. الصقها في رسالة بريد إلكتروني أو ملاحظة.',
+  "Couldn't copy the list. Export the report as a PDF instead.":
+    'تعذّر نسخ القائمة. صدّر التقرير بصيغة PDF بدلًا من ذلك.',
+  'Match your expense system': 'المطابقة مع نظام المصروفات لديك',
+  'Type each name as its list of expense types has it. They are kept for every report.':
+    'اكتب كل اسم كما يظهر في قائمة أنواع المصروفات في ذلك النظام. تُحفظ الأسماء لكل التقارير.',
+  'How it writes dates': 'طريقة كتابته للتواريخ',
+  '{n} expense is all personal, so it is not listed here.': 'مصروف واحد شخصي بالكامل، لذلك لا يظهر هنا.',
+  '{n} expenses are all personal, so they are not listed here.':
+    'مصروفان شخصيان بالكامل، لذلك لا يظهران هنا | {n} مصروفات شخصية بالكامل، لذلك لا تظهر هنا | {n} مصروفًا شخصيًا بالكامل، لذلك لا تظهر هنا | {n} مصروف شخصي بالكامل، لذلك لا تظهر هنا',
+  'Report settings': 'إعدادات التقرير',
+  'Printed on reports': 'يُطبع على التقارير',
+  'App': 'التطبيق',
+  'Help': 'المساعدة',
+  'On': 'مفعّل',
+  'Off': 'متوقف',
+  'Trip': 'الرحلة',
+  'Money': 'المال',
+  'Missing: {currencies}': 'ناقص: {currencies}',
+  'Not filed': 'لم يُقدَّم',
+  'First and last day': 'اليوم الأول والأخير',
+  'Add trip dates and meal allowance': 'أضف تواريخ الرحلة وبدل الوجبات',
   'Exchange rates': 'أسعار الصرف',
-  "1 unit of each currency in US dollars. This app makes no network calls, so there's no live rate to look up. Used for the US dollar amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    'وحدة واحدة من كل عملة بالدولار الأمريكي. لا يتصل هذا التطبيق بالشبكة، فلا يمكنه معرفة السعر الحالي. يُستخدم لمبالغ الدولار هنا وفي ملفي PDF و CSV، ما عدا المصروفات التي أدخلت لها المبلغ المخصوم من بطاقتك.',
+  'Home currency': 'العملة الأساسية',
+  "The currency of this report's totals, here and in the PDF and CSV. Each home currency has its own exchange rates and card charges, which are kept if you change it.":
+    'عملة إجماليات هذا التقرير، هنا وفي ملفي PDF و CSV. لكل عملة أساسية أسعار صرف ومبالغ مخصومة من البطاقة خاصة بها، وتبقى محفوظة إذا غيّرتها.',
+  'New reports give their totals in this currency. To change a report you already have, use its own menu.':
+    'تُحسب إجماليات التقارير الجديدة بهذه العملة. لتغيير تقرير موجود، استخدم قائمته.',
+  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
+    'وحدة واحدة من كل عملة بعملة {currency}. لا يتصل هذا التطبيق بالشبكة، فلا يمكنه معرفة السعر الحالي. يُستخدم للمبالغ بعملة {currency} هنا وفي ملفي PDF و CSV، ما عدا المصروفات التي أدخلت لها المبلغ المخصوم من بطاقتك.',
   'excludes {currencies} — no rate set': 'لا يشمل {currencies}: لم يُحدد السعر',
   'e.g. 1.08': 'مثال: 1.08',
   'Trip Dates': 'تواريخ الرحلة',
@@ -430,8 +601,8 @@ export const ar: Record<Key, string> = {
   '(rename)': '(إعادة التسمية)',
   '{shown} of {n} match': 'النتائج: {shown} من {n}',
   '{shown} of {n} matches': 'النتائج: {shown} من {n}',
-  'USD total needs a rate for {currencies}': 'يحتاج الإجمالي بعملة USD إلى سعر {currencies}',
-  '{amount} in USD': '{amount} بعملة USD',
+  '{home} total needs a rate for {currencies}': 'يحتاج الإجمالي بعملة {home} إلى سعر {currencies}',
+  '{amount} in {currency}': '{amount} بعملة {currency}',
   'Personal charges to repay: <b>{amount}</b>': 'مبالغ شخصية يجب إعادتها: <b>{amount}</b>',
   'No expenses yet': 'لا توجد مصروفات بعد',
   'Scan your first receipt, or tap Add many to choose photos you already have.':
@@ -561,6 +732,8 @@ export const ar: Record<Key, string> = {
   'Food not totalled · no exchange rate for {currencies}': 'لم تُجمع الوجبات · لا يوجد سعر صرف لعملة {currencies}',
   'Food {used} used · {rest} over': 'الوجبات: استُخدم {used} · زيادة {rest}',
   'Food {used} used · {rest} left': 'الوجبات: استُخدم {used} · بقي {rest}',
+  'Food {used} used of {allowance} · {rest} over': 'الوجبات: استُخدم {used} من {allowance} · زيادة {rest}',
+  'Food {used} used of {allowance} · {rest} left': 'الوجبات: استُخدم {used} من {allowance} · بقي {rest}',
   'Mixed currencies': 'عملات مختلفة',
   'No {currencies} rate': 'لا يوجد سعر {currencies}',
   'Meals today': 'وجبات اليوم',
@@ -581,14 +754,14 @@ export const ar: Record<Key, string> = {
   '{n} expense has no receipt': 'مصروف واحد بلا إيصال',
   '{n} expenses have no receipt':
     'مصروفان بلا إيصال | {n} مصروفات بلا إيصال | {n} مصروفًا بلا إيصال | {n} مصروف بلا إيصال',
-  '{currencies} has no exchange rate, so the USD total leaves out {expenses}':
-    'لا يوجد سعر صرف لعملة {currencies}، لذلك لا يشمل الإجمالي بعملة USD ما يلي: {expenses}',
-  '{currencies} have no exchange rate, so the USD total leaves out {expenses}':
-    'لا توجد أسعار صرف لعملات {currencies}، لذلك لا يشمل الإجمالي بعملة USD ما يلي: {expenses}',
-  '{currencies} has no exchange rate, so the USD total leaves it out':
-    'لا يوجد سعر صرف لعملة {currencies}، لذلك لا يشملها الإجمالي بعملة USD',
-  '{currencies} have no exchange rate, so the USD total leaves them out':
-    'لا توجد أسعار صرف لعملات {currencies}، لذلك لا يشملها الإجمالي بعملة USD',
+  '{currencies} has no exchange rate, so the {home} total leaves out {expenses}':
+    'لا يوجد سعر صرف لعملة {currencies}، لذلك لا يشمل الإجمالي بعملة {home} ما يلي: {expenses}',
+  '{currencies} have no exchange rate, so the {home} total leaves out {expenses}':
+    'لا توجد أسعار صرف لعملات {currencies}، لذلك لا يشمل الإجمالي بعملة {home} ما يلي: {expenses}',
+  '{currencies} has no exchange rate, so the {home} total leaves it out':
+    'لا يوجد سعر صرف لعملة {currencies}، لذلك لا يشملها الإجمالي بعملة {home}',
+  '{currencies} have no exchange rate, so the {home} total leaves them out':
+    'لا توجد أسعار صرف لعملات {currencies}، لذلك لا يشملها الإجمالي بعملة {home}',
   'The meal allowance has no currency set. Add one in the report menu':
     'لم تُحدد عملة لبدل الوجبات. أضفها في قائمة التقرير',
   'Meals': 'وجبات',

@@ -1,6 +1,6 @@
 import type { Expense, Report } from './types'
 import { compareIsoDates, daysBetween, isEntryDate, newId, todayIso, tripRange } from './types'
-import { getProfile } from './profile'
+import { getProfile, newReportHome } from './profile'
 import { localeOf, t } from './i18n'
 
 /** The report picker's value for "make a new report for this receipt". */
@@ -99,11 +99,31 @@ export function fileTogether(reports: Report[], expenses: Expense[], dates: stri
 }
 
 /**
+ * The meal allowance of the newest report where one was set or turned off. Only
+ * what someone chose before: a first report made by a scan gets none, and asks.
+ */
+function allowanceBefore(reports: Report[]): Partial<Report> {
+  const last = reports
+    .filter((r) => r.dailyMealAllowance !== undefined)
+    .sort((a, b) => b.createdAt - a.createdAt)[0]
+  if (!last?.dailyMealAllowance) return {}
+  const { dailyMealAllowance, mealAllowanceCurrency, firstDayMealsOff, lastDayMealsOff, mealAmounts } = last
+  return {
+    dailyMealAllowance,
+    // One from before 1.31.0 has no currency. The new report form takes it as dollars too.
+    mealAllowanceCurrency: mealAllowanceCurrency || 'USD',
+    ...(firstDayMealsOff?.length ? { firstDayMealsOff } : {}),
+    ...(lastDayMealsOff?.length ? { lastDayMealsOff } : {}),
+    ...(mealAmounts && Object.keys(mealAmounts).length ? { mealAmounts } : {}),
+  }
+}
+
+/**
  * A new report for a receipt with this date. Its trip dates are left blank, so
  * the card and the timeline go by the receipts' own dates until someone sets
- * them.
+ * them. `before` is the reports there are already.
  */
-export function makeReportFor(date: string): Report {
+export function makeReportFor(date: string, before: Report[]): Report {
   const { projectNumber } = getProfile()
   return {
     id: newId(),
@@ -112,6 +132,8 @@ export function makeReportFor(date: string): Report {
     startDate: '',
     endDate: '',
     ...(projectNumber ? { projectNumber } : {}),
+    ...allowanceBefore(before),
+    ...newReportHome(),
   }
 }
 
@@ -130,5 +152,5 @@ export function newReportName(date: string): string {
 
 /** A new report for expenses found without theirs: hidden ones, or ones from a damaged backup. */
 export function makeRecoveredReport(): Report {
-  return { id: newId(), name: t('Recovered expenses'), createdAt: Date.now(), startDate: '', endDate: '' }
+  return { id: newId(), name: t('Recovered expenses'), createdAt: Date.now(), startDate: '', endDate: '', ...newReportHome() }
 }

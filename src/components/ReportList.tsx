@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import type { Expense, Report } from '../types'
+import TripDayMeals, { amountsOf, draftsOf, type MealAmountDrafts } from './TripDayMeals'
+import type { Meal, Expense, Report } from '../types'
 import {
   CURRENCY_CODE_MESSAGE,
   ENTRY_YEAR_MESSAGE,
@@ -9,6 +10,7 @@ import {
   formatShortDate,
   formatTime,
   formatTotal,
+  homeOf,
   formatTripRange,
   isCurrencyCode,
   isEntryDate,
@@ -32,6 +34,7 @@ import { salvageBackup } from '../salvage'
 import {
   BACKED_UP_EVENT,
   backupResult,
+  shareBackupAgain,
   exportBackup,
   validateBackup,
   commitBackup,
@@ -44,22 +47,25 @@ import {
   BackupTooLargeError,
   type BackupPlan,
 } from '../backup'
-import { addProject, getProfile, removeProject, saveProfile, type Profile } from '../profile'
+import CurrencySelect from './CurrencySelect'
+import { addProject, getProfile, newReportHome, removeProject, saveProfile, type Profile } from '../profile'
 import { expenseMatches } from '../search'
 import { dropDraft, listDrafts, type KeptDraft } from '../draftStore'
 import { feedbackHref } from '../feedback'
-import { inWebKitTab, shouldInstallFirst } from '../welcome'
+import { canShareFromPhone, inWebKitTab, shouldInstallFirst } from '../welcome'
 import { useModal } from '../hooks/useModal'
+import { useScreen } from '../hooks/useScreen'
 import { usePresence, DRAWER_EXIT_MS } from '../hooks/usePresence'
 import Icon from './icons'
-import DrawerSection from './DrawerSection'
+import DrawerSection, { DrawerGroup } from './DrawerSection'
 import MealsTodayCard from './MealsTodayCard'
 import ProjectSelect from './ProjectSelect'
 import RestoreSheet, { notRecovered } from './RestoreSheet'
-import { ArrowDivider, HeaderPlanes, SeasonGreeting } from './decorative'
+import { HeaderPlanes, SeasonGreeting } from './decorative'
 import { LogoTitle } from './LogoTitle'
 import { applySeason, decorationsOn, setDecorations } from '../season'
-import { localeOf, t, tn } from '../i18n'
+import { currentLanguage, LANGUAGES, localeOf, t, tn } from '../i18n'
+import { chosenTheme } from '../theme'
 import LanguageSelect from './LanguageSelect'
 import ThemeSelect from './ThemeSelect'
 
@@ -78,11 +84,15 @@ interface Props {
   /** Changes when an Undo puts records back, so the list is read again. */
   dataVersion?: number
   onOpenReport: (id: string) => void
-  onEditExpense: (reportId: string, expenseId: string) => void
+  /** `search` is what was typed to find it, to come back to. */
+  onEditExpense: (reportId: string, expenseId: string, search: string) => void
+  /** The search to start with: the one a result was opened from. */
+  initialSearch?: string
   /** Open the camera for a receipt that files itself by date. */
   onScan?: () => void
   /** Choose many photos or files, each filed by its date. */
   onAddMany?: () => void
+  onPasteEmail?: () => void
   /** Open the editor on a receipt that wasn't saved. */
   onContinueDraft?: (id: string, reportId?: string) => void
 }
@@ -109,14 +119,30 @@ function reportStatus({ report, count, end, changed }: ReportSummary): { text: s
   return null
 }
 
-/** The meal allowance of the newest report that had one, and its currency, to start a new report with. */
-function lastAllowance(summaries: ReportSummary[]): { amount: string; currency: string } {
+/** The daily meal allowance suggested in someone's very first report. */
+const FIRST_ALLOWANCE = '75'
+
+/**
+ * The meal allowance settings of the newest report that had one, to start a new
+ * report with. Blank for someone whose reports have none, who does without.
+ */
+function lastAllowance(summaries: ReportSummary[]): {
+  amount: string
+  currency: string
+  firstOff: Meal[]
+  lastOff: Meal[]
+  amounts: MealAmountDrafts
+} {
   const latest = [...summaries]
     .filter((s) => (s.report.dailyMealAllowance ?? 0) > 0)
     .sort((a, b) => b.report.createdAt - a.report.createdAt)[0]
   return {
-    amount: latest ? String(latest.report.dailyMealAllowance) : '',
-    currency: latest?.report.mealAllowanceCurrency || 'USD',
+    // The first amount is in US dollars, and means nothing in another currency.
+    amount: latest ? String(latest.report.dailyMealAllowance) : summaries.length === 0 && homeOf(getProfile()) === 'USD' ? FIRST_ALLOWANCE : '',
+    currency: latest ? latest.report.mealAllowanceCurrency || 'USD' : homeOf(getProfile()),
+    firstOff: latest?.report.firstDayMealsOff ?? [],
+    lastOff: latest?.report.lastDayMealsOff ?? [],
+    amounts: draftsOf(latest?.report.mealAmounts),
   }
 }
 
@@ -150,7 +176,8 @@ export function recoveredNote(moved: Expense[], photoLost: Expense[], reportName
   return { text: `${back} ${lost}`, ok: false }
 }
 
-export default function ReportList({ dataVersion, onOpenReport, onEditExpense, onScan, onAddMany, onContinueDraft }: Props) {
+export default function ReportList({ dataVersion, initialSearch = '', onOpenReport, onEditExpense, onScan, onAddMany, onPasteEmail, onContinueDraft }: Props) {
+  const heading = useScreen('')
   const [summaries, setSummaries] = useState<ReportSummary[] | null>(null)
   const [allExpenses, setAllExpenses] = useState<Expense[]>([])
   const [reportNames, setReportNames] = useState<Map<string, string>>(new Map())
@@ -176,7 +203,10 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
   const [newStartDate, setNewStartDate] = useState('')
   const [newEndDate, setNewEndDate] = useState('')
   const [newMealAllowance, setNewMealAllowance] = useState('')
-  const [newAllowanceCurrency, setNewAllowanceCurrency] = useState('USD')
+  const [newFirstOff, setNewFirstOff] = useState<Meal[]>([])
+  const [newLastOff, setNewLastOff] = useState<Meal[]>([])
+  const [newMealAmounts, setNewMealAmounts] = useState<MealAmountDrafts>({})
+  const [newAllowanceCurrency, setNewAllowanceCurrency] = useState(() => homeOf(getProfile()))
   // A trip date with a year outside what the app takes (see isEntryDate).
   const [newDateError, setNewDateError] = useState<string | null>(null)
   const newDateErrorId = useId()
@@ -185,14 +215,20 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
   const [backupBusy, setBackupBusy] = useState(false)
   const [backupNote, setBackupNote] = useState<{ text: string; ok: boolean } | null>(null)
   const [backupTick, setBackupTick] = useState(0)
+  // A backup that only reached this phone's downloads, kept to be shared from a second tap.
+  const [toShare, setToShare] = useState<File | null>(null)
   // The weekly ask for a backup. Once up it stays for this visit, so that the
   // result of the backup shows where the button was.
   const [nudging, setNudging] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchOpen, setSearchOpen] = useState(initialSearch !== '')
+  const [searchQuery, setSearchQuery] = useState(initialSearch)
+  // Only when the search was opened here: coming back to one, the keyboard
+  // would cover the results.
+  const [focusSearch, setFocusSearch] = useState(false)
   const [profile, setProfile] = useState<Profile>(() => getProfile())
   const [newProject, setNewProject] = useState('')
+  const [theme, setThemeShown] = useState(chosenTheme)
   const [decorations, setDecorationsShown] = useState(decorationsOn)
   const [newReportProject, setNewReportProject] = useState('')
   // Expenses stored without a report, and what came of bringing them back.
@@ -235,7 +271,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       result.push({
         report,
         count: expenses.length,
-        totalDisplay: formatTotal(expenses),
+        totalDisplay: formatTotal(expenses, undefined, homeOf(report)),
         changed: changedSinceExport(report, expenses),
         ...tripRange(report, expenses),
       })
@@ -257,7 +293,19 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
 
   const toggleSearch = () => {
     if (searchOpen) setSearchQuery('')
+    setFocusSearch(!searchOpen)
     setSearchOpen((v) => !v)
+  }
+
+  const startReport = () => {
+    setNewReportProject(profile.projectNumber)
+    const last = lastAllowance(summaries ?? [])
+    setNewMealAllowance(last.amount)
+    setNewFirstOff(last.firstOff)
+    setNewLastOff(last.lastOff)
+    setNewMealAmounts(last.amounts)
+    setNewAllowanceCurrency(last.currency)
+    setCreating(true)
   }
 
   // Held while a new report saves: a double tap on Create made two.
@@ -272,11 +320,12 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
     const startDate = newStartDate
     const endDate = startDate && newEndDate && newEndDate < startDate ? startDate : newEndDate
     const dailyMealAllowance = Math.max(0, parseFloat(newMealAllowance)) || 0
-    const allowanceCurrency = newAllowanceCurrency.trim().toUpperCase() || 'USD'
+    const allowanceCurrency = newAllowanceCurrency.trim().toUpperCase() || homeOf(profile)
     if (dailyMealAllowance && !isCurrencyCode(allowanceCurrency)) {
       setNewDateError(t(CURRENCY_CODE_MESSAGE))
       return
     }
+    const mealAmounts = amountsOf(newMealAmounts)
     const report: Report = {
       id: newId(),
       name,
@@ -285,7 +334,11 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       endDate,
       dailyMealAllowance,
       ...(dailyMealAllowance ? { mealAllowanceCurrency: allowanceCurrency } : {}),
+      ...(dailyMealAllowance && newFirstOff.length ? { firstDayMealsOff: newFirstOff } : {}),
+      ...(dailyMealAllowance && newLastOff.length ? { lastDayMealsOff: newLastOff } : {}),
+      ...(dailyMealAllowance && Object.keys(mealAmounts).length ? { mealAmounts } : {}),
       ...(newReportProject ? { projectNumber: newReportProject } : {}),
+      ...newReportHome(),
     }
     creatingRef.current = true
     try {
@@ -297,7 +350,10 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
     setNewStartDate('')
     setNewEndDate('')
     setNewMealAllowance('')
-    setNewAllowanceCurrency('USD')
+    setNewFirstOff([])
+    setNewLastOff([])
+    setNewMealAmounts({})
+    setNewAllowanceCurrency(homeOf(profile))
     setNewReportProject('')
     setNewDateError(null)
     setCreating(false)
@@ -326,13 +382,17 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
   const doBackup = async () => {
     setBackupBusy(true)
     setBackupNote(null)
+    setToShare(null)
     try {
       const done = await exportBackup()
       // Not "Backup saved": the download path can only confirm the browser
       // accepted the file, not that it was kept (see the caveat on
       // shareOrDownloadFile in share.ts). Saying "saved" would tell the user
       // they have a copy that may not exist.
-      if (done) setBackupNote(backupResult(done))
+      if (done) {
+        setBackupNote(backupResult(done))
+        if (done.downloaded && canShareFromPhone(done.downloaded)) setToShare(done.downloaded)
+      }
     } catch (err) {
       // A library too large for the file format says so in its own words;
       // "try again" would be advice that cannot work.
@@ -341,6 +401,13 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       setBackupBusy(false)
       setBackupTick((t) => t + 1)
     }
+  }
+
+  const shareAgain = async (file: File) => {
+    if (!(await shareBackupAgain(file))) return
+    setToShare(null)
+    // A photo missing from the file is still missing: that message stays.
+    setBackupNote((note) => (note?.ok ? backupResult({ unreadable: [] }) : note))
   }
 
   const doRecover = async () => {
@@ -477,12 +544,12 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                       { date: lastBackupDay },
                     )
                   : t('No backup yet.')
-              } ${t('A backup file keeps a copy if you lose or change this device.')}`
+              } ${t('Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.')}`
             : lastBackupDay
               ? t('Last backup {date}', { date: lastBackupDay })
               : allExpenses.length > 0
-                ? t('A backup file keeps a copy if you lose or change this device.')
-                : t('Backs up all reports and receipt photos to a file')}
+                ? t('Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.')
+                : t('Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.')}
         </p>
         {/* The result of a backup or a restore, on a line of its own rather
             than in place of the line above. A live region, because it is
@@ -494,7 +561,12 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
         </p>
       </div>
       <div className="backup-actions">
-        <button className="btn primary small" onClick={() => void doBackup()} disabled={backupBusy}>
+        {toShare && (
+          <button className="btn primary small" onClick={() => void shareAgain(toShare)} disabled={backupBusy}>
+            {t('Save a copy elsewhere')}
+          </button>
+        )}
+        <button className={`btn ${toShare ? 'ghost' : 'primary'} small`} onClick={() => void doBackup()} disabled={backupBusy}>
           {backupBusy ? t('Working…') : t('Back up now')}
         </button>
         {asking ? (
@@ -517,7 +589,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
       <input
         ref={restoreInput}
         type="file"
-        accept="application/json,.json"
+        accept="application/json,text/plain,.json,.txt"
         hidden
         onChange={(e) => void doRestore(e.target.files?.[0])}
       />
@@ -528,7 +600,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
     <>
       <header className="topbar">
         <div className="topbar-title">
-          <h1 className="logo-heading" title="Fareleaf">
+          <h1 className="logo-heading" title="Fareleaf" ref={heading} tabIndex={-1}>
             <LogoTitle />
           </h1>
         </div>
@@ -549,7 +621,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
         <div className="search-bar">
           <Icon name="search" size={16} />
           <input
-            autoFocus
+            autoFocus={focusSearch}
             type="text"
             inputMode="search"
             aria-label={t('Search all expenses')}
@@ -584,220 +656,247 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
             </div>
 
             <div className="drawer-section">
-              <DrawerSection title={t('Profile')}>
-                <p className="muted">
-                  {t("Optional — fill in what applies and it'll appear on the summary page of your PDF exports.")}
-                </p>
-                <div className="field-grid">
-                  <label className="field span-2">
-                    <span>{t('Name')}</span>
-                    {/* maxLength on every free-text field here, and on the
-                        report name below: MAX_STRING_LENGTH is the app's limit
-                        on typed text, kept below what a restore accepts, so
-                        whatever is typed here can be restored. */}
-                    <input
-                      maxLength={MAX_STRING_LENGTH}
-                      placeholder="Jane Doe"
-                      value={profile.name}
-                      onChange={(e) => setProfileField({ name: e.target.value })}
-                      onBlur={persistProfile}
-                    />
-                  </label>
-                  <label className="field">
-                    <span>{t('Employee ID')}</span>
-                    <input
-                      maxLength={MAX_STRING_LENGTH}
-                      placeholder="E12345"
-                      value={profile.employeeId}
-                      onChange={(e) => setProfileField({ employeeId: e.target.value })}
-                      onBlur={persistProfile}
-                    />
-                  </label>
-                  <label className="field">
-                    <span>{t('Cost Center')}</span>
-                    <input
-                      maxLength={MAX_STRING_LENGTH}
-                      placeholder="CC-100"
-                      value={profile.costCenter}
-                      onChange={(e) => setProfileField({ costCenter: e.target.value })}
-                      onBlur={persistProfile}
-                    />
-                  </label>
-                </div>
-              </DrawerSection>
-
-              <ArrowDivider />
-
-              <DrawerSection title={t('Project Numbers')}>
-                <p className="muted">
-                  {t("Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.")}
-                </p>
-                {profile.projects.length > 0 && (
-                  <ul className="project-list">
-                    {profile.projects.map((code) => (
-                      <li key={code} className={code === profile.projectNumber ? 'is-default' : ''}>
-                        <span className="project-code">{code}</span>
-                        {code === profile.projectNumber ? (
-                          <span className="project-default-tag">{t('Default')}</span>
-                        ) : (
-                          <button
-                            className="btn ghost small"
-                            onClick={() => updateProfile({ ...profile, projectNumber: code })}
-                          >
-                            {t('Make default')}
-                          </button>
-                        )}
-                        <button
-                          className="icon-btn danger"
-                          aria-label={t('Remove project {project}', { project: code })}
-                          onClick={() => updateProfile(removeProject(profile, code))}
-                        >
-                          <Icon name="trash" size={16} />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <form
-                  className="project-add"
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    if (!newProject.trim()) return
-                    updateProfile(addProject(profile, newProject))
-                    setNewProject('')
-                  }}
-                >
-                  <input
-                    aria-label={t('Project number to add')}
-                    maxLength={MAX_STRING_LENGTH}
-                    placeholder="PRJ-42"
-                    value={newProject}
-                    onChange={(e) => setNewProject(e.target.value)}
-                  />
-                  <button type="submit" className="btn primary small" disabled={!newProject.trim()}>
-                    {t('Add')}
-                  </button>
-                </form>
-                {profile.projects.length > 0 && (
+              <DrawerGroup title={t('Printed on reports')}>
+                <DrawerSection title={t('Profile')} value={profile.name || t('Add')}>
                   <p className="muted">
-                    {t("New reports start on the default and can be switched from the report's own menu.")}
+                    {t("Optional — fill in what applies and it'll appear on the summary page of your PDF exports.")}
                   </p>
-                )}
-              </DrawerSection>
+                  <div className="field-grid">
+                    <label className="field span-2">
+                      <span>{t('Name')}</span>
+                      {/* maxLength on every free-text field here, and on the
+                          report name below: MAX_STRING_LENGTH is the app's limit
+                          on typed text, kept below what a restore accepts, so
+                          whatever is typed here can be restored. */}
+                      <input
+                        maxLength={MAX_STRING_LENGTH}
+                        placeholder="Jane Doe"
+                        value={profile.name}
+                        onChange={(e) => setProfileField({ name: e.target.value })}
+                        onBlur={persistProfile}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>{t('Employee ID')}</span>
+                      <input
+                        maxLength={MAX_STRING_LENGTH}
+                        placeholder="E12345"
+                        value={profile.employeeId}
+                        onChange={(e) => setProfileField({ employeeId: e.target.value })}
+                        onBlur={persistProfile}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>{t('Cost Center')}</span>
+                      <input
+                        maxLength={MAX_STRING_LENGTH}
+                        placeholder="CC-100"
+                        value={profile.costCenter}
+                        onChange={(e) => setProfileField({ costCenter: e.target.value })}
+                        onBlur={persistProfile}
+                      />
+                    </label>
+                  </div>
+                </DrawerSection>
 
-              <ArrowDivider />
+                <DrawerSection title={t('Project Numbers')} value={profile.projectNumber || (profile.projects.length ? undefined : t('Add'))}>
+                  <p className="muted">
+                    {t("Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.")}
+                  </p>
+                  {profile.projects.length > 0 && (
+                    <ul className="project-list">
+                      {profile.projects.map((code) => (
+                        <li key={code} className={code === profile.projectNumber ? 'is-default' : ''}>
+                          <span className="project-code">{code}</span>
+                          {code === profile.projectNumber ? (
+                            <span className="project-default-tag">{t('Default')}</span>
+                          ) : (
+                            <button
+                              className="btn ghost small"
+                              onClick={() => updateProfile({ ...profile, projectNumber: code })}
+                            >
+                              {t('Make default')}
+                            </button>
+                          )}
+                          <button
+                            className="icon-btn danger"
+                            aria-label={t('Remove project {project}', { project: code })}
+                            onClick={() => updateProfile(removeProject(profile, code))}
+                          >
+                            <Icon name="trash" size={16} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <form
+                    className="project-add"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      if (!newProject.trim()) return
+                      updateProfile(addProject(profile, newProject))
+                      setNewProject('')
+                    }}
+                  >
+                    <input
+                      aria-label={t('Project number to add')}
+                      maxLength={MAX_STRING_LENGTH}
+                      placeholder="PRJ-42"
+                      value={newProject}
+                      onChange={(e) => setNewProject(e.target.value)}
+                    />
+                    <button type="submit" className="btn primary small" disabled={!newProject.trim()}>
+                      {t('Add')}
+                    </button>
+                  </form>
+                  {profile.projects.length > 0 && (
+                    <p className="muted">
+                      {t("New reports start on the default and can be switched from the report's own menu.")}
+                    </p>
+                  )}
+                </DrawerSection>
 
-              <DrawerSection title={t('Language')}>
-                <label className="field">
-                  <LanguageSelect />
-                </label>
-                <p className="muted">
-                  {t('Changes the app\'s screens. Exported PDFs and CSVs stay in English, and receipts are read as before.')}
-                </p>
-              </DrawerSection>
+                <DrawerSection title={t('PDF footer')} value={profile.hidePreparedWith ? t('Off') : t('On')}>
+                  <label className="toggle-row">
+                    <input
+                      type="checkbox"
+                      checked={!profile.hidePreparedWith}
+                      onChange={(e) => {
+                        const { hidePreparedWith: _, ...rest } = profile
+                        updateProfile(e.target.checked ? rest : { ...rest, hidePreparedWith: true })
+                      }}
+                    />
+                    {t('Print "Prepared with Fareleaf" at the bottom of PDF pages')}
+                  </label>
+                  <p className="muted">
+                    {t('Please consider leaving this on. It supports the project by helping other people find Fareleaf.')}
+                  </p>
+                </DrawerSection>
+              </DrawerGroup>
 
-              <ArrowDivider />
-
-              <DrawerSection title={t('Appearance')}>
-                <ThemeSelect />
-                <p className="muted">
-                  {t('Automatic goes by your device\'s own setting. Exported PDFs always have white pages.')}
-                </p>
-                <label className="toggle-row">
-                  <input
-                    type="checkbox"
-                    checked={decorations}
-                    onChange={(e) => {
-                      const on = e.target.checked
-                      setDecorations(on)
-                      applySeason(document, new Date(), on)
-                      setDecorationsShown(on)
+              <DrawerGroup title={t('App')}>
+                <DrawerSection title={t('Home currency')} value={homeOf(profile)}>
+                  <p className="muted">
+                    {t('New reports give their totals in this currency. To change a report you already have, use its own menu.')}
+                  </p>
+                  <CurrencySelect
+                    value={homeOf(profile)}
+                    onChange={(next) => {
+                      const { homeCurrency: _old, ...rest } = profile
+                      updateProfile(next === 'USD' ? rest : { ...rest, homeCurrency: next })
+                      setNewAllowanceCurrency(next)
                     }}
                   />
-                  {t('Holiday decorations')}
-                </label>
-                <p className="muted">
-                  {t("Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.")}
-                </p>
-              </DrawerSection>
+                </DrawerSection>
 
-              <ArrowDivider />
+                <DrawerSection title={t('Language')} value={LANGUAGES[currentLanguage()]}>
+                  <label className="field">
+                    <LanguageSelect />
+                  </label>
+                  <p className="muted">
+                    {t("Changes the app's screens. Exported PDFs and CSVs have their own language, picked in a report's Export menu. Receipts are read as before.")}
+                  </p>
+                </DrawerSection>
 
-              <DrawerSection title={t('Feedback')}>
-                <p>
-                  {t('Something not working, or missing?')}{' '}
-                  <a className="drawer-link" href={feedbackHref()}>
-                    {t('Send feedback')}
-                  </a>
-                </p>
-                <p className="muted">
-                  {t("Opens an email in your mail app, with the app's version in the subject. Leave out receipts you don't want to share.")}
-                </p>
-              </DrawerSection>
+                <DrawerSection title={t('Appearance')} value={theme === 'light' ? t('Light') : theme === 'dark' ? t('Dark') : t('Automatic')}>
+                  <ThemeSelect onChange={() => setThemeShown(chosenTheme())} />
+                  <p className="muted">
+                    {t('Automatic goes by your device\'s own setting. Exported PDFs always have white pages.')}
+                  </p>
+                  <label className="toggle-row">
+                    <input
+                      type="checkbox"
+                      checked={decorations}
+                      onChange={(e) => {
+                        const on = e.target.checked
+                        setDecorations(on)
+                        applySeason(document, new Date(), on)
+                        setDecorationsShown(on)
+                      }}
+                    />
+                    {t('Holiday decorations')}
+                  </label>
+                  <p className="muted">
+                    {t("Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.")}
+                  </p>
+                </DrawerSection>
+              </DrawerGroup>
 
-              <ArrowDivider />
+              <DrawerGroup title={t('Help')}>
+                <DrawerSection title={t('Feedback')}>
+                  <p>
+                    {t('Something not working, or missing?')}{' '}
+                    <a className="drawer-link" href={feedbackHref()}>
+                      {t('Send feedback')}
+                    </a>
+                  </p>
+                  <p className="muted">
+                    {t("Opens an email in your mail app, with the app's version in the subject. Leave out receipts you don't want to share.")}
+                  </p>
+                </DrawerSection>
 
-              <DrawerSection title={t('About')}>
-                <p>
-                  {t('Fareleaf scans your receipts with on-device OCR, organizes them into expense reports, and exports polished PDFs.')}
-                </p>
-                <p>
-                  {t('Everything stays on your device — receipts and reports are stored locally and are never uploaded anywhere. Use the Backup card on the home screen to keep an off-device copy.')}
-                </p>
-                <p className="muted">
-                  {t("There is no copy on a server, so back up now and then. Clearing this site's data, deleting the app or changing devices can leave you without your receipts. A browser can also clear saved data to free up space or, in a Safari tab, after about a week without a visit.")}
-                </p>
-                <p>
-                  <a
-                    className="drawer-link"
-                    href="./docs/privacy.html"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('Privacy Policy')}
-                  </a>
-                  <span aria-hidden="true"> · </span>
-                  <a
-                    className="drawer-link"
-                    href="./docs/terms.html"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('Terms of Use')}
-                  </a>
-                </p>
-                {/* Its own link, not folded into the line above: RCW
-                    19.373.020(1)(b) and the Washington AG's guidance call for
-                    a separate and distinct link to the consumer health data
-                    policy, and for an app the "homepage" for that purpose
-                    includes the About screen. */}
-                <p>
-                  <a
-                    className="drawer-link"
-                    href="./docs/consumer-health-data.html"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('Consumer Health Data Privacy Policy')}
-                  </a>
-                </p>
-                <p>
-                  {t('Free, with no ads. The code is public, so anyone can check what the app does.')}{' '}
-                  <a
-                    className="drawer-link"
-                    href="https://github.com/Jwtc2000/fareleaf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('View the source code')}
-                  </a>
-                </p>
-                <p className="muted">{t('Fareleaf was called Receipts Express before version 1.27.0.')}</p>
-                <p className="muted">
-                  {t('Version {version}', { version: __APP_VERSION__ })}{' '}
-                  <span style={{ fontSize: '0.8em', opacity: 0.7 }}>({__COMMIT_HASH__})</span>
-                </p>
-              </DrawerSection>
+                <DrawerSection title={t('About')} value={__APP_VERSION__}>
+                  <p>
+                    {t('Fareleaf scans your receipts with on-device OCR, organizes them into expense reports, and exports polished PDFs.')}
+                  </p>
+                  <p>
+                    {t('Everything stays on your device — receipts and reports are stored locally and are never uploaded anywhere. Use the Backup card on the home screen to keep an off-device copy.')}
+                  </p>
+                  <p className="muted">
+                    {t("There is no copy on a server, so back up now and then. Clearing this site's data, deleting the app or changing devices can leave you without your receipts. A browser can also clear saved data to free up space or, in a Safari tab, after about a week without a visit.")}
+                  </p>
+                  <p>
+                    <a
+                      className="drawer-link"
+                      href="./docs/privacy.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t('Privacy Policy')}
+                    </a>
+                    <span aria-hidden="true"> · </span>
+                    <a
+                      className="drawer-link"
+                      href="./docs/terms.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t('Terms of Use')}
+                    </a>
+                  </p>
+                  {/* Its own link, not folded into the line above: RCW
+                      19.373.020(1)(b) and the Washington AG's guidance call for
+                      a separate and distinct link to the consumer health data
+                      policy, and for an app the "homepage" for that purpose
+                      includes the About screen. */}
+                  <p>
+                    <a
+                      className="drawer-link"
+                      href="./docs/consumer-health-data.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t('Consumer Health Data Privacy Policy')}
+                    </a>
+                  </p>
+                  <p>
+                    {t('Free, with no ads. The code is public, so anyone can check what the app does.')}{' '}
+                    <a
+                      className="drawer-link"
+                      href="https://github.com/Jwtc2000/fareleaf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t('View the source code')}
+                    </a>
+                  </p>
+                  <p className="muted">{t('Fareleaf was called Receipts Express before version 1.27.0.')}</p>
+                  <p className="muted">
+                    {t('Version {version}', { version: __APP_VERSION__ })}{' '}
+                    <span style={{ fontSize: '0.8em', opacity: 0.7 }}>({__COMMIT_HASH__})</span>
+                  </p>
+                </DrawerSection>
+              </DrawerGroup>
             </div>
 
             <footer className="drawer-footer">
@@ -843,7 +942,9 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
           />
         )}
         {!query && nudging && backupCard}
-        {query ? (
+        {summaries === null ? (
+          <p className="muted center">{t('Loading…')}</p>
+        ) : query ? (
           searchResults.length === 0 ? (
             <div className="empty-state">
               <div className="empty-icon">
@@ -859,7 +960,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                   <button
                     type="button"
                     className="report-card-main"
-                    onClick={() => onEditExpense(expense.reportId, expense.id)}
+                    onClick={() => onEditExpense(expense.reportId, expense.id, searchQuery)}
                   >
                     <span className="report-card-text">
                       <h3>{expense.title || expense.merchant || t('Untitled expense')}</h3>
@@ -879,8 +980,6 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
               ))}
             </ul>
           )
-        ) : summaries === null ? (
-          <p className="muted center">{t('Loading…')}</p>
         ) : summaries.length === 0 && !creating ? (
           <div className="empty-state">
             <div className="empty-icon">
@@ -939,19 +1038,18 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                     <div className="list-heading">
                       <h2>{t('Reports')}</h2>
                       {!creating && (
-                        <button
-                          type="button"
-                          className="btn ghost small with-icon"
-                          onClick={() => {
-                            setNewReportProject(profile.projectNumber)
-                            const last = lastAllowance(summaries)
-                            setNewMealAllowance(last.amount)
-                            setNewAllowanceCurrency(last.currency)
-                            setCreating(true)
-                          }}
-                        >
-                          <Icon name="plus" size={16} /> {t('New report')}
-                        </button>
+                        <div className="list-actions">
+                          <button type="button" className="btn ghost small with-icon" onClick={() => onPasteEmail?.()}>
+                            <Icon name="mail" size={16} /> {t('Paste an email')}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn ghost small with-icon"
+                            onClick={startReport}
+                          >
+                            <Icon name="plus" size={16} /> {t('New report')}
+                          </button>
+                        </div>
                       )}
                     </div>
                   )}
@@ -1009,14 +1107,14 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
         {!query && summaries !== null && !nudging && backupCard}
 
         {!query && summaries !== null && summaries.length === 0 && !creating && (
-          <p className="center">
+          <p className="center start-actions">
+            <button type="button" className="btn ghost small with-icon" onClick={() => onPasteEmail?.()}>
+              <Icon name="mail" size={16} /> {t('Paste an email')}
+            </button>
             <button
               type="button"
               className="btn ghost small with-icon"
-              onClick={() => {
-                setNewReportProject(profile.projectNumber)
-                setCreating(true)
-              }}
+              onClick={startReport}
             >
               <Icon name="plus" size={16} /> {t('New report')}
             </button>
@@ -1089,7 +1187,7 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                     maxLength={3}
                     autoCapitalize="characters"
                     autoCorrect="off"
-                    placeholder="USD"
+                    placeholder={homeOf(profile)}
                     value={newAllowanceCurrency}
                     onChange={(e) => {
                       setNewDateError(null)
@@ -1097,6 +1195,16 @@ export default function ReportList({ dataVersion, onOpenReport, onEditExpense, o
                     }}
                   />
                 </label>
+                <TripDayMeals
+                  daily={newMealAllowance}
+                  currency={newAllowanceCurrency}
+                  firstOff={newFirstOff}
+                  lastOff={newLastOff}
+                  amounts={newMealAmounts}
+                  onFirstOff={setNewFirstOff}
+                  onLastOff={setNewLastOff}
+                  onAmount={(meal, value) => setNewMealAmounts((drafts) => ({ ...drafts, [meal]: value }))}
+                />
                 {profile.projects.length > 0 && (
                   <ProjectSelect
                     value={newReportProject}

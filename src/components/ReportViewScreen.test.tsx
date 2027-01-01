@@ -57,7 +57,7 @@ async function renderReport({ reports = [SAMPLE_REPORT], expenses = SAMPLE_EXPEN
 /** The parts of a mixed-currency total, in an order that doesn't depend on the list's. */
 const totalParts = (total: string) => total.split(' + ').sort()
 const shownTotal = () => totalParts(document.querySelector('.report-summary-bar strong')?.textContent ?? '')
-const menuButton = () => screen.getByRole('button', { name: /^(report )?menu$/i })
+const menuButton = () => screen.getByRole('button', { name: /^(menu|report settings)$/i })
 
 describe('the report screen', () => {
   it("shows the report's name, how many expenses it has and their total", async () => {
@@ -245,9 +245,77 @@ describe('a report changed in another tab', () => {
 describe('the report menu', () => {
   async function openMenu() {
     fireEvent.click(menuButton())
-    return screen.findByRole('dialog', { name: 'Report Menu' })
+    return screen.findByRole('dialog', { name: 'Report settings' })
   }
   const stored = async (db: typeof import('../db')) => (await db.getReport(SAMPLE_REPORT.id))!
+
+  const row = (menu: HTMLElement, title: string) =>
+    [...menu.querySelectorAll<HTMLDetailsElement>('.drawer-row')].find((r) => r.querySelector('.drawer-row-title')?.textContent === title)!
+
+  it('lists each setting with what it is now, all folded away', async () => {
+    await renderReport()
+    const menu = await openMenu()
+    expect([...menu.querySelectorAll('details.drawer-row[open]')]).toEqual([])
+    expect(row(menu, 'Exchange rates').querySelector('summary')).toHaveTextContent('Missing: GBP')
+    expect(row(menu, 'Home currency').querySelector('summary')).toHaveTextContent('USD')
+    expect(row(menu, 'Status').querySelector('summary')).toHaveTextContent('Not filed')
+  })
+
+  it('opens onto the rates from the line that asks for one', async () => {
+    await renderReport()
+    fireEvent.click(screen.getByRole('button', { name: 'USD total needs a rate for GBP' }))
+    const menu = await screen.findByRole('dialog', { name: 'Report settings' })
+    expect(row(menu, 'Exchange rates').open).toBe(true)
+    expect(row(menu, 'Trip Dates').open).toBe(false)
+  })
+
+  it('asks for trip dates and a meal allowance on a report with neither, and stops once one is set', async () => {
+    const { startDate: _s, endDate: _e, dailyMealAllowance: _d, ...bare } = SAMPLE_REPORT
+    await renderReport({ reports: [bare] })
+    fireEvent.click(screen.getByRole('button', { name: 'Add trip dates and meal allowance' }))
+    const menu = await screen.findByRole('dialog', { name: 'Report settings' })
+    expect(row(menu, 'Trip Dates').open).toBe(true)
+    expect(row(menu, 'Daily meal allowance').open).toBe(true)
+    const daily = within(menu).getByLabelText('Daily meal allowance')
+    fireEvent.change(daily, { target: { value: '60' } })
+    fireEvent.blur(daily)
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Add trip dates and meal allowance' })).toBeNull())
+    expect(row(menu, 'Daily meal allowance').querySelector('summary')).toHaveTextContent('$60.00')
+  })
+
+  it('unfolds the row of a field it cannot save, when asked to stay', async () => {
+    await renderReport()
+    const menu = await openMenu()
+    const start = within(menu).getByLabelText('Trip start')
+    fireEvent.change(start, { target: { value: '20266-09-14' } })
+    expect(row(menu, 'Trip Dates').open).toBe(false)
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    fireEvent.click(within(menu).getByRole('button', { name: 'Close menu' }))
+    expect(row(menu, 'Trip Dates').open).toBe(true)
+    expect(start).toHaveFocus()
+  })
+
+  it('saves a field whose row is folded while it is typed in', async () => {
+    const { db } = await renderReport()
+    const menu = await openMenu()
+    const daily = within(menu).getByLabelText('Daily meal allowance')
+    row(menu, 'Daily meal allowance').open = true
+    daily.focus()
+    fireEvent.change(daily, { target: { value: '61' } })
+    fireEvent.click(row(menu, 'Daily meal allowance').querySelector('summary')!)
+    await waitFor(async () => expect((await stored(db)).dailyMealAllowance).toBe(61))
+  })
+
+  it('keeps Tab in the menu, going round its rows and not the fields folded away', async () => {
+    await renderReport()
+    const menu = await openMenu()
+    const close = within(menu).getByRole('button', { name: 'Close menu' })
+    close.focus()
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
+    expect(row(menu, 'Delete').querySelector('summary')).toHaveFocus()
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab' })
+    expect(close).toHaveFocus()
+  })
 
   it('saves an exchange rate when the field is left, and shows the USD total with it', async () => {
     const { db } = await renderReport()
@@ -259,6 +327,29 @@ describe('the report menu', () => {
     fireEvent.blur(gbp)
     await waitFor(async () => expect((await stored(db)).exchangeRates).toEqual({ EUR: 1.1, GBP: 1.25 }))
     expect(within(menu).queryByText(/excludes GBP/)).toBeNull()
+  })
+
+  it('gives totals in another home currency, with rates of its own, and finds the old ones on going back', async () => {
+    const { db } = await renderReport()
+    const menu = await openMenu()
+    const home = within(menu).getByRole('combobox', { name: 'Home currency' })
+    expect(home).toHaveValue('USD')
+    fireEvent.change(home, { target: { value: 'GBP' } })
+    await waitFor(async () => expect((await stored(db)).homeCurrency).toBe('GBP'))
+    // 1 EUR = 1.1 US dollars says nothing of pounds.
+    expect(within(menu).queryByLabelText('1 GBP =')).toBeNull()
+    expect(within(menu).getByLabelText('1 EUR =')).toHaveValue(null)
+    for (const [currency, rate] of [['EUR', '0.85'], ['USD', '0.8']]) {
+      const field = within(menu).getByLabelText(`1 ${currency} =`)
+      fireEvent.change(field, { target: { value: rate } })
+      fireEvent.blur(field)
+    }
+    await waitFor(async () => expect((await stored(db)).homeRates).toEqual({ 'EUR/GBP': 0.85, 'USD/GBP': 0.8 }))
+    expect(within(menu).queryByText(/excludes/)).toBeNull()
+    fireEvent.change(home, { target: { value: 'USD' } })
+    await waitFor(async () => expect(await stored(db)).not.toHaveProperty('homeCurrency'))
+    expect((await stored(db)).exchangeRates).toEqual(SAMPLE_REPORT.exchangeRates)
+    expect(within(menu).getByLabelText('1 EUR =')).toHaveValue(1.1)
   })
 
   it('clears a rate rather than storing 0', async () => {
@@ -288,6 +379,35 @@ describe('the report menu', () => {
       expect(r.exchangeRates?.GBP).toBe(1.3)
       expect(r.dailyMealAllowance).toBe(65)
     })
+  })
+
+  it('takes an unticked meal off the first day, and its amount once entered', async () => {
+    const { db } = await renderReport({ reports: [{ ...SAMPLE_REPORT, dailyMealAllowance: 75 }] })
+    const menu = await openMenu()
+    const firstDay = within(menu).getByRole('group', { name: 'First day meals' })
+    expect(firstDay).toHaveTextContent('75.00')
+    expect(within(menu).queryByLabelText('Breakfast amount')).toBeNull()
+    fireEvent.click(within(firstDay).getByLabelText('Breakfast'))
+    await waitFor(async () => expect((await stored(db)).firstDayMealsOff).toEqual(['breakfast']))
+    await waitFor(() => expect(firstDay).toHaveTextContent('50.00'))
+    expect(within(menu).getByRole('group', { name: 'Last day meals' })).toHaveTextContent('75.00')
+
+    const amount = within(menu).getByLabelText('Breakfast amount')
+    fireEvent.change(amount, { target: { value: '15' } })
+    fireEvent.blur(amount)
+    await waitFor(async () => expect((await stored(db)).mealAmounts).toEqual({ breakfast: 15 }))
+    expect(firstDay).toHaveTextContent('60.00')
+    fireEvent.change(amount, { target: { value: '' } })
+    fireEvent.blur(amount)
+    await waitFor(async () => expect((await stored(db)).mealAmounts).toEqual({}))
+  })
+
+  it('keeps both of two meals unticked one straight after the other', async () => {
+    const { db } = await renderReport({ reports: [{ ...SAMPLE_REPORT, dailyMealAllowance: 75 }] })
+    const lastDay = within(await openMenu()).getByRole('group', { name: 'Last day meals' })
+    fireEvent.click(within(lastDay).getByLabelText('Lunch'))
+    fireEvent.click(within(lastDay).getByLabelText('Dinner'))
+    await waitFor(async () => expect((await stored(db)).lastDayMealsOff).toEqual(['lunch', 'dinner']))
   })
 
   it("leaves an older allowance's currency alone until a code is typed", async () => {
@@ -335,12 +455,12 @@ describe('the report menu', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     fireEvent.click(within(menu).getByRole('button', { name: 'Close menu' }))
     expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/keep the trip dates already saved/))
-    expect(screen.getByRole('dialog', { name: 'Report Menu' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Report settings' })).toBeInTheDocument()
     expect(within(menu).getByRole('alert')).toBeInTheDocument()
 
     confirm.mockReturnValue(true)
     fireEvent.click(within(menu).getByRole('button', { name: 'Close menu' }))
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report Menu' })).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report settings' })).toBeNull())
   })
 
   // A field that can't read what is in it gives its value as blank, which used

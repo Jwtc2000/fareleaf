@@ -1,5 +1,5 @@
 import type { Expense, ReceiptImage, Report } from './types'
-import { compareIsoDates, currencyOf, daysBetween, formatShortDate, isCurrencyCode, isEntryDate, newId, todayIso } from './types'
+import { compareIsoDates, currencyOf, daysBetween, formatShortDate, homeOf, isCurrencyCode, isEntryDate, newId, todayIso } from './types'
 import { getImage, imageSizes, isPrivateWindowError, PRIVATE_WINDOW_MESSAGE, listAllExpenses, listReports, saveBatch } from './db'
 import { fileTogether, makeReportFor, NEW_REPORT, newReportName, newReportPrefix, SLACK_DAYS } from './filing'
 import {
@@ -13,6 +13,7 @@ import {
 import { loadReader, type ExtractedReceipt } from './ocr'
 import { guessCategory } from './categoryGuess'
 import { asksAboutDate } from './receiptLocale'
+import { needsReader } from './emailReceipt'
 import { isPdfFile } from './pdfDetect'
 import { t } from './i18n'
 
@@ -136,7 +137,7 @@ export async function runBatch(
   try {
     // Found out before the first photo rather than after the last: without
     // the reader every receipt would be added blank.
-    if (state.items.some((it) => it.status === 'waiting' && !isPdfFile(files.get(it.key)!))) {
+    if (state.items.some((it) => it.status === 'waiting' && needsReader(files.get(it.key)!))) {
       try {
         await orStopped(loadReader(), signal)
       } catch (err) {
@@ -280,7 +281,7 @@ async function place(state: BatchState, added: Expense, images: ReceiptImage[], 
     const usual = [...months.values()].reduce((a, b) => (b.length > a.length ? b : a), [])[0] ?? ''
     // A name someone typed is left alone.
     const named = made && !made.name.startsWith(newReportPrefix())
-    report = made ? { ...made, name: named ? made.name : newReportName(usual) } : makeReportFor(usual)
+    report = made ? { ...made, name: named ? made.name : newReportName(usual) } : makeReportFor(usual, allReports)
   }
 
   const changed: Expense[] = []
@@ -296,8 +297,9 @@ async function place(state: BatchState, added: Expense, images: ReceiptImage[], 
     if (expense === added) {
       // Not every receipt says its currency; a trip's receipts are most
       // often in the one its others are in.
-      const currency = currencyUsedIn([...others, ...changed, ...mine.slice(0, i)], reportId, dollarSign)
-      next.currency ||= currency && isCurrencyCode(currency) ? currency : 'USD'
+      const home = homeOf([...(report ? [report] : []), ...allReports].find((r) => r.id === reportId))
+      const currency = currencyUsedIn([...others, ...changed, ...mine.slice(0, i)], reportId, dollarSign, home)
+      next.currency ||= currency && isCurrencyCode(currency) ? currency : home
       next.category = categoryUsedAt(allExpenses, next.merchant) ?? next.category
     }
     mine[i] = next
@@ -382,7 +384,7 @@ export function itemDoubts(item: BatchItem, expense: Expense, report: Report | u
   if (item.totalIsGuess && expense.amount) doubts.push(t('Check the amount'))
   // With none on the receipt, it was given the one its report's others are in.
   // That made a US receipt with no "$" on it pounds, in the middle of a trip.
-  if (item.noCurrency && (item.isForeign || currencyOf(expense.currency) !== 'USD')) doubts.push(t('Check the currency'))
+  if (item.noCurrency && (item.isForeign || currencyOf(expense.currency) !== homeOf(report))) doubts.push(t('Check the currency'))
   // Naming the other date says more than that the two may be swapped.
   if (item.otherDate && expense.date === item.readDate && asksAboutDate(item, expense.currency)) {
     doubts.push(t('Or {date}?', { date: formatShortDate(item.otherDate) }))

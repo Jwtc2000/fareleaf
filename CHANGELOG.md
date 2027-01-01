@@ -8,7 +8,7 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
-## [1.56.0] - 2027-01-01
+## [1.67.0] - 2027-01-01
 
 ### Added
 - A newer text reader for receipt photos, PP-OCRv6, which reads the amount and
@@ -26,6 +26,200 @@ merge to `main` that changes app behavior gets a version bump and a tag.
   time printed right behind them.
 - Where a total is rounded to 5 cents, as in Malaysia, the amount is the rounded
   one. The tax inside a total ("Total included GST") is no longer read as it.
+
+## [1.66.1] - 2027-01-01
+
+### Fixed
+- Saving a PDF, CSV or backup from the share sheet of an iPhone no longer saves a small
+  text file beside it. The app gave the share sheet a title along with the file, and the
+  iPhone saved the title as a file of its own.
+
+## [1.66.0] - 2027-01-01
+
+### Added
+- A report with no trip dates and no meal allowance, such as one made by a scan, has a
+  button under its name to add them.
+- A report made by a scan takes its daily meal allowance, and the meals left out of the
+  first and last day, from your newest report that has one. With none set, or with the
+  last one turned off, it starts without.
+
+### Changed
+- Both menus are now short lists. Each setting is a row that says what it is now, and
+  opens when you tap it. The report's menu is called Report settings, starts with the
+  trip, and has a row of its own for the meal allowance.
+- The button that says a total needs an exchange rate opens the menu at the rates.
+- The meals of a trip's first and last day fold away until you need them.
+- On a phone, a receipt's photo is smaller and stands beside its buttons, so the amount
+  is on the screen with it. Tap the photo to see it full size, as before.
+
+## [1.65.0] - 2027-01-01
+
+### Added
+- Each screen now says its name to a screen reader when it opens, and the browser's
+  tab is named after it. Before, moving between screens said nothing.
+
+### Changed
+- In the Export menu, the buttons come first and the language of the PDF and CSV last.
+- An Undo stays for 20 seconds instead of 7, and for as long as the pointer or the
+  keyboard is on it. The keyboard reaches it from the top of the page.
+- Form fields have a darker edge in light mode, so they can be seen on the page.
+- An expense's title can run to two lines before it is cut.
+
+### Fixed
+- The Export menu closes with Escape, and an arrow key no longer changes the language
+  of the PDF by accident when the menu opens.
+- With large text, the Export menu no longer runs off the screen, the two buttons at
+  the foot of the screen stay on one row, and fields go one under the other.
+
+## [1.64.0] - 2027-01-01
+
+### Added
+- PDFs and CSVs in the app's other languages. Pick one in a report's Export menu.
+  It is separate from the language of the app's screens, stays picked for the next
+  report, and is English until you change it. An Arabic PDF runs from right to left.
+  What you typed yourself, such as titles and notes, stays as you typed it.
+- In a CSV, only the headings and the category names are translated. Dates, amounts
+  and currency codes are written the same way in every language.
+
+### Changed
+- In a PDF, a long date or category name no longer runs into the column beside it,
+  and amounts with a space in them, such as 425,29 $, line up with the rest.
+- The privacy policy lists the one new setting this saves on the device.
+
+## [1.63.0] - 2027-01-01
+
+### Added
+- Home currency. Totals no longer have to be in US dollars: choose another
+  currency in a report's menu, and that report's totals, meal allowance, PDF and
+  CSV use it. The home screen's menu has the same choice for new reports.
+- Each home currency has its own exchange rates and card charges. They are kept
+  when you change it, so changing back brings the earlier figures back.
+
+US dollars stay the default, and no figure on an existing report changes. An
+older version of the app reads a report with another home currency as being in
+US dollars, and drops its rates if it restores a backup made by this one.
+
+## [1.62.1] - 2027-01-01
+
+### Fixed
+- Emailed receipts, after a test with real ones. A date printed right after an
+  amount is read, also on photos and PDFs. A pasted email that gives the date
+  without a year, or the way airline tickets write it, no longer gets today's date.
+- The merchant of an email that opens with a greeting or a "Printer friendly"
+  link, such as a pasted Uber receipt or a flight itinerary.
+
+## [1.62.0] - 2027-01-01
+
+### Added
+- Meals that don't count on a trip's first or last day. Many companies leave out
+  breakfast on the day out and dinner on the day home. Under the daily meal
+  allowance, in a new report or in the report menu, uncheck those meals. Each is a
+  third of the day unless you enter another amount for it. The report, its PDF and
+  Meals today on the home screen then go by what is left, and the PDF shows that
+  day's amount. It goes by the trip dates you enter, and a one-day trip loses what
+  both days do. Reports with every meal checked are unchanged.
+
+### Changed
+- The first report someone makes starts with a daily meal allowance of $75, which
+  can be changed or cleared. Later ones still start with the last report's
+  allowance, now with its meals and amounts too.
+- The privacy policy lists the new fields a report can hold.
+
+## [1.61.0] - 2027-01-01
+
+### Added
+- The line "Prepared with Fareleaf, fareleaf.com" at the bottom of PDF pages can
+  be turned off, in the menu under PDF footer. The report's name and the page number
+  stay. The choice is part of a backup.
+- The CSV has three more columns, after the others and before those for
+  mileage: the report's name, its project number, and the exchange rate. The rate is blank for an amount in US
+  dollars and for one with its own card charge, where it wasn't used.
+
+### Fixed
+- Opening a search result on the home screen and coming back keeps the search,
+  and your place in its results.
+
+### Changed
+- The privacy policy says that the choice about that line is saved on the device.
+
+## [1.60.0] - 2027-01-01
+
+### Added
+- Receipts that came by email. Copy the email, tap "Paste an email" on the home
+  screen or in a new expense, and paste it. The merchant, date, time and total are
+  filled in from its text, and the text is kept as the receipt's page. Nothing in
+  the email is loaded from the internet, so its pictures are left out.
+- Saved emails (.eml files) can be added like photos and PDFs. When the email
+  itself says what was paid, its PDFs go on the same expense. When it doesn't,
+  each PDF or photo attached to it is added as a receipt of its own.
+- On a computer, drop photos, PDFs and saved emails anywhere on the page, or
+  paste them.
+
+### Changed
+- The privacy policy says how an email is read, and that the app gets only what
+  you paste or drop.
+
+## [1.59.0] - 2027-01-01
+
+### Added
+- Split this bill, on an expense in the Lodging category, for a hotel bill with
+  food or something else on it. Each item you enter becomes an expense of its
+  own, with its own date and category, and is taken off the hotel's amount, so
+  the report's total stays the same and meals count toward the meal allowance.
+- The items share the bill's receipt. They are not flagged as having none, and
+  the PDF prints the bill once and says which expenses it covers.
+- Copy to expense system shows such a bill as one expense for its full amount,
+  with the lines to itemize it into.
+
+### Changed
+- The privacy policy lists what this saves with an expense.
+
+## [1.58.0] - 2027-01-01
+
+### Added
+- Copy to expense system, in a report's Export menu, for Oracle and other
+  systems that take expenses one at a time by hand. It shows each expense with
+  its date, type, amount, currency and the rest in the order Oracle asks for
+  them. Tap a line to copy it, and mark the expense entered to go on to the next.
+  Personal amounts are already taken off. An expense you change after marking it
+  says so.
+- The same screen can hold the names your expense system uses for each type of
+  expense, and the way it writes dates. "Send the list" shares everything as
+  plain text, for when you type on another computer.
+- Backups include the marks and those names. A backup from an earlier version
+  leaves the names set on the device as they are.
+
+### Changed
+- The privacy policy lists what this saves on the device.
+
+## [1.57.0] - 2027-01-01
+
+### Added
+- Mileage, for driving your own car. In a report, press Add Expense, then
+  Mileage, and enter how far you drove and the rate your company pays per mile
+  or kilometer. The app works out the amount and remembers the rate for the next
+  drive. It doesn't track where you are, and it doesn't ask for a receipt.
+- The PDF shows how each amount was worked out, such as 42 mi × $0.725. The CSV
+  of a report with mileage has the distance, its unit and the rate as three more
+  columns at the end. Every other report's file stays as it was.
+
+### Changed
+- The privacy policy lists the distance and rate among what an expense holds.
+
+## [1.56.0] - 2027-01-01
+
+### Changed
+- The Backup card says where to keep the file: iCloud Drive or Google Drive, so
+  you still have your receipts if you lose the phone. With nothing saved yet, it
+  says how to bring a backup onto a new device.
+- When a backup only reached this device's downloads, the app says so. On a phone
+  or tablet it offers Save a copy elsewhere, which opens the share sheet.
+
+### Fixed
+- On Android, Back up now opens the share sheet, so the file can go straight to
+  Google Drive. Chrome there refuses to share a .json file, so every backup was
+  downloaded onto the phone itself. The file now ends in .txt on Android, with the
+  same contents. Restore takes both kinds, and every earlier backup.
 
 ## [1.55.0] - 2027-01-01
 
