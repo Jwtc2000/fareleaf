@@ -84,8 +84,9 @@ jobs:
         with:
           node-version: 26
           cache: npm
-      # --ignore-scripts: the only install scripts in the lockfile are funding
-      # banners and a macOS-only file watcher; nothing here needs them run.
+      # --ignore-scripts: the install scripts in the lockfile are funding
+      # banners, a macOS-only file watcher, and two (esbuild, workerd) that only
+      # check a program already installed; nothing here needs them run.
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm test
@@ -93,6 +94,12 @@ jobs:
       # missing OCR core, a renamed language-data path) are meant to stop a
       # bad build, and until this step they first ran after merge, on main.
       - run: npm run build
+      # Cloudflare publishes the site with this after a merge. Here it only
+      # reads wrangler.jsonc and the built files, and sends nothing, so that an
+      # update to wrangler that can't do it fails before the merge.
+      - run: npx wrangler deploy --dry-run
+        env:
+          WRANGLER_SEND_METRICS: 'false'
       - run: npm audit --audit-level=high
 
   build:

@@ -2,6 +2,40 @@ import type { Key } from './es'
 
 /** German, with "Sie". {names} and <marks> stay as they are in the key. */
 export const de: Record<Key, string> = {
+  'Paste an email': 'E-Mail einfügen',
+  'Add a receipt from an email': 'Beleg aus einer E-Mail hinzufügen',
+  'Open the email, select all of its text and copy it.':
+    'Öffnen Sie die E-Mail, markieren Sie den gesamten Text und kopieren Sie ihn.',
+  'Come back here and paste it into the box.': 'Kommen Sie hierher zurück und fügen Sie ihn in das Feld ein.',
+  'Paste the email here': 'E-Mail hier einfügen',
+  'Touch and hold here, then tap Paste': 'Hier gedrückt halten, dann auf Einfügen tippen',
+  'Click here and paste': 'Hier klicken und einfügen',
+  'Read on this device. Pictures in the email are left out.':
+    'Wird auf diesem Gerät gelesen. Bilder aus der E-Mail werden weggelassen.',
+  'Is the receipt attached to the email as a PDF or a photo? Save it to this device, then choose it.':
+    'Hängt der Beleg als PDF oder Foto an der E-Mail? Speichern Sie ihn auf diesem Gerät und wählen Sie ihn dann aus.',
+  'Choose a file': 'Datei wählen',
+  "There's no amount in what you pasted. Copy the whole email and paste it again. If the receipt is attached to it, save the attachment and add that.":
+    'Im eingefügten Text steht kein Betrag. Kopieren Sie die ganze E-Mail und fügen Sie sie erneut ein. Ist der Beleg angehängt, speichern Sie den Anhang und fügen Sie ihn hinzu.',
+  "Your mail app didn't hand over the email. Copy its text and paste it here, or save the email first and add the file.":
+    'Ihre Mail-App hat die E-Mail nicht übergeben. Kopieren Sie den Text und fügen Sie ihn hier ein, oder speichern Sie die E-Mail zuerst und fügen Sie die Datei hinzu.',
+  'Wait until these receipts are read, then add more.':
+    'Warten Sie, bis diese Belege gelesen sind, und fügen Sie dann weitere hinzu.',
+  'One receipt at a time here. To add several, go back and use Add many.':
+    'Hier geht nur ein Beleg auf einmal. Für mehrere gehen Sie zurück und tippen Sie auf „Mehrere“.',
+  'Drop to add': 'Zum Hinzufügen loslassen',
+  'Details read from the email. Check them below.': 'Angaben aus der E-Mail gelesen. Bitte unten prüfen.',
+  'No amount found in the email. Enter it below.':
+    'In der E-Mail wurde kein Betrag gefunden. Geben Sie ihn unten ein.',
+  "Fareleaf can't open this kind of Outlook file. Open the email, copy all of its text, and paste it instead.":
+    'Fareleaf kann diese Art von Outlook-Datei nicht öffnen. Öffnen Sie die E-Mail, kopieren Sie den gesamten Text und fügen Sie ihn ein.',
+  "Couldn't read that email. Copy its text and paste it instead.":
+    'Diese E-Mail konnte nicht gelesen werden. Kopieren Sie den Text und fügen Sie ihn ein.',
+  'This email has {n} receipts in it. Go back and use Add many to add them all.':
+    'Diese E-Mail enthält {n} Belege. Gehen Sie zurück und tippen Sie auf „Mehrere“, um alle hinzuzufügen.',
+  "There's no text in that email. If the receipt is attached to it, save the attachment and add that.":
+    'Diese E-Mail enthält keinen Text. Ist der Beleg angehängt, speichern Sie den Anhang und fügen Sie ihn hinzu.',
+  'Pasted email': 'Eingefügte E-Mail',
   'Language': 'Sprache',
   'Same as this device': 'Wie dieses Gerät',
   "Couldn't load that language. Connect to the internet and try again.":
@@ -50,6 +84,8 @@ export const de: Record<Key, string> = {
     'Das Profil in der Sicherung hat mehr als {most} Projektnummern',
   'Untitled expense': 'Ausgabe ohne Titel',
   'Backup file created — check it saved': 'Sicherungsdatei erstellt. Prüfen Sie, ob sie gespeichert wurde',
+  'The backup file is in the downloads on this device. Save a copy somewhere else too, such as iCloud Drive or Google Drive.':
+    'Die Sicherungsdatei liegt in den Downloads auf diesem Gerät. Speichern Sie auch anderswo eine Kopie, zum Beispiel in iCloud Drive oder Google Drive.',
   '{list} and {n} more': '{list} und {n} weitere',
   "Backup file created, but this browser couldn't read the receipt photo for {titles}, so it isn't in the file. Everything else is. Add the photo again, then back up once more.":
     'Die Sicherungsdatei wurde erstellt, aber dieser Browser konnte das Belegfoto für {titles} nicht lesen, daher fehlt es in der Datei. Alles andere ist enthalten. Fügen Sie das Foto erneut hinzu und sichern Sie dann noch einmal.',
@@ -135,6 +171,17 @@ export const de: Record<Key, string> = {
   'Receipt, page {n}': 'Beleg, Seite {n}',
   'Show the receipt full size': 'Beleg in voller Größe anzeigen',
   '{n} pages': '{n} Seiten',
+  'Split this bill': 'Rechnung aufteilen',
+  'Is there food or anything else on this bill? Split it, and each item becomes its own expense with the same receipt.': 'Stehen Essen oder andere Posten auf dieser Rechnung? Teilen Sie sie auf, dann wird jeder Posten eine eigene Ausgabe mit demselben Beleg.',
+  'Add another item': 'Weiteren Posten hinzufügen',
+  'Item {n}': 'Posten {n}',
+  '{amount} stays on this expense.': '{amount} bleiben bei dieser Ausgabe.',
+  '{amount} of this bill is already split into other expenses.': '{amount} dieser Rechnung sind bereits auf andere Ausgaben aufgeteilt.',
+  'This was split off "{name}". If you change or delete it, check the amount there too.': 'Diese Ausgabe wurde von „{name}“ abgetrennt. Wenn Sie sie ändern oder löschen, prüfen Sie auch dort den Betrag.',
+  'Enter an amount for each item, more than zero.': 'Geben Sie für jeden Posten einen Betrag über null ein.',
+  'Enter a date for each item.': 'Geben Sie für jeden Posten ein Datum ein.',
+  'The items come to {items}. That has to be less than the whole bill, {amount}.': 'Die Posten ergeben {items}. Das muss weniger sein als die gesamte Rechnung, {amount}.',
+  'Itemize this expense into the lines below. They add up to its amount.': 'Teilen Sie diese Ausgabe in die folgenden Posten auf. Zusammen ergeben sie den Betrag.',
   'Rotate': 'Drehen',
   'Retake': 'Neu aufnehmen',
   'Replace': 'Ersetzen',
@@ -161,6 +208,22 @@ export const de: Record<Key, string> = {
   'Report': 'Abrechnung',
   'New report': 'Neue Abrechnung',
   'Amount': 'Betrag',
+  'Mileage': 'Kilometergeld',
+  'Add a receipt instead': 'Stattdessen Beleg hinzufügen',
+  'Distance': 'Strecke',
+  'Measured in': 'Gemessen in',
+  'Miles': 'Meilen',
+  'Kilometers': 'Kilometer',
+  'Rate per mile': 'Satz pro Meile',
+  'Rate per kilometer': 'Satz pro Kilometer',
+  'The rate your company pays.': 'Der Satz, den Ihre Firma zahlt.',
+  'Enter the distance as a number more than zero, with {n} decimal places at most.':
+    'Geben Sie die Strecke als Zahl größer als null mit höchstens {n} Nachkommastellen ein.',
+  'Enter the rate as a number more than zero, with {n} decimal places at most.':
+    'Geben Sie den Satz als Zahl größer als null mit höchstens {n} Nachkommastellen ein.',
+  'Enter a title before saving, such as where you drove.':
+    'Geben Sie vor dem Speichern einen Titel ein, zum Beispiel, wohin Sie gefahren sind.',
+  'e.g. Home to the airport': 'z. B. Von zu Hause zum Flughafen',
   'Currency': 'Währung',
   'Recent currencies': 'Zuletzt verwendete Währungen',
   "Couldn't tell the currency from this receipt. Check that it's right.":
@@ -284,10 +347,12 @@ export const de: Record<Key, string> = {
   '{n} expense added since your last backup on {date}.': '{n} neue Ausgabe seit der letzten Sicherung am {date}.',
   '{n} expenses added since your last backup on {date}.': '{n} neue Ausgaben seit der letzten Sicherung am {date}.',
   'No backup yet.': 'Noch keine Sicherung.',
-  'A backup file keeps a copy if you lose or change this device.':
-    'Mit einer Sicherungsdatei haben Sie eine Kopie, falls Sie dieses Gerät verlieren oder wechseln.',
+  'Save the backup file to iCloud Drive or Google Drive, and you still have your receipts if you lose or change this device.':
+    'Speichern Sie die Sicherungsdatei in iCloud Drive oder Google Drive. Dann haben Sie Ihre Belege auch noch, wenn Sie dieses Gerät verlieren oder wechseln.',
   'Last backup {date}': 'Letzte Sicherung am {date}',
-  'Backs up all reports and receipt photos to a file': 'Sichert alle Abrechnungen und Belegfotos in einer Datei',
+  'Backs up all reports and receipt photos to a file. New device? Tap Restore and choose that file.':
+    'Sichert alle Abrechnungen und Belegfotos in einer Datei. Neues Gerät? Tippen Sie auf „Wiederherstellen“ und wählen Sie diese Datei.',
+  'Save a copy elsewhere': 'Kopie anderswo speichern',
   'Not now': 'Nicht jetzt',
   'Restore': 'Wiederherstellen',
   'Close search': 'Suche schließen',
@@ -321,6 +386,10 @@ export const de: Record<Key, string> = {
   'Light': 'Hell',
   'Dark': 'Dunkel',
   'Automatic goes by your device\'s own setting. Exported PDFs always have white pages.': '„Automatisch“ richtet sich nach der Einstellung Ihres Geräts. Exportierte PDFs haben immer weiße Seiten.',
+  'Print "Prepared with Fareleaf" at the bottom of PDF pages': '„Prepared with Fareleaf“ unten auf PDF-Seiten drucken',
+  'PDF footer': 'PDF-Fußzeile',
+  'Please consider leaving this on. It supports the project by helping other people find Fareleaf.':
+    'Lassen Sie dies bitte möglichst eingeschaltet. Es unterstützt das Projekt, weil so auch andere Fareleaf finden.',
   'Holiday decorations': 'Festtagsdekoration',
   "Lights, snow and a greeting on the app's screens from November 15 to January 6. Exported PDFs never show them.":
     'Lichter, Schnee und ein Gruß in der App vom 15. November bis 6. Januar. Exportierte PDFs zeigen sie nie.',
@@ -411,9 +480,46 @@ export const de: Record<Key, string> = {
   'Exporting CSV…': 'CSV wird exportiert…',
   'Export': 'Exportieren',
   'Before you export': 'Vor dem Export',
+  'Every expense has a date and an amount, and every one but mileage has a receipt.':
+    'Jede Ausgabe hat ein Datum und einen Betrag und, außer beim Kilometergeld, einen Beleg.',
   'Every expense has a date, an amount and a receipt.': 'Jede Ausgabe hat ein Datum, einen Betrag und einen Beleg.',
   'Export as PDF': 'Als PDF exportieren',
   'Export as CSV': 'Als CSV exportieren',
+  'Copy to expense system': 'Ins Spesensystem kopieren',
+  'Tap a line to copy it, then paste it into Oracle or whichever system you use.':
+    'Tippen Sie auf eine Zeile, um sie zu kopieren, und fügen Sie sie in Oracle oder Ihr eigenes System ein.',
+  'There are no expenses to copy in this report.': 'In dieser Abrechnung gibt es keine Ausgaben zum Kopieren.',
+  'Every expense is entered. Attach the PDF, then mark the report filed in its menu.':
+    'Alle Ausgaben sind eingetragen. Hängen Sie das PDF an und markieren Sie die Abrechnung in ihrem Menü als eingereicht.',
+  'Expense {at} of {total}': 'Ausgabe {at} von {total}',
+  'Entered': 'Eingetragen',
+  'Changed since you entered it': 'Seit dem Eintragen geändert',
+  '{n} expense left to enter': 'Noch {n} Ausgabe einzutragen',
+  '{n} expenses left to enter': 'Noch {n} Ausgaben einzutragen',
+  'Expense type': 'Ausgabenart',
+  'Amount in USD': 'Betrag in USD',
+  'Description': 'Beschreibung',
+  'Copied': 'Kopiert',
+  "Couldn't copy. Type it in instead.": 'Kopieren nicht möglich. Bitte von Hand eingeben.',
+  "Couldn't save that. Please try again.": 'Speichern nicht möglich. Bitte versuchen Sie es erneut.',
+  'Your personal part, {amount}, is left out.': 'Ihr privater Anteil von {amount} ist nicht enthalten.',
+  'Previous': 'Zurück',
+  'Next': 'Weiter',
+  'Mark entered': 'Als eingetragen markieren',
+  'Not entered yet': 'Noch nicht eingetragen',
+  'Typing on another computer? Send yourself the list and copy from there.':
+    'Tippen Sie an einem anderen Computer? Senden Sie sich die Liste und kopieren Sie von dort.',
+  'Send the list': 'Liste senden',
+  'List copied. Paste it into an email or a note.': 'Liste kopiert. Fügen Sie sie in eine E-Mail oder Notiz ein.',
+  "Couldn't copy the list. Export the report as a PDF instead.":
+    'Die Liste konnte nicht kopiert werden. Exportieren Sie die Abrechnung stattdessen als PDF.',
+  'Match your expense system': 'An Ihr Spesensystem anpassen',
+  'Type each name as its list of expense types has it. They are kept for every report.':
+    'Geben Sie jeden Namen so ein, wie er dort in der Liste der Ausgabenarten steht. Die Namen gelten für alle Abrechnungen.',
+  'How it writes dates': 'So schreibt es Datumsangaben',
+  '{n} expense is all personal, so it is not listed here.': '{n} Ausgabe ist ganz privat und steht deshalb nicht hier.',
+  '{n} expenses are all personal, so they are not listed here.':
+    '{n} Ausgaben sind ganz privat und stehen deshalb nicht hier.',
   'Report menu': 'Abrechnungsmenü',
   'Report Menu': 'Abrechnungsmenü',
   'Exchange rates': 'Wechselkurse',

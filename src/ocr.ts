@@ -1189,6 +1189,18 @@ function isNameLike(s: string): boolean {
     .some((w) => /\p{L}/u.test(w) && !/\d/.test(w) && !GENERIC_WORDS.has(w.replace(/[^\p{L}-]/gu, '')))
 }
 
+/** The merchant in a name someone gives themselves, such as an email's sender: "Coastal Air Receipts". */
+export function merchantFromName(name: string): string | undefined {
+  const chain = brandIn(name, true)
+  if (chain) return chain
+  let s = name.split(/\s+via\s+|\s*[(<[@|#]|\s+-\s+/i)[0].replace(/["“”]/g, '').trim()
+  for (let last = ''; last !== s; ) {
+    last = s
+    s = s.replace(SENDER_SUFFIX, '')
+  }
+  return isNameLike(s) ? tidyMerchant(s) : undefined
+}
+
 function tidyMerchant(line: string): string {
   // Keep letters in any script and the curly apostrophe: "Café" used to come
   // out as "Caf".
