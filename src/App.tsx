@@ -347,6 +347,11 @@ export default function App() {
   }, [])
 
   const notify = useCallback((next: Toast) => setToast({ ...next, id: Date.now() }), [])
+  // "Added to Denver · Open" has nothing left to offer once Denver is open.
+  const openId = view.name === 'report' ? view.reportId : undefined
+  useEffect(() => {
+    if (openId) setToast((current) => (current?.reportId === openId ? null : current))
+  }, [openId])
   /** A toast whose action is an Undo: once it has run, the screen reloads its records. */
   const notifyUndo = useCallback(
     (message: string, undo: () => Promise<void>) =>
@@ -656,6 +661,7 @@ export default function App() {
               notify({
                 message: t('Added to {report}', { report: savedTo.name }),
                 action: { label: t('Open'), run: () => openReport(savedTo.id) },
+                reportId: savedTo.id,
               })
               return
             }

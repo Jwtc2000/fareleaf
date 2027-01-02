@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  amountText,
   formatTotal,
   homeTotal,
   dayLabel,
@@ -38,6 +39,17 @@ function makeExpense(overrides: Partial<Expense> = {}): Expense {
 // way; written as '$35.00' they failed on any machine not set to US English.
 const usd = (n: number) => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(n)
 
+describe('amountText', () => {
+  it('shows the cents a currency has, and never changes the amount', () => {
+    expect(amountText(86.2, 'USD')).toBe('86.20')
+    expect(amountText(1200, 'JPY')).toBe('1200')
+    expect(amountText(1200.5, 'JPY')).toBe('1200.5')
+    expect(amountText(0.725, 'USD')).toBe('0.725')
+    expect(amountText(0, 'USD')).toBe('0')
+    expect(amountText(-5.5, 'EUR')).toBe('-5.50')
+  })
+})
+
 describe('formatTotal', () => {
   it('sums same-currency expenses into a single total', () => {
     expect(
@@ -56,6 +68,16 @@ describe('formatTotal', () => {
     expect(result).toContain('$20.00')
     expect(result).toContain('€15.00')
     expect(result).not.toContain('35')
+  })
+
+  it('leaves out a currency with nothing in it on screen, and keeps it in a file', () => {
+    const waiting = [
+      { amount: 20, currency: 'USD' },
+      { amount: 0, currency: 'GBP' },
+    ]
+    expect(formatTotal(waiting)).toBe('$20.00')
+    expect(formatTotal(waiting, 'report')).toBe('$20.00 + £0.00')
+    expect(formatTotal(waiting.slice(1))).toBe('£0.00')
   })
 
   it('returns a zero total for an empty report', () => {

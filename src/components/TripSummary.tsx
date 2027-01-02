@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Expense, Report } from '../types'
 import {
+  daysBetween,
   formatDate,
   formatMoney,
   formatShortDate,
@@ -157,7 +158,9 @@ export default function TripSummary({ reportId, onBack, onCopy, onEditExpense }:
   const { leftOut } = homeTotal(expenses, report)
   const personal = formatPersonalTotal(expenses)
   const range = tripRange(report, expenses)
-  const days = new Set(expenses.map((e) => e.date).filter(Boolean)).size
+  // The trip's length, as the dates above it say. It used to count the days
+  // with a receipt, so a week read "Dec 28 – Jan 3" and then "3 days".
+  const days = range.start ? Math.max(1, daysBetween(range.start, range.end || range.start) + 1) : 0
   const categories = spendingByCategory(report, expenses)
   const largest = Math.max(0, ...categories.map((c) => c.amount))
   const check = expensesToCheck(report, expenses)
@@ -165,7 +168,7 @@ export default function TripSummary({ reportId, onBack, onCopy, onEditExpense }:
   const listed = check.length > MOST_LISTED + 1 ? check.slice(0, MOST_LISTED) : check
   const settings = rateIssueLines(report, expenses)
   const note = leftOut.length > 0 && (
-    <p className="muted">{t('excludes {currencies} — no rate set', { currencies: leftOut.join(', ') })}</p>
+    <p className="muted">{t('Excludes {currencies}: no rate set', { currencies: leftOut.join(', ') })}</p>
   )
 
   return (

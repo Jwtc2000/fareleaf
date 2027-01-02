@@ -176,7 +176,7 @@ describe('the report menu', () => {
     fireEvent.click(screen.getByRole('button', { name: 'USD total needs a rate for GBP' }))
     const menu = await screen.findByRole('dialog', { name: 'Report settings' })
     expect(row(menu, 'Exchange rates').open).toBe(true)
-    expect(row(menu, 'Trip Dates').open).toBe(false)
+    expect(row(menu, 'Trip dates').open).toBe(false)
   })
 
   it('asks for trip dates and a meal allowance on a report with neither, and stops once one is set', async () => {
@@ -184,7 +184,7 @@ describe('the report menu', () => {
     await renderReport({ reports: [bare] })
     fireEvent.click(screen.getByRole('button', { name: 'Add trip dates and meal allowance' }))
     const menu = await screen.findByRole('dialog', { name: 'Report settings' })
-    expect(row(menu, 'Trip Dates').open).toBe(true)
+    expect(row(menu, 'Trip dates').open).toBe(true)
     expect(row(menu, 'Daily meal allowance').open).toBe(true)
     const daily = within(menu).getByLabelText('Daily meal allowance')
     fireEvent.change(daily, { target: { value: '60' } })
@@ -198,10 +198,10 @@ describe('the report menu', () => {
     const menu = await openMenu()
     const start = within(menu).getByLabelText('Trip start')
     fireEvent.change(start, { target: { value: '20266-09-14' } })
-    expect(row(menu, 'Trip Dates').open).toBe(false)
+    expect(row(menu, 'Trip dates').open).toBe(false)
     vi.spyOn(window, 'confirm').mockReturnValue(false)
     fireEvent.click(within(menu).getByRole('button', { name: 'Close menu' }))
-    expect(row(menu, 'Trip Dates').open).toBe(true)
+    expect(row(menu, 'Trip dates').open).toBe(true)
     expect(start).toHaveFocus()
   })
 
@@ -231,12 +231,12 @@ describe('the report menu', () => {
     const { db } = await renderReport()
     const menu = await openMenu()
     // The sample has a EUR rate and none for GBP.
-    expect(within(menu).getByText(/excludes GBP/)).toBeInTheDocument()
+    expect(within(menu).getByText(/Excludes GBP/)).toBeInTheDocument()
     const gbp = within(menu).getByLabelText('1 GBP =')
     fireEvent.change(gbp, { target: { value: '1.25' } })
     fireEvent.blur(gbp)
     await waitFor(async () => expect((await stored(db)).exchangeRates).toEqual({ EUR: 1.1, GBP: 1.25 }))
-    expect(within(menu).queryByText(/excludes GBP/)).toBeNull()
+    expect(within(menu).queryByText(/Excludes GBP/)).toBeNull()
   })
 
   it('gives totals in another home currency, with rates of its own, and finds the old ones on going back', async () => {

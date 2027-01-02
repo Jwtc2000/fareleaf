@@ -61,6 +61,7 @@ import DrawerSection, { DrawerGroup } from './DrawerSection'
 import MealsTodayCard from './MealsTodayCard'
 import ProjectSelect from './ProjectSelect'
 import RestoreSheet, { notRecovered } from './RestoreSheet'
+import Details from './Details'
 import { HeaderPlanes, SeasonGreeting } from './decorative'
 import { LogoTitle } from './LogoTitle'
 import { applySeason, decorationsOn, setDecorations } from '../season'
@@ -251,7 +252,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
     if (active instanceof HTMLElement && menuRef.current?.contains(active)) active.blur()
     setMenuOpen(false)
   }
-  const menuRef = useModal<HTMLElement>(menuOpen, () => closeMenu())
+  const menuRef = useModal<HTMLDivElement>(menuOpen, () => closeMenu())
   // Kept on screen for the slide-out after menuOpen goes false; see usePresence.
   const menuShown = usePresence(menuOpen, DRAWER_EXIT_MS)
 
@@ -322,6 +323,13 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
     setNewAllowanceCurrency(last.currency)
     setCreating(true)
   }
+
+  const cancelReport = () => {
+    setNewDateError(null)
+    setCreating(false)
+  }
+  const newReportRef = useModal<HTMLDivElement>(creating, cancelReport)
+  const newReportTitle = useId()
 
   // Held while a new report saves: a double tap on Create made two.
   const creatingRef = useRef(false)
@@ -655,7 +663,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
 
       {menuShown && (
         <div className={`drawer-backdrop${menuOpen ? '' : ' is-closing'}`} onClick={closeMenu}>
-          <aside
+          <div
             ref={menuRef}
             className="drawer"
             inert={!menuOpen || undefined}
@@ -703,7 +711,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                       />
                     </label>
                     <label className="field">
-                      <span>{t('Cost Center')}</span>
+                      <span>{t('Cost center')}</span>
                       <input
                         maxLength={MAX_STRING_LENGTH}
                         placeholder="CC-100"
@@ -715,7 +723,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                   </div>
                 </DrawerSection>
 
-                <DrawerSection title={t('Project Numbers')} value={profile.projectNumber || (profile.projects.length ? undefined : t('Add'))}>
+                <DrawerSection title={t('Project numbers')} value={profile.projectNumber || (profile.projects.length ? undefined : t('Add'))}>
                   <p className="muted">
                     {t("Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.")}
                   </p>
@@ -920,7 +928,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
             <footer className="drawer-footer">
               <p>{t('Exported PDFs are your responsibility once saved or shared outside this app.')}</p>
             </footer>
-          </aside>
+          </div>
         </div>
       )}
 
@@ -998,7 +1006,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
               ))}
             </ul>
           )
-        ) : summaries.length === 0 && !creating ? (
+        ) : summaries.length === 0 ? (
           <div className="empty-state">
             <div className="empty-icon">
               <Icon name="receipt" size={52} />
@@ -1035,13 +1043,13 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                   // report's own menu, with Undo: a bin on every card, beside
                   // the total, was one tap from losing a trip.
                   <li key={report.id} className="report-card">
-                    <button type="button" className="report-card-main" onClick={() => onOpenReport(report.id)}>
+                    <button type="button" className={`report-card-main${totalDisplay.length > 15 ? ' long-total' : ''}`} onClick={() => onOpenReport(report.id)}>
                       <span className="report-card-text">
                         <h3>{report.name}</h3>
                         <p className="muted">
-                          {[range, tn(count, '{n} expense', '{n} expenses'), report.projectNumber]
-                            .filter(Boolean)
-                            .join(' · ')}
+                          <Details
+                            parts={[range, tn(count, '{n} expense', '{n} expenses'), report.projectNumber ?? ''].filter(Boolean)}
+                          />
                         </p>
                         {status && <span className={`status-chip ${status.tone}`}>{status.text}</span>}
                       </span>
@@ -1052,30 +1060,30 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
               }
               return (
                 <>
-                  {(open.length > 0 || creating) && (
-                    <div className="list-heading">
-                      <h2>{t('Reports')}</h2>
-                      {!creating && (
-                        <div className="list-actions">
-                          <button type="button" className="btn ghost small with-icon" onClick={() => onPasteEmail?.()}>
-                            <Icon name="mail" size={16} /> {t('Paste an email')}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn ghost small with-icon"
-                            onClick={startReport}
-                          >
-                            <Icon name="plus" size={16} /> {t('New report')}
-                          </button>
-                        </div>
-                      )}
+                  {/* Also when every report is filed: New report used to go with the last open one. */}
+                  <div className="list-heading">
+                    <h2>{t('Reports')}</h2>
+                    <div className="list-actions">
+                      <button type="button" className="btn ghost small with-icon" onClick={() => onPasteEmail?.()}>
+                        <Icon name="mail" size={16} /> {t('Paste an email')}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn ghost small with-icon"
+                        onClick={startReport}
+                      >
+                        <Icon name="plus" size={16} /> {t('New report')}
+                      </button>
                     </div>
-                  )}
+                  </div>
                   {open.length > 0 && <ul className="report-list">{open.map(card)}</ul>}
                   {filed.length > 0 && (
                     <details className="filed-reports">
                       <summary>
-                        {t('Filed')} <span className="muted">({filed.length})</span>
+                        <span>
+                          {t('Filed')} <span className="muted">({filed.length})</span>
+                        </span>
+                        <Icon name="chevron-down" size={18} />
                       </summary>
                       <ul className="report-list">{filed.map(card)}</ul>
                     </details>
@@ -1124,7 +1132,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
 
         {!query && summaries !== null && !nudging && backupCard}
 
-        {!query && summaries !== null && summaries.length === 0 && !creating && (
+        {!query && summaries !== null && summaries.length === 0 && (
           <p className="center start-actions">
             <button type="button" className="btn ghost small with-icon" onClick={() => onPasteEmail?.()}>
               <Icon name="mail" size={16} /> {t('Paste an email')}
@@ -1138,17 +1146,42 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
             </button>
           </p>
         )}
-        {!query &&
-          (creating ? (
+        {!query && (
+          // The app's main job, one tap from opening it: the camera opens at
+          // once and the receipt files itself into the report its date
+          // falls in (filing.ts). It used to take a report first, then five
+          // taps.
+          <div className="fab-pair">
+            <button className="fab" onClick={() => onScan?.()}>
+              <Icon name="camera" size={20} />
+              {t('Scan receipt')}
+            </button>
+            <button className="fab second" onClick={() => onAddMany?.()}>
+              <Icon name="image" size={20} />
+              {t('Add many')}
+            </button>
+          </div>
+        )}
+        {creating && (
+          // A tap beside the sheet closes it only while there is no name to lose.
+          <div
+            ref={newReportRef}
+            className="new-report-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={newReportTitle}
+            onClick={() => !newName.trim() && cancelReport()}
+          >
             <form
               className="new-report-form"
+              onClick={(e) => e.stopPropagation()}
               onSubmit={(e) => {
                 e.preventDefault()
                 void createReport()
               }}
             >
+              <h2 id={newReportTitle}>{t('New report')}</h2>
               <input
-                autoFocus
                 aria-label={t('Report name')}
                 maxLength={MAX_STRING_LENGTH}
                 placeholder={t('Report name — e.g. NYC Trip July')}
@@ -1241,10 +1274,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                 <button
                   type="button"
                   className="btn ghost"
-                  onClick={() => {
-                    setNewDateError(null)
-                    setCreating(false)
-                  }}
+                  onClick={cancelReport}
                 >
                   {t('Cancel')}
                 </button>
@@ -1253,22 +1283,8 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                 </button>
               </div>
             </form>
-          ) : (
-            // The app's main job, one tap from opening it: the camera opens at
-            // once and the receipt files itself into the report its date
-            // falls in (filing.ts). It used to take a report first, then five
-            // taps.
-            <div className="fab-pair">
-              <button className="fab" onClick={() => onScan?.()}>
-                <Icon name="camera" size={20} />
-                {t('Scan receipt')}
-              </button>
-              <button className="fab second" onClick={() => onAddMany?.()}>
-                <Icon name="image" size={20} />
-                {t('Add many')}
-              </button>
-            </div>
-          ))}
+          </div>
+        )}
       </main>
       {restorePlan && (
         <RestoreSheet plan={restorePlan} onRestore={() => void confirmRestore()} onCancel={cancelRestore} />

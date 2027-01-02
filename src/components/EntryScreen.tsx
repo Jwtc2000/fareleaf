@@ -242,7 +242,9 @@ export default function EntryScreen({ reportId, onBack }: Props) {
             </section>
 
             <details className="entry-setup" open={setupOpen}>
-              <summary>{t('Match your expense system')}</summary>
+              <summary>
+                {t('Match your expense system')} <Icon name="chevron-down" size={18} />
+              </summary>
               <p className="muted">{t('Type each name as its list of expense types has it. They are kept for every report.')}</p>
               {categories.map((category) => (
                 <label key={category} className="field">

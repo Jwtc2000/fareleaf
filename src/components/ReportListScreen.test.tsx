@@ -64,6 +64,29 @@ describe('the report list', () => {
     expect((await db.listReports()).filter((r) => r.name === 'Twice')).toHaveLength(1)
   })
 
+  it('opens the new report form as a sheet that Escape closes, back to its button', async () => {
+    await renderList({ reports: [OTHER_REPORT] })
+    const button = screen.getByRole('button', { name: 'New report' })
+    button.focus()
+    fireEvent.click(button)
+    const sheet = screen.getByRole('dialog', { name: 'New report' })
+    const name = within(sheet).getByRole('textbox', { name: 'Report name' })
+    expect(name).toHaveFocus()
+    // A tap beside the sheet does not lose a name that was typed.
+    fireEvent.change(name, { target: { value: 'Typed' } })
+    fireEvent.click(sheet)
+    expect(sheet).toBeInTheDocument()
+    fireEvent.keyDown(name, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(button).toHaveFocus()
+  })
+
+  it('still offers a new report when every report is filed', async () => {
+    await renderList({ reports: [{ ...OTHER_REPORT, filedAt: 1789100000000 }] })
+    expect(screen.getByRole('button', { name: 'New report' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Paste an email' })).toBeInTheDocument()
+  })
+
   it('says the storage is full when a restore does not fit, and that nothing changed', async () => {
     const { db, container } = await renderList({ reports: [OTHER_REPORT] })
     vi.spyOn(db, 'importBackupData').mockRejectedValueOnce(new DOMException('', 'QuotaExceededError'))

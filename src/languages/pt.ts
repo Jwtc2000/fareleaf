@@ -157,8 +157,8 @@ export const pt: Record<Key, string> = {
   'Deleted "{name}"': '"{name}" excluída',
   'expense': 'despesa',
   'Back': 'Voltar',
-  'Edit Expense': 'Editar despesa',
-  'New Expense': 'Nova despesa',
+  'Edit expense': 'Editar despesa',
+  'New expense': 'Nova despesa',
   'Saving…': 'Salvando…',
   'Save': 'Salvar',
   "Here's the receipt you hadn't saved yet": 'Este é o recibo que você ainda não tinha salvado',
@@ -360,7 +360,8 @@ export const pt: Record<Key, string> = {
   'Name': 'Nome',
   'Employee ID': 'Matrícula',
   'Cost Center': 'Centro de custo',
-  'Project Numbers': 'Números de projeto',
+  'Cost center': 'Centro de custo',
+  'Project numbers': 'Números de projeto',
   "Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.":
     'Salve os projetos em que você lança despesas e escolha um por relatório. O PDF de cada relatório mostra o número do próprio projeto.',
   'Default': 'Padrão',
@@ -584,9 +585,9 @@ export const pt: Record<Key, string> = {
     'Os novos relatórios mostram os totais nesta moeda. Para mudar um relatório que você já tem, use o menu dele.',
   "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
     '1 unidade de cada moeda em {currency}. Este app não acessa a internet, então não há cotação atual para consultar. Usado nos valores em {currency} aqui, no PDF e no CSV, exceto nas despesas em que você digitou o valor cobrado no cartão.',
-  'excludes {currencies} — no rate set': 'sem {currencies}: nenhuma taxa definida',
+  'Excludes {currencies}: no rate set': 'sem {currencies}: nenhuma taxa definida',
   'e.g. 1.08': 'ex.: 1.08',
-  'Trip Dates': 'Datas da viagem',
+  'Trip dates': 'Datas da viagem',
   "Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.":
     'Define o Dia 1 na linha do tempo e no PDF deste relatório. Se ficar em branco, o relatório usa as datas dos recibos.',
   'Not set': 'Não definido',
@@ -620,7 +621,7 @@ export const pt: Record<Key, string> = {
     'Escaneie seu primeiro recibo ou toque em Adicionar vários para escolher fotos que você já tem.',
   'Add a date so it lands on the right day': 'Adicione uma data para ficar no dia certo',
   '{amount} charged': '{amount} cobrados',
-  'Add Expense': 'Adicionar despesa',
+  'Add expense': 'Adicionar despesa',
   'Taken {when}': 'Feito em {when}',
   'No export date recorded': 'Sem data de exportação registrada',
   'This file is damaged. {records} can be brought back from it.':

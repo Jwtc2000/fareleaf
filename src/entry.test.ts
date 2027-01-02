@@ -101,7 +101,7 @@ describe('what is copied', () => {
     const text = entryListText([alone(expense()), alone(expense({ title: 'Taxi' }))], report, profile)
     expect(text).toContain('Sample trip\n\nExpense 1 of 2\nDate: ')
     expect(text).toContain('\n\nExpense 2 of 2\n')
-    expect(text).toContain('Cost Center: CC-1')
+    expect(text).toContain('Cost center: CC-1')
   })
 })
 

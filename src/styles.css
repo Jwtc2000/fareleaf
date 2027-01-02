@@ -280,7 +280,8 @@ body {
   /* Scoped under .app so this outranks each bar's own padding further down. */
   .app .topbar,
   .app .search-bar,
-  .app .report-summary-bar {
+  .app .report-summary-bar,
+  .app .report-payback-bar {
     margin-inline: calc(50% - 50vw);
     padding-left: max(calc(50vw - 50% + 16px), var(--inset-left));
     padding-right: max(calc(50vw - 50% + 16px), var(--inset-right));
@@ -543,6 +544,29 @@ body {
   .topbar .icon-btn:not(:disabled):hover {
     background: rgba(255, 255, 255, 0.16);
   }
+}
+
+/* Small buttons are easier to hit than they look: a tap just above or below
+   one counts. Drawn at 44px they would crowd the rows they sit in. */
+.topbar .btn.small,
+.list-actions .btn,
+.start-actions .btn,
+.backup-actions .btn {
+  position: relative;
+}
+
+.topbar .btn.small::after,
+.list-actions .btn::after,
+.start-actions .btn::after,
+.backup-actions .btn::after,
+.usd-line::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+.usd-line::after {
+  inset: -4px -8px -12px;
 }
 
 .btn.with-icon {
@@ -815,6 +839,19 @@ body {
   outline-offset: -2px;
 }
 
+/* A total in several currencies has a line to itself. On a wide screen it
+   stayed beside the name, and squeezed it into a narrow column. */
+.report-card-main.long-total .report-card-text {
+  flex-basis: 100%;
+}
+
+/* A part of a line of details, such as a project number, moves to the next
+   line whole. "PRJ-42" broke after its hyphen. */
+.detail {
+  display: inline-block;
+  max-width: 100%;
+}
+
 .report-card h3 {
   font-size: 1.02rem;
   margin-bottom: 3px;
@@ -929,7 +966,7 @@ body {
 }
 
 .filed-reports > summary {
-  cursor: pointer;
+  min-height: 44px;
   padding: 8px 2px;
   font-weight: 700;
   color: var(--muted);
@@ -995,6 +1032,18 @@ body {
   overflow-y: auto;
 }
 
+/* Dims the page behind the sheet, as behind the app's other sheets. */
+.new-report-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(var(--shade), 0.45);
+}
+
+.new-report-form h2 {
+  font-size: 1.15rem;
+}
+
 .new-report-form input {
   font-size: 1rem;
   padding: 12px 14px;
@@ -1008,6 +1057,11 @@ body {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.form-actions .btn,
+.restore-actions .btn {
+  min-height: 44px;
 }
 
 /* ---- Menu drawer ---- */
@@ -1258,14 +1312,6 @@ body {
 
 .field-grid > .more-details {
   grid-column: 1 / -1;
-}
-
-.field-grid > .more-details > summary {
-  justify-content: space-between;
-}
-
-.field-grid > .more-details[open] > summary > svg {
-  transform: rotate(180deg);
 }
 
 .report-add-trip {
@@ -1791,7 +1837,9 @@ body {
   font-size: 1rem;
   font-family: inherit;
   color: var(--text);
-  padding: 4px 0;
+  /* Room between the words and the focus ring, which touched them. */
+  padding: 4px 8px;
+  margin-inline-start: -4px;
 }
 
 .search-bar input:focus {
@@ -1849,6 +1897,7 @@ body {
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
+  position: relative;
 }
 
 /* Information, not a warning: a personal share is a normal thing to have. */
@@ -2512,7 +2561,7 @@ img.expense-thumb {
 .update-banner {
   position: fixed;
   left: var(--clear-middle);
-  /* Clear of the floating "+ New Report" / "+ Add Expense" button, which
+  /* Clear of the floating "+ New Report" / "+ Add expense" button, which
      sits at the bottom centre. At 16px the banner covered it completely on
      a phone, with Refresh directly over the button's centre. */
   bottom: calc(92px + env(safe-area-inset-bottom, 0px));
@@ -3426,11 +3475,36 @@ body {
   padding-top: 6px;
 }
 
-.more-details > summary {
-  cursor: pointer;
-  min-height: 44px;
+/* Everything that folds opens from a row with the same arrow at its end. */
+.more-details > summary,
+.filed-reports > summary,
+.entry-setup > summary {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.more-details > summary::-webkit-details-marker,
+.filed-reports > summary::-webkit-details-marker,
+.entry-setup > summary::-webkit-details-marker {
+  display: none;
+}
+
+.more-details > summary > svg,
+.filed-reports > summary > svg,
+.entry-setup > summary > svg {
+  flex-shrink: 0;
+}
+
+:is(.more-details, .filed-reports, .entry-setup)[open] > summary > svg {
+  transform: rotate(180deg);
+}
+
+.more-details > summary {
+  min-height: 44px;
   font-weight: 700;
   color: var(--green-dark);
 }
@@ -3719,7 +3793,6 @@ body {
   min-height: 44px;
   padding: 10px 0;
   font-weight: 600;
-  cursor: pointer;
 }
 
 .entry-setup .field {

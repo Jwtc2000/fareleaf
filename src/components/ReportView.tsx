@@ -39,6 +39,7 @@ import Icon from './icons'
 import CurrencySelect from './CurrencySelect'
 import DrawerSection, { DrawerGroup, revealField } from './DrawerSection'
 import ProjectSelect from './ProjectSelect'
+import Details from './Details'
 import { HeaderPlanes } from './decorative'
 import { contrastText, dayColor, rgbToCss } from '../colors'
 import { localeOf, t, tMaybe, tn, type Key } from '../i18n'
@@ -151,7 +152,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
     }
     setMenuOpen(false)
   }
-  const menuRef = useModal<HTMLElement>(menuOpen, () => closeMenu())
+  const menuRef = useModal<HTMLDivElement>(menuOpen, () => closeMenu())
   // Kept on screen for the slide-out after menuOpen goes false; see usePresence.
   const menuShown = usePresence(menuOpen, DRAWER_EXIT_MS)
   const refresh = async () => {
@@ -447,7 +448,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
 
       {menuShown && (
         <div className={`drawer-backdrop${menuOpen ? '' : ' is-closing'}`} onClick={closeMenu}>
-          <aside
+          <div
             ref={menuRef}
             className="drawer"
             inert={!menuOpen || undefined}
@@ -465,7 +466,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
 
             <div className="drawer-section">
               <DrawerGroup title={t('Trip')}>
-                <DrawerSection title={t('Trip Dates')} value={formatTripRange(report.startDate ?? '', report.endDate ?? '') || t('Add')} open={menuOpenAt === 'trip'}>
+                <DrawerSection title={t('Trip dates')} value={formatTripRange(report.startDate ?? '', report.endDate ?? '') || t('Add')} open={menuOpenAt === 'trip'}>
                   <p className="muted">
                     {t("Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.")}
                   </p>
@@ -569,7 +570,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                   )}
                 </DrawerSection>
 
-                <DrawerSection title={t('Project Number')} value={report.projectNumber || (profile.projects.length > 0 ? t('Add') : undefined)}>
+                <DrawerSection title={t('Project number')} value={report.projectNumber || (profile.projects.length > 0 ? t('Add') : undefined)}>
                   <p className="muted">
                     {profile.projects.length > 0
                       ? t("Which project this report is charged to — it's printed on the PDF summary page.")
@@ -621,7 +622,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                       <strong>{formatMoney(converted.total, home)}</strong>
                       {converted.missingRates.length > 0 && (
                         <span className="usd-total-note">
-                          {t('excludes {currencies} — no rate set', { currencies: converted.leftOut.join(', ') })}
+                          {t('Excludes {currencies}: no rate set', { currencies: converted.leftOut.join(', ') })}
                         </span>
                       )}
                     </div>
@@ -684,7 +685,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                 </DrawerSection>
               </DrawerGroup>
             </div>
-          </aside>
+          </div>
         </div>
       )}
 
@@ -747,7 +748,9 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
         )}
         {(details.length > 0 || status) && (
           <button type="button" className="report-details" onClick={() => void openMenu()}>
-            {details.join(' · ')}
+            <span>
+              <Details parts={details} />
+            </span>
             {status && <span className={`status-chip${report.filedAt ? ' filed' : changed ? ' due' : ''}`}>{status}</span>}
           </button>
         )}
@@ -834,7 +837,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                       }}
                     >
                       <div className="day-divider-top">
-                        <span className="day-divider-label">{dayLabel(dayNumber)}</span>
+                        <h2 className="day-divider-label">{dayLabel(dayNumber)}</h2>
                         <span className="day-divider-date">{formatDate(expense.date)}</span>
                       </div>
                       {foodBalance && (
@@ -857,7 +860,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                   {opensUndated && (
                     <li className="day-divider undated">
                       <div className="day-divider-top">
-                        <span className="day-divider-label">{t('No date')}</span>
+                        <h2 className="day-divider-label">{t('No date')}</h2>
                         <span className="day-divider-date">{t('Add a date so it lands on the right day')}</span>
                       </div>
                     </li>
@@ -921,7 +924,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
         <div className="fab-pair">
           <button className="fab" onClick={onAddExpense}>
             <Icon name="plus" size={20} />
-            {t('Add Expense')}
+            {t('Add expense')}
           </button>
           <button className="fab second" onClick={() => onAddMany?.()}>
             <Icon name="image" size={20} />

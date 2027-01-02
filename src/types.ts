@@ -201,6 +201,13 @@ export function roundMoney(amount: number, decimals: number): number {
   return (Math.sign(amount) * Math.round(withoutNoise(Math.abs(amount) * scale))) / scale || 0
 }
 
+/** A saved amount as its field shows it: "86.20", not "86.2". One finer than the currency's cents is left as it is. */
+export function amountText(amount: number, currency: string): string {
+  const text = amount.toFixed(displayDecimals(currencyOf(currency)))
+  // A saved 0 stays "0": "0.00" is what an empty field shows.
+  return amount !== 0 && Number(text) === amount ? text : String(amount)
+}
+
 /** An amount as it is shown. `most` allows more decimals than the currency has, for a rate such as $0.725. */
 export function formatMoney(amount: number, currency: string, out?: Out, most = 0): string {
   const code = currencyOf(currency)
@@ -259,7 +266,15 @@ export function formatTotal(expenses: { amount: number; currency: string }[], ou
     const currency = currencyOf(e.currency)
     totals.set(currency, (totals.get(currency) ?? 0) + e.amount)
   }
-  return [...totals].map(([currency, amount]) => formatMoney(amount, currency, out)).join(' + ')
+  let shown = [...totals]
+  // On screen a currency with nothing in it is left out: a receipt in pounds
+  // still waiting for its amount put "+ £0.00" on every total. An exported
+  // file keeps it, since its figures stay as they always were.
+  if (out !== 'report') {
+    const spent = shown.filter(([currency, amount]) => roundMoney(amount, moneyDecimals(currency)) !== 0)
+    shown = spent.length > 0 ? spent : shown.slice(0, 1)
+  }
+  return shown.map(([currency, amount]) => formatMoney(amount, currency, out)).join(' + ')
 }
 
 const CURRENCY_CODE_RE = /^[A-Z]{3}$/

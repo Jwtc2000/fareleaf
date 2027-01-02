@@ -165,7 +165,7 @@ export function entryFields(entry: Entry, report: Report, profile: Profile): Ent
     { label: 'Mileage', value: e.mileage ? formatMileage(e.mileage, e.currency) : '' },
     { label: 'Notes', value: e.notes.trim() },
     { label: 'Project number', value: (report.projectNumber ?? '').trim() || profile.projectNumber },
-    { label: 'Cost Center', value: profile.costCenter.trim() },
+    { label: 'Cost center', value: profile.costCenter.trim() },
   ]
   return [...always, ...others.filter((f) => f.value)]
 }
