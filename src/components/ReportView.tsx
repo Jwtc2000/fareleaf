@@ -48,7 +48,10 @@ import Rich from './Rich'
 interface Props {
   reportId: string
   onBack: () => void
+  /** The form, for an expense typed in by hand, mileage or an email. */
   onAddExpense: () => void
+  /** Open the camera for a receipt in this report. */
+  onScan?: () => void
   /** Choose many photos or files for this report. */
   onAddMany?: () => void
   /** Open the trip summary, where the report is exported. */
@@ -66,7 +69,7 @@ const HALF_DATE_MESSAGE = 'Finish the trip date, or clear all of it.' satisfies 
 /** A field holding something it can't read, such as a date with no day. Its value is then blank. */
 const halfTyped = (field: { current: HTMLInputElement | null }) => !!field.current?.validity.badInput
 
-export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, onExport, initialSearch = '', onEditExpense, onDeleted }: Props) {
+export default function ReportView({ reportId, onBack, onAddExpense, onScan, onAddMany, onExport, initialSearch = '', onEditExpense, onDeleted }: Props) {
   const [report, setReport] = useState<Report | null>(null)
   // Each save replaces the whole record, so two saves started from the same
   // render (a rate and the meal allowance, both committed as the drawer
@@ -424,6 +427,12 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
       : report.exportedAt
         ? t('Exported {date}', { date: formatShortDate(isoDateOf(report.exportedAt)) })
         : ''
+
+  const addExpense = (
+    <button type="button" className="btn ghost small with-icon" onClick={onAddExpense}>
+      <Icon name="plus" size={16} /> {t('Add expense')}
+    </button>
+  )
 
   return (
     <>
@@ -810,6 +819,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
             </div>
             <h2>{t('No expenses yet')}</h2>
             <p className="muted">{t('Scan your first receipt, or tap Add many to choose photos you already have.')}</p>
+            <p className="start-actions">{addExpense}</p>
           </div>
         ) : searching && visible.length === 0 ? (
           <div className="empty-state">
@@ -820,45 +830,47 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
             <p className="muted">{t('Try a different title, merchant, or amount.')}</p>
           </div>
         ) : (
-          <ol className="timeline">
-            {visible.map((expense, index) => {
-              const previous = visible[index - 1]
-              const opensDay = !!expense.date && expense.date !== previous?.date
-              const opensUndated = !expense.date && (index === 0 || !!previous?.date)
-              const dayNumber = opensDay ? dayNumberByDate.get(expense.date) : undefined
-              const foodBalance =
-                opensDay ? reportFoodBalance(report, expenses, expense.date) : null
-              const issues = expenseIssues(expense, report, expenses)
-              const thumb = thumbs.get(expense.imageId ?? billFor(expense, expenses)?.imageId ?? '')
-              const time = formatTime(expense.time)
-              const charged = cardCharge(expense, home)
-              return (
-                <Fragment key={expense.id}>
-                  {dayNumber !== undefined && (
-                    <li
-                      className="day-divider"
-                      style={{
-                        background: rgbToCss(dayColor(dayNumber)),
-                        color: rgbToCss(contrastText(dayColor(dayNumber))),
-                      }}
-                    >
-                      <div className="day-divider-top">
-                        <h2 className="day-divider-label">{dayLabel(dayNumber)}</h2>
-                        <span className="day-divider-date">{formatDate(expense.date)}</span>
-                      </div>
-                      {foodBalance && (
-                        <>
-                          <span className={`food-left${foodBalance.over ? ' over' : ''}`} title={formatFoodBalance(foodBalance)}>
-                            <Icon name={foodBalance.over ? 'warning' : 'meal'} size={13} />
-                            <span aria-hidden="true">{formatFoodShort(foodBalance)}</span>
-                            <span className="sr-only">{formatFoodBalance(foodBalance)}</span>
-                          </span>
-                          {/* Along the bottom edge of the header: how much of the allowance is gone. */}
-                          <span
-                            className="food-used"
-                            aria-hidden="true"
-                            style={{ width: `${foodUsedShare(foodBalance) * 100}%` }}
-                          />
+          <>
+            {!searching && <p className="list-actions report-actions">{addExpense}</p>}
+            <ol className="timeline">
+              {visible.map((expense, index) => {
+                const previous = visible[index - 1]
+                const opensDay = !!expense.date && expense.date !== previous?.date
+                const opensUndated = !expense.date && (index === 0 || !!previous?.date)
+                const dayNumber = opensDay ? dayNumberByDate.get(expense.date) : undefined
+                const foodBalance =
+                  opensDay ? reportFoodBalance(report, expenses, expense.date) : null
+                const issues = expenseIssues(expense, report, expenses)
+                const thumb = thumbs.get(expense.imageId ?? billFor(expense, expenses)?.imageId ?? '')
+                const time = formatTime(expense.time)
+                const charged = cardCharge(expense, home)
+                return (
+                  <Fragment key={expense.id}>
+                    {dayNumber !== undefined && (
+                      <li
+                        className="day-divider"
+                        style={{
+                          background: rgbToCss(dayColor(dayNumber)),
+                          color: rgbToCss(contrastText(dayColor(dayNumber))),
+                        }}
+                      >
+                        <div className="day-divider-top">
+                          <h2 className="day-divider-label">{dayLabel(dayNumber)}</h2>
+                          <span className="day-divider-date">{formatDate(expense.date)}</span>
+                        </div>
+                        {foodBalance && (
+                          <>
+                            <span className={`food-left${foodBalance.over ? ' over' : ''}`} title={formatFoodBalance(foodBalance)}>
+                              <Icon name={foodBalance.over ? 'warning' : 'meal'} size={13} />
+                              <span aria-hidden="true">{formatFoodShort(foodBalance)}</span>
+                              <span className="sr-only">{formatFoodBalance(foodBalance)}</span>
+                            </span>
+                            {/* Along the bottom edge of the header: how much of the allowance is gone. */}
+                            <span
+                              className="food-used"
+                              aria-hidden="true"
+                              style={{ width: `${foodUsedShare(foodBalance) * 100}%` }}
+                            />
                         </>
                       )}
                     </li>
@@ -925,12 +937,13 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
               )
             })}
           </ol>
+          </>
         )}
 
         <div className="fab-pair">
-          <button className="fab" onClick={onAddExpense}>
-            <Icon name="plus" size={20} />
-            {t('Add expense')}
+          <button className="fab" onClick={() => onScan?.()}>
+            <Icon name="camera" size={20} />
+            {t('Scan receipt')}
           </button>
           <button className="fab second" onClick={() => onAddMany?.()}>
             <Icon name="image" size={20} />

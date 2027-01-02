@@ -599,6 +599,29 @@ export default function ExpenseEditor({
     if (invalid.field === 'personalAmount' && moreDetails.current) moreDetails.current.open = true
     inputs[invalid.field].current?.focus()
   }, [invalid])
+  // The message under it can be just off the screen, as can one about the save
+  // itself, which stands at the top while the button is at the foot.
+  const errorBox = useRef<HTMLParagraphElement>(null)
+  const saveErrorBox = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (invalid) errorBox.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [invalid])
+  useEffect(() => {
+    if (saveError) saveErrorBox.current?.scrollIntoView?.({ block: 'center' })
+  }, [saveError])
+
+  /**
+   * What is wrong with a field, right under it. It stood above all of them,
+   * out of sight on a phone for any field further down: Save seemed to do
+   * nothing but move to the title.
+   */
+  const problemWith = (...fields: InvalidField[]) =>
+    invalid &&
+    fields.includes(invalid.field) && (
+      <p className="field-problem" role="alert" id={errorId} ref={errorBox}>
+        {invalid.message}
+      </p>
+    )
 
   const set = (patch: Partial<Draft>) => {
     for (const key of Object.keys(patch)) typedRef.current.add(key as keyof Draft)
@@ -1559,12 +1582,7 @@ export default function ExpenseEditor({
 
           <div className="editor-fields">
             {saveError && (
-              <div className="scan-banner warn" role="alert">{saveError}</div>
-            )}
-            {invalid && (
-              <div className="scan-banner warn" role="alert" id={errorId}>
-                {invalid.message}
-              </div>
+              <div className="scan-banner warn" role="alert" ref={saveErrorBox}>{saveError}</div>
             )}
 
             {/* The figures the scan fills in come first, in the order they are
@@ -1622,6 +1640,7 @@ export default function ExpenseEditor({
                       <option value="km">{t('Kilometers')}</option>
                     </select>
                   </label>
+                  {problemWith('distance')}
                   <label className="field">
                     <span>{unit === 'mi' ? t('Rate per mile') : t('Rate per kilometer')}</span>
                     <input
@@ -1668,6 +1687,7 @@ export default function ExpenseEditor({
                   onChange={(e) => set({ currency: e.target.value.toUpperCase() })}
                 />
               </label>
+              {problemWith('amount', 'rate', 'currency')}
               {recentCurrencies.length > 1 && (
                 // One tap for a code used before, so a trip abroad doesn't
                 // need it typed. Shown only once more than one is in use.
@@ -1727,6 +1747,7 @@ export default function ExpenseEditor({
                   </small>
                 </div>
               )}
+              {problemWith('charge')}
               <label className="field">
                 <span>{t('Date')}</span>
                 <input
@@ -1749,6 +1770,7 @@ export default function ExpenseEditor({
                   onChange={(e) => set({ time: e.target.value })}
                 />
               </label>
+              {problemWith('date', 'time')}
               {askDate && (
                 <div className="scan-question" role="group" aria-labelledby={dateQuestionId}>
                   <span id={dateQuestionId}>{t('The day and month could be either way round. Which is it?')}</span>
@@ -1800,6 +1822,7 @@ export default function ExpenseEditor({
                   onChange={(e) => set({ title: e.target.value })}
                 />
               </label>
+              {problemWith('title')}
             </div>
 
             {ownBill && (
@@ -1871,6 +1894,7 @@ export default function ExpenseEditor({
                     </div>
                   ))
                 )}
+                {problemWith('items')}
                 {items.length > 0 && leftOnBill > 0 && (
                   <p className="bill-left" role="status">
                     {t('{amount} stays on this expense.', { amount: formatMoney(leftOnBill, itemCurrency) })}
@@ -1908,6 +1932,7 @@ export default function ExpenseEditor({
                     onChange={(e) => set({ personalAmount: e.target.value })}
                   />
                 </label>
+                {problemWith('personalAmount')}
                 <label className="field span-2">
                   <span>{t('Notes')}</span>
                   <textarea

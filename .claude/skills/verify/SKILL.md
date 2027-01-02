@@ -37,7 +37,7 @@ Flows worth driving:
 - Add many: `button:has-text("Add many")`, on the home screen or in a report,
   and give the `filechooser` several files. Wait for `.import-done`; its
   `.import-open` button opens the report. One file alone opens the editor.
-- Add expense inside a report: `.fab:has-text("Add expense")` → `.capture-buttons .capture-btn:nth-child(2)`.
+- Add expense inside a report: `button:has-text("Add expense")` at the top of the list → `.capture-buttons .capture-btn:nth-child(2)`.
 - Order: expenses sort by date, then time, then position. There are no move
   arrows; moving to another report is the editor's Report `select`.
 - Delete: "Delete expense" in the editor, "Delete report" in the report menu

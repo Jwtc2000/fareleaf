@@ -8,6 +8,17 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.70.0] - 2027-01-02
+
+### Added
+- Scan receipt inside a report. The camera opens on one tap, and the receipt goes into that
+  report. Add expense, for one typed in by hand, mileage or an email, is at the top of the list.
+
+### Fixed
+- What is wrong with a field is said right under it. It stood above the first field, off the
+  screen on a phone, so Save could seem to do nothing but move to the title.
+- "Ready for the next receipt" goes away once the report is showing.
+
 ## [1.69.4] - 2027-01-02
 
 ### Fixed
