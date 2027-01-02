@@ -28,7 +28,7 @@ import { expenseMatches } from '../search'
 import TripDayMeals, { amountsOf, draftsOf, type MealAmountDrafts } from './TripDayMeals'
 import { foodUsedShare, formatFoodBalance, formatFoodShort, formatPersonalTotal, reportFoodBalance } from '../mealAllowance'
 import { formatMileage } from '../mileage'
-import { getProfile, type Profile } from '../profile'
+import { getProfile, keepProject, saveProfile, type Profile } from '../profile'
 import { MAX_STRING_LENGTH } from '../backup'
 import { billFor } from '../bill'
 import { expenseIssues, ISSUE_LABEL } from '../readiness'
@@ -111,6 +111,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onScan, onA
   const tripDateErrorId = useId()
   const [allowanceCurrencyBad, setAllowanceCurrencyBad] = useState(false)
   const allowanceCurrencyErrorId = useId()
+  const projectHintId = useId()
   const tripStartInput = useRef<HTMLInputElement>(null)
   const tripEndInput = useRef<HTMLInputElement>(null)
   const allowanceInput = useRef<HTMLInputElement>(null)
@@ -123,6 +124,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onScan, onA
   const tripStartBad = !!tripDateError && (halfTyped(tripStartInput) || !tripDateOk(tripStartDraft, report?.startDate))
   const tripEndBad = !!tripDateError && (halfTyped(tripEndInput) || !tripDateOk(tripEndDraft, report?.endDate))
   const [profile, setProfile] = useState<Profile>(() => getProfile())
+  const [projectDraft, setProjectDraft] = useState('')
   const [exchangeRateDrafts, setExchangeRateDrafts] = useState<Record<string, string>>({})
   const thumbsRef = useRef<Map<string, string>>(new Map())
   // Fields in the drawer save when they lose focus. Closing it with Escape,
@@ -159,6 +161,8 @@ export default function ReportView({ reportId, onBack, onAddExpense, onScan, onA
       }
     }
     setMenuOpen(false)
+    // A number typed without tapping Add, which every other field here would have saved.
+    addProjectNumber()
   }
   const menuRef = useModal<HTMLDivElement>(menuOpen, () => closeMenu())
   // Kept on screen for the slide-out after menuOpen goes false; see usePresence.
@@ -286,6 +290,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onScan, onA
     setAllowanceCurrencyBad(false)
     // Re-read in case the saved project list was edited since this screen opened.
     setProfile(getProfile())
+    setProjectDraft('')
     setExchangeRateDrafts({})
     setMenuOpenAt(at)
     setMenuOpen(true)
@@ -329,6 +334,19 @@ export default function ReportView({ reportId, onBack, onAddExpense, onScan, onA
   const saveProjectNumber = async (projectNumber: string) => {
     if (!report) return
     await updateReport((latest) => ({ ...latest, projectNumber }))
+  }
+
+  /** Charges this report to the number typed in its menu, and keeps it for others. */
+  const addProjectNumber = () => {
+    if (!projectDraft.trim()) return
+    // Read again, so that a profile changed in another tab is kept.
+    const kept = keepProject(getProfile(), projectDraft)
+    setProjectDraft('')
+    // First: it needs no room in the small store the profile is in, which
+    // throws when it is full (GlobalErrorToast says so).
+    void saveProjectNumber(kept.code)
+    saveProfile(kept.profile)
+    setProfile(kept.profile)
   }
 
   const setFiled = async (filed: boolean) => {
@@ -585,16 +603,14 @@ export default function ReportView({ reportId, onBack, onAddExpense, onScan, onA
                   )}
                 </DrawerSection>
 
-                <DrawerSection title={t('Project number')} value={report.projectNumber || (profile.projects.length > 0 ? t('Add') : undefined)}>
+                <DrawerSection title={t('Project number')} value={report.projectNumber || profile.projectNumber || t('Add')}>
                   <p className="muted">
-                    {profile.projects.length > 0
-                      ? t("Which project this report is charged to — it's printed on the PDF summary page.")
-                      : t('Save project numbers in the home screen menu to charge reports to different projects.')}
+                    {t("Which project this report is charged to — it's printed on the PDF summary page.")}
                   </p>
                   {/* Also when the list is empty but this report still has a
                       number, so it can be changed or cleared. */}
                   {(profile.projects.length > 0 || !!report.projectNumber) && (
-                    <div className="field-grid">
+                    <div className="field-grid project-pick">
                       <ProjectSelect
                         value={report.projectNumber ?? ''}
                         projects={
@@ -608,6 +624,33 @@ export default function ReportView({ reportId, onBack, onAddExpense, onScan, onA
                       />
                     </div>
                   )}
+                  <form
+                    className="project-add"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      if (!projectDraft.trim()) return
+                      const menu = menuRef.current
+                      addProjectNumber()
+                      // On to the list, which has the number now. Add is off
+                      // again, and the focus would be lost with it.
+                      requestAnimationFrame(() => menu?.querySelector<HTMLElement>('.project-pick select')?.focus())
+                    }}
+                  >
+                    <input
+                      aria-label={t('Project number to add')}
+                      aria-describedby={projectHintId}
+                      maxLength={MAX_STRING_LENGTH}
+                      placeholder="PRJ-42"
+                      value={projectDraft}
+                      onChange={(e) => setProjectDraft(e.target.value)}
+                    />
+                    <button type="submit" className="btn primary small" disabled={!projectDraft.trim()}>
+                      {t('Add')}
+                    </button>
+                  </form>
+                  <p className="muted" id={projectHintId}>
+                    {t('A number you add here is saved for your other reports too.')}
+                  </p>
                 </DrawerSection>
               </DrawerGroup>
 

@@ -156,6 +156,21 @@ export function addProject(profile: Profile, code: string): Profile {
   }
 }
 
+/**
+ * Keep a number typed for one report among the saved ones. Unlike addProject it
+ * never becomes the default: that would charge every other report without a
+ * number of its own to this project. `code` is the number as it is saved, which
+ * may differ from what was typed in its capitals.
+ */
+export function keepProject(profile: Profile, typed: string): { profile: Profile; code: string } {
+  const projects = normalizeProjects([...profile.projects, typed])
+  const key = typed.trim().toLowerCase()
+  return {
+    profile: { ...profile, projects },
+    code: projects.find((p) => p.toLowerCase() === key) ?? typed.trim(),
+  }
+}
+
 /** Remove a project number, clearing the default if that's what was removed. */
 export function removeProject(profile: Profile, code: string): Profile {
   const projects = profile.projects.filter((p) => p !== code)

@@ -544,8 +544,7 @@ export const zh: Record<Key, string> = {
   'Not set': '未设置',
   'Project Number': '项目编号',
   "Which project this report is charged to — it's printed on the PDF summary page.": '此报告入账的项目，印在 PDF 摘要页上。',
-  'Save project numbers in the home screen menu to charge reports to different projects.':
-    '在主页菜单中保存项目编号，即可将报告入账到不同的项目。',
+  'A number you add here is saved for your other reports too.': '在此添加的编号也会保存，供其他报告使用。',
   'Charge to': '入账项目',
   'Status': '状态',
   'Last exported {when}.': '上次导出：{when}。',

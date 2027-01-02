@@ -532,7 +532,7 @@ export const zhHant: Record<Key, string> = {
   'Not set': '未設定',
   'Project Number': '專案編號',
   "Which project this report is charged to — it's printed on the PDF summary page.": '此報告計入的專案，印在 PDF 摘要頁上。',
-  'Save project numbers in the home screen menu to charge reports to different projects.': '在首頁選單中儲存專案編號，就能將報告計入不同的專案。',
+  'A number you add here is saved for your other reports too.': '在這裡新增的編號也會儲存，供其他報告使用。',
   'Charge to': '計入專案',
   'Status': '狀態',
   'Last exported {when}.': '上次匯出：{when}。',

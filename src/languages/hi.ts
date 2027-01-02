@@ -587,8 +587,7 @@ export const hi: Record<Key, string> = {
   'Project Number': 'प्रोजेक्ट नंबर',
   "Which project this report is charged to — it's printed on the PDF summary page.":
     'जिस प्रोजेक्ट में यह रिपोर्ट डाली जाती है। यह PDF के सारांश पेज पर छपता है।',
-  'Save project numbers in the home screen menu to charge reports to different projects.':
-    'अलग-अलग प्रोजेक्ट में रिपोर्ट डालने के लिए होम स्क्रीन के मेन्यू में प्रोजेक्ट नंबर सेव करें।',
+  'A number you add here is saved for your other reports too.': 'यहाँ जोड़ा गया नंबर आपकी दूसरी रिपोर्टों के लिए भी सेव हो जाता है।',
   'Charge to': 'इसमें डालें',
   'Status': 'स्थिति',
   'Last exported {when}.': 'पिछला एक्सपोर्ट: {when}।',

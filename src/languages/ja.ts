@@ -553,8 +553,7 @@ export const ja: Record<Key, string> = {
   'Project Number': 'プロジェクト番号',
   "Which project this report is charged to — it's printed on the PDF summary page.":
     'このレポートの請求先プロジェクトです。PDFの概要ページに印刷されます。',
-  'Save project numbers in the home screen menu to charge reports to different projects.':
-    'ホーム画面のメニューでプロジェクト番号を保存すると、レポートごとに請求先を分けられます。',
+  'A number you add here is saved for your other reports too.': 'ここで追加した番号は、ほかのレポートでも使えるように保存されます。',
   'Charge to': '請求先',
   'Status': '状態',
   'Last exported {when}.': '前回の書き出し：{when}。',

@@ -579,8 +579,7 @@ export const ptPT: Record<Key, string> = {
   'Project Number': 'Número do projeto',
   "Which project this report is charged to — it's printed on the PDF summary page.":
     'O projeto a que este relatório é imputado. Aparece na página de resumo do PDF.',
-  'Save project numbers in the home screen menu to charge reports to different projects.':
-    'Guarde números de projeto no menu do ecrã inicial para imputar relatórios a projetos diferentes.',
+  'A number you add here is saved for your other reports too.': 'O número que adicionar aqui fica guardado também para os seus outros relatórios.',
   'Charge to': 'Imputar a',
   'Status': 'Estado',
   'Last exported {when}.': 'Última exportação: {when}.',

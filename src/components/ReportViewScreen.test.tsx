@@ -437,6 +437,32 @@ describe('the report menu', () => {
       localStorage.removeItem('br.profile')
     }
   })
+
+  it('adds a project number here, for this report and the list, without making it the default', async () => {
+    try {
+      const { db } = await renderReport()
+      const menu = await openMenu()
+      const number = within(menu).getByLabelText('Project number to add')
+      fireEvent.change(number, { target: { value: ' PRJ-NEW-1 ' } })
+      fireEvent.submit(number)
+      await waitFor(async () => expect((await stored(db)).projectNumber).toBe('PRJ-NEW-1'))
+      const pick = await within(menu).findByLabelText('Charge to')
+      await waitFor(() => expect(pick).toHaveFocus())
+      expect(pick).toHaveValue('PRJ-NEW-1')
+      // The default would charge every other report to it too.
+      expect(JSON.parse(localStorage.getItem('br.profile')!)).toMatchObject({ projects: ['PRJ-NEW-1'], projectNumber: '' })
+
+      // One typed and not added is kept when the menu closes, in the capitals already saved.
+      fireEvent.change(pick, { target: { value: '' } })
+      await waitFor(async () => expect((await stored(db)).projectNumber).toBe(''))
+      fireEvent.change(number, { target: { value: 'prj-new-1' } })
+      fireEvent.click(within(menu).getByRole('button', { name: /close/i }))
+      await waitFor(async () => expect((await stored(db)).projectNumber).toBe('PRJ-NEW-1'))
+      expect(JSON.parse(localStorage.getItem('br.profile')!).projects).toEqual(['PRJ-NEW-1'])
+    } finally {
+      localStorage.removeItem('br.profile')
+    }
+  })
 })
 
 describe('renaming a report', () => {

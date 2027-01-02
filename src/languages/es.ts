@@ -602,8 +602,7 @@ export const es = {
   'Project Number': 'Número de proyecto',
   "Which project this report is charged to — it's printed on the PDF summary page.":
     'El proyecto al que se carga este informe. Aparece en la página de resumen del PDF.',
-  'Save project numbers in the home screen menu to charge reports to different projects.':
-    'Guarda números de proyecto en el menú de la pantalla de inicio para cargar informes a distintos proyectos.',
+  'A number you add here is saved for your other reports too.': 'El número que añadas aquí se guarda también para tus otros informes.',
   'Charge to': 'Cargar a',
   'Status': 'Estado',
   'Last exported {when}.': 'Última exportación: {when}.',

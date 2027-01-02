@@ -604,8 +604,7 @@ export const de: Record<Key, string> = {
   'Project Number': 'Projektnummer',
   "Which project this report is charged to — it's printed on the PDF summary page.":
     'Das Projekt, dem diese Abrechnung zugeordnet wird. Es steht auf der Übersichtsseite der PDF.',
-  'Save project numbers in the home screen menu to charge reports to different projects.':
-    'Speichern Sie Projektnummern im Menü des Startbildschirms, um Abrechnungen verschiedenen Projekten zuzuordnen.',
+  'A number you add here is saved for your other reports too.': 'Eine hier hinzugefügte Nummer wird auch für Ihre anderen Abrechnungen gespeichert.',
   'Charge to': 'Zuordnen zu',
   'Status': 'Status',
   'Last exported {when}.': 'Zuletzt exportiert: {when}.',

@@ -594,8 +594,7 @@ export const pt: Record<Key, string> = {
   'Project Number': 'Número do projeto',
   "Which project this report is charged to — it's printed on the PDF summary page.":
     'O projeto em que este relatório é lançado. Ele aparece na página de resumo do PDF.',
-  'Save project numbers in the home screen menu to charge reports to different projects.':
-    'Salve números de projeto no menu da tela inicial para lançar relatórios em projetos diferentes.',
+  'A number you add here is saved for your other reports too.': 'O número que você adicionar aqui fica salvo também para os seus outros relatórios.',
   'Charge to': 'Lançar em',
   'Status': 'Situação',
   'Last exported {when}.': 'Última exportação: {when}.',

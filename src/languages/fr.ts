@@ -609,8 +609,7 @@ export const fr: Record<Key, string> = {
   'Project Number': 'Numéro de projet',
   "Which project this report is charged to — it's printed on the PDF summary page.":
     'Le projet auquel ce rapport est imputé. Il est imprimé sur la page de résumé du PDF.',
-  'Save project numbers in the home screen menu to charge reports to different projects.':
-    "Enregistrez des numéros de projet dans le menu de l'écran d'accueil pour imputer vos rapports à différents projets.",
+  'A number you add here is saved for your other reports too.': 'Un numéro ajouté ici est aussi enregistré pour vos autres rapports.',
   'Charge to': 'Imputer à',
   'Status': 'Statut',
   'Last exported {when}.': 'Dernier export : {when}.',
