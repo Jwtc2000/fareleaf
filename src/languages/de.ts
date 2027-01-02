@@ -593,8 +593,6 @@ export const de: Record<Key, string> = {
     'Die Währung der Summen dieser Abrechnung, hier sowie in PDF und CSV. Jede Hauswährung hat eigene Wechselkurse und Kartenabbuchungen. Sie bleiben gespeichert, wenn Sie die Währung ändern.',
   'New reports give their totals in this currency. To change a report you already have, use its own menu.':
     'Neue Abrechnungen geben ihre Summen in dieser Währung an. Eine vorhandene Abrechnung ändern Sie in ihrem eigenen Menü.',
-  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    '1 Einheit jeder Währung in {currency}. Diese App greift nicht auf das Internet zu, daher gibt es keinen aktuellen Kurs. Gilt für die Beträge in {currency} hier sowie in PDF und CSV, außer bei Ausgaben, für die Sie die Kartenabbuchung eingegeben haben.',
   'Excludes {currencies}: no rate set': 'ohne {currencies}: kein Kurs festgelegt',
   'e.g. 1.08': 'z. B. 1.08',
   'Trip dates': 'Reisedaten',
@@ -833,8 +831,6 @@ export const de: Record<Key, string> = {
   '{n} receipt': '{n} Beleg',
   '{n} receipts': '{n} Belege',
   'Handles other currencies': 'Kommt mit anderen Währungen zurecht',
-  'Enter a rate, or exactly what your card was charged.':
-    'Geben Sie einen Kurs ein oder genau den Betrag, mit dem Ihre Karte belastet wurde.',
   'During the trip': 'Während der Reise',
   'Meal allowance, day by day': 'Verpflegungspauschale, Tag für Tag',
   'See what is left each day, without the meals your company skips.':
@@ -903,8 +899,6 @@ export const de: Record<Key, string> = {
   'Enter receipts in another currency': 'Belege in einer anderen Währung eingeben',
   'Enter the amount as it is on the receipt, and check the currency beside it.':
     'Geben Sie den Betrag so ein, wie er auf dem Beleg steht, und prüfen Sie die Währung daneben.',
-  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
-    'Geben Sie unter <b>Wechselkurse</b> ein, wie viel eine Einheit dieser Währung in Ihrer wert ist.',
   'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
     'Wenn Sie wissen, womit Ihre Karte belastet wurde, geben Sie das bei der Ausgabe ein. Es gilt dann anstelle des Kurses.',
   'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
@@ -973,16 +967,12 @@ export const de: Record<Key, string> = {
   'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
     'Ja, aber jedes Gerät hat seine eigenen Belege. Um sie zu übertragen, sichern Sie auf dem einen und stellen auf dem anderen wieder her.',
   'Can my company see my receipts?': 'Kann mein Unternehmen meine Belege sehen?',
-  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
-    'Nur die, die Sie senden. Nichts verlässt dieses Gerät, bevor Sie selbst eine Datei exportieren oder teilen.',
   'Does it cost anything?': 'Kostet das etwas?',
   'Which receipts can it read?': 'Welche Belege kann die App lesen?',
   'It read something wrong. What can I do?': 'Etwas wurde falsch gelesen. Was kann ich tun?',
   'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
     'Überschreiben Sie es, vor dem Speichern oder später. Am besten wird ein glatter Beleg bei gutem Licht auf einem scharfen Foto gelesen. Liegt das Foto auf der Seite, tippen Sie auf <b>Drehen</b>.',
   'Why does a total leave some expenses out?': 'Warum fehlen in einer Summe einige Ausgaben?',
-  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
-    'Sie sind in einer Währung, für die es noch keinen Wechselkurs gibt. Die App sucht keine Kurse. Geben Sie ihn im Menü der Abrechnung unter <b>Wechselkurse</b> ein.',
   'I deleted something by mistake. Can I get it back?': 'Ich habe etwas aus Versehen gelöscht. Bekomme ich es zurück?',
   'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
     'Tippen Sie innerhalb von 20 Sekunden auf <b>Rückgängig</b>. Danach hilft nur eine Sicherung, die Sie vorher erstellt haben.',
@@ -1007,4 +997,37 @@ export const de: Record<Key, string> = {
   'Dark mode': 'Dunkler Modus',
   'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
     'Er richtet sich nach Ihrem Gerät. Um selbst Hell oder Dunkel zu wählen, öffnen Sie im Menü <b>Darstellung</b>.',
+
+  // Exchange rates that are looked up: src/rates.ts
+  'Each expense uses the rate for its date from Frankfurter (frankfurter.dev), based on central bank rates. To use one rate for the whole report, enter what 1 unit is in {currency}. An expense with a card charge uses that instead.':
+    'Für jede Ausgabe gilt der Kurs ihres Datums von Frankfurter (frankfurter.dev), der auf Kursen von Zentralbanken beruht. Für einen einzigen Kurs in der ganzen Abrechnung geben Sie ein, wie viel 1 Einheit in {currency} wert ist. Ist bei einer Ausgabe die Kartenabbuchung eingegeben, gilt diese.',
+  'Enter what 1 unit of each currency is in {currency}. An expense with a card charge uses that instead.':
+    'Geben Sie ein, wie viel 1 Einheit jeder Währung in {currency} wert ist. Ist bei einer Ausgabe die Kartenabbuchung eingegeben, gilt diese.',
+  'Looking up rates…': 'Kurse werden abgerufen…',
+  'Look up rates': 'Kurse abrufen',
+  "Couldn't get the rates. Check your connection and try again, or enter a rate.":
+    'Die Kurse konnten nicht abgerufen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut, oder geben Sie einen Kurs ein.',
+  'No published rate was found for every date. Enter a rate for what is missing.':
+    'Nicht für jedes Datum gibt es einen veröffentlichten Kurs. Geben Sie den fehlenden ein.',
+  'Entered by you': 'Von Ihnen eingegeben',
+  'Look up exchange rates': 'Wechselkurse abrufen',
+  "Gets the rate for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates. Only the currencies and dates are sent, never a receipt, a merchant or an amount.":
+    'Ruft den Kurs für das Datum jeder Ausgabe von Frankfurter (frankfurter.dev) ab, der auf Kursen von Zentralbanken beruht. Gesendet werden nur Währungen und Datumsangaben, niemals ein Beleg, ein Händler oder ein Betrag.',
+  "Exchange rates for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates":
+    'Wechselkurse zum Datum jeder Ausgabe von Frankfurter (frankfurter.dev), auf Grundlage von Zentralbankkursen',
+  '<b>New in the privacy policy:</b> the app now looks up exchange rates at Frankfurter (frankfurter.dev). It sends currencies and dates, never your receipts. You can turn this off in the menu.':
+    '<b>Neu in der Datenschutzerklärung:</b> Die App ruft jetzt Wechselkurse bei Frankfurter (frankfurter.dev) ab. Sie sendet Währungen und Datumsangaben, niemals Ihre Belege. Im Menü können Sie das ausschalten.',
+  'The rate for each date is looked up for you. Or enter exactly what your card was charged.':
+    'Der Kurs für jedes Datum wird für Sie abgerufen. Oder geben Sie genau den Betrag ein, mit dem Ihre Karte belastet wurde.',
+  'Under <b>Exchange rates</b>, see the rate found for each date, or enter one of your own.':
+    'Unter <b>Wechselkurse</b> sehen Sie den Kurs für jedes Datum oder geben einen eigenen ein.',
+  "Rates come from Frankfurter (frankfurter.dev), based on central bank rates. Your bank's own rate will differ a little.":
+    'Die Kurse kommen von Frankfurter (frankfurter.dev) und beruhen auf Kursen von Zentralbanken. Der Kurs Ihrer Bank weicht etwas davon ab.',
+  'Only the ones you send. Receipts and reports stay on this device until you export or share a file yourself.':
+    'Nur die, die Sie senden. Belege und Abrechnungen bleiben auf diesem Gerät, bis Sie selbst eine Datei exportieren oder teilen.',
+  "They have no exchange rate yet. Connect to the internet and open the report, and the app looks it up. Or enter one in the report's menu, under <b>Exchange rates</b>.":
+    'Für sie gibt es noch keinen Wechselkurs. Stellen Sie eine Internetverbindung her und öffnen Sie die Abrechnung, dann ruft die App ihn ab. Oder geben Sie ihn im Menü der Abrechnung unter <b>Wechselkurse</b> ein.',
+  'Automatic exchange rates': 'Automatische Wechselkurse',
+  "Each expense in another currency gets the rate for its own date. You can still enter your own, or your card's charge.":
+    'Jede Ausgabe in einer anderen Währung erhält den Kurs ihres eigenen Datums. Sie können weiterhin einen eigenen Kurs oder die Kartenabbuchung eingeben.',
 }

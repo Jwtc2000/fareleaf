@@ -14,6 +14,6 @@ export default defineConfig({
     // anything touching `document`/`canvas`) opt in individually via a
     // `// @vitest-environment jsdom` pragma comment at the top of the file.
     environment: 'node',
-    setupFiles: ['./src/test/localstorage-mock.ts', './src/test/jest-dom-setup.ts'],
+    setupFiles: ['./src/test/no-network.ts', './src/test/localstorage-mock.ts', './src/test/jest-dom-setup.ts'],
   },
 })

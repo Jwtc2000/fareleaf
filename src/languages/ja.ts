@@ -542,8 +542,6 @@ export const ja: Record<Key, string> = {
     'このレポートの合計に使う通貨です。ここと、PDFとCSVに使われます。為替レートとカードの請求額は基準通貨ごとに保存され、通貨を変えても残ります。',
   'New reports give their totals in this currency. To change a report you already have, use its own menu.':
     '新しいレポートの合計はこの通貨になります。すでにあるレポートは、そのレポートのメニューで変更してください。',
-  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    '各通貨1単位あたりの{currency}の金額です。このアプリは通信をしないため、最新のレートは調べられません。ここと、PDFとCSVの{currency}の金額に使われます。ただし、カードの請求額を入力した経費には使われません。',
   'Excludes {currencies}: no rate set': '{currencies}を除く（レート未設定）',
   'e.g. 1.08': '例：1.08',
   'Trip dates': '出張の日付',
@@ -766,7 +764,6 @@ export const ja: Record<Key, string> = {
   '{n} receipt': '領収書{n}枚',
   '{n} receipts': '領収書{n}枚',
   'Handles other currencies': '外貨にも対応',
-  'Enter a rate, or exactly what your card was charged.': '為替レートか、カードに請求された正確な金額を入力します。',
   'During the trip': '出張中',
   'Meal allowance, day by day': '1日ごとの食事手当',
   'See what is left each day, without the meals your company skips.': '会社の対象外の食事を除いて、毎日の残りがわかります。',
@@ -823,8 +820,6 @@ export const ja: Record<Key, string> = {
   'Under <b>Daily meal allowance</b>, enter what your company pays for a day.': '「<b>1日の食事手当</b>」に、会社が1日に支給する金額を入力します。',
   'Enter receipts in another currency': 'ほかの通貨の領収書を入力する',
   'Enter the amount as it is on the receipt, and check the currency beside it.': '領収書に書かれたとおりの金額を入力し、横の通貨を確認します。',
-  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
-    '「<b>為替レート</b>」に、その通貨の1単位が自分の通貨でいくらになるかを入力します。',
   'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
     'カードに請求された金額がわかる場合は、経費に入力してください。為替レートの代わりに使われます。',
   'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
@@ -882,16 +877,12 @@ export const ja: Record<Key, string> = {
   'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
     'はい。ただし、領収書はそれぞれのデバイスに別々に保存されます。移すには、一方でバックアップし、もう一方で復元してください。',
   'Can my company see my receipts?': '会社に領収書を見られますか？',
-  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
-    '見られるのは、自分で送ったものだけです。ファイルを自分で書き出すか共有するまで、このデバイスの外には何も出ません。',
   'Does it cost anything?': '料金はかかりますか？',
   'Which receipts can it read?': 'どの領収書を読み取れますか？',
   'It read something wrong. What can I do?': '読み取りが間違っていました。どうすればいいですか？',
   'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
     '保存する前でも後でも、入力し直せます。領収書を平らにし、明るい場所でピントを合わせて撮ると、いちばんよく読み取れます。写真が横向きなら「<b>回転</b>」をタップします。',
   'Why does a total leave some expenses out?': '合計に入っていない経費があるのはなぜですか？',
-  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
-    '為替レートがまだない通貨の経費です。アプリはレートを調べません。レポートのメニューの「<b>為替レート</b>」で入力してください。',
   'I deleted something by mistake. Can I get it back?': '間違えて削除しました。元に戻せますか？',
   'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
     '20秒以内に「<b>元に戻す</b>」をタップします。それ以降は、前に作ったバックアップからしか戻せません。',
@@ -914,4 +905,37 @@ export const ja: Record<Key, string> = {
   'Dark mode': 'ダークモード',
   'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
     'デバイスの設定に合わせて切り替わります。自分で明るさを選ぶには、メニューの「<b>外観</b>」を開きます。',
+
+  // Exchange rates that are looked up: src/rates.ts
+  'Each expense uses the rate for its date from Frankfurter (frankfurter.dev), based on central bank rates. To use one rate for the whole report, enter what 1 unit is in {currency}. An expense with a card charge uses that instead.':
+    '各経費には、Frankfurter（frankfurter.dev）が中央銀行のレートをもとに公開する、その日付の為替レートを使います。レポート全体で同じレートを使うには、1単位が{currency}でいくらになるかを入力してください。カードの請求額を入力した経費では、その金額を使います。',
+  'Enter what 1 unit of each currency is in {currency}. An expense with a card charge uses that instead.':
+    '各通貨の1単位が{currency}でいくらになるかを入力してください。カードの請求額を入力した経費では、その金額を使います。',
+  'Looking up rates…': '為替レートを調べています…',
+  'Look up rates': '為替レートを調べる',
+  "Couldn't get the rates. Check your connection and try again, or enter a rate.":
+    '為替レートを取得できませんでした。接続を確認してもう一度試すか、レートを入力してください。',
+  'No published rate was found for every date. Enter a rate for what is missing.':
+    '公開されたレートが見つからない日付があります。足りないレートを入力してください。',
+  'Entered by you': '自分で入力',
+  'Look up exchange rates': '為替レートを自動で調べる',
+  "Gets the rate for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates. Only the currencies and dates are sent, never a receipt, a merchant or an amount.":
+    '各経費の日付の為替レートをFrankfurter（frankfurter.dev）から取得します。中央銀行のレートをもとにしています。送信するのは通貨と日付だけで、領収書、店名、金額は決して送信しません。',
+  "Exchange rates for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates":
+    '各経費の日付の為替レート：Frankfurter（frankfurter.dev）、中央銀行のレートに基づく',
+  '<b>New in the privacy policy:</b> the app now looks up exchange rates at Frankfurter (frankfurter.dev). It sends currencies and dates, never your receipts. You can turn this off in the menu.':
+    '<b>プライバシーポリシーの新しい点：</b>アプリがFrankfurter（frankfurter.dev）で為替レートを調べるようになりました。送信するのは通貨と日付で、領収書は決して送信しません。メニューでオフにできます。',
+  'The rate for each date is looked up for you. Or enter exactly what your card was charged.':
+    '日付ごとの為替レートをアプリが調べます。カードに請求された正確な金額を入力することもできます。',
+  'Under <b>Exchange rates</b>, see the rate found for each date, or enter one of your own.':
+    '「<b>為替レート</b>」で、日付ごとに見つかったレートを確認するか、自分のレートを入力します。',
+  "Rates come from Frankfurter (frankfurter.dev), based on central bank rates. Your bank's own rate will differ a little.":
+    '為替レートはFrankfurter（frankfurter.dev）のもので、中央銀行のレートをもとにしています。お使いの銀行のレートとは少し異なります。',
+  'Only the ones you send. Receipts and reports stay on this device until you export or share a file yourself.':
+    '見られるのは、自分で送ったものだけです。領収書とレポートは、ファイルを自分で書き出すか共有するまで、このデバイスに残ります。',
+  "They have no exchange rate yet. Connect to the internet and open the report, and the app looks it up. Or enter one in the report's menu, under <b>Exchange rates</b>.":
+    '為替レートがまだない経費です。インターネットに接続してレポートを開くと、アプリが調べます。レポートのメニューの「<b>為替レート</b>」で入力することもできます。',
+  'Automatic exchange rates': '為替レートの自動取得',
+  "Each expense in another currency gets the rate for its own date. You can still enter your own, or your card's charge.":
+    '別の通貨の経費に、その日付の為替レートが使われます。自分のレートやカードの請求額も、これまでどおり入力できます。',
 }

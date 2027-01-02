@@ -51,6 +51,9 @@ function fitLine(doc: jsPDF, text: string, width: number): string {
   return `${first.join('').trimEnd()}…`
 }
 
+/** Looked-up exchange rates that are listed one by one; with more, the source alone is given. */
+const MOST_RATES = 15
+
 /**
  * A date in the person's own style, or yyyy-mm-dd when an English report would
  * have letters in it that its reader may not know ("2026年12月14日").
@@ -369,6 +372,13 @@ export async function exportReportPdf(report: Report, expenses: Expense[]): Prom
   }
   if (totals.rates.length > 0) {
     addNote(t('Exchange rates entered by the employee: {rates}', { rates: totals.rates.join(', ') }, 'report'))
+  }
+  if (totals.dailyRates.length > 0) {
+    addNote(t("Exchange rates for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates", undefined, 'report'))
+    // A long trip through many countries would fill the page. The CSV has the rate of every expense.
+    if (totals.dailyRates.length <= MOST_RATES) {
+      addNote(totals.dailyRates.map((r) => `${formatDate(r.date)}: 1 ${r.currency} = ${r.rate} ${home}`).join(' · '))
+    }
   }
   // The number each has in the table, so an approver knows which to look for on
   // the card statement and which went by a rate.

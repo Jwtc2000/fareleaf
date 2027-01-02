@@ -25,6 +25,7 @@ import type { OwnLogo } from '../ownLogo'
 import { driftArt, SCENES } from '../pdfArt'
 import { pdfThemeOf, withPdfTheme, type PdfThemeId } from '../pdfThemes'
 import { getProfile, saveProfile } from '../profile'
+import { useDailyRates } from '../hooks/useDailyRates'
 import { useKeepClear } from '../hooks/useKeepClear'
 import { useScreen } from '../hooks/useScreen'
 import { scrollToTop } from '../scroller'
@@ -60,6 +61,14 @@ export default function TripSummary({ reportId, onBack, onFinished, onCopy, onEd
   const [done, setDone] = useState<Kind | null>(null)
   // Drawn again when the language of the files is picked, which is kept outside React.
   const [, setLanguagePicked] = useState(0)
+  const save = async (change: (latest: Report) => Report | null) => {
+    const next = await updateReport(reportId, change)
+    if (next) setStored((was) => (was ? { ...was, report: next } : was))
+    // Deleted in another tab: there is nothing left to show.
+    else onBack()
+    return !!next
+  }
+  const lookup = useDailyRates(stored?.report, stored?.expenses ?? [], save)
   const look = useRef<HTMLHeadingElement>(null)
   const leave = useRef(onBack)
   leave.current = onBack
@@ -88,14 +97,6 @@ export default function TripSummary({ reportId, onBack, onFinished, onCopy, onEd
   const mealColumns = useColumns(mealRows) && mealRows.length <= 5
 
   if (!report) return <p className="muted center">{t('Loading…')}</p>
-
-  const save = async (change: (latest: Report) => Report) => {
-    const next = await updateReport(reportId, change)
-    if (next) setStored({ report: next, expenses })
-    // Deleted in another tab: there is nothing left to show.
-    else onBack()
-    return !!next
-  }
 
   const doExport = async (kind: Kind) => {
     setProblem(null)
@@ -172,7 +173,7 @@ export default function TripSummary({ reportId, onBack, onFinished, onCopy, onEd
   // One more line than the limit is shown rather than counted.
   const listed = check.length > MOST_LISTED + 1 ? check.slice(0, MOST_LISTED) : check
   const settings = rateIssueLines(report, expenses)
-  const note = leftOut.length > 0 && (
+  const note = lookup.busy ? <p className="muted" role="status">{t('Looking up rates…')}</p> : leftOut.length > 0 && (
     <p className="muted">{t('Excludes {currencies}: no rate set', { currencies: leftOut.join(', ') })}</p>
   )
 

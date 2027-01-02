@@ -40,10 +40,9 @@ export interface Report {
    */
   projectNumber?: string
   /**
-   * Manually-entered FOREIGN→USD rate per non-USD currency used in this
-   * report — 1 unit of that currency in US dollars (e.g. `{ EUR: 1.08 }`).
-   * Entered by the user, never fetched: this app makes no network calls
-   * beyond loading itself, so there is no live-rate source to call.
+   * FOREIGN→USD rate per non-USD currency used in this report, typed by the
+   * person — 1 unit of that currency in US dollars (e.g. `{ EUR: 1.08 }`). It
+   * counts for every date, and ahead of anything in `dailyRates`.
    */
   exchangeRates?: Record<string, number>
   /**
@@ -59,6 +58,13 @@ export interface Report {
    * Not nested: salvage.ts reads records no deeper than this.
    */
   homeRates?: Record<string, number>
+  /**
+   * Exchange rates the app looked up (see rates.ts), each for one day:
+   * `{ '2026-12-14 GBP/EUR': 1.17 }` is 1 GBP = 1.17 EUR on that day. Kept with
+   * the report, so that its figures never move and need no connection. Not
+   * nested, like `homeRates`. Added in 1.73.0.
+   */
+  dailyRates?: Record<string, number>
   /**
    * When a PDF or CSV of this report was last handed over (ms since the
    * epoch). Set by the app after an export the browser accepted; added in
@@ -287,7 +293,7 @@ export function isCurrencyCode(v: string): boolean {
 export const CURRENCY_CODE_MESSAGE = 'Enter the three-letter currency code, such as USD, EUR or GBP.' satisfies Key
 
 /** The parts of a report that decide what its expenses are in its home currency. */
-export type HomeFields = Pick<Report, 'exchangeRates' | 'homeCurrency' | 'homeRates'>
+export type HomeFields = Pick<Report, 'exchangeRates' | 'homeCurrency' | 'homeRates' | 'dailyRates'>
 
 /** The currency a report's totals are in: US dollars unless another was chosen. */
 export function homeOf(report: HomeFields | undefined): string {
@@ -299,12 +305,47 @@ export function homeRateKey(currency: string, home: string): string {
   return `${currency}/${home}`
 }
 
-/** What 1 unit of a currency is in the report's home currency, or null when no usable rate was entered. */
-export function rateOf(report: HomeFields | undefined, currency: string): number | null {
+/** The key in `dailyRates` of the rate that turns `currency` into `home` on a day. */
+export function dailyRateKey(date: string, currency: string, home: string): string {
+  return `${date} ${homeRateKey(currency, home)}`
+}
+
+const usable = (rate: number | undefined) => (rate !== undefined && Number.isFinite(rate) && rate > 0 ? rate : null)
+
+/** The rate the person typed for a currency, or null when there is none. */
+export function typedRateOf(report: HomeFields | undefined, currency: string): number | null {
   const home = homeOf(report)
   if (currency === home) return 1
-  const rate = home === 'USD' ? report?.exchangeRates?.[currency] : report?.homeRates?.[homeRateKey(currency, home)]
-  return rate !== undefined && Number.isFinite(rate) && rate > 0 ? rate : null
+  return usable(home === 'USD' ? report?.exchangeRates?.[currency] : report?.homeRates?.[homeRateKey(currency, home)])
+}
+
+/**
+ * What 1 unit of a currency is in the report's home currency on a day: the rate
+ * typed for the report, or else the one looked up for that day. Null with neither.
+ */
+export function rateOf(report: HomeFields | undefined, currency: string, date: string | undefined): number | null {
+  const typed = typedRateOf(report, currency)
+  if (typed !== null || !date) return typed
+  return usable(report?.dailyRates?.[dailyRateKey(date, currency, homeOf(report))])
+}
+
+export interface DailyRate {
+  date: string
+  currency: string
+  rate: number
+}
+
+/** The looked-up rates that decide an amount on this report, each once, in order of date. */
+export function dailyRatesUsed(report: HomeFields, expenses: Expense[]): DailyRate[] {
+  const home = homeOf(report)
+  const found = new Map<string, DailyRate>()
+  for (const e of expenses) {
+    const currency = currencyOf(e.currency)
+    if (cardCharge(e, home) !== null || typedRateOf(report, currency) !== null) continue
+    const rate = rateOf(report, currency, e.date)
+    if (rate !== null) found.set(dailyRateKey(e.date, currency, home), { date: e.date, currency, rate })
+  }
+  return [...found].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, rate]) => rate)
 }
 
 /** The report with the rate for a currency set, or taken away when it is null. */
@@ -319,7 +360,7 @@ export function withRate(report: Report, currency: string, rate: number | null):
 }
 
 /** The parts of an expense that decide what it is in the home currency. */
-export type Convertible = Pick<Expense, 'amount' | 'currency' | 'chargedUsd' | 'homeCharge'>
+export type Convertible = Pick<Expense, 'amount' | 'currency' | 'chargedUsd' | 'homeCharge'> & { date?: string }
 
 /** The card charge entered for an expense in this home currency, as it is stored; undefined when there is none. */
 export function storedCharge(e: Pick<Expense, 'chargedUsd' | 'homeCharge'>, home: string): number | undefined {
@@ -358,7 +399,7 @@ export function cardCharge(e: Convertible, home: string): number | null {
 /**
  * `part` of an expense (all of it, or its personal portion) in the report's
  * home currency: that share of the card charge where one was entered,
- * otherwise converted with the report's rate. Null when there is neither.
+ * otherwise converted with the rate for it (see rateOf). Null when there is neither.
  *
  * Rounded to what the home currency is shown with (none for JPY), so that the
  * figures on the page add up.
@@ -371,7 +412,7 @@ export function inHome(e: Convertible, part: number, report: HomeFields | undefi
   if (charged !== null) {
     return part === e.amount ? charged : roundMoney(withoutNoise((charged * part) / e.amount), displayDecimals(home))
   }
-  const rate = rateOf(report, currency)
+  const rate = rateOf(report, currency, e.date)
   return rate === null ? null : roundMoney(withoutNoise(part * rate), displayDecimals(home))
 }
 
@@ -388,9 +429,8 @@ export interface HomeTotal {
 }
 
 /**
- * Convert a mixed-currency report total to its home currency using
- * manually-entered rates — there is no live-rate source since this app makes
- * no network calls beyond loading itself. A currency with no rate set is
+ * Convert a mixed-currency report total to its home currency, with the rates
+ * typed for the report and those looked up for each date. A currency with no rate is
  * excluded from the total and reported in `missingRates` rather than silently
  * treated as 1:1. An expense with its own card charge needs no rate.
  *

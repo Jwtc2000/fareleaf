@@ -1347,6 +1347,20 @@ body {
 
 /* ---- Saved project numbers ---- */
 
+.daily-rates {
+  list-style: none;
+  margin: 10px 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.daily-rates li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+
 .project-list {
   list-style: none;
   display: flex;

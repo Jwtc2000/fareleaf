@@ -94,6 +94,10 @@ const FIXTURES: Record<string, { sha256: string; expected: Expected }> = {
     sha256: '826cdd35f0a7d2d6bfd98fa8642e6a25e6828f1e529a89501f2f333985758307',
     expected: { reports: 2, expenses: 5, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
   },
+  'v1.73.0.json': {
+    sha256: 'b1260aa36b5e593f5871960ede82c7695517186e98278a274c6c5f0b50f292f9',
+    expected: { reports: 2, expenses: 5, skippedExpenses: 0, unreadableAmounts: 0, clearedAllowances: 0, missingImages: 0, profile: true },
+  },
 }
 
 const { shareOrDownloadFile } = vi.hoisted(() => ({ shareOrDownloadFile: vi.fn() }))
@@ -253,6 +257,7 @@ const EVERY_REPORT_FIELD: Required<Report> = {
   exchangeRates: { GBP: 1.27 },
   homeCurrency: 'EUR',
   homeRates: { 'GBP/EUR': 1.17 },
+  dailyRates: { '2026-11-17 USD/EUR': 0.921 },
   exportedAt: 1796900000000,
   filedAt: 1796990000000,
   exportedContent: '1:sample',
@@ -288,6 +293,7 @@ const EVERY_PROFILE_FIELD: Required<Profile> = {
   projectNumber: 'PRJ-SAMPLE-4',
   projects: ['PRJ-SAMPLE-4'],
   homeCurrency: 'EUR',
+  typedRatesOnly: true,
   expenseSystem: { types: { Meals: 'Sample Meals Type' }, dateStyle: 'month' },
   hidePreparedWith: true,
   pdfTheme: 'plain',

@@ -6,17 +6,17 @@ import { fileURLToPath } from 'node:url'
 /**
  * The tripwire under the privacy position.
  *
- * docs/privacy.html section 4 tells the reader "there is no server, and your
- * data never leaves your device", and section 6 calls loading the app "the one
- * network interaction". The Terms and the consumer health data
+ * docs/privacy.html tells the reader that receipts and reports never leave the
+ * device, and section 6 lists everything that goes over the network: loading
+ * the app, and looking up exchange rates in src/rates.ts with two currency
+ * codes and a span of dates. The Terms and the consumer health data
  * policy lean on the same fact. None of it is enforced by anything
- * except the source: there is no server to inspect, no telemetry to audit, and
- * the Content-Security-Policy is a <meta> tag that constrains where a request
- * may go, not whether one is made at all.
+ * except the source and the Content-Security-Policy, which constrains where a
+ * request may go, not what it carries.
  *
  * So the claim is exactly as durable as this test. If it fails, the app has
- * gained a way to open a connection of its own, and three pages published on
- * the public web have become false descriptions of it. Deleting or loosening
+ * gained another way to open a connection of its own, and three pages published
+ * on the public web have become false descriptions of it. Deleting or loosening
  * this test to make a build pass is therefore not a test change. Either the
  * new code goes, or those pages have to be rewritten first.
  *
@@ -151,7 +151,10 @@ function findNetworkCalls(source: string): string[] {
   return hits
 }
 
-describe('the app opens no network connection of its own', () => {
+/** The one file that may ask another address for something. */
+const RATES_FILE = 'rates.ts'
+
+describe('the app opens no network connection of its own, but for exchange rates', () => {
   // A walk that silently finds nothing would make every assertion below pass
   // while checking no code at all, which is the one failure mode of a tripwire
   // that nobody notices. Pinned against files that have to exist for the app
@@ -166,13 +169,25 @@ describe('the app opens no network connection of its own', () => {
     expect(SOURCE_FILES.some((f) => f.endsWith('.test.ts') || f.endsWith('.test.tsx'))).toBe(false)
   })
 
-  it.each(SOURCE_FILES)('%s makes no outbound request', (file) => {
+  it.each(SOURCE_FILES.filter((f) => f !== RATES_FILE))('%s makes no outbound request', (file) => {
     const source = readFileSync(join(SRC_DIR, file), 'utf-8')
     // Cheap raw check first, so the comment stripper only ever runs on a file
     // that already looks like a problem. On a clean file the stripper cannot
     // influence the result at all.
     if (!FORBIDDEN.some(({ pattern }) => pattern.test(source))) return
     expect(findNetworkCalls(source)).toEqual([])
+  })
+
+  // The privacy policy says what a request holds. Adding anything to it, or
+  // another request, has to start with the policy.
+  it('asks for exchange rates once, with two currencies and a span of dates only', () => {
+    const source = readFileSync(join(SRC_DIR, RATES_FILE), 'utf-8')
+    expect(findNetworkCalls(source)).toHaveLength(1)
+    expect(source).toContain("const ADDRESS = 'https://api.frankfurter.dev/v2/rates'")
+    expect(source).toContain('new URLSearchParams({ base: currency, quotes: home, from, to })')
+    expect(source).toContain('await fetch(`${ADDRESS}?${query}`, {')
+    expect(source).toContain("credentials: 'omit'")
+    expect(source).not.toMatch(/\bbody:|method:|headers:/)
   })
 
   // The newer text reader is 20 MB, so the app gets it ahead of the first scan

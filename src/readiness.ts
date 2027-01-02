@@ -21,7 +21,7 @@ export function expenseIssues(expense: Expense, report: HomeFields, expenses: Ex
   if (!expense.date) issues.push('no-date')
   if (expense.amount === 0) issues.push('no-amount')
   const currency = code(expense.currency)
-  if (rateOf(report, currency) === null && cardCharge(expense, homeOf(report)) === null) issues.push('no-rate')
+  if (rateOf(report, currency, expense.date) === null && cardCharge(expense, homeOf(report)) === null) issues.push('no-rate')
   return issues
 }
 
@@ -39,7 +39,7 @@ export function rateIssueLines(
   const lines: string[] = []
   const unrated = new Set(
     expenses
-      .filter((e) => rateOf(report, code(e.currency)) === null && cardCharge(e, home) === null)
+      .filter((e) => rateOf(report, code(e.currency), e.date) === null && cardCharge(e, home) === null)
       .map((e) => code(e.currency)),
   )
   if (unrated.size) {

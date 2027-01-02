@@ -591,8 +591,6 @@ export const es = {
     'La moneda de los totales de este informe, aquí y en el PDF y el CSV. Cada moneda principal tiene sus propios tipos de cambio y cargos a la tarjeta, que se conservan si la cambias.',
   'New reports give their totals in this currency. To change a report you already have, use its own menu.':
     'Los informes nuevos dan sus totales en esta moneda. Para cambiar un informe que ya tienes, usa su propio menú.',
-  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    '1 unidad de cada moneda en {currency}. Esta app no se conecta a la red, así que no puede consultar el tipo actual. Se usa para los importes en {currency} de aquí y del PDF y el CSV, salvo en un gasto donde hayas escrito lo que se cargó a tu tarjeta.',
   'Excludes {currencies}: no rate set': 'no incluye {currencies}: falta el tipo de cambio',
   'e.g. 1.08': 'p. ej. 1.08',
   'Trip dates': 'Fechas del viaje',
@@ -834,8 +832,6 @@ export const es = {
   '{n} receipt': '{n} recibo',
   '{n} receipts': '{n} recibos',
   'Handles other currencies': 'Admite otras monedas',
-  'Enter a rate, or exactly what your card was charged.':
-    'Introduce un tipo de cambio o el importe exacto que se cargó en tu tarjeta.',
   'During the trip': 'Durante el viaje',
   'Meal allowance, day by day': 'Asignación para comidas, día a día',
   'See what is left each day, without the meals your company skips.':
@@ -904,8 +900,6 @@ export const es = {
   'Enter receipts in another currency': 'Añadir recibos en otra moneda',
   'Enter the amount as it is on the receipt, and check the currency beside it.':
     'Escribe el importe tal como aparece en el recibo y revisa la moneda que tiene al lado.',
-  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
-    'En <b>Tipos de cambio</b>, escribe cuánto vale una unidad de esa moneda en la tuya.',
   'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
     'Si sabes cuánto se cargó a tu tarjeta, escríbelo en el gasto. Se usa en lugar del tipo de cambio.',
   'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
@@ -971,16 +965,12 @@ export const es = {
   'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
     'Sí, pero cada uno guarda sus propios recibos. Para pasarlos, haz una copia en uno y restáurala en el otro.',
   'Can my company see my receipts?': '¿Puede mi empresa ver mis recibos?',
-  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
-    'Solo los que envíes. Nada sale de este dispositivo hasta que tú exportes o compartas un archivo.',
   'Does it cost anything?': '¿Cuesta algo?',
   'Which receipts can it read?': '¿Qué recibos puede leer?',
   'It read something wrong. What can I do?': 'Leyó algo mal. ¿Qué puedo hacer?',
   'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
     'Corrígelo, antes de guardar o más tarde. Lo que mejor se lee es un recibo liso, con buena luz y bien enfocado. Si la foto está de lado, toca <b>Girar</b>.',
   'Why does a total leave some expenses out?': '¿Por qué un total no incluye algunos gastos?',
-  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
-    'Están en una moneda que aún no tiene tipo de cambio. La app no lo busca. Escríbelo en el menú del informe, en <b>Tipos de cambio</b>.',
   'I deleted something by mistake. Can I get it back?': 'Eliminé algo por error. ¿Puedo recuperarlo?',
   'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
     'Toca <b>Deshacer</b> antes de 20 segundos. Después, solo se puede recuperar con una copia que hayas hecho antes.',
@@ -1004,6 +994,39 @@ export const es = {
   'Dark mode': 'Modo oscuro',
   'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
     'Sigue el ajuste de tu dispositivo. Para elegir tú el modo claro u oscuro, abre <b>Aspecto</b> en el menú.',
+
+  // Exchange rates that are looked up: src/rates.ts
+  'Each expense uses the rate for its date from Frankfurter (frankfurter.dev), based on central bank rates. To use one rate for the whole report, enter what 1 unit is in {currency}. An expense with a card charge uses that instead.':
+    'Cada gasto usa el tipo de cambio de su fecha de Frankfurter (frankfurter.dev), basado en los de los bancos centrales. Para usar un solo tipo en todo el informe, escribe cuánto vale 1 unidad en {currency}. Si un gasto tiene el importe cargado en la tarjeta, se usa ese importe.',
+  'Enter what 1 unit of each currency is in {currency}. An expense with a card charge uses that instead.':
+    'Escribe cuánto vale 1 unidad de cada moneda en {currency}. Si un gasto tiene el importe cargado en la tarjeta, se usa ese importe.',
+  'Looking up rates…': 'Buscando tipos de cambio…',
+  'Look up rates': 'Buscar tipos de cambio',
+  "Couldn't get the rates. Check your connection and try again, or enter a rate.":
+    'No se pudieron obtener los tipos de cambio. Revisa la conexión e inténtalo de nuevo, o escribe uno.',
+  'No published rate was found for every date. Enter a rate for what is missing.':
+    'No hay un tipo de cambio publicado para todas las fechas. Escribe el que falta.',
+  'Entered by you': 'Introducidos por ti',
+  'Look up exchange rates': 'Buscar los tipos de cambio',
+  "Gets the rate for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates. Only the currencies and dates are sent, never a receipt, a merchant or an amount.":
+    'Obtiene el tipo de cambio de la fecha de cada gasto de Frankfurter (frankfurter.dev), basado en los de los bancos centrales. Solo se envían las monedas y las fechas, nunca un recibo, un comercio ni un importe.',
+  "Exchange rates for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates":
+    'Tipos de cambio de la fecha de cada gasto, de Frankfurter (frankfurter.dev), basados en los de los bancos centrales',
+  '<b>New in the privacy policy:</b> the app now looks up exchange rates at Frankfurter (frankfurter.dev). It sends currencies and dates, never your receipts. You can turn this off in the menu.':
+    '<b>Novedad en la política de privacidad:</b> la app ahora busca los tipos de cambio en Frankfurter (frankfurter.dev). Envía monedas y fechas, nunca tus recibos. Puedes desactivarlo en el menú.',
+  'The rate for each date is looked up for you. Or enter exactly what your card was charged.':
+    'La app busca el tipo de cambio de cada fecha. O escribe el importe exacto que se cargó en tu tarjeta.',
+  'Under <b>Exchange rates</b>, see the rate found for each date, or enter one of your own.':
+    'En <b>Tipos de cambio</b>, consulta el tipo encontrado para cada fecha o escribe uno propio.',
+  "Rates come from Frankfurter (frankfurter.dev), based on central bank rates. Your bank's own rate will differ a little.":
+    'Los tipos vienen de Frankfurter (frankfurter.dev) y se basan en los de los bancos centrales. El de tu banco será un poco distinto.',
+  'Only the ones you send. Receipts and reports stay on this device until you export or share a file yourself.':
+    'Solo los que envíes. Los recibos y los informes se quedan en este dispositivo hasta que tú exportes o compartas un archivo.',
+  "They have no exchange rate yet. Connect to the internet and open the report, and the app looks it up. Or enter one in the report's menu, under <b>Exchange rates</b>.":
+    'Aún no tienen tipo de cambio. Conéctate a internet y abre el informe, y la app lo busca. O escríbelo en el menú del informe, en <b>Tipos de cambio</b>.',
+  'Automatic exchange rates': 'Tipos de cambio automáticos',
+  "Each expense in another currency gets the rate for its own date. You can still enter your own, or your card's charge.":
+    'Cada gasto en otra moneda usa el tipo de cambio de su propia fecha. También puedes escribir el tuyo o lo que se cargó en tu tarjeta.',
 }
 
 export type Key = keyof typeof es

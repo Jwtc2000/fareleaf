@@ -39,7 +39,7 @@ export interface FoodBalance {
  * portions) counts against the daily allowance, and what's left.
  *
  * With `allowanceCurrency` set, meals in any other currency are converted to
- * it with the report's own rates, through its home currency. A day that needs a rate nobody has entered
+ * it with the report's rates for the day, through its home currency. A day with a rate missing
  * gets no figure. A meal with its own card charge counts as that charge.
  *
  * Without it (every report from before 1.31.0) the allowance is read as being
@@ -67,7 +67,7 @@ export function foodBalanceForDate(
   const foreign = currencies.filter((c) => c !== currency)
   if (foreign.length > 0) {
     const needed = foreign.filter((c) => meals.some((e) => currencyOf(e.currency) === c && cardCharge(e, home) === null))
-    const missingRates = [...needed, currency].filter((c) => rateOf(report, c) === null).sort()
+    const missingRates = [...needed, currency].filter((c) => rateOf(report, c, date) === null).sort()
     if (missingRates.length > 0) return { ...none, missingRates }
   }
 
@@ -87,11 +87,11 @@ export function foodBalanceForDate(
       .filter((e) => !charged.includes(e))
       .reduce((sum, e) => roundMoney(sum + roundMoney(businessAmount(e), own), own), 0)
     if (c === currency) used += spent
-    else if (spent !== 0) used += roundMoney((spent * rateOf(report, c)!) / rateOf(report, currency)!, decimals)
+    else if (spent !== 0) used += roundMoney((spent * rateOf(report, c, date)!) / rateOf(report, currency, date)!, decimals)
     for (const e of charged) {
       // The charge less the personal part of it, as the report's totals have it.
       const business = cardCharge(e, home)! - inHome(e, personalPortion(e), report)!
-      used += roundMoney(business / rateOf(report, currency)!, decimals)
+      used += roundMoney(business / rateOf(report, currency, date)!, decimals)
     }
     used = roundMoney(used, decimals)
   }

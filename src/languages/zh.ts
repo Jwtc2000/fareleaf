@@ -534,8 +534,6 @@ export const zh: Record<Key, string> = {
     '此报告总额使用的货币，用于此处以及 PDF 和 CSV。每种本位币都有各自的汇率和银行卡扣款金额，更换后仍会保留。',
   'New reports give their totals in this currency. To change a report you already have, use its own menu.':
     '新报告的总额使用这种货币。要更改已有的报告，请使用该报告的菜单。',
-  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    '每种货币 1 单位对应的 {currency} 金额。此应用不联网，因此无法查询实时汇率。用于此处以及 PDF 和 CSV 中的 {currency} 金额，但已输入银行卡扣款金额的费用除外。',
   'Excludes {currencies}: no rate set': '不含 {currencies}（未设置汇率）',
   'e.g. 1.08': '例如 1.08',
   'Trip dates': '行程日期',
@@ -754,7 +752,6 @@ export const zh: Record<Key, string> = {
   '{n} receipt': '{n} 张收据',
   '{n} receipts': '{n} 张收据',
   'Handles other currencies': '支持其他货币',
-  'Enter a rate, or exactly what your card was charged.': '输入汇率，或银行卡实际扣款的金额。',
   'During the trip': '行程中',
   'Meal allowance, day by day': '每天的餐费补贴',
   'See what is left each day, without the meals your company skips.': '查看每天还剩多少，不含公司不报销的餐食。',
@@ -807,8 +804,6 @@ export const zh: Record<Key, string> = {
   'Under <b>Daily meal allowance</b>, enter what your company pays for a day.': '在<b>每日餐费补贴</b>下填写公司每天支付的金额。',
   'Enter receipts in another currency': '录入其他货币的收据',
   'Enter the amount as it is on the receipt, and check the currency beside it.': '按收据上的金额填写，并核对旁边的货币。',
-  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
-    '在<b>汇率</b>下填写一单位该货币相当于多少本国货币。',
   'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
     '如果知道银行卡实际扣款的金额，请填在该笔费用中。它会代替汇率使用。',
   'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
@@ -864,16 +859,12 @@ export const zh: Record<Key, string> = {
   'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
     '可以，但每台设备各自保存自己的收据。要转移收据，请在一台设备上备份，在另一台上恢复。',
   'Can my company see my receipts?': '公司能看到我的收据吗？',
-  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
-    '只能看到你发送的收据。在你自己导出或分享文件之前，任何内容都不会离开此设备。',
   'Does it cost anything?': '需要付费吗？',
   'Which receipts can it read?': '它能识别哪些收据？',
   'It read something wrong. What can I do?': '识别有误，怎么办？',
   'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
     '直接改正即可，保存前后都可以。收据平整、光线充足、照片清晰时，识别效果最好。如果照片是横的，点按<b>旋转</b>。',
   'Why does a total leave some expenses out?': '为什么合计没有包含某些费用？',
-  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
-    '这些费用使用的货币还没有汇率。应用不会查询汇率。请在报告菜单的<b>汇率</b>下填写。',
   'I deleted something by mistake. Can I get it back?': '我误删了内容，能找回吗？',
   'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
     '在 20 秒内点按<b>撤销</b>。之后，只有之前做过的备份才能找回。',
@@ -894,4 +885,35 @@ export const zh: Record<Key, string> = {
   'Dark mode': '深色模式',
   'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
     '跟随你的设备设置。要自己选择浅色或深色，请打开菜单中的<b>外观</b>。',
+
+  // Exchange rates that are looked up: src/rates.ts
+  'Each expense uses the rate for its date from Frankfurter (frankfurter.dev), based on central bank rates. To use one rate for the whole report, enter what 1 unit is in {currency}. An expense with a card charge uses that instead.':
+    '每笔费用使用其日期当天的汇率，来自 Frankfurter (frankfurter.dev)，以各国央行汇率为依据。如果整份报告要使用同一汇率，请输入 1 单位相当于多少 {currency}。已输入银行卡扣款金额的费用使用该金额。',
+  'Enter what 1 unit of each currency is in {currency}. An expense with a card charge uses that instead.':
+    '输入每种货币 1 单位相当于多少 {currency}。已输入银行卡扣款金额的费用使用该金额。',
+  'Looking up rates…': '正在查询汇率…',
+  'Look up rates': '查询汇率',
+  "Couldn't get the rates. Check your connection and try again, or enter a rate.": '无法获取汇率。请检查网络连接后重试，或自行输入汇率。',
+  'No published rate was found for every date. Enter a rate for what is missing.': '有些日期没有找到已公布的汇率。请输入缺少的汇率。',
+  'Entered by you': '自行输入',
+  'Look up exchange rates': '自动查询汇率',
+  "Gets the rate for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates. Only the currencies and dates are sent, never a receipt, a merchant or an amount.":
+    '从 Frankfurter (frankfurter.dev) 获取每笔费用日期当天的汇率，以各国央行汇率为依据。只发送货币和日期，绝不发送收据、商家或金额。',
+  "Exchange rates for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates":
+    '每笔费用日期当天的汇率来自 Frankfurter (frankfurter.dev)，以各国央行汇率为依据',
+  '<b>New in the privacy policy:</b> the app now looks up exchange rates at Frankfurter (frankfurter.dev). It sends currencies and dates, never your receipts. You can turn this off in the menu.':
+    '<b>隐私政策新增内容：</b>应用现在会在 Frankfurter (frankfurter.dev) 查询汇率。只发送货币和日期，绝不发送你的收据。你可以在菜单中关闭此功能。',
+  'The rate for each date is looked up for you. Or enter exactly what your card was charged.':
+    '应用会为你查询每个日期的汇率。你也可以输入银行卡实际扣款的金额。',
+  'Under <b>Exchange rates</b>, see the rate found for each date, or enter one of your own.':
+    '在<b>汇率</b>下查看每个日期查到的汇率，或输入自己的汇率。',
+  "Rates come from Frankfurter (frankfurter.dev), based on central bank rates. Your bank's own rate will differ a little.":
+    '汇率来自 Frankfurter (frankfurter.dev)，以各国央行汇率为依据。你的银行所用的汇率会略有不同。',
+  'Only the ones you send. Receipts and reports stay on this device until you export or share a file yourself.':
+    '只能看到你发送的收据。在你自己导出或分享文件之前，收据和报告都留在此设备上。',
+  "They have no exchange rate yet. Connect to the internet and open the report, and the app looks it up. Or enter one in the report's menu, under <b>Exchange rates</b>.":
+    '这些费用还没有汇率。请连接网络并打开报告，应用会自动查询。你也可以在报告菜单的<b>汇率</b>下自行输入。',
+  'Automatic exchange rates': '自动汇率',
+  "Each expense in another currency gets the rate for its own date. You can still enter your own, or your card's charge.":
+    '其他货币的费用会使用其日期当天的汇率。你仍可输入自己的汇率或银行卡扣款金额。',
 }

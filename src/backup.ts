@@ -120,6 +120,8 @@ export const MAX_FILE_BYTES = 600 * 1024 * 1024
 const MAX_EXCHANGE_RATES = 300
 // One for each pair of currencies, so more of them.
 const MAX_HOME_RATES = 10_000
+/** One for each day and currency: years of daily travel. */
+const MAX_DAILY_RATES = 50_000
 /**
  * A date as a browser's date field writes it: a year of four to six digits
  * (Chrome and Firefox go up to 275760), then month and day.
@@ -180,6 +182,8 @@ export function isValidReport(v: unknown): v is FileReport {
       (isPlainObject(v.homeRates) &&
         Object.keys(v.homeRates).length <= MAX_HOME_RATES &&
         Object.values(v.homeRates).every((r) => isFiniteNumber(r) && r > 0))) &&
+    // Added in 1.73.0: rates the app looked up. pickReport leaves out what can't be used.
+    (v.dailyRates === undefined || isPlainObject(v.dailyRates)) &&
     // Added in 1.25.0: when the report was last exported, and when it was
     // marked as filed. Older files have neither.
     (v.exportedAt === undefined || isFiniteNumber(v.exportedAt)) &&
@@ -277,6 +281,15 @@ function pickMealAmounts(amounts: NonNullable<Report['mealAmounts']>): Report['m
   return Object.fromEntries(usable.map((m) => [m, amounts[m]]))
 }
 
+/** Left out where damaged rather than the file refused: the app can look them up again. */
+function pickDailyRates(rates: Record<string, number>): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(rates)
+      .filter(([, rate]) => isFiniteNumber(rate) && rate > 0)
+      .slice(0, MAX_DAILY_RATES),
+  )
+}
+
 export function pickReport(r: FileReport): Report {
   return {
     id: r.id,
@@ -300,6 +313,7 @@ export function pickReport(r: FileReport): Report {
     ...(r.exchangeRates !== undefined ? { exchangeRates: { ...r.exchangeRates } } : {}),
     ...(r.homeCurrency !== undefined ? { homeCurrency: r.homeCurrency } : {}),
     ...(r.homeRates !== undefined ? { homeRates: { ...r.homeRates } } : {}),
+    ...(r.dailyRates !== undefined ? { dailyRates: pickDailyRates(r.dailyRates) } : {}),
     ...(r.exportedAt !== undefined ? { exportedAt: r.exportedAt } : {}),
     ...(r.filedAt !== undefined ? { filedAt: r.filedAt } : {}),
     ...(r.exportedContent !== undefined ? { exportedContent: r.exportedContent } : {}),
@@ -358,6 +372,8 @@ export function pickProfile(p: Profile): Profile {
     ...(isPdfThemeId(p.pdfTheme) ? { pdfTheme: p.pdfTheme } : {}),
     // Added in 1.63.0. Anything but a code is left out rather than the file refused.
     ...(p.homeCurrency && isCurrencyCode(p.homeCurrency) ? { homeCurrency: p.homeCurrency } : {}),
+    // Added in 1.73.0.
+    ...(p.typedRatesOnly === true ? { typedRatesOnly: true } : {}),
   }
 }
 
@@ -653,7 +669,7 @@ export async function commitBackup(plan: BackupPlan): Promise<CommitResult> {
     // about the PDF's look or logo only when that was changed (1.61.0 and 1.67.0), so
     // what was chosen on this device stays. The two fields about the look are
     // one choice, so they come from the same place.
-    const { expenseSystem, hidePreparedWith, pdfTheme, logo, homeCurrency } = getProfile()
+    const { expenseSystem, hidePreparedWith, pdfTheme, logo, homeCurrency, typedRatesOnly } = getProfile()
     const themed = plan.profile.pdfTheme !== undefined || plan.profile.hidePreparedWith === true
     saveProfile({
       ...(expenseSystem ? { expenseSystem } : {}),
@@ -661,6 +677,8 @@ export async function commitBackup(plan: BackupPlan): Promise<CommitResult> {
       ...(pdfTheme && !themed ? { pdfTheme } : {}),
       ...(logo ? { logo } : {}),
       ...(homeCurrency ? { homeCurrency } : {}),
+      // Turned off here stays off: a restore must not start asking for rates.
+      ...(typedRatesOnly ? { typedRatesOnly } : {}),
       ...plan.profile,
     })
     return { profile: 'restored' }
@@ -777,7 +795,8 @@ async function buildBackupBlob(): Promise<{ blob: Blob; unreadable: string[] }> 
     profile.hidePreparedWith === true ||
     profile.pdfTheme !== undefined ||
     profile.logo !== undefined ||
-    profile.homeCurrency !== undefined
+    profile.homeCurrency !== undefined ||
+    profile.typedRatesOnly === true
   const backup: BackupFile = {
     app: APP_ID,
     version: 1,

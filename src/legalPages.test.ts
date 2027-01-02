@@ -166,7 +166,8 @@ describe('legal pages', () => {
     expect(prose).toMatch(/no cookies/i)
     expect(prose).toMatch(/GitHub Pages/)
     expect(prose).toMatch(/Cloudflare/)
-    expect(prose).toMatch(/connect-src 'self'/)
+    expect(prose).toMatch(/connect-src 'self' https:\/\/api\.frankfurter\.dev/)
+    expect(prose).toMatch(/the two currency codes, and the first and last date/)
   })
 
   // The policy enumerates the localStorage keys by name, so a key that isn't
@@ -209,6 +210,7 @@ describe('legal pages', () => {
     exchangeRates: 'currency exchange rates',
     homeCurrency: 'the currency its totals are in',
     homeRates: 'currency exchange rates',
+    dailyRates: 'the exchange rates the app looked up',
     exportedAt: 'when you last exported the report',
     exportedContent: 'a short code worked out from its contents',
     filedAt: 'when you marked it as filed',

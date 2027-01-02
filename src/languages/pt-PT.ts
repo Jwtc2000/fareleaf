@@ -568,8 +568,6 @@ export const ptPT: Record<Key, string> = {
     'A moeda dos totais deste relatório, aqui, no PDF e no CSV. Cada moeda principal tem as suas próprias taxas de câmbio e montantes debitados no cartão, que ficam guardados se a mudar.',
   'New reports give their totals in this currency. To change a report you already have, use its own menu.':
     'Os novos relatórios apresentam os totais nesta moeda. Para alterar um relatório que já tem, use o menu desse relatório.',
-  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    '1 unidade de cada moeda em {currency}. Esta app não acede à Internet, por isso não pode consultar a taxa atual. Usada nos montantes em {currency} aqui, no PDF e no CSV, exceto nas despesas em que introduziu o montante debitado no cartão.',
   'Excludes {currencies}: no rate set': 'sem {currencies}: nenhuma taxa definida',
   'e.g. 1.08': 'ex.: 1.08',
   'Trip dates': 'Datas da viagem',
@@ -803,8 +801,6 @@ export const ptPT: Record<Key, string> = {
   '{n} receipt': '{n} recibo',
   '{n} receipts': '{n} recibos',
   'Handles other currencies': 'Aceita outras moedas',
-  'Enter a rate, or exactly what your card was charged.':
-    'Introduza uma taxa de câmbio ou o montante exato cobrado no seu cartão.',
   'During the trip': 'Durante a viagem',
   'Meal allowance, day by day': 'Subsídio de refeição, dia a dia',
   'See what is left each day, without the meals your company skips.':
@@ -873,8 +869,6 @@ export const ptPT: Record<Key, string> = {
   'Enter receipts in another currency': 'Introduzir recibos noutra moeda',
   'Enter the amount as it is on the receipt, and check the currency beside it.':
     'Introduza o montante tal como está no recibo e verifique a moeda ao lado.',
-  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
-    'Em <b>Taxas de câmbio</b>, introduza quanto vale uma unidade dessa moeda na sua.',
   'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
     'Se sabe quanto foi cobrado no cartão, introduza-o na despesa. É usado em vez da taxa.',
   'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
@@ -940,16 +934,12 @@ export const ptPT: Record<Key, string> = {
   'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
     'Sim, mas cada um guarda os seus próprios recibos. Para os passar, faça uma cópia num e restaure-a no outro.',
   'Can my company see my receipts?': 'A minha empresa pode ver os meus recibos?',
-  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
-    'Só os que enviar. Nada sai deste dispositivo até exportar ou partilhar um ficheiro.',
   'Does it cost anything?': 'Custa alguma coisa?',
   'Which receipts can it read?': 'Que recibos consegue ler?',
   'It read something wrong. What can I do?': 'Leu algo mal. O que posso fazer?',
   'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
     'Corrija, antes de guardar ou mais tarde. Lê-se melhor um recibo bem esticado, com boa luz e numa fotografia nítida. Se a fotografia estiver de lado, toque em <b>Rodar</b>.',
   'Why does a total leave some expenses out?': 'Porque é que um total deixa algumas despesas de fora?',
-  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
-    'Estão numa moeda que ainda não tem taxa de câmbio. A app não procura taxas. Introduza a taxa no menu do relatório, em <b>Taxas de câmbio</b>.',
   'I deleted something by mistake. Can I get it back?': 'Eliminei algo por engano. Posso recuperá-lo?',
   'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
     'Toque em <b>Anular</b> no espaço de 20 segundos. Depois disso, só uma cópia de segurança feita antes o pode recuperar.',
@@ -973,4 +963,37 @@ export const ptPT: Record<Key, string> = {
   'Dark mode': 'Modo escuro',
   'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
     'Segue o seu dispositivo. Para escolher claro ou escuro, abra <b>Aspeto</b> no menu.',
+
+  // Exchange rates that are looked up: src/rates.ts
+  'Each expense uses the rate for its date from Frankfurter (frankfurter.dev), based on central bank rates. To use one rate for the whole report, enter what 1 unit is in {currency}. An expense with a card charge uses that instead.':
+    'Cada despesa usa a taxa da sua data fornecida pelo Frankfurter (frankfurter.dev), com base nas taxas dos bancos centrais. Para usar uma só taxa em todo o relatório, introduza quanto vale 1 unidade em {currency}. Se a despesa tiver o montante debitado no cartão, é esse que é usado.',
+  'Enter what 1 unit of each currency is in {currency}. An expense with a card charge uses that instead.':
+    'Introduza quanto vale 1 unidade de cada moeda em {currency}. Se a despesa tiver o montante debitado no cartão, é esse que é usado.',
+  'Looking up rates…': 'A procurar taxas…',
+  'Look up rates': 'Procurar taxas',
+  "Couldn't get the rates. Check your connection and try again, or enter a rate.":
+    'Não foi possível obter as taxas. Verifique a ligação e tente novamente, ou introduza uma taxa.',
+  'No published rate was found for every date. Enter a rate for what is missing.':
+    'Não há taxa publicada para todas as datas. Introduza a que falta.',
+  'Entered by you': 'Introduzidas por si',
+  'Look up exchange rates': 'Procurar taxas de câmbio',
+  "Gets the rate for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates. Only the currencies and dates are sent, never a receipt, a merchant or an amount.":
+    'Obtém a taxa da data de cada despesa no Frankfurter (frankfurter.dev), com base nas taxas dos bancos centrais. Só são enviadas as moedas e as datas, nunca um recibo, um comerciante ou um montante.',
+  "Exchange rates for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates":
+    'Taxas de câmbio da data de cada despesa, do Frankfurter (frankfurter.dev), com base nas taxas dos bancos centrais',
+  '<b>New in the privacy policy:</b> the app now looks up exchange rates at Frankfurter (frankfurter.dev). It sends currencies and dates, never your receipts. You can turn this off in the menu.':
+    '<b>Novidade na política de privacidade:</b> a app procura agora as taxas de câmbio no Frankfurter (frankfurter.dev). Envia moedas e datas, nunca os seus recibos. Pode desativar esta opção no menu.',
+  'The rate for each date is looked up for you. Or enter exactly what your card was charged.':
+    'A app procura a taxa de cada data por si. Ou introduza o montante exato cobrado no seu cartão.',
+  'Under <b>Exchange rates</b>, see the rate found for each date, or enter one of your own.':
+    'Em <b>Taxas de câmbio</b>, veja a taxa encontrada para cada data ou introduza a sua.',
+  "Rates come from Frankfurter (frankfurter.dev), based on central bank rates. Your bank's own rate will differ a little.":
+    'As taxas vêm do Frankfurter (frankfurter.dev) e baseiam-se nas dos bancos centrais. A do seu banco será um pouco diferente.',
+  'Only the ones you send. Receipts and reports stay on this device until you export or share a file yourself.':
+    'Só os que enviar. Os recibos e os relatórios ficam neste dispositivo até exportar ou partilhar um ficheiro.',
+  "They have no exchange rate yet. Connect to the internet and open the report, and the app looks it up. Or enter one in the report's menu, under <b>Exchange rates</b>.":
+    'Ainda não têm taxa de câmbio. Ligue-se à Internet e abra o relatório, e a app procura a taxa. Ou introduza-a no menu do relatório, em <b>Taxas de câmbio</b>.',
+  'Automatic exchange rates': 'Taxas de câmbio automáticas',
+  "Each expense in another currency gets the rate for its own date. You can still enter your own, or your card's charge.":
+    'Cada despesa noutra moeda usa a taxa da sua própria data. Pode sempre introduzir a sua, ou o montante debitado no cartão.',
 }

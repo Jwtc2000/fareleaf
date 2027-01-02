@@ -24,9 +24,12 @@ accordingly:
   own download or share mechanism. The app uploads nothing itself; where
   the file goes next is up to the user, and a share target they pick
   (a cloud drive, an email app) may send it on.
-- **The sole network access this app makes is loading the app itself**
-  from its own address, fareleaf.com (hosted by Cloudflare). No analytics,
-  no telemetry, no third-party requests of any kind. Cloudflare counts the
+- **The app makes two kinds of request.** It loads itself from its own
+  address, fareleaf.com (hosted by Cloudflare), and it looks up exchange
+  rates at api.frankfurter.dev. A rate request holds two currency codes and
+  a span of dates, nothing else from a report, and can be turned off
+  ([`src/rates.ts`](./src/rates.ts) is the only file that makes one). No
+  analytics, no telemetry, no other third-party requests. Cloudflare counts the
   requests for the app's files and shows the author figures about them, IP
   addresses included; [section 6 of the Privacy Policy](https://fareleaf.com/docs/privacy.html#loading)
   says what.
@@ -34,7 +37,8 @@ accordingly:
 That last point is backed by more than a policy promise. The deployed app
 carries a [Content-Security-Policy](./vite.config.ts) that restricts
 fetch, XMLHttpRequest, WebSocket, EventSource and beacon requests to the
-app's own origin, and blocks form submissions to other origins. It is
+app's own origin and api.frankfurter.dev, and blocks form submissions to
+other origins. It is
 delivered in a `<meta>` tag, and does not govern top-level navigation — a
 compromised dependency could still navigate the page elsewhere. It is a
 strong control, not an absolute one.
@@ -49,7 +53,7 @@ cannot send headers does not have this protection.
 
 **The service worker has its own policy.** A worker loaded from its own URL
 gets its policy from the HTTP response headers of that script, not from the
-document that started it. The host sends `connect-src 'self'` with every
+document that started it. The host sends the same `connect-src` with every
 file, the script of the service worker (`sw.js`, from `vite-plugin-pwa`)
 included. A copy hosted somewhere that cannot send headers runs it with no
 CSP at all.
@@ -60,7 +64,7 @@ the newer reader's and the PDF.js worker the
 same way, as a `blob:` module that imports the real worker script. A `blob:`
 worker inherits the policy of the page that made it, so all three run under the
 app's `<meta>` CSP: in the built app, a request to another origin from inside
-any of them is refused. One exception: if a browser cannot start the PDF
+any of them, api.frankfurter.dev apart, is refused. One exception: if a browser cannot start the PDF
 worker that way (no module workers, or the wrapper fails to load or report in
 time), PDF.js starts it from its own URL instead, and that worker runs with no
 policy, as every PDF worker did before 1.16.1. PDF import keeps working either

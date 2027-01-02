@@ -25,6 +25,8 @@ export interface Profile {
    * Unset is US dollars. Each report keeps its own. Added in 1.63.0.
    */
   homeCurrency?: string
+  /** Never look exchange rates up. Set only when that was turned off. Added in 1.73.0. */
+  typedRatesOnly?: true
   /**
    * Leave the app's name off exported PDFs. Set only when it was turned off.
    * Added in 1.61.0 as a switch. Since 1.67.0 it goes with the plain theme;
@@ -133,6 +135,7 @@ export function getProfile(): Profile {
       ...(logo ? { logo } : {}),
       ...(expenseSystem ? { expenseSystem } : {}),
       ...(isCurrencyCode(str(parsed.homeCurrency)) ? { homeCurrency: str(parsed.homeCurrency) } : {}),
+      ...(parsed.typedRatesOnly === true ? { typedRatesOnly: true } : {}),
     }
   } catch {
     return { ...emptyProfile, projects: [] }

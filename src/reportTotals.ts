@@ -1,5 +1,5 @@
-import type { Expense, HomeFields } from './types'
-import { cardCharge, currencyOf, displayDecimals, formatMoney, formatTotal, homeOf, homeTotal, inHome, rateOf, roundMoney } from './types'
+import type { DailyRate, Expense, HomeFields } from './types'
+import { cardCharge, currencyOf, dailyRatesUsed, displayDecimals, formatMoney, formatTotal, homeOf, homeTotal, inHome, roundMoney, typedRateOf } from './types'
 import { businessAmount, formatPersonalTotal, personalPortion } from './mealAllowance'
 
 export interface ReportTotals {
@@ -22,8 +22,10 @@ export interface ReportTotals {
   missingRates: string[]
   /** What `partialHome` leaves out: "EUR", or "2 EUR expenses" when the rest have a card charge. */
   leftOut: string[]
-  /** The rates used, as "1 EUR = 1.1 USD". */
+  /** The rates used that the person typed, as "1 EUR = 1.1 USD". */
   rates: string[]
+  /** The rates used that the app looked up, one for each day and currency. */
+  dailyRates: DailyRate[]
   /** Any expense is in a currency other than the home currency. */
   hasForeign: boolean
 }
@@ -53,7 +55,10 @@ export function reportTotals(report: HomeFields, expenses: Expense[]): ReportTot
     missingRates: all.missingRates,
     leftOut: all.leftOut,
     hasForeign: foreign.length > 0,
-    rates: foreign.filter((c) => rated.has(c) && !all.missingRates.includes(c)).map((c) => `1 ${c} = ${rateOf(report, c)} ${home}`),
+    rates: foreign
+      .filter((c) => rated.has(c) && typedRateOf(report, c) !== null)
+      .map((c) => `1 ${c} = ${typedRateOf(report, c)} ${home}`),
+    dailyRates: dailyRatesUsed(report, expenses),
   }
 }
 

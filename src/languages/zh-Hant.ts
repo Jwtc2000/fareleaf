@@ -522,8 +522,6 @@ export const zhHant: Record<Key, string> = {
     '此報告總額使用的貨幣，用於這裡以及 PDF 和 CSV。每種本位幣都有各自的匯率和刷卡金額，更換後仍會保留。',
   'New reports give their totals in this currency. To change a report you already have, use its own menu.':
     '新報告的總額會使用這種貨幣。若要變更現有的報告，請使用該報告的選單。',
-  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    '每種貨幣 1 單位換算的 {currency} 金額。此應用程式不會連上網路，因此無法查詢即時匯率。用於這裡以及 PDF 和 CSV 中的 {currency} 金額，但已輸入刷卡金額的費用除外。',
   'Excludes {currencies}: no rate set': '不含 {currencies}（未設定匯率）',
   'e.g. 1.08': '例如 1.08',
   'Trip dates': '行程日期',
@@ -730,7 +728,6 @@ export const zhHant: Record<Key, string> = {
   '{n} receipt': '{n} 張收據',
   '{n} receipts': '{n} 張收據',
   'Handles other currencies': '支援其他幣別',
-  'Enter a rate, or exactly what your card was charged.': '輸入匯率，或卡片實際扣款的金額。',
   'During the trip': '行程中',
   'Meal allowance, day by day': '每天的餐費補貼',
   'See what is left each day, without the meals your company skips.': '查看每天還剩多少，不含公司不報銷的餐食。',
@@ -783,8 +780,6 @@ export const zhHant: Record<Key, string> = {
   'Under <b>Daily meal allowance</b>, enter what your company pays for a day.': '在<b>每日餐費補貼</b>下填寫公司每天支付的金額。',
   'Enter receipts in another currency': '輸入其他幣別的收據',
   'Enter the amount as it is on the receipt, and check the currency beside it.': '依收據上的金額填寫，並檢查旁邊的幣別。',
-  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
-    '在<b>匯率</b>下填寫一單位該幣別相當於多少你使用的貨幣。',
   'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
     '如果知道卡片實際扣款的金額，請填在該筆費用中。它會取代匯率。',
   'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
@@ -840,16 +835,12 @@ export const zhHant: Record<Key, string> = {
   'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
     '可以，但每台裝置各自保存自己的收據。要轉移收據，請在一台裝置上備份，在另一台上還原。',
   'Can my company see my receipts?': '公司看得到我的收據嗎？',
-  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
-    '只看得到你傳送的收據。在你自己匯出或分享檔案之前，任何內容都不會離開此裝置。',
   'Does it cost anything?': '需要付費嗎？',
   'Which receipts can it read?': '它能讀取哪些收據？',
   'It read something wrong. What can I do?': '讀取有誤，該怎麼辦？',
   'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
     '直接改正即可，儲存前後都可以。收據平整、光線充足、照片清晰時，讀取效果最好。如果照片是橫的，點一下<b>旋轉</b>。',
   'Why does a total leave some expenses out?': '為什麼合計沒有包含某些費用？',
-  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
-    '這些費用使用的幣別還沒有匯率。應用程式不會查詢匯率。請在報告選單的<b>匯率</b>下填寫。',
   'I deleted something by mistake. Can I get it back?': '我不小心刪除了內容，找得回來嗎？',
   'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
     '在 20 秒內點一下<b>復原</b>。之後，只有先前做過的備份才能找回。',
@@ -870,4 +861,35 @@ export const zhHant: Record<Key, string> = {
   'Dark mode': '深色模式',
   'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
     '依照你的裝置設定。要自己選擇淺色或深色，請開啟選單中的<b>外觀</b>。',
+
+  // Exchange rates that are looked up: src/rates.ts
+  'Each expense uses the rate for its date from Frankfurter (frankfurter.dev), based on central bank rates. To use one rate for the whole report, enter what 1 unit is in {currency}. An expense with a card charge uses that instead.':
+    '每筆費用使用其日期當天的匯率，來自 Frankfurter (frankfurter.dev)，以各國央行匯率為依據。如果整份報告要使用同一匯率，請輸入 1 單位相當於多少 {currency}。已輸入刷卡金額的費用使用該金額。',
+  'Enter what 1 unit of each currency is in {currency}. An expense with a card charge uses that instead.':
+    '輸入每種貨幣 1 單位相當於多少 {currency}。已輸入刷卡金額的費用使用該金額。',
+  'Looking up rates…': '正在查詢匯率…',
+  'Look up rates': '查詢匯率',
+  "Couldn't get the rates. Check your connection and try again, or enter a rate.": '無法取得匯率。請檢查網路連線後再試一次，或自行輸入匯率。',
+  'No published rate was found for every date. Enter a rate for what is missing.': '有些日期找不到已公布的匯率。請輸入缺少的匯率。',
+  'Entered by you': '自行輸入',
+  'Look up exchange rates': '自動查詢匯率',
+  "Gets the rate for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates. Only the currencies and dates are sent, never a receipt, a merchant or an amount.":
+    '從 Frankfurter (frankfurter.dev) 取得每筆費用日期當天的匯率，以各國央行匯率為依據。只會傳送幣別和日期，絕不傳送收據、商家或金額。',
+  "Exchange rates for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates":
+    '每筆費用日期當天的匯率來自 Frankfurter (frankfurter.dev)，以各國央行匯率為依據',
+  '<b>New in the privacy policy:</b> the app now looks up exchange rates at Frankfurter (frankfurter.dev). It sends currencies and dates, never your receipts. You can turn this off in the menu.':
+    '<b>隱私權政策新增內容：</b>應用程式現在會在 Frankfurter (frankfurter.dev) 查詢匯率。只會傳送幣別和日期，絕不傳送你的收據。你可以在選單中關閉此功能。',
+  'The rate for each date is looked up for you. Or enter exactly what your card was charged.':
+    '應用程式會為你查詢每個日期的匯率。你也可以輸入卡片實際扣款的金額。',
+  'Under <b>Exchange rates</b>, see the rate found for each date, or enter one of your own.':
+    '在<b>匯率</b>下查看每個日期查到的匯率，或輸入自己的匯率。',
+  "Rates come from Frankfurter (frankfurter.dev), based on central bank rates. Your bank's own rate will differ a little.":
+    '匯率來自 Frankfurter (frankfurter.dev)，以各國央行匯率為依據。你的銀行所用的匯率會略有不同。',
+  'Only the ones you send. Receipts and reports stay on this device until you export or share a file yourself.':
+    '只看得到你傳送的收據。在你自己匯出或分享檔案之前，收據和報告都會留在此裝置上。',
+  "They have no exchange rate yet. Connect to the internet and open the report, and the app looks it up. Or enter one in the report's menu, under <b>Exchange rates</b>.":
+    '這些費用還沒有匯率。請連上網路並開啟報告，應用程式會自動查詢。你也可以在報告選單的<b>匯率</b>下自行輸入。',
+  'Automatic exchange rates': '自動匯率',
+  "Each expense in another currency gets the rate for its own date. You can still enter your own, or your card's charge.":
+    '其他幣別的費用會使用其日期當天的匯率。你仍可輸入自己的匯率或刷卡金額。',
 }

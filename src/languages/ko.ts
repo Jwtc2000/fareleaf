@@ -545,8 +545,6 @@ export const ko: Record<Key, string> = {
     '이 보고서의 합계에 쓰는 통화로, 여기와 PDF, CSV에 적용됩니다. 환율과 카드 청구 금액은 기준 통화마다 따로 저장되며, 통화를 바꿔도 남아 있습니다.',
   'New reports give their totals in this currency. To change a report you already have, use its own menu.':
     '새 보고서의 합계는 이 통화로 표시됩니다. 이미 있는 보고서는 해당 보고서의 메뉴에서 바꾸세요.',
-  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    '각 통화 1단위의 {currency} 금액입니다. 이 앱은 네트워크에 연결하지 않으므로 실시간 환율을 조회할 수 없습니다. 여기와 PDF, CSV의 {currency} 금액에 사용되며, 카드 청구 금액을 입력한 경비에는 사용되지 않습니다.',
   'Excludes {currencies}: no rate set': '{currencies} 제외(환율 미설정)',
   'e.g. 1.08': '예: 1.08',
   'Trip dates': '출장 날짜',
@@ -770,7 +768,6 @@ export const ko: Record<Key, string> = {
   '{n} receipt': '영수증 {n}장',
   '{n} receipts': '영수증 {n}장',
   'Handles other currencies': '다른 통화도 지원',
-  'Enter a rate, or exactly what your card was charged.': '환율이나 카드에 실제로 청구된 금액을 입력하세요.',
   'During the trip': '출장 중',
   'Meal allowance, day by day': '날짜별 식비 한도',
   'See what is left each day, without the meals your company skips.':
@@ -832,8 +829,6 @@ export const ko: Record<Key, string> = {
   'Enter receipts in another currency': '다른 통화로 된 영수증 입력하기',
   'Enter the amount as it is on the receipt, and check the currency beside it.':
     '영수증에 적힌 금액을 그대로 입력하고 옆에 있는 통화를 확인하세요.',
-  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
-    '<b>환율</b> 항목에 그 통화 1단위가 내 통화로 얼마인지 입력하세요.',
   'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
     '카드에 청구된 금액을 알고 있다면 경비에 입력하세요. 환율 대신 그 금액이 사용됩니다.',
   'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
@@ -892,16 +887,12 @@ export const ko: Record<Key, string> = {
   'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
     '네, 하지만 영수증은 기기마다 따로 보관됩니다. 옮기려면 한 기기에서 백업하고 다른 기기에서 복원하세요.',
   'Can my company see my receipts?': '회사가 내 영수증을 볼 수 있나요?',
-  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
-    '직접 보낸 것만 볼 수 있습니다. 직접 파일을 내보내거나 공유하기 전에는 아무것도 이 기기를 떠나지 않습니다.',
   'Does it cost anything?': '비용이 드나요?',
   'Which receipts can it read?': '어떤 영수증을 읽을 수 있나요?',
   'It read something wrong. What can I do?': '잘못 읽은 내용이 있어요. 어떻게 하나요?',
   'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
     '저장하기 전이나 나중에 고쳐 입력하세요. 영수증을 평평하게 펴고 밝은 곳에서 초점을 맞춰 찍으면 가장 잘 읽힙니다. 사진이 옆으로 누워 있으면 <b>회전</b> 버튼을 탭하세요.',
   'Why does a total leave some expenses out?': '합계에서 일부 경비가 빠지는 이유는 무엇인가요?',
-  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
-    '아직 환율이 없는 통화로 된 경비입니다. 앱은 환율을 찾아보지 않습니다. 보고서 메뉴의 <b>환율</b> 항목에서 입력하세요.',
   'I deleted something by mistake. Can I get it back?': '실수로 삭제했어요. 되돌릴 수 있나요?',
   'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
     '20초 안에 <b>실행 취소</b> 버튼을 탭하세요. 그 뒤에는 이전에 만든 백업으로만 되돌릴 수 있습니다.',
@@ -924,4 +915,36 @@ export const ko: Record<Key, string> = {
   'Dark mode': '다크 모드',
   'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
     '기기 설정을 따릅니다. 밝게 또는 어둡게를 직접 선택하려면 메뉴에서 <b>화면 모양</b> 항목을 여세요.',
+
+  // Exchange rates that are looked up: src/rates.ts
+  'Each expense uses the rate for its date from Frankfurter (frankfurter.dev), based on central bank rates. To use one rate for the whole report, enter what 1 unit is in {currency}. An expense with a card charge uses that instead.':
+    '각 경비에는 Frankfurter(frankfurter.dev)가 중앙은행 환율을 바탕으로 제공하는 해당 날짜의 환율이 사용됩니다. 보고서 전체에 하나의 환율을 쓰려면 1단위가 {currency}로 얼마인지 입력하세요. 카드 청구 금액을 입력한 경비에는 그 금액이 사용됩니다.',
+  'Enter what 1 unit of each currency is in {currency}. An expense with a card charge uses that instead.':
+    '각 통화 1단위가 {currency}로 얼마인지 입력하세요. 카드 청구 금액을 입력한 경비에는 그 금액이 사용됩니다.',
+  'Looking up rates…': '환율을 찾는 중…',
+  'Look up rates': '환율 찾기',
+  "Couldn't get the rates. Check your connection and try again, or enter a rate.":
+    '환율을 가져오지 못했습니다. 연결을 확인하고 다시 시도하거나 환율을 입력하세요.',
+  'No published rate was found for every date. Enter a rate for what is missing.': '공개된 환율이 없는 날짜가 있습니다. 빠진 환율을 입력하세요.',
+  'Entered by you': '직접 입력',
+  'Look up exchange rates': '환율 자동으로 찾기',
+  "Gets the rate for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates. Only the currencies and dates are sent, never a receipt, a merchant or an amount.":
+    '각 경비 날짜의 환율을 Frankfurter(frankfurter.dev)에서 가져옵니다. 중앙은행 환율을 바탕으로 합니다. 통화와 날짜만 전송되며 영수증, 가맹점, 금액은 절대 전송되지 않습니다.',
+  "Exchange rates for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates":
+    '각 경비 날짜의 환율: Frankfurter(frankfurter.dev), 중앙은행 환율 기준',
+  '<b>New in the privacy policy:</b> the app now looks up exchange rates at Frankfurter (frankfurter.dev). It sends currencies and dates, never your receipts. You can turn this off in the menu.':
+    '<b>개인정보 처리방침의 새 내용:</b> 이제 앱이 Frankfurter(frankfurter.dev)에서 환율을 찾습니다. 통화와 날짜만 보내며 영수증은 절대 보내지 않습니다. 메뉴에서 끌 수 있습니다.',
+  'The rate for each date is looked up for you. Or enter exactly what your card was charged.':
+    '날짜별 환율을 앱이 찾아 줍니다. 카드에 실제로 청구된 금액을 입력해도 됩니다.',
+  'Under <b>Exchange rates</b>, see the rate found for each date, or enter one of your own.':
+    '<b>환율</b> 항목에서 날짜별로 찾은 환율을 확인하거나 직접 입력하세요.',
+  "Rates come from Frankfurter (frankfurter.dev), based on central bank rates. Your bank's own rate will differ a little.":
+    '환율은 Frankfurter(frankfurter.dev)에서 가져오며 중앙은행 환율을 바탕으로 합니다. 이용하는 은행의 환율과는 조금 다릅니다.',
+  'Only the ones you send. Receipts and reports stay on this device until you export or share a file yourself.':
+    '직접 보낸 것만 볼 수 있습니다. 직접 파일을 내보내거나 공유하기 전에는 영수증과 보고서가 이 기기에만 있습니다.',
+  "They have no exchange rate yet. Connect to the internet and open the report, and the app looks it up. Or enter one in the report's menu, under <b>Exchange rates</b>.":
+    '아직 환율이 없는 경비입니다. 인터넷에 연결하고 보고서를 열면 앱이 환율을 찾습니다. 보고서 메뉴의 <b>환율</b> 항목에서 직접 입력해도 됩니다.',
+  'Automatic exchange rates': '자동 환율',
+  "Each expense in another currency gets the rate for its own date. You can still enter your own, or your card's charge.":
+    '다른 통화로 된 경비에 해당 날짜의 환율이 적용됩니다. 직접 정한 환율이나 카드 청구 금액도 계속 입력할 수 있습니다.',
 }

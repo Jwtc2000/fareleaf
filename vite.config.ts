@@ -31,8 +31,12 @@ const commitHash = (() => {
 // cloudflareFilesPlugin below. base-uri/form-action are included anyway since
 // they *are* meta-compatible and cost nothing for a single-page app with no
 // external forms; see SECURITY.md for the frame-ancestors gap itself.
+//
+// api.frankfurter.dev is where src/rates.ts looks exchange rates up, the one
+// address besides its own that the app may ask anything.
+const RATES_ADDRESS = 'https://api.frankfurter.dev'
 const CSP =
-  "default-src 'self'; connect-src 'self'; img-src 'self' blob: data:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"
+  `default-src 'self'; connect-src 'self' ${RATES_ADDRESS}; img-src 'self' blob: data:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'`
 
 // The same policy, adjusted for the standalone pages under docs/ — derived from
 // CSP above rather than written out again, so the two cannot drift apart.
@@ -54,8 +58,9 @@ const CSP =
 // the served page by any other route has no matching hash. The three legal
 // pages have none and so keep inline script blocked outright, which src/legalPages.test.ts independently holds them to.
 //
-// And three grants the app needs and these pages do not are taken away:
-// WebAssembly ('wasm-unsafe-eval'), workers, and blob:/data: images. None of
+// And four grants the app needs and these pages do not are taken away:
+// WebAssembly ('wasm-unsafe-eval'), workers, blob:/data: images, and the address
+// for exchange rates. None of
 // the pages compiles WebAssembly, starts a worker or shows an image that
 // is not a file of its own, so nothing is lost, and a page that is only text
 // keeps only the permissions text needs.
@@ -66,6 +71,7 @@ function docsCsp(html: string): string {
   return CSP.replace("style-src 'self'", () => "style-src 'self' 'unsafe-inline'")
     .replace("script-src 'self' 'wasm-unsafe-eval'", () => ["script-src 'self'", ...hashes].join(' '))
     .replace("img-src 'self' blob: data:", () => "img-src 'self'")
+    .replace(` ${RATES_ADDRESS}`, () => '')
     .replace("worker-src 'self' blob:", () => "worker-src 'none'")
 }
 
@@ -178,7 +184,7 @@ function cloudflareFilesPlugin(): Plugin {
         fileName: '_headers',
         source: [
           '/*',
-          "  Content-Security-Policy: connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+          `  Content-Security-Policy: connect-src 'self' ${RATES_ADDRESS}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`,
           '  Strict-Transport-Security: max-age=15552000',
           '  X-Content-Type-Options: nosniff',
           '  Referrer-Policy: no-referrer',
