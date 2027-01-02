@@ -8,6 +8,17 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.69.2] - 2027-01-01
+
+### Fixed
+- With an expense open in two tabs, saving it in one no longer undoes what you changed in
+  the other. Before, fixing a typo could put an old amount back, and a hotel bill split in
+  the other tab was counted twice.
+- A blank expense form left open overnight takes the new day when you come back to it, so
+  a receipt without a date no longer gets yesterday's.
+- Your profile, project numbers and logo keep what you changed in another tab.
+- If this browser has no room left to save a change to your profile, the app says so.
+
 ## [1.69.1] - 2027-01-01
 
 ### Fixed

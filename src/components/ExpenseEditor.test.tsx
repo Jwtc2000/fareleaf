@@ -802,6 +802,68 @@ describe('ExpenseEditor in 1.25.0', () => {
     expect(newImages).toEqual([{ id: expense.imageId, blob }])
   })
 
+  describe('an expense changed in another tab while it is open here', () => {
+    const hotel = baseExpense({ title: 'Hotel', category: 'Lodging', amount: 300, currency: 'EUR', chargedUsd: 330 })
+    const open = async (now: Partial<Expense>) => {
+      getExpense.mockResolvedValueOnce(hotel).mockResolvedValue({ ...hotel, ...now })
+      db.getReport.mockImplementationOnce((async (id: string) => report(id)) as never)
+      render(<ExpenseEditor reportId="report-1" expenseId="expense-1" onDone={vi.fn()} />)
+      await screen.findByDisplayValue('Hotel')
+    }
+    const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save expense' }))
+    const saved = async () => {
+      await waitFor(() => expect(saveExpenseWithImage).toHaveBeenCalled())
+      return saveExpenseWithImage.mock.calls[0]
+    }
+
+    it('keeps what was changed there, and saves what was changed here', async () => {
+      await open({ amount: 200, chargedUsd: 220, billId: 'bill-1', notes: 'there', reportId: 'report-2', position: 4 })
+      fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Grand Hotel' } })
+      save()
+      expect((await saved())[0]).toMatchObject({ title: 'Grand Hotel', amount: 200, chargedUsd: 220, billId: 'bill-1', notes: 'there', reportId: 'report-2', position: 4 })
+    })
+
+    it('takes the amount typed here over the one typed there', async () => {
+      await open({ amount: 200, chargedUsd: 220 })
+      fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '250' } })
+      save()
+      expect((await saved())[0]).toMatchObject({ amount: 250, chargedUsd: 330 })
+    })
+
+    it('splits what is left of a bill that was split there', async () => {
+      await open({ amount: 200, chargedUsd: 220 })
+      fireEvent.click(await screen.findByRole('button', { name: 'Split this bill' }))
+      const amount = within(screen.getByRole('group', { name: 'Item 1' })).getByLabelText('Amount')
+      fireEvent.change(amount, { target: { value: '250' } })
+      save()
+      expect(await screen.findByRole('alert')).toHaveTextContent('less than the whole bill, €200.00')
+      expect(saveExpenseWithImage).not.toHaveBeenCalled()
+      fireEvent.change(amount, { target: { value: '50' } })
+      save()
+      const [bill, , , , items] = await saved()
+      expect(bill).toMatchObject({ amount: 150, chargedUsd: 165 })
+      expect(items).toMatchObject([{ amount: 50, chargedUsd: 55 }])
+    })
+  })
+
+  it("dates a blank form by the day the app is opened again, and one already begun by its own", async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 31, 22) })
+    try {
+      render(<ExpenseEditor reportId="report-1" onDone={vi.fn()} />)
+      await act(async () => {})
+      expect(screen.getByLabelText('Date')).toHaveValue('2026-12-31')
+      vi.setSystemTime(new Date(2027, 0, 1, 8))
+      fireEvent(document, new Event('visibilitychange'))
+      expect(screen.getByLabelText('Date')).toHaveValue('2027-01-01')
+      fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Breakfast' } })
+      vi.setSystemTime(new Date(2027, 0, 2, 8))
+      fireEvent(document, new Event('visibilitychange'))
+      expect(screen.getByLabelText('Date')).toHaveValue('2027-01-01')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('moves a saved expense to the report picked for it', async () => {
     getExpense.mockResolvedValue(baseExpense({ position: 3 }))
     db.listReports.mockResolvedValue([report('report-1'), report('report-2')])

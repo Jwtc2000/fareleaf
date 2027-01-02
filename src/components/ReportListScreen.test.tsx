@@ -131,6 +131,18 @@ describe('the PDF theme', () => {
   })
 })
 
+it('keeps what was added to the profile in another tab', async () => {
+  const { getProfile, saveProfile } = await import('../profile')
+  await renderList()
+  fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+  saveProfile({ ...getProfile(), name: 'Sample Person', projects: ['PRJ-1'], pdfTheme: 'ocean' })
+  fireEvent.blur(screen.getByPlaceholderText('Jane Doe'))
+  const costCenter = screen.getByPlaceholderText('CC-100')
+  fireEvent.change(costCenter, { target: { value: 'CC-7' } })
+  fireEvent.blur(costCenter)
+  expect(getProfile()).toMatchObject({ name: 'Sample Person', costCenter: 'CC-7', projects: ['PRJ-1'], pdfTheme: 'ocean' })
+})
+
 describe('a logo of one\'s own', () => {
   it('can be taken off again in the menu, which leaves the theme alone', async () => {
     const { getProfile, saveProfile } = await import('../profile')

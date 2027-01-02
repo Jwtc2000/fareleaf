@@ -100,6 +100,15 @@ describe('GlobalErrorToast', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/running out of storage room/)
   })
 
+  it('also speaks up when a setting could not be saved, which is thrown rather than rejected', () => {
+    render(<GlobalErrorToast />)
+    const raise = (error: unknown) => act(() => void window.dispatchEvent(new ErrorEvent('error', { error })))
+    raise(new TypeError('x is undefined'))
+    expect(screen.queryByRole('alert')).toBeNull()
+    raise(new DOMException('full', 'QuotaExceededError'))
+    expect(screen.getByRole('alert')).toHaveTextContent(/running out of storage room/)
+  })
+
   it('does not blame storage for an unrelated failure', () => {
     render(<GlobalErrorToast />)
     reject(new TypeError('x is undefined'))

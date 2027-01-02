@@ -47,8 +47,17 @@ export default function GlobalErrorToast() {
       console.error('Unhandled rejection', event.reason)
       setKind((current) => (current === 'storage' ? current : kindOf(event.reason)))
     }
+    // The profile is saved in one go, so with no room left it throws there and
+    // then. Other errors thrown like that have a screen of their own.
+    const onError = (event: ErrorEvent) => {
+      if ((event.error as DOMException | null)?.name === 'QuotaExceededError') setKind('storage')
+    }
     window.addEventListener('unhandledrejection', onRejection)
-    return () => window.removeEventListener('unhandledrejection', onRejection)
+    window.addEventListener('error', onError)
+    return () => {
+      window.removeEventListener('unhandledrejection', onRejection)
+      window.removeEventListener('error', onError)
+    }
   }, [])
 
   if (!kind) return null
