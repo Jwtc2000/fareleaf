@@ -50,7 +50,10 @@ export function useDailyRates(
     const home = homeOf(from)
     const { rates, failed } = await lookUpRates(wanted, home)
     try {
-      const add = (stored: Report) => withDailyRates(stored, rates, home)
+      // Exported or filed while the answer was on its way: its figures stay
+      // those of the file.
+      const add = (stored: Report) =>
+        stored.exportedAt === from.exportedAt && stored.filedAt === from.filedAt ? withDailyRates(stored, rates, home) : null
       if (Object.keys(rates).length > 0) {
         // Left the screen meanwhile, or even deleted: what came is still saved
         // where there is a report, but no screen is to act on it.

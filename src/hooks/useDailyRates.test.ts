@@ -30,6 +30,8 @@ describe('looking up the rates of a report on screen', () => {
     const { result, rerender } = renderHook(() => useDailyRates(report, expenses, save))
     await waitFor(() => expect(save).toHaveBeenCalled())
     expect(save.mock.calls[0][0](report)?.dailyRates).toEqual({ '2026-12-14 EUR/USD': 1.17 })
+    // Exported while the answer was on its way.
+    expect(save.mock.calls[0][0]({ ...report, exportedAt: 9 })).toBeNull()
     rerender()
     await waitFor(() => expect(result.current.busy).toBe(false))
     expect(fetched).toHaveBeenCalledTimes(1)
