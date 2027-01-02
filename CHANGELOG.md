@@ -12,8 +12,8 @@ merge to `main` that changes app behavior gets a version bump and a tag.
 
 ### Added
 - Exchange rates are looked up. An expense in another currency gets the rate for its own date
-  from Frankfurter (frankfurter.dev), which is based on the rates of central banks. On a weekend
-  or holiday it is the latest one published before. The report keeps the rate, so its figures
+  from Frankfurter (frankfurter.dev), which is based on the rates of central banks. Where none was
+  published for a day, it is the latest one before it. The report keeps the rate, so its figures
   don't move later and need no connection.
 - The PDF names the source and lists the rates. The CSV has the rate of each expense.
 - A rate typed for a report still counts for all of it, and a card charge still comes first.
