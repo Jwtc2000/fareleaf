@@ -184,15 +184,15 @@ export const ar: Record<Key, string> = {
   'Getting ready to read receipts. The first time can take a minute…':
     'جارٍ الاستعداد لقراءة الإيصالات. قد تستغرق المرة الأولى دقيقة…',
   'Reading receipt… {percent}%': 'جارٍ قراءة الإيصال… {percent}%',
-  'Details read from the PDF — review and adjust below': 'قُرئت البيانات من ملف PDF. راجعها وعدّلها أدناه',
-  'Details extracted — review and adjust below': 'تم التعرف على البيانات. راجعها وعدّلها أدناه',
+  'Details read from the PDF. Check them below.': 'قُرئت البيانات من ملف PDF. راجعها وعدّلها أدناه',
+  'Receipt read. Check the details below.': 'تم التعرف على البيانات. راجعها وعدّلها أدناه',
   'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.':
     'لم يُعثر على مبلغ. إذا كانت الصورة مائلة على جانبها فاضغط على "تدوير". وإلا فأدخل المبلغ أدناه.',
   'No amount found. Check that the photo is upright and in focus, or enter the amount below.':
     'لم يُعثر على مبلغ. تأكد من أن الصورة معتدلة وواضحة، أو أدخل المبلغ أدناه.',
   "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.":
     'تعذّرت قراءة الإيصال. إذا كانت الصورة مائلة على جانبها فاضغط على "تدوير". وإلا فأدخل البيانات أدناه.',
-  "Couldn't read the receipt — enter details manually": 'تعذّرت قراءة الإيصال. أدخل البيانات يدويًا',
+  "Couldn't read the receipt. Enter the details below.": 'تعذّرت قراءة الإيصال. أدخل البيانات يدويًا',
   "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
     'لم يُنزَّل بعد الجزء الذي يقرأ الإيصالات من التطبيق. اتصل بالإنترنت وحاول مرة أخرى، أو أدخل البيانات أدناه.',
   'Try again': 'حاول مرة أخرى',

@@ -84,12 +84,14 @@ export default function App() {
   const [resume, setResume] = useState<{ forKey: number; id?: string } | null>(() =>
     view.name === 'expense' && !view.expenseId ? { forKey: 0 } : null,
   )
-  // The search a result was opened from, for the home screen to come back to.
+  // The search a result was opened from, for the home screen or the report to come back to.
   // Let go once it is showing again, so that a later visit starts without it.
-  const [keptSearch, setKeptSearch] = useState('')
+  const [keptSearch, setKeptSearch] = useState({ screen: '', text: '' })
+  const searchScreen = view.name === 'reports' ? 'reports' : view.name === 'report' ? view.reportId : ''
   useEffect(() => {
-    if (view.name === 'reports') setKeptSearch('')
-  }, [view.name])
+    if (searchScreen) setKeptSearch({ screen: '', text: '' })
+  }, [searchScreen])
+  const searchToRestore = keptSearch.screen === searchScreen ? keptSearch.text : ''
   const scanInput = useRef<HTMLInputElement>(null)
   const scanForKey = useRef(0)
   // Many receipts picked together, and the report they were picked for, if any.
@@ -425,6 +427,8 @@ export default function App() {
       go({ name: 'expense', reportId })
       return
     }
+    // "Added to Denver · Open" belongs to the receipt before these. An Undo stays.
+    setToast((current) => (current?.reportId ? null : current))
     batch.start(files, reportId)
     go({ name: 'import' })
   }
@@ -560,10 +564,10 @@ export default function App() {
       {view.name === 'reports' && (
         <ReportList
           dataVersion={dataVersion}
-          initialSearch={keptSearch}
+          initialSearch={searchToRestore}
           onOpenReport={(reportId) => go({ name: 'report', reportId })}
           onEditExpense={(reportId, expenseId, search) => {
-            setKeptSearch(search)
+            setKeptSearch({ screen: 'reports', text: search })
             freshEditor()
             go({ name: 'expense', reportId, expenseId })
           }}
@@ -607,7 +611,9 @@ export default function App() {
           }}
           onAddMany={() => openMany(view.reportId)}
           onExport={() => go({ name: 'summary', reportId: view.reportId })}
-          onEditExpense={(expenseId) => {
+          initialSearch={searchToRestore}
+          onEditExpense={(expenseId, search) => {
+            setKeptSearch({ screen: view.reportId, text: search })
             freshEditor()
             go({ name: 'expense', reportId: view.reportId, expenseId })
           }}
@@ -632,6 +638,7 @@ export default function App() {
           key={`${view.reportId}:${dataVersion}`}
           reportId={view.reportId}
           onBack={() => up()}
+          onFinished={() => up({ name: 'reports' })}
           onCopy={() => go({ name: 'entry', reportId: view.reportId })}
           onEditExpense={(expenseId) => {
             freshEditor()

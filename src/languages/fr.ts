@@ -192,16 +192,16 @@ export const fr: Record<Key, string> = {
   'Getting ready to read receipts. The first time can take a minute…':
     'Préparation de la lecture des reçus. La première fois peut prendre une minute…',
   'Reading receipt… {percent}%': 'Lecture du reçu… {percent} %',
-  'Details read from the PDF — review and adjust below':
+  'Details read from the PDF. Check them below.':
     'Informations lues dans le PDF. Vérifiez et corrigez ci-dessous',
-  'Details extracted — review and adjust below': 'Informations lues. Vérifiez et corrigez ci-dessous',
+  'Receipt read. Check the details below.': 'Informations lues. Vérifiez et corrigez ci-dessous',
   'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.':
     'Montant introuvable. Si la photo est de côté, touchez Pivoter. Sinon, saisissez le montant ci-dessous.',
   'No amount found. Check that the photo is upright and in focus, or enter the amount below.':
     'Montant introuvable. Vérifiez que la photo est droite et nette, ou saisissez le montant ci-dessous.',
   "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.":
     'Impossible de lire le reçu. Si la photo est de côté, touchez Pivoter. Sinon, saisissez les informations ci-dessous.',
-  "Couldn't read the receipt — enter details manually":
+  "Couldn't read the receipt. Enter the details below.":
     'Impossible de lire le reçu. Saisissez les informations à la main',
   "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
     "La partie de l'app qui lit les reçus n'est pas encore téléchargée. Connectez-vous à Internet et réessayez, ou saisissez les informations ci-dessous.",

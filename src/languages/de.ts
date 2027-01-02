@@ -192,15 +192,15 @@ export const de: Record<Key, string> = {
   'Getting ready to read receipts. The first time can take a minute…':
     'Das Lesen von Belegen wird vorbereitet. Beim ersten Mal kann das eine Minute dauern…',
   'Reading receipt… {percent}%': 'Beleg wird gelesen… {percent}%',
-  'Details read from the PDF — review and adjust below': 'Angaben aus der PDF gelesen. Bitte unten prüfen und anpassen',
-  'Details extracted — review and adjust below': 'Angaben erkannt. Bitte unten prüfen und anpassen',
+  'Details read from the PDF. Check them below.': 'Angaben aus der PDF gelesen. Bitte unten prüfen und anpassen',
+  'Receipt read. Check the details below.': 'Angaben erkannt. Bitte unten prüfen und anpassen',
   'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.':
     'Kein Betrag gefunden. Falls das Foto auf der Seite liegt, tippen Sie auf „Drehen“. Sonst geben Sie den Betrag unten ein.',
   'No amount found. Check that the photo is upright and in focus, or enter the amount below.':
     'Kein Betrag gefunden. Prüfen Sie, ob das Foto aufrecht und scharf ist, oder geben Sie den Betrag unten ein.',
   "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.":
     'Der Beleg konnte nicht gelesen werden. Falls das Foto auf der Seite liegt, tippen Sie auf „Drehen“. Sonst geben Sie die Angaben unten ein.',
-  "Couldn't read the receipt — enter details manually":
+  "Couldn't read the receipt. Enter the details below.":
     'Der Beleg konnte nicht gelesen werden. Geben Sie die Angaben von Hand ein',
   "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
     'Der Teil der App, der Belege liest, ist noch nicht heruntergeladen. Stellen Sie eine Internetverbindung her und versuchen Sie es erneut, oder geben Sie die Angaben unten ein.',

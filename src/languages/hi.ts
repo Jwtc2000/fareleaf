@@ -181,16 +181,16 @@ export const hi: Record<Key, string> = {
   'Getting ready to read receipts. The first time can take a minute…':
     'रसीदें पढ़ने की तैयारी हो रही है। पहली बार एक मिनट लग सकता है…',
   'Reading receipt… {percent}%': 'रसीद पढ़ी जा रही है… {percent}%',
-  'Details read from the PDF — review and adjust below':
+  'Details read from the PDF. Check them below.':
     'PDF से जानकारी पढ़ ली गई है। नीचे जाँचें और ज़रूरत हो तो सुधारें',
-  'Details extracted — review and adjust below': 'जानकारी पढ़ ली गई है। नीचे जाँचें और ज़रूरत हो तो सुधारें',
+  'Receipt read. Check the details below.': 'जानकारी पढ़ ली गई है। नीचे जाँचें और ज़रूरत हो तो सुधारें',
   'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.':
     'रकम नहीं मिली। अगर फ़ोटो आड़ी है, तो "घुमाएँ" पर टैप करें। नहीं तो नीचे रकम भरें।',
   'No amount found. Check that the photo is upright and in focus, or enter the amount below.':
     'रकम नहीं मिली। देखें कि फ़ोटो सीधी और साफ़ है, या नीचे रकम भरें।',
   "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.":
     'रसीद नहीं पढ़ी जा सकी। अगर फ़ोटो आड़ी है, तो "घुमाएँ" पर टैप करें। नहीं तो नीचे जानकारी भरें।',
-  "Couldn't read the receipt — enter details manually": 'रसीद नहीं पढ़ी जा सकी। जानकारी खुद भरें',
+  "Couldn't read the receipt. Enter the details below.": 'रसीद नहीं पढ़ी जा सकी। जानकारी खुद भरें',
   "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
     'ऐप का रसीद पढ़ने वाला हिस्सा अभी डाउनलोड नहीं हुआ है। इंटरनेट से कनेक्ट करके फिर से कोशिश करें, या नीचे जानकारी भरें।',
   'Try again': 'फिर से कोशिश करें',

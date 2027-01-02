@@ -25,6 +25,7 @@ import type { OwnLogo } from '../ownLogo'
 import { driftArt, SCENES } from '../pdfArt'
 import { pdfThemeOf, withPdfTheme, type PdfThemeId } from '../pdfThemes'
 import { getProfile, saveProfile } from '../profile'
+import { useKeepClear } from '../hooks/useKeepClear'
 import { useScreen } from '../hooks/useScreen'
 import { scrollToTop } from '../scroller'
 import { exportLanguage, LANGUAGES, localeOf, t, tMaybe, tn } from '../i18n'
@@ -38,6 +39,8 @@ import Rich from './Rich'
 interface Props {
   reportId: string
   onBack: () => void
+  /** The report is exported and filed: nothing is left to do on it. */
+  onFinished: () => void
   /** Open the screen for copying the expenses into an expense system. */
   onCopy: () => void
   onEditExpense: (expenseId: string) => void
@@ -49,7 +52,7 @@ type Kind = 'pdf' | 'csv'
 const MOST_LISTED = 4
 
 /** What a trip came to and what is still missing, and then the PDF or CSV of it. */
-export default function TripSummary({ reportId, onBack, onCopy, onEditExpense }: Props) {
+export default function TripSummary({ reportId, onBack, onFinished, onCopy, onEditExpense }: Props) {
   const [stored, setStored] = useState<{ report: Report; expenses: Expense[] } | null>(null)
   const [profile, setProfile] = useState(() => getProfile())
   const [exporting, setExporting] = useState<Kind | null>(null)
@@ -61,6 +64,7 @@ export default function TripSummary({ reportId, onBack, onCopy, onEditExpense }:
   const leave = useRef(onBack)
   leave.current = onBack
   const heading = useScreen(stored && t('Trip summary'))
+  const bar = useKeepClear()
 
   useEffect(() => {
     let cancelled = false
@@ -149,6 +153,7 @@ export default function TripSummary({ reportId, onBack, onCopy, onEditExpense }:
         onExport={(kind) => void doExport(kind)}
         onFiled={() => save((latest) => ({ ...latest, filedAt: Date.now() }))}
         onClose={onBack}
+        onFinished={onFinished}
       />
     )
   }
@@ -298,7 +303,7 @@ export default function TripSummary({ reportId, onBack, onCopy, onEditExpense }:
         </section>
       </main>
 
-      <div className="summary-bar">
+      <div className="summary-bar" ref={bar}>
         {alert}
         <p className="summary-look">
           <span>
@@ -379,11 +384,13 @@ interface FinishProps {
   onExport: (kind: Kind) => void
   onFiled: () => Promise<boolean>
   onClose: () => void
+  onFinished: () => void
 }
 
 /** After an export: the report is done, and filing it is the one thing left. */
-function Finish({ kind, theme, logo, report, expenses, exporting, alert, onExport, onFiled, onClose }: FinishProps) {
+function Finish({ kind, theme, logo, report, expenses, exporting, alert, onExport, onFiled, onClose, onFinished }: FinishProps) {
   const heading = useScreen(t('Your report is ready'))
+  const words = useKeepClear()
   const scene = sceneFor(theme)
   const total = summaryTotal(report, expenses)
   const other: Kind = kind === 'pdf' ? 'csv' : 'pdf'
@@ -419,7 +426,7 @@ function Finish({ kind, theme, logo, report, expenses, exporting, alert, onExpor
       <div className="finish-page">
         <PagePreview id={theme} logo={logo} />
       </div>
-      <div className="finish-words">
+      <div className="finish-words" ref={words}>
         <h1 ref={heading} tabIndex={-1}>
           {t('Your report is ready')}
         </h1>
@@ -433,7 +440,7 @@ function Finish({ kind, theme, logo, report, expenses, exporting, alert, onExpor
         {alert}
         <div className="finish-actions">
           {report.filedAt ? (
-            <button className="btn primary" onClick={onClose}>
+            <button className="btn primary" onClick={onFinished}>
               {t('Done')}
             </button>
           ) : (

@@ -187,15 +187,15 @@ export const it: Record<Key, string> = {
   'Getting ready to read receipts. The first time can take a minute…':
     'Preparazione alla lettura delle ricevute. La prima volta può richiedere un minuto…',
   'Reading receipt… {percent}%': 'Lettura della ricevuta… {percent}%',
-  'Details read from the PDF — review and adjust below': 'Dati letti dal PDF. Controllali e correggili qui sotto',
-  'Details extracted — review and adjust below': 'Dati riconosciuti. Controllali e correggili qui sotto',
+  'Details read from the PDF. Check them below.': 'Dati letti dal PDF. Controllali e correggili qui sotto',
+  'Receipt read. Check the details below.': 'Dati riconosciuti. Controllali e correggili qui sotto',
   'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.':
     "Importo non trovato. Se la foto è di lato, tocca Ruota. Altrimenti inserisci l'importo qui sotto.",
   'No amount found. Check that the photo is upright and in focus, or enter the amount below.':
     "Importo non trovato. Controlla che la foto sia dritta e a fuoco, o inserisci l'importo qui sotto.",
   "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.":
     'Impossibile leggere la ricevuta. Se la foto è di lato, tocca Ruota. Altrimenti inserisci i dati qui sotto.',
-  "Couldn't read the receipt — enter details manually": 'Impossibile leggere la ricevuta. Inserisci i dati a mano',
+  "Couldn't read the receipt. Enter the details below.": 'Impossibile leggere la ricevuta. Inserisci i dati a mano',
   "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
     "La parte dell'app che legge le ricevute non è ancora stata scaricata. Connettiti a Internet e riprova, o inserisci i dati qui sotto.",
   'Try again': 'Riprova',

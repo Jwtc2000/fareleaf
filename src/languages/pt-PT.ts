@@ -179,15 +179,15 @@ export const ptPT: Record<Key, string> = {
   'Getting ready to read receipts. The first time can take a minute…':
     'A preparar a leitura de recibos. A primeira vez pode demorar um minuto…',
   'Reading receipt… {percent}%': 'A ler o recibo… {percent}%',
-  'Details read from the PDF — review and adjust below': 'Dados lidos do PDF. Verifique e corrija abaixo',
-  'Details extracted — review and adjust below': 'Dados reconhecidos. Verifique e corrija abaixo',
+  'Details read from the PDF. Check them below.': 'Dados lidos do PDF. Verifique e corrija abaixo',
+  'Receipt read. Check the details below.': 'Dados reconhecidos. Verifique e corrija abaixo',
   'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.':
     'Não foi encontrado nenhum montante. Se a fotografia está de lado, toque em Rodar. Caso contrário, introduza o montante abaixo.',
   'No amount found. Check that the photo is upright and in focus, or enter the amount below.':
     'Não foi encontrado nenhum montante. Verifique se a fotografia está direita e focada, ou introduza o montante abaixo.',
   "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.":
     'Não foi possível ler o recibo. Se a fotografia está de lado, toque em Rodar. Caso contrário, introduza os dados abaixo.',
-  "Couldn't read the receipt — enter details manually": 'Não foi possível ler o recibo. Introduza os dados à mão',
+  "Couldn't read the receipt. Enter the details below.": 'Não foi possível ler o recibo. Introduza os dados à mão',
   "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
     'A parte da app que lê os recibos ainda não foi transferida. Ligue-se à Internet e tente novamente, ou introduza os dados abaixo.',
   'Try again': 'Tentar novamente',

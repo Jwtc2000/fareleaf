@@ -159,15 +159,15 @@ export const zh: Record<Key, string> = {
   'Processing file…': '正在处理文件…',
   'Getting ready to read receipts. The first time can take a minute…': '正在准备读取收据。第一次可能需要一分钟…',
   'Reading receipt… {percent}%': '正在读取收据… {percent}%',
-  'Details read from the PDF — review and adjust below': '已从 PDF 读取内容。请在下方检查并修改',
-  'Details extracted — review and adjust below': '已识别内容。请在下方检查并修改',
+  'Details read from the PDF. Check them below.': '已从 PDF 读取内容。请在下方检查并修改',
+  'Receipt read. Check the details below.': '已识别内容。请在下方检查并修改',
   'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.':
     '未找到金额。如果照片是横着的，请点按“旋转”。否则请在下方输入金额。',
   'No amount found. Check that the photo is upright and in focus, or enter the amount below.':
     '未找到金额。请检查照片是否摆正、是否清晰，或在下方输入金额。',
   "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.":
     '无法读取收据。如果照片是横着的，请点按“旋转”。否则请在下方输入内容。',
-  "Couldn't read the receipt — enter details manually": '无法读取收据。请手动输入内容',
+  "Couldn't read the receipt. Enter the details below.": '无法读取收据。请手动输入内容',
   "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
     '用来读取收据的功能尚未下载。请连接互联网后重试，或在下方输入内容。',
   'Try again': '重试',
