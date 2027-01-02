@@ -163,8 +163,8 @@ export const fr: Record<Key, string> = {
   'Deleted "{name}"': '"{name}" supprimé',
   'expense': 'dépense',
   'Back': 'Retour',
-  'Edit Expense': 'Modifier la dépense',
-  'New Expense': 'Nouvelle dépense',
+  'Edit expense': 'Modifier la dépense',
+  'New expense': 'Nouvelle dépense',
   'Saving…': 'Enregistrement…',
   'Save': 'Enregistrer',
   "Here's the receipt you hadn't saved yet": "Voici le reçu que vous n'aviez pas encore enregistré",
@@ -371,7 +371,8 @@ export const fr: Record<Key, string> = {
   'Name': 'Nom',
   'Employee ID': "N° d'employé",
   'Cost Center': 'Centre de coûts',
-  'Project Numbers': 'Numéros de projet',
+  'Cost center': 'Centre de coûts',
+  'Project numbers': 'Numéros de projet',
   "Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.":
     'Enregistrez les projets auxquels vous imputez des frais, puis choisissez-en un par rapport. Le PDF de chaque rapport affiche son propre numéro de projet.',
   'Default': 'Par défaut',
@@ -599,9 +600,9 @@ export const fr: Record<Key, string> = {
     'Les nouveaux rapports donnent leurs totaux dans cette devise. Pour modifier un rapport existant, utilisez son propre menu.',
   "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
     "1 unité de chaque devise en {currency}. Cette app n'utilise pas le réseau et ne peut donc pas consulter le taux du jour. Sert aux montants en {currency} affichés ici et dans le PDF et le CSV, sauf pour une dépense où vous avez saisi le montant débité sur votre carte.",
-  'excludes {currencies} — no rate set': 'sans {currencies} : aucun taux défini',
+  'Excludes {currencies}: no rate set': 'sans {currencies} : aucun taux défini',
   'e.g. 1.08': 'p. ex. 1.08',
-  'Trip Dates': 'Dates du voyage',
+  'Trip dates': 'Dates du voyage',
   "Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.":
     'Fixe le jour 1 de ce rapport et de son PDF. Sans date, le rapport utilise celles de ses reçus.',
   'Not set': 'Non définie',
@@ -635,7 +636,7 @@ export const fr: Record<Key, string> = {
     'Scannez votre premier reçu, ou touchez Ajout multiple pour choisir des photos que vous avez déjà.',
   'Add a date so it lands on the right day': 'Ajoutez une date pour la classer au bon jour',
   '{amount} charged': '{amount} débités',
-  'Add Expense': 'Ajouter une dépense',
+  'Add expense': 'Ajouter une dépense',
   'Taken {when}': 'Créée le {when}',
   'No export date recorded': 'Aucune date de sauvegarde indiquée',
   'This file is damaged. {records} can be brought back from it.':

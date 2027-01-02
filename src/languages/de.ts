@@ -163,8 +163,8 @@ export const de: Record<Key, string> = {
   'Deleted "{name}"': '"{name}" gelöscht',
   'expense': 'Ausgabe',
   'Back': 'Zurück',
-  'Edit Expense': 'Ausgabe bearbeiten',
-  'New Expense': 'Neue Ausgabe',
+  'Edit expense': 'Ausgabe bearbeiten',
+  'New expense': 'Neue Ausgabe',
   'Saving…': 'Wird gespeichert…',
   'Save': 'Speichern',
   "Here's the receipt you hadn't saved yet": 'Hier ist der Beleg, den Sie noch nicht gespeichert hatten',
@@ -368,7 +368,8 @@ export const de: Record<Key, string> = {
   'Name': 'Name',
   'Employee ID': 'Personalnummer',
   'Cost Center': 'Kostenstelle',
-  'Project Numbers': 'Projektnummern',
+  'Cost center': 'Kostenstelle',
+  'Project numbers': 'Projektnummern',
   "Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.":
     'Speichern Sie die Projekte, auf die Sie abrechnen, und wählen Sie pro Abrechnung eines aus. Die PDF jeder Abrechnung zeigt deren eigene Projektnummer.',
   'Default': 'Standard',
@@ -594,9 +595,9 @@ export const de: Record<Key, string> = {
     'Neue Abrechnungen geben ihre Summen in dieser Währung an. Eine vorhandene Abrechnung ändern Sie in ihrem eigenen Menü.',
   "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
     '1 Einheit jeder Währung in {currency}. Diese App greift nicht auf das Internet zu, daher gibt es keinen aktuellen Kurs. Gilt für die Beträge in {currency} hier sowie in PDF und CSV, außer bei Ausgaben, für die Sie die Kartenabbuchung eingegeben haben.',
-  'excludes {currencies} — no rate set': 'ohne {currencies}: kein Kurs festgelegt',
+  'Excludes {currencies}: no rate set': 'ohne {currencies}: kein Kurs festgelegt',
   'e.g. 1.08': 'z. B. 1.08',
-  'Trip Dates': 'Reisedaten',
+  'Trip dates': 'Reisedaten',
   "Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.":
     'Legt Tag 1 für den Verlauf und die PDF dieser Abrechnung fest. Ohne Angabe gelten die Daten auf den Belegen.',
   'Not set': 'Nicht festgelegt',
@@ -630,7 +631,7 @@ export const de: Record<Key, string> = {
     'Scannen Sie Ihren ersten Beleg oder tippen Sie auf „Mehrere“, um vorhandene Fotos auszuwählen.',
   'Add a date so it lands on the right day': 'Mit einem Datum landet die Ausgabe am richtigen Tag',
   '{amount} charged': 'Karte: {amount}',
-  'Add Expense': 'Ausgabe hinzufügen',
+  'Add expense': 'Ausgabe hinzufügen',
   'Taken {when}': 'Erstellt: {when}',
   'No export date recorded': 'Kein Exportdatum gespeichert',
   'This file is damaged. {records} can be brought back from it.':

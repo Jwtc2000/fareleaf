@@ -161,8 +161,8 @@ export const es = {
   'Deleted "{name}"': 'Se eliminó "{name}"',
   'expense': 'gasto',
   'Back': 'Atrás',
-  'Edit Expense': 'Editar gasto',
-  'New Expense': 'Nuevo gasto',
+  'Edit expense': 'Editar gasto',
+  'New expense': 'Nuevo gasto',
   'Saving…': 'Guardando…',
   'Save': 'Guardar',
   "Here's the receipt you hadn't saved yet": 'Este es el recibo que aún no habías guardado',
@@ -365,7 +365,8 @@ export const es = {
   'Name': 'Nombre',
   'Employee ID': 'ID de empleado',
   'Cost Center': 'Centro de coste',
-  'Project Numbers': 'Números de proyecto',
+  'Cost center': 'Centro de coste',
+  'Project numbers': 'Números de proyecto',
   "Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.":
     'Guarda los proyectos a los que cargas gastos y elige uno por informe. El PDF de cada informe muestra su propio número de proyecto.',
   'Default': 'Predeterminado',
@@ -592,9 +593,9 @@ export const es = {
     'Los informes nuevos dan sus totales en esta moneda. Para cambiar un informe que ya tienes, usa su propio menú.',
   "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
     '1 unidad de cada moneda en {currency}. Esta app no se conecta a la red, así que no puede consultar el tipo actual. Se usa para los importes en {currency} de aquí y del PDF y el CSV, salvo en un gasto donde hayas escrito lo que se cargó a tu tarjeta.',
-  'excludes {currencies} — no rate set': 'no incluye {currencies}: falta el tipo de cambio',
+  'Excludes {currencies}: no rate set': 'no incluye {currencies}: falta el tipo de cambio',
   'e.g. 1.08': 'p. ej. 1.08',
-  'Trip Dates': 'Fechas del viaje',
+  'Trip dates': 'Fechas del viaje',
   "Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.":
     'Fija el día 1 de este informe y de su PDF. En blanco, el informe usa las fechas de sus recibos.',
   'Not set': 'Sin definir',
@@ -628,7 +629,7 @@ export const es = {
     'Escanea tu primer recibo o toca Añadir varios para elegir fotos que ya tengas.',
   'Add a date so it lands on the right day': 'Añade una fecha para que quede en el día correcto',
   '{amount} charged': '{amount} cargados',
-  'Add Expense': 'Añadir gasto',
+  'Add expense': 'Añadir gasto',
   'Taken {when}': 'Copia del {when}',
   'No export date recorded': 'No consta la fecha de la copia',
   'This file is damaged. {records} can be brought back from it.':

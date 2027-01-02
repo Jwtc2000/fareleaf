@@ -158,8 +158,8 @@ export const it: Record<Key, string> = {
   'Deleted "{name}"': '"{name}" eliminata',
   'expense': 'spesa',
   'Back': 'Indietro',
-  'Edit Expense': 'Modifica spesa',
-  'New Expense': 'Nuova spesa',
+  'Edit expense': 'Modifica spesa',
+  'New expense': 'Nuova spesa',
   'Saving…': 'Salvataggio…',
   'Save': 'Salva',
   "Here's the receipt you hadn't saved yet": 'Ecco la ricevuta che non avevi ancora salvato',
@@ -360,7 +360,8 @@ export const it: Record<Key, string> = {
   'Name': 'Nome',
   'Employee ID': 'ID dipendente',
   'Cost Center': 'Centro di costo',
-  'Project Numbers': 'Numeri di progetto',
+  'Cost center': 'Centro di costo',
+  'Project numbers': 'Numeri di progetto',
   "Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.":
     'Salva i progetti a cui addebiti le spese, poi scegline uno per nota spese. Il PDF di ogni nota spese mostra il suo numero di progetto.',
   'Default': 'Predefinito',
@@ -585,9 +586,9 @@ export const it: Record<Key, string> = {
     'Le nuove note spese danno i totali in questa valuta. Per cambiare una nota spese che hai già, usa il suo menu.',
   "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
     "1 unità di ogni valuta in {currency}. Questa app non si collega a Internet, quindi non può cercare il tasso attuale. Usato per gli importi in {currency} qui, nel PDF e nel CSV, tranne per le spese in cui hai inserito l'addebito sulla carta.",
-  'excludes {currencies} — no rate set': 'esclude {currencies}: nessun tasso impostato',
+  'Excludes {currencies}: no rate set': 'esclude {currencies}: nessun tasso impostato',
   'e.g. 1.08': 'es. 1.08',
-  'Trip Dates': 'Date del viaggio',
+  'Trip dates': 'Date del viaggio',
   "Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.":
     'Imposta il giorno 1 per la cronologia e il PDF di questa nota spese. Se vuoto, la nota spese usa le date delle ricevute.',
   'Not set': 'Non impostato',
@@ -621,7 +622,7 @@ export const it: Record<Key, string> = {
     'Scansiona la prima ricevuta, o tocca Più foto per scegliere foto che hai già.',
   'Add a date so it lands on the right day': 'Aggiungi una data per metterla nel giorno giusto',
   '{amount} charged': '{amount} addebitati',
-  'Add Expense': 'Aggiungi spesa',
+  'Add expense': 'Aggiungi spesa',
   'Taken {when}': 'Creato: {when}',
   'No export date recorded': 'Nessuna data di esportazione registrata',
   'This file is damaged. {records} can be brought back from it.':

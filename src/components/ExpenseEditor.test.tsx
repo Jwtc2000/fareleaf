@@ -167,6 +167,16 @@ describe('ExpenseEditor save() image argument computation', () => {
  * draft looks like, and pressing it produces a message that names what is
  * wrong, marks the field it is about, and sends focus there.
  */
+describe('ExpenseEditor and a saved amount', () => {
+  it('shows its cents', async () => {
+    getExpense.mockResolvedValue(baseExpense({ amount: 86.2, personalAmount: 10 }))
+    render(<ExpenseEditor reportId="report-1" expenseId="expense-1" onDone={vi.fn()} />)
+    await screen.findByDisplayValue('Lunch')
+    expect((screen.getByLabelText('Amount') as HTMLInputElement).value).toBe('86.20')
+    expect((screen.getByLabelText(/^Personal amount/) as HTMLInputElement).value).toBe('10.00')
+  })
+})
+
 describe('ExpenseEditor and a scan that finishes late', () => {
   // A scan takes 10-20 seconds and the fields stay usable while it runs.
   it('does not replace an amount the user typed while the scan was running', async () => {

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { Expense, Mileage, Report } from '../types'
-import { CATEGORIES, CURRENCY_CODE_MESSAGE, ENTRY_YEAR_MESSAGE, chargesToSave, currencyOf, formatDate, formatMoney, formatTotal, homeOf, isCurrencyCode, isEntryDate, isTimeOfDay, moneyDecimals, newId, roundMoney, storedCharge, todayIso } from '../types'
+import { CATEGORIES, CURRENCY_CODE_MESSAGE, ENTRY_YEAR_MESSAGE, amountText, chargesToSave, currencyOf, formatDate, formatMoney, formatTotal, homeOf, isCurrencyCode, isEntryDate, isTimeOfDay, moneyDecimals, newId, roundMoney, storedCharge, todayIso } from '../types'
 import {
   getExpense,
   getReport,
@@ -156,7 +156,7 @@ export default function ExpenseEditor({
   onSavedScanNext,
   onDeleted,
 }: Props) {
-  const screenName = expenseId ? t('Edit Expense') : t('New Expense')
+  const screenName = expenseId ? t('Edit expense') : t('New expense')
   const heading = useScreen(screenName)
   const [draft, setDraft] = useState<Draft>(() => ({ ...emptyDraft, currency: homeOf(newReportHome()), date: todayIso() }))
   // The draft as last rendered, for code that runs after an await and must
@@ -281,7 +281,7 @@ export default function ExpenseEditor({
       const expense = await getExpense(expenseId)
       if (!expense) {
         // Deleted since this address was made (Forward after a delete). An
-        // empty form headed "Edit Expense" looked like the expense had been
+        // empty form headed "Edit expense" looked like the expense had been
         // wiped.
         onDone()
         return
@@ -295,15 +295,15 @@ export default function ExpenseEditor({
         merchant: expense.merchant,
         // A saved amount of 0 is still an amount. Shown as blank, it looked
         // like the placeholder and Save then refused the expense as missing one.
-        amount: String(expense.amount ?? ''),
+        amount: amountText(expense.amount ?? 0, expense.currency),
         currency: expense.currency,
         date: expense.date,
         time: expense.time ?? '',
         category: expense.category,
         notes: expense.notes,
-        personalAmount: expense.personalAmount ? String(expense.personalAmount) : '',
-        chargedUsd: expense.chargedUsd !== undefined ? String(expense.chargedUsd) : '',
-        homeCharge: expense.homeCharge ? String(expense.homeCharge.amount) : '',
+        personalAmount: expense.personalAmount ? amountText(expense.personalAmount, expense.currency) : '',
+        chargedUsd: expense.chargedUsd !== undefined ? amountText(expense.chargedUsd, 'USD') : '',
+        homeCharge: expense.homeCharge ? amountText(expense.homeCharge.amount, expense.homeCharge.currency) : '',
         homeChargeIn: expense.homeCharge ? currencyOf(expense.homeCharge.currency) : '',
         distanceUnit: expense.mileage?.unit ?? '',
         distance: expense.mileage ? String(expense.mileage.distance) : '',
@@ -1888,7 +1888,9 @@ export default function ExpenseEditor({
               open={moreOpen}
               onToggle={(e) => setMoreOpen(e.currentTarget.open)}
             >
-              <summary>{t('More details')}</summary>
+              <summary>
+                {t('More details')} <Icon name="chevron-down" size={18} />
+              </summary>
               <div className="field-grid">
                 <label className="field span-2">
                   <span>{t('Personal amount (you repay)')}</span>

@@ -152,8 +152,8 @@ export const hi: Record<Key, string> = {
   'Deleted "{name}"': '"{name}" हटाया गया',
   'expense': 'खर्च',
   'Back': 'वापस',
-  'Edit Expense': 'खर्च बदलें',
-  'New Expense': 'नया खर्च',
+  'Edit expense': 'खर्च बदलें',
+  'New expense': 'नया खर्च',
   'Saving…': 'सेव हो रहा है…',
   'Save': 'सेव करें',
   "Here's the receipt you hadn't saved yet": 'यह वह रसीद है जो आपने अभी तक सेव नहीं की थी',
@@ -354,7 +354,8 @@ export const hi: Record<Key, string> = {
   'Name': 'नाम',
   'Employee ID': 'कर्मचारी ID',
   'Cost Center': 'कॉस्ट सेंटर',
-  'Project Numbers': 'प्रोजेक्ट नंबर',
+  'Cost center': 'कॉस्ट सेंटर',
+  'Project numbers': 'प्रोजेक्ट नंबर',
   "Save the projects you charge to, then pick one per report — each report's PDF prints its own project number.":
     'जिन प्रोजेक्ट में खर्च डालते हैं उन्हें सेव करें, फिर हर रिपोर्ट के लिए एक चुनें। हर रिपोर्ट की PDF पर उसका अपना प्रोजेक्ट नंबर छपता है।',
   'Default': 'डिफ़ॉल्ट',
@@ -577,9 +578,9 @@ export const hi: Record<Key, string> = {
     'नई रिपोर्ट की कुल रकम इस मुद्रा में दिखती है। पहले से मौजूद रिपोर्ट को बदलने के लिए उसका अपना मेन्यू इस्तेमाल करें।',
   "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
     'हर मुद्रा की 1 इकाई {currency} में। यह ऐप नेटवर्क से नहीं जुड़ता, इसलिए मौजूदा दर नहीं देख सकता। यहाँ, PDF और CSV में {currency} की रकम के लिए इस्तेमाल होती है, सिवाय उन खर्चों के जिनमें आपने कार्ड से कटी रकम भरी है।',
-  'excludes {currencies} — no rate set': '{currencies} शामिल नहीं: दर तय नहीं है',
+  'Excludes {currencies}: no rate set': '{currencies} शामिल नहीं: दर तय नहीं है',
   'e.g. 1.08': 'जैसे 1.08',
-  'Trip Dates': 'यात्रा की तारीखें',
+  'Trip dates': 'यात्रा की तारीखें',
   "Sets Day 1 for this report's timeline and PDF. Left blank, the report uses the dates on its receipts.":
     'इस रिपोर्ट की टाइमलाइन और PDF का दिन 1 तय करता है। खाली छोड़ने पर रिपोर्ट रसीदों की तारीखें लेती है।',
   'Not set': 'तय नहीं',
@@ -613,7 +614,7 @@ export const hi: Record<Key, string> = {
     'अपनी पहली रसीद स्कैन करें, या पहले से मौजूद फ़ोटो चुनने के लिए "कई जोड़ें" पर टैप करें।',
   'Add a date so it lands on the right day': 'तारीख जोड़ें ताकि यह सही दिन में आए',
   '{amount} charged': '{amount} कटे',
-  'Add Expense': 'खर्च जोड़ें',
+  'Add expense': 'खर्च जोड़ें',
   'Taken {when}': '{when} को लिया गया',
   'No export date recorded': 'एक्सपोर्ट की तारीख दर्ज नहीं है',
   'This file is damaged. {records} can be brought back from it.':

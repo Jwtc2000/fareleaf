@@ -52,6 +52,14 @@ describe('the trip summary', () => {
     expect(props.onEditExpense).toHaveBeenCalledWith('s8')
   })
 
+  it("gives the trip's length, not the number of days with a receipt", async () => {
+    await renderSummary({
+      report: { ...SAMPLE_REPORT, startDate: '2026-12-28', endDate: '2027-01-03' },
+      expenses: [{ ...SAMPLE_EXPENSES[3], date: '2026-12-29' }],
+    })
+    expect(screen.getByText('1 expense · 7 days')).toBeInTheDocument()
+  })
+
   it('lists a few of many, and counts the rest', async () => {
     const { props } = await renderSummary()
     press('4 more expenses to check')

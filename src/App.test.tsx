@@ -272,7 +272,7 @@ describe('Receipts from an email', () => {
       await renderApp()
       fireEvent.click(await screen.findByRole('button', { name: 'Paste an email' }))
       fireEvent.paste(screen.getByRole('textbox', { name: 'Paste the email here' }), { clipboardData: carrying({ 'text/html': EMAIL }) })
-      expect(await screen.findByRole('heading', { name: 'New Expense' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'New expense' })).toBeInTheDocument()
       await waitFor(() => expect(screen.getByLabelText('Amount')).toHaveValue(34.18))
       expect(screen.getByLabelText('Merchant')).toHaveValue('Metro Ride')
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -291,7 +291,7 @@ describe('Receipts from an email', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Search expenses' }))
     const left = fireEvent.paste(screen.getByLabelText('Search all expenses'), { clipboardData: carrying({ 'text/plain': 'Total $5.00' }) })
     expect(left).toBe(true)
-    expect(screen.queryByRole('heading', { name: 'New Expense' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'New expense' })).not.toBeInTheDocument()
   })
 
   it('takes a file dropped on the page, but not under an open menu', async () => {
@@ -303,11 +303,11 @@ describe('Receipts from an email', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Menu' }))
     // Refused, and still kept from opening in place of the app.
     expect(fireEvent.drop(document.body, { dataTransfer: carrying({}, [photo]) })).toBe(false)
-    expect(screen.queryByRole('heading', { name: 'New Expense' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'New expense' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Close menu' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     fireEvent.drop(document.body, { dataTransfer: carrying({}, [photo]) })
-    expect(await screen.findByRole('heading', { name: 'New Expense' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'New expense' })).toBeInTheDocument()
   })
 
   it('turns a drive into an expense with a receipt when an email is dropped on it', () =>
@@ -336,7 +336,7 @@ describe('Adding many receipts', () => {
     await renderApp()
     fireEvent.click(await screen.findByRole('button', { name: 'Add many' }))
     pick([photo('a.jpg')])
-    expect(await screen.findByRole('heading', { name: 'New Expense' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'New expense' })).toBeInTheDocument()
   })
 
   // The second tap found the receipts gone, and its empty Undo took the place
@@ -577,10 +577,14 @@ describe('A new receipt that was not saved', () => {
     await screen.findByText(/hadn't saved/)
     expect(screen.getByLabelText('Amount')).toHaveValue(12.5)
     fireEvent.click(screen.getByRole('button', { name: /^save expense$/i }))
-    await screen.findByText(/^Added to/)
+    const added = (await screen.findByText(/^Added to/)).textContent!.replace('Added to ', '')
     expect((await db.listAllExpenses()).filter((e) => e.merchant === 'Sample Cafe')).toHaveLength(1)
     const { listDrafts } = await import('./draftStore')
     expect(await listDrafts()).toEqual([])
+    // The note offers to open the report, and goes once that report is open.
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${added}`) }))
+    await screen.findByText('Sample Cafe')
+    expect(screen.queryByText(/^Added to/)).toBeNull()
   })
 
   it('comes back with the items being split off a hotel bill', async () => {
@@ -629,8 +633,8 @@ describe('By keyboard and screen reader', () => {
     expect(document.title).toBe(`${SAMPLE_REPORT.name} · Fareleaf`)
 
     fireEvent.click(screen.getByText('Travel adapter'))
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Edit Expense' })).toHaveFocus())
-    expect(document.title).toBe('Edit Expense · Fareleaf')
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Edit expense' })).toHaveFocus())
+    expect(document.title).toBe('Edit expense · Fareleaf')
 
     await browserBack()
     await browserBack()
@@ -648,7 +652,7 @@ describe('By keyboard and screen reader', () => {
 
     // An expense to check opens over the summary, and comes back to it.
     fireEvent.click(screen.getAllByRole('button', { name: /^No receipt / })[0])
-    await screen.findByRole('heading', { level: 1, name: 'Edit Expense' })
+    await screen.findByRole('heading', { level: 1, name: 'Edit expense' })
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     await screen.findByRole('heading', { level: 1, name: /^Trip summary/ })
 

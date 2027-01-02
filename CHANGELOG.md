@@ -8,6 +8,29 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.69.3] - 2027-01-02
+
+### Fixed
+- New report and Paste an email stay on the home screen when every report is filed. Before,
+  both went with the last open report.
+- "Added to …, Open" goes away once you open that report.
+- The trip summary gives the length of the trip. A week with receipts on three of its days
+  said "3 days" under its dates.
+- A currency with nothing in it no longer adds "+ £0.00" to the totals on screen. Exported
+  files are as they were.
+- A saved amount opens as 86.20, not 86.2.
+
+### Changed
+- New report opens as a sheet over a dimmed page, like the app's other sheets. Escape and
+  the phone's Back button close it, where Back used to leave the app.
+- More details, Filed and Match your expense system open from a row with the same arrow.
+- A total in several currencies has its own line on a wide screen, and a project number no
+  longer breaks across two lines.
+- The personal charges bar is as wide as the total above it on a computer.
+- Small buttons are easier to hit, the search words no longer touch the edge of their box,
+  and labels are written the same way throughout ("Add expense", "Trip dates").
+- For screen readers, each day of a report is a heading.
+
 ## [1.69.2] - 2027-01-01
 
 ### Fixed
