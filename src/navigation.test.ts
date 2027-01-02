@@ -7,6 +7,9 @@ describe('screens in the address bar', () => {
     { name: 'report', reportId: 'r-1' },
     { name: 'summary', reportId: 'r-1' },
     { name: 'included' },
+    { name: 'help' },
+    { name: 'news' },
+    { name: 'article', articleId: 'scan' },
     { name: 'entry', reportId: 'r-1' },
     { name: 'expense', reportId: 'r-1', expenseId: 'e-2' },
     { name: 'expense', reportId: 'r-1' },
@@ -23,10 +26,16 @@ describe('screens in the address bar', () => {
     expect(viewFromHash('#/somewhere/else')).toEqual({ name: 'reports' })
   })
 
+  it('opens Help for an article it does not have', () => {
+    expect(viewFromHash('#/help/long-gone')).toEqual({ name: 'help' })
+  })
+
   it('goes up one level at a time', () => {
     expect(parentView({ name: 'expense', reportId: 'r-1', expenseId: 'e-2' })).toEqual({ name: 'report', reportId: 'r-1' })
     expect(parentView({ name: 'summary', reportId: 'r-1' })).toEqual({ name: 'report', reportId: 'r-1' })
     expect(parentView({ name: 'included' })).toEqual({ name: 'reports' })
+    expect(parentView({ name: 'article', articleId: 'scan' })).toEqual({ name: 'help' })
+    expect(parentView({ name: 'help' })).toEqual({ name: 'reports' })
     expect(parentView({ name: 'expense' })).toEqual({ name: 'reports' })
     expect(parentView({ name: 'report', reportId: 'r-1' })).toEqual({ name: 'reports' })
   })

@@ -863,6 +863,147 @@ export const es = {
     'Se leen y se guardan en este dispositivo, y nunca se suben. La aplicación también funciona sin cobertura.',
   "Keep a backup file, so that losing the phone doesn't lose the trip.":
     'Guarda una copia de seguridad, para que perder el teléfono no sea perder el viaje.',
+
+  // Help: src/help.ts and its screens
+  "What's new": 'Novedades',
+  'Help and FAQ': 'Ayuda y preguntas frecuentes',
+  'How to do each thing, step by step, and answers to common questions.':
+    'Cómo hacer cada cosa, paso a paso, y respuestas a las preguntas habituales.',
+  'Common questions': 'Preguntas frecuentes',
+  "Didn't find your answer?": '¿No encuentras la respuesta?',
+  'Show me how': 'Ver cómo se hace',
+  'Scan a receipt': 'Escanear un recibo',
+  'Tap <b>Scan receipt</b> and take a photo with the whole receipt in it.':
+    'Toca <b>Escanear recibo</b> y haz una foto en la que salga el recibo entero.',
+  'Check what it filled in. The amount and the date matter most.':
+    'Revisa lo que ha rellenado. Lo más importante son el importe y la fecha.',
+  'Tap <b>Save expense</b>. From the home screen, it goes into the report its date belongs to, or starts a new one.':
+    'Toca <b>Guardar gasto</b>. Desde la pantalla de inicio, va al informe que corresponde a su fecha o empieza uno nuevo.',
+  'For a stack of paper receipts, tap <b>Save and scan next</b> instead.':
+    'Si tienes un montón de recibos en papel, toca <b>Guardar y escanear otro</b>.',
+  'Add many receipts at once': 'Añadir muchos recibos de una vez',
+  'Tap <b>Add many</b> and choose all the photos and PDFs together.':
+    'Toca <b>Añadir varios</b> y elige todas las fotos y los PDF a la vez.',
+  'Open each one listed under <b>To check</b>, and compare it with its photo.':
+    'Abre cada uno de los que aparecen en <b>Para revisar</b> y compáralo con su foto.',
+  'From the home screen, they are sorted into reports by date. Inside a report, they all go into that one.':
+    'Desde la pantalla de inicio, se reparten en informes según la fecha. Dentro de un informe, van todos a ese.',
+  'In Fareleaf, tap <b>Paste an email</b> and paste it into the box.':
+    'En Fareleaf, toca <b>Pegar un correo</b> y pégalo en el recuadro.',
+  'Put Fareleaf on your phone': 'Poner Fareleaf en tu teléfono',
+  "On Android, use the install option in Chrome's menu instead.":
+    'En Android, usa la opción de instalar del menú de Chrome.',
+  'Already have receipts in Safari? Tap <b>Back up now</b> there, then <b>Restore</b> that file in the new app.':
+    '¿Ya tienes recibos en Safari? Toca allí <b>Hacer copia ahora</b> y luego <b>Restaurar</b> en la app nueva para abrir ese archivo.',
+  'Set the trip dates and meal allowance': 'Poner las fechas del viaje y la asignación para comidas',
+  'Open the report, then the menu at the top of it.': 'Abre el informe y luego el menú de la parte superior.',
+  'Under <b>Trip dates</b>, enter the first and last day.':
+    'En <b>Fechas del viaje</b>, escribe el primer y el último día.',
+  'Under <b>Daily meal allowance</b>, enter what your company pays for a day.':
+    'En <b>Asignación diaria para comidas</b>, escribe lo que paga tu empresa por día.',
+  'Enter receipts in another currency': 'Añadir recibos en otra moneda',
+  'Enter the amount as it is on the receipt, and check the currency beside it.':
+    'Escribe el importe tal como aparece en el recibo y revisa la moneda que tiene al lado.',
+  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
+    'En <b>Tipos de cambio</b>, escribe cuánto vale una unidad de esa moneda en la tuya.',
+  'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
+    'Si sabes cuánto se cargó a tu tarjeta, escríbelo en el gasto. Se usa en lugar del tipo de cambio.',
+  'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
+    'Los totales se dan en dólares estadounidenses hasta que elijas otra <b>Moneda principal</b> en el menú.',
+  'Split a hotel bill': 'Dividir una factura de hotel',
+  'Open the hotel expense and check that its category is <b>Lodging</b>.':
+    'Abre el gasto del hotel y comprueba que su categoría sea <b>Alojamiento</b>.',
+  'Tap <b>Split this bill</b>, and enter the amount, date and category of the first item, such as breakfast.':
+    'Toca <b>Dividir esta factura</b> y escribe el importe, la fecha y la categoría del primer concepto, por ejemplo el desayuno.',
+  'Add any other items, then tap <b>Save expense</b>.': 'Añade los demás conceptos y toca <b>Guardar gasto</b>.',
+  "The items come off the hotel's amount, so the report's total stays the same. Each one keeps the receipt.":
+    'Los conceptos se descuentan del importe del hotel, así que el total del informe no cambia. Cada uno conserva el recibo.',
+  'Add mileage': 'Añadir kilometraje',
+  'In a report, tap <b>Add expense</b>, then <b>Mileage</b>.':
+    'En un informe, toca <b>Añadir gasto</b> y luego <b>Kilometraje</b>.',
+  'Enter the distance and the rate your company pays.': 'Escribe la distancia y la tarifa que paga tu empresa.',
+  'Enter a title, such as where you drove, then tap <b>Save expense</b>.':
+    'Escribe un título, por ejemplo adónde condujiste, y toca <b>Guardar gasto</b>.',
+  'Leave out what you pay yourself': 'Dejar fuera lo que pagas tú',
+  'Open the expense, then <b>More details</b>.': 'Abre el gasto y luego <b>Más datos</b>.',
+  'Under <b>Personal amount (you repay)</b>, enter your part of it.':
+    'En <b>Importe personal (lo devuelves tú)</b>, escribe tu parte.',
+  'Tap <b>Save expense</b>. The PDF takes your part off the total your company pays.':
+    'Toca <b>Guardar gasto</b>. El PDF descuenta tu parte del total que paga tu empresa.',
+  'Export a finished report': 'Exportar un informe terminado',
+  'Open the report and tap <b>Export</b>.': 'Abre el informe y toca <b>Exportar</b>.',
+  'Fix anything listed under <b>Before you export</b>.': 'Corrige lo que aparezca en <b>Antes de exportar</b>.',
+  'Tap <b>Export as PDF</b> for a report with every receipt in it, or <b>Export as CSV</b> for a spreadsheet.':
+    'Toca <b>Exportar como PDF</b> para un informe con todos los recibos, o <b>Exportar como CSV</b> para una hoja de cálculo.',
+  'Send the file, then tap <b>Mark as filed</b>.': 'Envía el archivo y luego toca <b>Marcar como presentado</b>.',
+  'To give the file another theme or language, tap <b>Change</b> before you export.':
+    'Para dar al archivo otro tema u otro idioma, toca <b>Cambiar</b> antes de exportar.',
+  'Put your name, project and logo on the PDF': 'Poner tu nombre, proyecto y logotipo en el PDF',
+  'On the home screen, open the menu at the top.': 'En la pantalla de inicio, abre el menú de la parte superior.',
+  'Under <b>Profile</b>, enter your name, employee ID and cost center.':
+    'En <b>Perfil</b>, escribe tu nombre, ID de empleado y centro de coste.',
+  'Under <b>Project numbers</b>, add the projects you charge to. Pick one for each report in its own menu.':
+    'En <b>Números de proyecto</b>, añade los proyectos a los que cargas gastos. Elige uno para cada informe en su propio menú.',
+  'Under <b>PDF theme</b> and <b>PDF logo</b>, choose how it looks.':
+    'En <b>Tema del PDF</b> y <b>Logotipo del PDF</b>, elige su aspecto.',
+  'Copy expenses into Oracle or another system': 'Copiar gastos a Oracle u otro sistema',
+  'Tap <b>Copy to expense system</b>.': 'Toca <b>Copiar al sistema de gastos</b>.',
+  'Tap <b>Mark entered</b> to go on to the next expense.':
+    'Toca <b>Marcar como introducido</b> para pasar al siguiente gasto.',
+  'Keeping your receipts safe': 'Proteger tus recibos',
+  'Back up your receipts': 'Hacer una copia de tus recibos',
+  'On the home screen, tap <b>Back up now</b>.': 'En la pantalla de inicio, toca <b>Hacer copia ahora</b>.',
+  'Save the file somewhere other than this device, such as iCloud Drive or Google Drive.':
+    'Guarda el archivo fuera de este dispositivo, por ejemplo en iCloud Drive o Google Drive.',
+  'One file holds every report and every receipt photo. Make a new one after each trip.':
+    'Un solo archivo contiene todos los informes y todas las fotos de recibos. Haz uno nuevo después de cada viaje.',
+  'Move to a new phone or computer': 'Pasar a un teléfono u ordenador nuevo',
+  'On the old device, tap <b>Back up now</b> and save the file where both can reach it.':
+    'En el dispositivo antiguo, toca <b>Hacer copia ahora</b> y guarda el archivo donde los dos puedan abrirlo.',
+  'On the new one, open Fareleaf and tap <b>Restore</b>.': 'En el nuevo, abre Fareleaf y toca <b>Restaurar</b>.',
+  'Choose the file, then check that your reports are there.':
+    'Elige el archivo y comprueba que tus informes están ahí.',
+  'Reports already on the new device stay, unless the file has a copy of them.':
+    'Los informes que ya están en el dispositivo nuevo se quedan, salvo que el archivo tenga una copia de ellos.',
+  'Where are my receipts kept?': '¿Dónde se guardan mis recibos?',
+  'Can I lose my receipts?': '¿Puedo perder mis recibos?',
+  'Can I use it on both my phone and my computer?': '¿Puedo usarla en el teléfono y en el ordenador?',
+  'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
+    'Sí, pero cada uno guarda sus propios recibos. Para pasarlos, haz una copia en uno y restáurala en el otro.',
+  'Can my company see my receipts?': '¿Puede mi empresa ver mis recibos?',
+  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
+    'Solo los que envíes. Nada sale de este dispositivo hasta que tú exportes o compartas un archivo.',
+  'Does it cost anything?': '¿Cuesta algo?',
+  'Which receipts can it read?': '¿Qué recibos puede leer?',
+  'It read something wrong. What can I do?': 'Leyó algo mal. ¿Qué puedo hacer?',
+  'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
+    'Corrígelo, antes de guardar o más tarde. Lo que mejor se lee es un recibo liso, con buena luz y bien enfocado. Si la foto está de lado, toca <b>Girar</b>.',
+  'Why does a total leave some expenses out?': '¿Por qué un total no incluye algunos gastos?',
+  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
+    'Están en una moneda que aún no tiene tipo de cambio. La app no lo busca. Escríbelo en el menú del informe, en <b>Tipos de cambio</b>.',
+  'I deleted something by mistake. Can I get it back?': 'Eliminé algo por error. ¿Puedo recuperarlo?',
+  'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
+    'Toca <b>Deshacer</b> antes de 20 segundos. Después, solo se puede recuperar con una copia que hayas hecho antes.',
+  'Where did my report go?': '¿Dónde está mi informe?',
+  'A report marked as filed moves to the bottom of the home screen, under <b>Filed</b>. To move it back, open its menu and change its <b>Status</b>.':
+    'Un informe marcado como presentado pasa al final de la pantalla de inicio, en <b>Presentado</b>. Para devolverlo a su sitio, abre su menú y cambia su <b>Estado</b>.',
+  'How do I get the newest version?': '¿Cómo consigo la versión más reciente?',
+  'When the app says that a new version is ready, tap <b>Refresh</b>. Your receipts stay as they are.':
+    'Cuando la app diga que hay una versión nueva, toca <b>Actualizar</b>. Tus recibos se quedan como están.',
+  'Add one from inside a report, in its settings.': 'Añade uno desde dentro de un informe, en sus ajustes.',
+  'It is now inside each report too, and the receipt goes straight into that one.':
+    'Ahora también está dentro de cada informe, y el recibo va directamente a ese.',
+  'Before you export, see what the trip came to and what is still missing.':
+    'Antes de exportar, mira cuánto sumó el viaje y qué falta todavía.',
+  'Receipts are read more accurately': 'Los recibos se leen con más precisión',
+  'A newer text reader gets the amount and the date right far more often. It reads Japanese and Chinese too.':
+    'Un lector de texto más nuevo acierta el importe y la fecha mucho más a menudo. También lee japonés y chino.',
+  'Totals no longer have to be in US dollars.': 'Los totales ya no tienen que ser en dólares estadounidenses.',
+  'Copy the email and paste it in. The merchant, date and total are filled in for you.':
+    'Copia el correo y pégalo. El comercio, la fecha y el total se rellenan solos.',
+  'Dark mode': 'Modo oscuro',
+  'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
+    'Sigue el ajuste de tu dispositivo. Para elegir tú el modo claro u oscuro, abre <b>Aspecto</b> en el menú.',
 }
 
 export type Key = keyof typeof es

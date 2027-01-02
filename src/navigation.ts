@@ -1,3 +1,5 @@
+import { articleById } from './help'
+
 /**
  * Which screen is showing, and how it is written in the address bar. Each
  * screen has its own history entry, so the browser's Back (and Android's back
@@ -28,6 +30,10 @@ export type View =
   | { name: 'import' }
   /** What the app can do, all of it free. */
   | { name: 'included' }
+  /** How-to articles and common questions, one article, and what is new. */
+  | { name: 'help' }
+  | { name: 'article'; articleId: string }
+  | { name: 'news' }
 
 /** How deep each screen sits, so a move reads as going in or coming back out. */
 export const DEPTH: Record<View['name'], number> = {
@@ -35,8 +41,11 @@ export const DEPTH: Record<View['name'], number> = {
   report: 1,
   import: 1,
   included: 1,
+  help: 1,
+  news: 2,
   summary: 2,
   entry: 3,
+  article: 3,
   expense: 3,
 }
 
@@ -49,6 +58,10 @@ const ROUTES: [RegExp, (m: RegExpExecArray) => View][] = [
   [new RegExp(`^#/report/${ID}$`), (m) => ({ name: 'report', reportId: m[1] })],
   [/^#\/new$/, () => ({ name: 'expense' })],
   [/^#\/included$/, () => ({ name: 'included' })],
+  [/^#\/help$/, () => ({ name: 'help' })],
+  [/^#\/whats-new$/, () => ({ name: 'news' })],
+  // An article since taken out opens the list of them.
+  [new RegExp(`^#/help/${ID}$`), (m) => (articleById(m[1]) ? { name: 'article', articleId: m[1] } : { name: 'help' })],
 ]
 
 /** The screen an address names; the report list for anything else. */
@@ -72,6 +85,12 @@ export function hashForView(view: View): string {
       return `#/report/${view.reportId}/export`
     case 'included':
       return '#/included'
+    case 'help':
+      return '#/help'
+    case 'news':
+      return '#/whats-new'
+    case 'article':
+      return `#/help/${view.articleId}`
     case 'import':
       return '#/add'
     case 'expense':
@@ -84,6 +103,7 @@ export function hashForView(view: View): string {
 export function parentView(view: View): View {
   if (view.name === 'expense' && view.reportId) return { name: 'report', reportId: view.reportId }
   if (view.name === 'entry' || view.name === 'summary') return { name: 'report', reportId: view.reportId }
+  if (view.name === 'article' || view.name === 'news') return { name: 'help' }
   return { name: 'reports' }
 }
 

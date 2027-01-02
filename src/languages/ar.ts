@@ -849,4 +849,142 @@ export const ar: Record<Key, string> = {
     'تُقرأ وتُحفظ على هذا الجهاز، ولا تُرفع إلى أي مكان. ويعمل التطبيق أيضًا من دون اتصال.',
   "Keep a backup file, so that losing the phone doesn't lose the trip.":
     'احتفظ بملف نسخة احتياطية، حتى لا تضيع الرحلة إذا ضاع الهاتف.',
+
+  // Help: src/help.ts and its screens
+  "What's new": 'الجديد',
+  'Help and FAQ': 'المساعدة والأسئلة الشائعة',
+  'How to do each thing, step by step, and answers to common questions.':
+    'كيفية القيام بكل شيء خطوة بخطوة، وإجابات عن الأسئلة الشائعة.',
+  'Common questions': 'الأسئلة الشائعة',
+  "Didn't find your answer?": 'ألم تجد الإجابة؟',
+  'Show me how': 'عرض الطريقة',
+  'Scan a receipt': 'مسح إيصال واحد ضوئيًا',
+  'Tap <b>Scan receipt</b> and take a photo with the whole receipt in it.':
+    'اضغط على <b>مسح إيصال ضوئيًا</b> والتقط صورة يظهر فيها الإيصال كاملًا.',
+  'Check what it filled in. The amount and the date matter most.': 'راجع ما تم ملؤه. المبلغ والتاريخ هما الأهم.',
+  'Tap <b>Save expense</b>. From the home screen, it goes into the report its date belongs to, or starts a new one.':
+    'اضغط على <b>حفظ المصروف</b>. من الشاشة الرئيسية، يذهب المصروف إلى التقرير الذي يناسب تاريخه، أو يبدأ تقريرًا جديدًا.',
+  'For a stack of paper receipts, tap <b>Save and scan next</b> instead.':
+    'إذا كان لديك عدد من الإيصالات الورقية، فاضغط على <b>حفظ وتصوير التالي</b> بدلًا من ذلك.',
+  'Add many receipts at once': 'إضافة إيصالات كثيرة دفعة واحدة',
+  'Tap <b>Add many</b> and choose all the photos and PDFs together.':
+    'اضغط على <b>إضافة عدة</b> واختر كل الصور وملفات PDF معًا.',
+  'Open each one listed under <b>To check</b>, and compare it with its photo.':
+    'افتح كل إيصال مدرج تحت <b>للمراجعة</b> وقارنه بصورته.',
+  'From the home screen, they are sorted into reports by date. Inside a report, they all go into that one.':
+    'من الشاشة الرئيسية، تُوزَّع الإيصالات على التقارير حسب التاريخ. ومن داخل تقرير، تذهب كلها إليه.',
+  'In Fareleaf, tap <b>Paste an email</b> and paste it into the box.':
+    'في Fareleaf، اضغط على <b>لصق رسالة بريد</b> والصقه في المربع.',
+  'Put Fareleaf on your phone': 'وضع Fareleaf على هاتفك',
+  "On Android, use the install option in Chrome's menu instead.":
+    'على Android، استخدم خيار التثبيت في قائمة Chrome بدلًا من ذلك.',
+  'Already have receipts in Safari? Tap <b>Back up now</b> there, then <b>Restore</b> that file in the new app.':
+    'هل لديك إيصالات في Safari؟ اضغط هناك على <b>إنشاء نسخة الآن</b>، ثم على <b>استعادة</b> في التطبيق الجديد واختر ذلك الملف.',
+  'Set the trip dates and meal allowance': 'تحديد تواريخ الرحلة وبدل الوجبات',
+  'Open the report, then the menu at the top of it.': 'افتح التقرير، ثم القائمة في أعلاه.',
+  'Under <b>Trip dates</b>, enter the first and last day.': 'تحت <b>تواريخ الرحلة</b>، أدخل اليوم الأول واليوم الأخير.',
+  'Under <b>Daily meal allowance</b>, enter what your company pays for a day.':
+    'تحت <b>بدل الوجبات اليومي</b>، أدخل ما تدفعه شركتك عن اليوم.',
+  'Enter receipts in another currency': 'إدخال إيصالات بعملة أخرى',
+  'Enter the amount as it is on the receipt, and check the currency beside it.':
+    'أدخل المبلغ كما هو في الإيصال، وراجع العملة التي بجانبه.',
+  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
+    'تحت <b>أسعار الصرف</b>، أدخل قيمة الوحدة الواحدة من تلك العملة بعملتك.',
+  'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
+    'إذا كنت تعرف المبلغ الذي خُصم من بطاقتك، فأدخله في المصروف. يُستخدم بدلًا من سعر الصرف.',
+  'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
+    'تظهر المجاميع بالدولار الأمريكي إلى أن تغيّر <b>العملة الأساسية</b> في القائمة.',
+  'Split a hotel bill': 'تقسيم فاتورة فندق',
+  'Open the hotel expense and check that its category is <b>Lodging</b>.':
+    'افتح مصروف الفندق وتأكد من أن فئته <b>إقامة</b>.',
+  'Tap <b>Split this bill</b>, and enter the amount, date and category of the first item, such as breakfast.':
+    'اضغط على <b>تقسيم هذه الفاتورة</b>، وأدخل مبلغ البند الأول وتاريخه وفئته، مثل الإفطار.',
+  'Add any other items, then tap <b>Save expense</b>.': 'أضف البنود الأخرى، ثم اضغط على <b>حفظ المصروف</b>.',
+  "The items come off the hotel's amount, so the report's total stays the same. Each one keeps the receipt.":
+    'تُخصم البنود من مبلغ الفندق، لذلك يبقى مجموع التقرير كما هو. ويبقى الإيصال مع كل بند.',
+  'Add mileage': 'إضافة تنقل بالسيارة الخاصة',
+  'In a report, tap <b>Add expense</b>, then <b>Mileage</b>.':
+    'في أحد التقارير، اضغط على <b>إضافة مصروف</b>، ثم على <b>التنقل بالسيارة الخاصة</b>.',
+  'Enter the distance and the rate your company pays.': 'أدخل المسافة والسعر الذي تدفعه شركتك.',
+  'Enter a title, such as where you drove, then tap <b>Save expense</b>.':
+    'أدخل عنوانًا، مثل المكان الذي قدت إليه، ثم اضغط على <b>حفظ المصروف</b>.',
+  'Leave out what you pay yourself': 'استبعاد ما تدفعه بنفسك',
+  'Open the expense, then <b>More details</b>.': 'افتح المصروف، ثم <b>تفاصيل إضافية</b>.',
+  'Under <b>Personal amount (you repay)</b>, enter your part of it.':
+    'تحت <b>مبلغ شخصي (تعيده أنت)</b>، أدخل الجزء الذي يخصك.',
+  'Tap <b>Save expense</b>. The PDF takes your part off the total your company pays.':
+    'اضغط على <b>حفظ المصروف</b>. يخصم ملف PDF الجزء الذي يخصك من المجموع الذي تدفعه شركتك.',
+  'Export a finished report': 'تصدير تقرير مكتمل',
+  'Open the report and tap <b>Export</b>.': 'افتح التقرير واضغط على <b>تصدير</b>.',
+  'Fix anything listed under <b>Before you export</b>.': 'أصلح ما يظهر تحت <b>قبل التصدير</b>.',
+  'Tap <b>Export as PDF</b> for a report with every receipt in it, or <b>Export as CSV</b> for a spreadsheet.':
+    'اضغط على <b>تصدير بصيغة PDF</b> للحصول على تقرير فيه كل الإيصالات، أو على <b>تصدير بصيغة CSV</b> لجدول بيانات.',
+  'Send the file, then tap <b>Mark as filed</b>.': 'أرسل الملف، ثم اضغط على <b>وضع علامة "مقدَّم"</b>.',
+  'To give the file another theme or language, tap <b>Change</b> before you export.':
+    'لاختيار مظهر آخر أو لغة أخرى للملف، اضغط على <b>تغيير</b> قبل التصدير.',
+  'Put your name, project and logo on the PDF': 'وضع اسمك ومشروعك وشعارك على ملف PDF',
+  'On the home screen, open the menu at the top.': 'في الشاشة الرئيسية، افتح القائمة في الأعلى.',
+  'Under <b>Profile</b>, enter your name, employee ID and cost center.':
+    'تحت <b>الملف الشخصي</b>، أدخل اسمك ورقمك الوظيفي ومركز التكلفة.',
+  'Under <b>Project numbers</b>, add the projects you charge to. Pick one for each report in its own menu.':
+    'تحت <b>أرقام المشاريع</b>، أضف المشاريع التي تحمّل عليها المصروفات. واختر مشروعًا لكل تقرير من قائمته.',
+  'Under <b>PDF theme</b> and <b>PDF logo</b>, choose how it looks.':
+    'تحت <b>سمة PDF</b> و<b>شعار PDF</b>، اختر شكل الملف.',
+  'Copy expenses into Oracle or another system': 'نسخ المصروفات إلى Oracle أو نظام آخر',
+  'Tap <b>Copy to expense system</b>.': 'اضغط على <b>النسخ إلى نظام المصروفات</b>.',
+  'Tap <b>Mark entered</b> to go on to the next expense.':
+    'اضغط على <b>وضع علامة "تم الإدخال"</b> للانتقال إلى المصروف التالي.',
+  'Keeping your receipts safe': 'الحفاظ على إيصالاتك',
+  'Back up your receipts': 'إنشاء نسخة احتياطية من إيصالاتك',
+  'On the home screen, tap <b>Back up now</b>.': 'في الشاشة الرئيسية، اضغط على <b>إنشاء نسخة الآن</b>.',
+  'Save the file somewhere other than this device, such as iCloud Drive or Google Drive.':
+    'احفظ الملف في مكان غير هذا الجهاز، مثل iCloud Drive أو Google Drive.',
+  'One file holds every report and every receipt photo. Make a new one after each trip.':
+    'ملف واحد يضم كل التقارير وكل صور الإيصالات. أنشئ ملفًا جديدًا بعد كل رحلة.',
+  'Move to a new phone or computer': 'الانتقال إلى هاتف أو كمبيوتر جديد',
+  'On the old device, tap <b>Back up now</b> and save the file where both can reach it.':
+    'على الجهاز القديم، اضغط على <b>إنشاء نسخة الآن</b> واحفظ الملف في مكان يصل إليه الجهازان.',
+  'On the new one, open Fareleaf and tap <b>Restore</b>.': 'على الجهاز الجديد، افتح Fareleaf واضغط على <b>استعادة</b>.',
+  'Choose the file, then check that your reports are there.': 'اختر الملف، ثم تأكد من وجود تقاريرك.',
+  'Reports already on the new device stay, unless the file has a copy of them.':
+    'تبقى التقارير الموجودة على الجهاز الجديد، إلا إذا كان الملف يحتوي على نسخة منها.',
+  'Where are my receipts kept?': 'أين تُحفظ إيصالاتي؟',
+  'Can I lose my receipts?': 'هل يمكن أن أفقد إيصالاتي؟',
+  'Can I use it on both my phone and my computer?': 'هل يمكنني استخدامه على هاتفي والكمبيوتر معًا؟',
+  'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
+    'نعم، لكن كل جهاز يحتفظ بإيصالاته. لنقلها، أنشئ نسخة احتياطية على أحدهما واستعدها على الآخر.',
+  'Can my company see my receipts?': 'هل تستطيع شركتي رؤية إيصالاتي؟',
+  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
+    'فقط ما ترسله. لا يغادر أي شيء هذا الجهاز حتى تصدّر ملفًا أو تشاركه بنفسك.',
+  'Does it cost anything?': 'هل له أي تكلفة؟',
+  'Which receipts can it read?': 'ما الإيصالات التي يمكنه قراءتها؟',
+  'It read something wrong. What can I do?': 'قرأ شيئًا بشكل خاطئ. ماذا أفعل؟',
+  'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
+    'صحّحه قبل الحفظ أو بعده. أفضل ما يُقرأ إيصال مستوٍ في إضاءة جيدة وصورة واضحة. إذا كانت الصورة مائلة على جانبها، فاضغط على <b>تدوير</b>.',
+  'Why does a total leave some expenses out?': 'لماذا لا يشمل المجموع بعض المصروفات؟',
+  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
+    'لأنها بعملة ليس لها سعر صرف بعد. لا يبحث التطبيق عن الأسعار. أدخل السعر في قائمة التقرير، تحت <b>أسعار الصرف</b>.',
+  'I deleted something by mistake. Can I get it back?': 'حذفت شيئًا بالخطأ. هل يمكنني استعادته؟',
+  'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
+    'اضغط على <b>تراجع</b> خلال 20 ثانية. بعد ذلك، لا تعيده إلا نسخة احتياطية أنشأتها من قبل.',
+  'Where did my report go?': 'أين ذهب تقريري؟',
+  'A report marked as filed moves to the bottom of the home screen, under <b>Filed</b>. To move it back, open its menu and change its <b>Status</b>.':
+    'ينتقل التقرير المقدَّم إلى أسفل الشاشة الرئيسية، تحت <b>المقدَّمة</b>. لإعادته، افتح قائمته وغيّر <b>الحالة</b>.',
+  'How do I get the newest version?': 'كيف أحصل على أحدث إصدار؟',
+  'When the app says that a new version is ready, tap <b>Refresh</b>. Your receipts stay as they are.':
+    'عندما يخبرك التطبيق بأن إصدارًا جديدًا جاهز، اضغط على <b>تحديث</b>. تبقى إيصالاتك كما هي.',
+  'Add one from inside a report, in its settings.': 'أضف رقمًا من داخل التقرير، في إعداداته.',
+  'It is now inside each report too, and the receipt goes straight into that one.':
+    'أصبح الآن داخل كل تقرير أيضًا، ويذهب الإيصال إليه مباشرة.',
+  'Before you export, see what the trip came to and what is still missing.':
+    'قبل التصدير، اطّلع على مجموع الرحلة وما لا يزال ناقصًا.',
+  'Receipts are read more accurately': 'قراءة أدق للإيصالات',
+  'A newer text reader gets the amount and the date right far more often. It reads Japanese and Chinese too.':
+    'قارئ نصوص أحدث يصيب المبلغ والتاريخ أكثر بكثير من قبل. ويقرأ اليابانية والصينية أيضًا.',
+  'Totals no longer have to be in US dollars.': 'لم يعد من الضروري أن تكون المجاميع بالدولار الأمريكي.',
+  'Copy the email and paste it in. The merchant, date and total are filled in for you.':
+    'انسخ البريد الإلكتروني والصقه. يُملأ التاجر والتاريخ والمجموع تلقائيًا.',
+  'Dark mode': 'الوضع الداكن',
+  'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
+    'يتبع إعداد جهازك. لاختيار الفاتح أو الداكن بنفسك، افتح <b>المظهر</b> في القائمة.',
 }

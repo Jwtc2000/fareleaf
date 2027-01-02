@@ -8,6 +8,16 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.72.0] - 2027-01-02
+
+### Added
+- Help and FAQ, in the menu under Help and on the home screen before the first report. It has
+  14 how-to articles, such as scanning a receipt, setting a meal allowance, exporting and
+  moving to a new phone, and answers to 11 common questions.
+- What's new, in the same place, with the main changes of the latest versions and a way to the
+  article that shows how each one works.
+- Both are in all of the app's languages and work with no signal.
+
 ## [1.71.0] - 2027-01-02
 
 ### Added

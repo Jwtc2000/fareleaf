@@ -753,4 +753,121 @@ export const zhHant: Record<Key, string> = {
   'They are read and kept on this device, and never uploaded. The app works with no signal, too.':
     '收據在這部裝置上讀取和保存，絕不上傳。沒有訊號時應用程式也能用。',
   "Keep a backup file, so that losing the phone doesn't lose the trip.": '保留一份備份檔案，即使手機遺失，行程記錄也不會遺失。',
+
+  // Help: src/help.ts and its screens
+  "What's new": '新功能',
+  'Help and FAQ': '說明與常見問題',
+  'How to do each thing, step by step, and answers to common questions.': '逐步介紹每項功能的用法，並解答常見問題。',
+  'Common questions': '常見問題',
+  "Didn't find your answer?": '找不到答案嗎？',
+  'Show me how': '查看做法',
+  'Scan a receipt': '掃描收據',
+  'Tap <b>Scan receipt</b> and take a photo with the whole receipt in it.': '點一下<b>掃描收據</b>，拍下整張收據。',
+  'Check what it filled in. The amount and the date matter most.': '檢查自動填寫的內容。金額和日期最重要。',
+  'Tap <b>Save expense</b>. From the home screen, it goes into the report its date belongs to, or starts a new one.':
+    '點一下<b>儲存費用</b>。從首頁加入時，費用會歸入日期相符的報告，或建立新報告。',
+  'For a stack of paper receipts, tap <b>Save and scan next</b> instead.': '如果有一疊紙本收據，請改點<b>儲存並掃描下一張</b>。',
+  'Add many receipts at once': '一次加入多張收據',
+  'Tap <b>Add many</b> and choose all the photos and PDFs together.': '點一下<b>加入多張</b>，一次選取所有照片和 PDF。',
+  'Open each one listed under <b>To check</b>, and compare it with its photo.': '逐一開啟<b>待確認</b>下列出的收據，與照片核對。',
+  'From the home screen, they are sorted into reports by date. Inside a report, they all go into that one.':
+    '從首頁加入時，收據會依日期歸入各份報告。在報告內加入時，全部歸入該報告。',
+  'In Fareleaf, tap <b>Paste an email</b> and paste it into the box.': '在 Fareleaf 中點一下<b>貼上郵件</b>，貼到輸入框中。',
+  'Put Fareleaf on your phone': '在手機上安裝 Fareleaf',
+  "On Android, use the install option in Chrome's menu instead.": '在 Android 上，請改用 Chrome 選單中的安裝選項。',
+  'Already have receipts in Safari? Tap <b>Back up now</b> there, then <b>Restore</b> that file in the new app.':
+    'Safari 中已有收據嗎？在那裡點一下<b>立即備份</b>，然後在新的應用程式中點一下<b>還原</b>並選擇該檔案。',
+  'Set the trip dates and meal allowance': '設定行程日期和餐費補貼',
+  'Open the report, then the menu at the top of it.': '開啟報告，再開啟頂端的選單。',
+  'Under <b>Trip dates</b>, enter the first and last day.': '在<b>行程日期</b>下填寫第一天和最後一天。',
+  'Under <b>Daily meal allowance</b>, enter what your company pays for a day.': '在<b>每日餐費補貼</b>下填寫公司每天支付的金額。',
+  'Enter receipts in another currency': '輸入其他幣別的收據',
+  'Enter the amount as it is on the receipt, and check the currency beside it.': '依收據上的金額填寫，並檢查旁邊的幣別。',
+  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
+    '在<b>匯率</b>下填寫一單位該幣別相當於多少你使用的貨幣。',
+  'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
+    '如果知道卡片實際扣款的金額，請填在該筆費用中。它會取代匯率。',
+  'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
+    '在選單中選擇其他<b>本位幣</b>之前，合計以美元顯示。',
+  'Split a hotel bill': '拆分飯店帳單',
+  'Open the hotel expense and check that its category is <b>Lodging</b>.': '開啟飯店費用，確認類別為<b>住宿</b>。',
+  'Tap <b>Split this bill</b>, and enter the amount, date and category of the first item, such as breakfast.':
+    '點一下<b>拆分這張帳單</b>，填寫第一個項目（例如早餐）的金額、日期和類別。',
+  'Add any other items, then tap <b>Save expense</b>.': '加入其他項目，然後點一下<b>儲存費用</b>。',
+  "The items come off the hotel's amount, so the report's total stays the same. Each one keeps the receipt.":
+    '各項目會從飯店金額中扣除，因此報告合計不變。每個項目都保留收據。',
+  'Add mileage': '加入自駕里程',
+  'In a report, tap <b>Add expense</b>, then <b>Mileage</b>.': '在報告中點一下<b>加入費用</b>，再點一下<b>自駕里程</b>。',
+  'Enter the distance and the rate your company pays.': '填寫距離和公司支付的費率。',
+  'Enter a title, such as where you drove, then tap <b>Save expense</b>.': '填寫標題，例如開車去了哪裡，然後點一下<b>儲存費用</b>。',
+  'Leave out what you pay yourself': '扣除自己負擔的部分',
+  'Open the expense, then <b>More details</b>.': '開啟費用，再開啟<b>更多資訊</b>。',
+  'Under <b>Personal amount (you repay)</b>, enter your part of it.': '在<b>個人金額（由你歸還）</b>下填寫你負擔的部分。',
+  'Tap <b>Save expense</b>. The PDF takes your part off the total your company pays.':
+    '點一下<b>儲存費用</b>。PDF 會從公司支付的合計中扣除你的部分。',
+  'Export a finished report': '匯出完成的報告',
+  'Open the report and tap <b>Export</b>.': '開啟報告，點一下<b>匯出</b>。',
+  'Fix anything listed under <b>Before you export</b>.': '處理<b>匯出之前</b>下列出的問題。',
+  'Tap <b>Export as PDF</b> for a report with every receipt in it, or <b>Export as CSV</b> for a spreadsheet.':
+    '要取得附有全部收據的報告，點一下<b>匯出為 PDF</b>；要用於試算表，點一下<b>匯出為 CSV</b>。',
+  'Send the file, then tap <b>Mark as filed</b>.': '傳送檔案，然後點一下<b>標記為已提交</b>。',
+  'To give the file another theme or language, tap <b>Change</b> before you export.': '要為檔案換一個主題或語言，請在匯出前點一下<b>變更</b>。',
+  'Put your name, project and logo on the PDF': '在 PDF 上加入姓名、專案和標誌',
+  'On the home screen, open the menu at the top.': '在首頁上開啟頂端的選單。',
+  'Under <b>Profile</b>, enter your name, employee ID and cost center.': '在<b>個人資料</b>下填寫姓名、員工編號和成本中心。',
+  'Under <b>Project numbers</b>, add the projects you charge to. Pick one for each report in its own menu.':
+    '在<b>專案編號</b>下加入費用所屬的專案。每份報告的專案在該報告自己的選單中選擇。',
+  'Under <b>PDF theme</b> and <b>PDF logo</b>, choose how it looks.': '在<b>PDF 主題</b>和<b>PDF 標誌</b>下選擇外觀。',
+  'Copy expenses into Oracle or another system': '將費用複製到 Oracle 或其他系統',
+  'Tap <b>Copy to expense system</b>.': '點一下<b>複製到費用系統</b>。',
+  'Tap <b>Mark entered</b> to go on to the next expense.': '點一下<b>標記為已輸入</b>，繼續下一筆費用。',
+  'Keeping your receipts safe': '妥善保存收據',
+  'Back up your receipts': '備份收據',
+  'On the home screen, tap <b>Back up now</b>.': '在首頁上點一下<b>立即備份</b>。',
+  'Save the file somewhere other than this device, such as iCloud Drive or Google Drive.':
+    '將檔案儲存到此裝置以外的地方，例如 iCloud Drive 或 Google Drive。',
+  'One file holds every report and every receipt photo. Make a new one after each trip.':
+    '一個檔案包含所有報告和收據照片。每次出差後請重新備份一份。',
+  'Move to a new phone or computer': '換到新手機或新電腦',
+  'On the old device, tap <b>Back up now</b> and save the file where both can reach it.':
+    '在舊裝置上點一下<b>立即備份</b>，把檔案儲存到兩台裝置都能開啟的地方。',
+  'On the new one, open Fareleaf and tap <b>Restore</b>.': '在新裝置上開啟 Fareleaf，點一下<b>還原</b>。',
+  'Choose the file, then check that your reports are there.': '選擇檔案，然後確認報告都在。',
+  'Reports already on the new device stay, unless the file has a copy of them.': '新裝置上已有的報告會保留，除非檔案中有它們的副本。',
+  'Where are my receipts kept?': '我的收據保存在哪裡？',
+  'Can I lose my receipts?': '我的收據會遺失嗎？',
+  'Can I use it on both my phone and my computer?': '可以同時在手機和電腦上使用嗎？',
+  'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
+    '可以，但每台裝置各自保存自己的收據。要轉移收據，請在一台裝置上備份，在另一台上還原。',
+  'Can my company see my receipts?': '公司看得到我的收據嗎？',
+  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
+    '只看得到你傳送的收據。在你自己匯出或分享檔案之前，任何內容都不會離開此裝置。',
+  'Does it cost anything?': '需要付費嗎？',
+  'Which receipts can it read?': '它能讀取哪些收據？',
+  'It read something wrong. What can I do?': '讀取有誤，該怎麼辦？',
+  'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
+    '直接改正即可，儲存前後都可以。收據平整、光線充足、照片清晰時，讀取效果最好。如果照片是橫的，點一下<b>旋轉</b>。',
+  'Why does a total leave some expenses out?': '為什麼合計沒有包含某些費用？',
+  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
+    '這些費用使用的幣別還沒有匯率。應用程式不會查詢匯率。請在報告選單的<b>匯率</b>下填寫。',
+  'I deleted something by mistake. Can I get it back?': '我不小心刪除了內容，找得回來嗎？',
+  'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
+    '在 20 秒內點一下<b>復原</b>。之後，只有先前做過的備份才能找回。',
+  'Where did my report go?': '我的報告去哪裡了？',
+  'A report marked as filed moves to the bottom of the home screen, under <b>Filed</b>. To move it back, open its menu and change its <b>Status</b>.':
+    '標記為已提交的報告會移到首頁底部的<b>已提交</b>下。要移回原處，請開啟它的選單並更改<b>狀態</b>。',
+  'How do I get the newest version?': '如何取得最新版本？',
+  'When the app says that a new version is ready, tap <b>Refresh</b>. Your receipts stay as they are.':
+    '當應用程式提示新版本已準備好時，點一下<b>更新</b>。你的收據保持不變。',
+  'Add one from inside a report, in its settings.': '可以在報告的設定中直接加入。',
+  'It is now inside each report too, and the receipt goes straight into that one.': '現在每份報告中也有此功能，收據會直接歸入該報告。',
+  'Before you export, see what the trip came to and what is still missing.': '匯出前，查看這次行程的合計以及還缺什麼。',
+  'Receipts are read more accurately': '收據讀取更準確',
+  'A newer text reader gets the amount and the date right far more often. It reads Japanese and Chinese too.':
+    '新的文字辨識功能能更準確地讀取金額和日期，也能讀取日文和中文。',
+  'Totals no longer have to be in US dollars.': '合計不再限於美元。',
+  'Copy the email and paste it in. The merchant, date and total are filled in for you.': '複製郵件並貼進來，商家、日期和合計會自動填好。',
+  'Dark mode': '深色模式',
+  'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
+    '依照你的裝置設定。要自己選擇淺色或深色，請開啟選單中的<b>外觀</b>。',
 }

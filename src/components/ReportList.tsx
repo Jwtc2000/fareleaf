@@ -99,6 +99,8 @@ interface Props {
   onPasteEmail?: () => void
   /** Open the page that lists everything the app does. */
   onIncluded?: () => void
+  onHelp?: () => void
+  onNews?: () => void
   /** Open the editor on a receipt that wasn't saved. */
   onContinueDraft?: (id: string, reportId?: string) => void
 }
@@ -182,7 +184,7 @@ export function recoveredNote(moved: Expense[], photoLost: Expense[], reportName
   return { text: `${back} ${lost}`, ok: false }
 }
 
-export default function ReportList({ dataVersion, initialSearch = '', onOpenReport, onEditExpense, onScan, onAddMany, onPasteEmail, onContinueDraft, onIncluded }: Props) {
+export default function ReportList({ dataVersion, initialSearch = '', onOpenReport, onEditExpense, onScan, onAddMany, onPasteEmail, onContinueDraft, onIncluded, onHelp, onNews }: Props) {
   const heading = useScreen('')
   const [summaries, setSummaries] = useState<ReportSummary[] | null>(null)
   const [allExpenses, setAllExpenses] = useState<Expense[]>([])
@@ -843,6 +845,18 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
               </DrawerGroup>
 
               <DrawerGroup title={t('Help')}>
+                {onHelp && (
+                  <button type="button" className="drawer-go" onClick={onHelp}>
+                    {t('Help and FAQ')}
+                    <Icon name="chevron-right" size={18} />
+                  </button>
+                )}
+                {onNews && (
+                  <button type="button" className="drawer-go" onClick={onNews}>
+                    {t("What's new")}
+                    <Icon name="chevron-right" size={18} />
+                  </button>
+                )}
                 {onIncluded && (
                   <button type="button" className="drawer-go" onClick={onIncluded}>
                     {t('Everything is included')}
@@ -1144,6 +1158,11 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
             >
               <Icon name="plus" size={16} /> {t('New report')}
             </button>
+            {onHelp && (
+              <button type="button" className="btn ghost small" onClick={onHelp}>
+                {t('Help')}
+              </button>
+            )}
           </p>
         )}
         {!query && (

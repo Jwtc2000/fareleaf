@@ -844,4 +844,145 @@ export const hi: Record<Key, string> = {
     'वे इसी डिवाइस पर पढ़ी और रखी जाती हैं, और कभी अपलोड नहीं होतीं। ऐप बिना नेटवर्क के भी चलता है।',
   "Keep a backup file, so that losing the phone doesn't lose the trip.":
     'एक बैकअप फ़ाइल रखें, ताकि फ़ोन खोने पर यात्रा का हिसाब न खोए।',
+
+  // Help: src/help.ts and its screens
+  "What's new": 'नया क्या है',
+  'Help and FAQ': 'मदद और आम सवाल',
+  'How to do each thing, step by step, and answers to common questions.':
+    'हर काम करने का तरीका, एक-एक कदम करके, और आम सवालों के जवाब।',
+  'Common questions': 'आम सवाल',
+  "Didn't find your answer?": 'जवाब नहीं मिला?',
+  'Show me how': 'तरीका देखें',
+  'Scan a receipt': 'रसीद स्कैन करना',
+  'Tap <b>Scan receipt</b> and take a photo with the whole receipt in it.':
+    '<b>रसीद स्कैन करें</b> पर टैप करें और ऐसी फ़ोटो लें जिसमें पूरी रसीद दिखे।',
+  'Check what it filled in. The amount and the date matter most.':
+    'जो भरा गया है उसे जाँचें। रकम और तारीख सबसे ज़रूरी हैं।',
+  'Tap <b>Save expense</b>. From the home screen, it goes into the report its date belongs to, or starts a new one.':
+    '<b>खर्च सेव करें</b> पर टैप करें। होम स्क्रीन से जोड़ने पर खर्च अपनी तारीख वाली रिपोर्ट में जाता है, या नई रिपोर्ट शुरू होती है।',
+  'For a stack of paper receipts, tap <b>Save and scan next</b> instead.':
+    'कागज़ की कई रसीदें हों, तो इसकी जगह <b>सेव करें और अगली स्कैन करें</b> पर टैप करें।',
+  'Add many receipts at once': 'एक साथ कई रसीदें जोड़ना',
+  'Tap <b>Add many</b> and choose all the photos and PDFs together.':
+    '<b>कई जोड़ें</b> पर टैप करें और सभी फ़ोटो और PDF एक साथ चुनें।',
+  'Open each one listed under <b>To check</b>, and compare it with its photo.':
+    '<b>जाँचने के लिए</b> के नीचे दी गई हर रसीद खोलें और उसकी फ़ोटो से मिलाएँ।',
+  'From the home screen, they are sorted into reports by date. Inside a report, they all go into that one.':
+    'होम स्क्रीन से जोड़ने पर वे तारीख के हिसाब से रिपोर्ट में बँट जाती हैं। किसी रिपोर्ट के अंदर से जोड़ने पर सब उसी में जाती हैं।',
+  'In Fareleaf, tap <b>Paste an email</b> and paste it into the box.':
+    'Fareleaf में <b>ईमेल पेस्ट करें</b> पर टैप करें और उसे बॉक्स में पेस्ट करें।',
+  'Put Fareleaf on your phone': 'अपने फ़ोन पर Fareleaf लगाना',
+  "On Android, use the install option in Chrome's menu instead.":
+    'Android पर इसकी जगह Chrome के मेन्यू में इंस्टॉल का विकल्प इस्तेमाल करें।',
+  'Already have receipts in Safari? Tap <b>Back up now</b> there, then <b>Restore</b> that file in the new app.':
+    'Safari में पहले से रसीदें हैं? वहाँ <b>अभी बैकअप लें</b> पर टैप करें, फिर नए ऐप में <b>रिस्टोर करें</b> पर टैप करके वह फ़ाइल चुनें।',
+  'Set the trip dates and meal allowance': 'यात्रा की तारीखें और भोजन भत्ता डालना',
+  'Open the report, then the menu at the top of it.': 'रिपोर्ट खोलें, फिर ऊपर का मेन्यू खोलें।',
+  'Under <b>Trip dates</b>, enter the first and last day.': '<b>यात्रा की तारीखें</b> में पहला और आखिरी दिन डालें।',
+  'Under <b>Daily meal allowance</b>, enter what your company pays for a day.':
+    '<b>रोज़ का भोजन भत्ता</b> में वह रकम डालें जो आपकी कंपनी एक दिन के लिए देती है।',
+  'Enter receipts in another currency': 'दूसरी मुद्रा की रसीदें डालना',
+  'Enter the amount as it is on the receipt, and check the currency beside it.':
+    'रकम वैसे ही डालें जैसी रसीद पर है, और उसके पास की मुद्रा जाँचें।',
+  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
+    '<b>विनिमय दरें</b> में डालें कि उस मुद्रा की एक इकाई आपकी मुद्रा में कितने की है।',
+  'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
+    'अगर आपको पता है कि कार्ड से कितनी रकम कटी, तो उसे खर्च में डालें। दर की जगह वही इस्तेमाल होती है।',
+  'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
+    'जब तक आप मेन्यू में दूसरी <b>मुख्य मुद्रा</b> नहीं चुनते, कुल रकम अमेरिकी डॉलर में रहती है।',
+  'Split a hotel bill': 'होटल का बिल बाँटना',
+  'Open the hotel expense and check that its category is <b>Lodging</b>.':
+    'होटल का खर्च खोलें और जाँचें कि उसकी श्रेणी <b>आवास</b> है।',
+  'Tap <b>Split this bill</b>, and enter the amount, date and category of the first item, such as breakfast.':
+    '<b>इस बिल को बाँटें</b> पर टैप करें, और पहली चीज़, जैसे नाश्ता, की रकम, तारीख और श्रेणी डालें।',
+  'Add any other items, then tap <b>Save expense</b>.': 'बाकी चीज़ें जोड़ें, फिर <b>खर्च सेव करें</b> पर टैप करें।',
+  "The items come off the hotel's amount, so the report's total stays the same. Each one keeps the receipt.":
+    'ये चीज़ें होटल की रकम में से घटती हैं, इसलिए रिपोर्ट का कुल वही रहता है। रसीद हर एक के साथ रहती है।',
+  'Add mileage': 'अपनी गाड़ी से सफ़र जोड़ना',
+  'In a report, tap <b>Add expense</b>, then <b>Mileage</b>.':
+    'रिपोर्ट में <b>खर्च जोड़ें</b> पर टैप करें, फिर <b>अपनी गाड़ी से सफ़र</b> पर।',
+  'Enter the distance and the rate your company pays.': 'दूरी और वह दर डालें जो आपकी कंपनी देती है।',
+  'Enter a title, such as where you drove, then tap <b>Save expense</b>.':
+    'शीर्षक डालें, जैसे आप गाड़ी से कहाँ गए, फिर <b>खर्च सेव करें</b> पर टैप करें।',
+  'Leave out what you pay yourself': 'जो आप खुद देते हैं उसे अलग रखना',
+  'Open the expense, then <b>More details</b>.': 'खर्च खोलें, फिर <b>और जानकारी</b> खोलें।',
+  'Under <b>Personal amount (you repay)</b>, enter your part of it.':
+    '<b>निजी रकम (आप लौटाएँगे)</b> में अपना हिस्सा डालें।',
+  'Tap <b>Save expense</b>. The PDF takes your part off the total your company pays.':
+    '<b>खर्च सेव करें</b> पर टैप करें। PDF में आपका हिस्सा कंपनी के दिए जाने वाले कुल में से घट जाता है।',
+  'Export a finished report': 'तैयार रिपोर्ट एक्सपोर्ट करना',
+  'Open the report and tap <b>Export</b>.': 'रिपोर्ट खोलें और <b>एक्सपोर्ट</b> पर टैप करें।',
+  'Fix anything listed under <b>Before you export</b>.': '<b>एक्सपोर्ट करने से पहले</b> के नीचे जो दिखे उसे ठीक करें।',
+  'Tap <b>Export as PDF</b> for a report with every receipt in it, or <b>Export as CSV</b> for a spreadsheet.':
+    'सभी रसीदों वाली रिपोर्ट के लिए <b>PDF में एक्सपोर्ट करें</b> पर टैप करें, या स्प्रेडशीट के लिए <b>CSV में एक्सपोर्ट करें</b> पर।',
+  'Send the file, then tap <b>Mark as filed</b>.':
+    'फ़ाइल भेजें, फिर <b>जमा की गई के रूप में चिह्नित करें</b> पर टैप करें।',
+  'To give the file another theme or language, tap <b>Change</b> before you export.':
+    'फ़ाइल की थीम या भाषा बदलने के लिए एक्सपोर्ट करने से पहले <b>बदलें</b> पर टैप करें।',
+  'Put your name, project and logo on the PDF': 'PDF पर अपना नाम, प्रोजेक्ट और लोगो डालना',
+  'On the home screen, open the menu at the top.': 'होम स्क्रीन पर ऊपर का मेन्यू खोलें।',
+  'Under <b>Profile</b>, enter your name, employee ID and cost center.':
+    '<b>प्रोफ़ाइल</b> में अपना नाम, कर्मचारी आईडी और कॉस्ट सेंटर डालें।',
+  'Under <b>Project numbers</b>, add the projects you charge to. Pick one for each report in its own menu.':
+    '<b>प्रोजेक्ट नंबर</b> में वे प्रोजेक्ट जोड़ें जिनके नाम आप खर्च डालते हैं। हर रिपोर्ट के लिए एक उसके अपने मेन्यू में चुनें।',
+  'Under <b>PDF theme</b> and <b>PDF logo</b>, choose how it looks.':
+    '<b>PDF की थीम</b> और <b>PDF का लोगो</b> में चुनें कि वह कैसा दिखे।',
+  'Copy expenses into Oracle or another system': 'खर्च Oracle या किसी दूसरे सिस्टम में कॉपी करना',
+  'Tap <b>Copy to expense system</b>.': '<b>खर्च सिस्टम में कॉपी करें</b> पर टैप करें।',
+  'Tap <b>Mark entered</b> to go on to the next expense.':
+    'अगले खर्च पर जाने के लिए <b>दर्ज किया गया चिह्नित करें</b> पर टैप करें।',
+  'Keeping your receipts safe': 'अपनी रसीदें सुरक्षित रखना',
+  'Back up your receipts': 'अपनी रसीदों का बैकअप लेना',
+  'On the home screen, tap <b>Back up now</b>.': 'होम स्क्रीन पर <b>अभी बैकअप लें</b> पर टैप करें।',
+  'Save the file somewhere other than this device, such as iCloud Drive or Google Drive.':
+    'फ़ाइल को इस डिवाइस के बाहर सेव करें, जैसे iCloud Drive या Google Drive में।',
+  'One file holds every report and every receipt photo. Make a new one after each trip.':
+    'एक ही फ़ाइल में सभी रिपोर्ट और रसीदों की सभी फ़ोटो होती हैं। हर यात्रा के बाद नई फ़ाइल बनाएँ।',
+  'Move to a new phone or computer': 'नए फ़ोन या कंप्यूटर पर जाना',
+  'On the old device, tap <b>Back up now</b> and save the file where both can reach it.':
+    'पुराने डिवाइस पर <b>अभी बैकअप लें</b> पर टैप करें और फ़ाइल वहाँ सेव करें जहाँ से दोनों उसे खोल सकें।',
+  'On the new one, open Fareleaf and tap <b>Restore</b>.':
+    'नए डिवाइस पर Fareleaf खोलें और <b>रिस्टोर करें</b> पर टैप करें।',
+  'Choose the file, then check that your reports are there.': 'फ़ाइल चुनें, फिर देख लें कि आपकी रिपोर्ट वहाँ हैं।',
+  'Reports already on the new device stay, unless the file has a copy of them.':
+    'नए डिवाइस पर पहले से मौजूद रिपोर्ट बनी रहती हैं, जब तक फ़ाइल में उनकी कॉपी न हो।',
+  'Where are my receipts kept?': 'मेरी रसीदें कहाँ रहती हैं?',
+  'Can I lose my receipts?': 'क्या मेरी रसीदें खो सकती हैं?',
+  'Can I use it on both my phone and my computer?': 'क्या इसे फ़ोन और कंप्यूटर दोनों पर इस्तेमाल किया जा सकता है?',
+  'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
+    'हाँ, पर हर डिवाइस अपनी रसीदें अलग रखता है। उन्हें ले जाने के लिए एक पर बैकअप लें और दूसरे पर रिस्टोर करें।',
+  'Can my company see my receipts?': 'क्या मेरी कंपनी मेरी रसीदें देख सकती है?',
+  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
+    'सिर्फ़ वे जो आप भेजते हैं। जब तक आप खुद फ़ाइल एक्सपोर्ट या शेयर नहीं करते, इस डिवाइस से कुछ बाहर नहीं जाता।',
+  'Does it cost anything?': 'क्या इसके पैसे लगते हैं?',
+  'Which receipts can it read?': 'यह कौन-सी रसीदें पढ़ सकता है?',
+  'It read something wrong. What can I do?': 'इसने कुछ गलत पढ़ा। अब क्या करें?',
+  'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
+    'उसे बदल दें, सेव करने से पहले या बाद में। सीधी रखी रसीद, अच्छी रोशनी और साफ़ फ़ोटो सबसे अच्छी पढ़ी जाती है। फ़ोटो आड़ी हो, तो <b>घुमाएँ</b> पर टैप करें।',
+  'Why does a total leave some expenses out?': 'कुल में कुछ खर्च क्यों नहीं जुड़े?',
+  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
+    'वे ऐसी मुद्रा में हैं जिसकी विनिमय दर अभी नहीं डाली गई। ऐप दरें नहीं खोजता। रिपोर्ट के मेन्यू में <b>विनिमय दरें</b> में दर डालें।',
+  'I deleted something by mistake. Can I get it back?': 'गलती से कुछ हट गया। क्या वह वापस मिल सकता है?',
+  'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
+    '20 सेकंड के अंदर <b>पहले जैसा करें</b> पर टैप करें। उसके बाद सिर्फ़ पहले लिया गया बैकअप उसे वापस ला सकता है।',
+  'Where did my report go?': 'मेरी रिपोर्ट कहाँ गई?',
+  'A report marked as filed moves to the bottom of the home screen, under <b>Filed</b>. To move it back, open its menu and change its <b>Status</b>.':
+    'जमा की गई के रूप में चिह्नित रिपोर्ट होम स्क्रीन में सबसे नीचे <b>जमा की गईं</b> में चली जाती है। उसे वापस लाने के लिए उसका मेन्यू खोलें और <b>स्थिति</b> बदलें।',
+  'How do I get the newest version?': 'सबसे नया वर्शन कैसे मिलेगा?',
+  'When the app says that a new version is ready, tap <b>Refresh</b>. Your receipts stay as they are.':
+    'जब ऐप बताए कि नया वर्शन तैयार है, तो <b>अपडेट करें</b> पर टैप करें। आपकी रसीदें वैसी ही रहती हैं।',
+  'Add one from inside a report, in its settings.': 'रिपोर्ट के अंदर से ही, उसकी सेटिंग में नंबर जोड़ें।',
+  'It is now inside each report too, and the receipt goes straight into that one.':
+    'यह अब हर रिपोर्ट के अंदर भी है, और रसीद सीधे उसी में जाती है।',
+  'Before you export, see what the trip came to and what is still missing.':
+    'एक्सपोर्ट करने से पहले देखें कि यात्रा का कुल कितना हुआ और अभी क्या बाकी है।',
+  'Receipts are read more accurately': 'रसीदें ज़्यादा सही पढ़ी जाती हैं',
+  'A newer text reader gets the amount and the date right far more often. It reads Japanese and Chinese too.':
+    'नया टेक्स्ट रीडर रकम और तारीख कहीं ज़्यादा बार सही पढ़ता है। यह जापानी और चीनी भी पढ़ता है।',
+  'Totals no longer have to be in US dollars.': 'कुल रकम का अमेरिकी डॉलर में होना अब ज़रूरी नहीं।',
+  'Copy the email and paste it in. The merchant, date and total are filled in for you.':
+    'ईमेल कॉपी करें और पेस्ट करें। विक्रेता, तारीख और कुल रकम अपने-आप भर जाती हैं।',
+  'Dark mode': 'डार्क मोड',
+  'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
+    'यह आपके डिवाइस के हिसाब से चलता है। लाइट या डार्क खुद चुनने के लिए मेन्यू में <b>दिखावट</b> खोलें।',
 }
