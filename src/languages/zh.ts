@@ -777,4 +777,121 @@ export const zh: Record<Key, string> = {
   'They are read and kept on this device, and never uploaded. The app works with no signal, too.':
     '收据在这台设备上读取和保存，绝不上传。没有信号时应用也能用。',
   "Keep a backup file, so that losing the phone doesn't lose the trip.": '保留一份备份文件，即使手机丢了，行程记录也不会丢。',
+
+  // Help: src/help.ts and its screens
+  "What's new": '新功能',
+  'Help and FAQ': '帮助与常见问题',
+  'How to do each thing, step by step, and answers to common questions.': '分步介绍每项功能的用法，并解答常见问题。',
+  'Common questions': '常见问题',
+  "Didn't find your answer?": '没有找到答案？',
+  'Show me how': '查看方法',
+  'Scan a receipt': '扫描收据',
+  'Tap <b>Scan receipt</b> and take a photo with the whole receipt in it.': '点按<b>扫描收据</b>，拍下整张收据。',
+  'Check what it filled in. The amount and the date matter most.': '核对自动填写的内容。金额和日期最重要。',
+  'Tap <b>Save expense</b>. From the home screen, it goes into the report its date belongs to, or starts a new one.':
+    '点按<b>保存费用</b>。从主页添加时，费用会归入日期相符的报告，或新建一份报告。',
+  'For a stack of paper receipts, tap <b>Save and scan next</b> instead.': '如果有一叠纸质收据，请改为点按<b>保存并扫描下一张</b>。',
+  'Add many receipts at once': '一次添加多张收据',
+  'Tap <b>Add many</b> and choose all the photos and PDFs together.': '点按<b>批量添加</b>，一次选中所有照片和 PDF。',
+  'Open each one listed under <b>To check</b>, and compare it with its photo.': '逐一打开<b>待检查</b>下列出的收据，与照片核对。',
+  'From the home screen, they are sorted into reports by date. Inside a report, they all go into that one.':
+    '从主页添加时，收据会按日期归入各份报告。在报告内添加时，全部归入该报告。',
+  'In Fareleaf, tap <b>Paste an email</b> and paste it into the box.': '在 Fareleaf 中点按<b>粘贴邮件</b>，粘贴到输入框中。',
+  'Put Fareleaf on your phone': '在手机上安装 Fareleaf',
+  "On Android, use the install option in Chrome's menu instead.": '在 Android 上，请改用 Chrome 菜单中的安装选项。',
+  'Already have receipts in Safari? Tap <b>Back up now</b> there, then <b>Restore</b> that file in the new app.':
+    'Safari 中已有收据？在那里点按<b>立即备份</b>，然后在新应用中点按<b>恢复</b>并选择该文件。',
+  'Set the trip dates and meal allowance': '设置行程日期和餐费补贴',
+  'Open the report, then the menu at the top of it.': '打开报告，再打开顶部的菜单。',
+  'Under <b>Trip dates</b>, enter the first and last day.': '在<b>行程日期</b>下填写第一天和最后一天。',
+  'Under <b>Daily meal allowance</b>, enter what your company pays for a day.': '在<b>每日餐费补贴</b>下填写公司每天支付的金额。',
+  'Enter receipts in another currency': '录入其他货币的收据',
+  'Enter the amount as it is on the receipt, and check the currency beside it.': '按收据上的金额填写，并核对旁边的货币。',
+  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
+    '在<b>汇率</b>下填写一单位该货币相当于多少本国货币。',
+  'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
+    '如果知道银行卡实际扣款的金额，请填在该笔费用中。它会代替汇率使用。',
+  'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
+    '在菜单中选择其他<b>本位币</b>之前，合计以美元显示。',
+  'Split a hotel bill': '拆分酒店账单',
+  'Open the hotel expense and check that its category is <b>Lodging</b>.': '打开酒店费用，确认类别为<b>住宿</b>。',
+  'Tap <b>Split this bill</b>, and enter the amount, date and category of the first item, such as breakfast.':
+    '点按<b>拆分这张账单</b>，填写第一个项目（例如早餐）的金额、日期和类别。',
+  'Add any other items, then tap <b>Save expense</b>.': '添加其他项目，然后点按<b>保存费用</b>。',
+  "The items come off the hotel's amount, so the report's total stays the same. Each one keeps the receipt.":
+    '各项目会从酒店金额中扣除，因此报告合计不变。每个项目都保留收据。',
+  'Add mileage': '添加自驾里程',
+  'In a report, tap <b>Add expense</b>, then <b>Mileage</b>.': '在报告中点按<b>添加费用</b>，再点按<b>自驾里程</b>。',
+  'Enter the distance and the rate your company pays.': '填写距离和公司支付的费率。',
+  'Enter a title, such as where you drove, then tap <b>Save expense</b>.': '填写标题，例如开车去了哪里，然后点按<b>保存费用</b>。',
+  'Leave out what you pay yourself': '扣除自己承担的部分',
+  'Open the expense, then <b>More details</b>.': '打开费用，再打开<b>更多信息</b>。',
+  'Under <b>Personal amount (you repay)</b>, enter your part of it.': '在<b>个人金额（由你偿还）</b>下填写你承担的部分。',
+  'Tap <b>Save expense</b>. The PDF takes your part off the total your company pays.':
+    '点按<b>保存费用</b>。PDF 会从公司支付的合计中扣除你的部分。',
+  'Export a finished report': '导出完成的报告',
+  'Open the report and tap <b>Export</b>.': '打开报告，点按<b>导出</b>。',
+  'Fix anything listed under <b>Before you export</b>.': '处理<b>导出之前</b>下列出的问题。',
+  'Tap <b>Export as PDF</b> for a report with every receipt in it, or <b>Export as CSV</b> for a spreadsheet.':
+    '要得到附有全部收据的报告，点按<b>导出为 PDF</b>；要用于电子表格，点按<b>导出为 CSV</b>。',
+  'Send the file, then tap <b>Mark as filed</b>.': '发送文件，然后点按<b>标记为已提交</b>。',
+  'To give the file another theme or language, tap <b>Change</b> before you export.': '要为文件换一个主题或语言，请在导出前点按<b>更改</b>。',
+  'Put your name, project and logo on the PDF': '在 PDF 上加入姓名、项目和徽标',
+  'On the home screen, open the menu at the top.': '在主页上打开顶部的菜单。',
+  'Under <b>Profile</b>, enter your name, employee ID and cost center.': '在<b>个人资料</b>下填写姓名、员工编号和成本中心。',
+  'Under <b>Project numbers</b>, add the projects you charge to. Pick one for each report in its own menu.':
+    '在<b>项目编号</b>下添加费用所属的项目。每份报告的项目在该报告自己的菜单中选择。',
+  'Under <b>PDF theme</b> and <b>PDF logo</b>, choose how it looks.': '在<b>PDF 主题</b>和<b>PDF 标志</b>下选择外观。',
+  'Copy expenses into Oracle or another system': '将费用复制到 Oracle 或其他系统',
+  'Tap <b>Copy to expense system</b>.': '点按<b>复制到费用系统</b>。',
+  'Tap <b>Mark entered</b> to go on to the next expense.': '点按<b>标记为已录入</b>，继续下一笔费用。',
+  'Keeping your receipts safe': '妥善保存收据',
+  'Back up your receipts': '备份收据',
+  'On the home screen, tap <b>Back up now</b>.': '在主页上点按<b>立即备份</b>。',
+  'Save the file somewhere other than this device, such as iCloud Drive or Google Drive.':
+    '将文件保存到此设备以外的地方，例如 iCloud Drive 或 Google Drive。',
+  'One file holds every report and every receipt photo. Make a new one after each trip.':
+    '一个文件包含所有报告和收据照片。每次出行后请重新备份一份。',
+  'Move to a new phone or computer': '换到新手机或新电脑',
+  'On the old device, tap <b>Back up now</b> and save the file where both can reach it.':
+    '在旧设备上点按<b>立即备份</b>，把文件保存到两台设备都能打开的地方。',
+  'On the new one, open Fareleaf and tap <b>Restore</b>.': '在新设备上打开 Fareleaf，点按<b>恢复</b>。',
+  'Choose the file, then check that your reports are there.': '选择文件，然后确认报告都在。',
+  'Reports already on the new device stay, unless the file has a copy of them.': '新设备上已有的报告会保留，除非文件中有它们的副本。',
+  'Where are my receipts kept?': '我的收据保存在哪里？',
+  'Can I lose my receipts?': '我的收据会丢失吗？',
+  'Can I use it on both my phone and my computer?': '可以在手机和电脑上同时使用吗？',
+  'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
+    '可以，但每台设备各自保存自己的收据。要转移收据，请在一台设备上备份，在另一台上恢复。',
+  'Can my company see my receipts?': '公司能看到我的收据吗？',
+  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
+    '只能看到你发送的收据。在你自己导出或分享文件之前，任何内容都不会离开此设备。',
+  'Does it cost anything?': '需要付费吗？',
+  'Which receipts can it read?': '它能识别哪些收据？',
+  'It read something wrong. What can I do?': '识别有误，怎么办？',
+  'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
+    '直接改正即可，保存前后都可以。收据平整、光线充足、照片清晰时，识别效果最好。如果照片是横的，点按<b>旋转</b>。',
+  'Why does a total leave some expenses out?': '为什么合计没有包含某些费用？',
+  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
+    '这些费用使用的货币还没有汇率。应用不会查询汇率。请在报告菜单的<b>汇率</b>下填写。',
+  'I deleted something by mistake. Can I get it back?': '我误删了内容，能找回吗？',
+  'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
+    '在 20 秒内点按<b>撤销</b>。之后，只有之前做过的备份才能找回。',
+  'Where did my report go?': '我的报告去哪儿了？',
+  'A report marked as filed moves to the bottom of the home screen, under <b>Filed</b>. To move it back, open its menu and change its <b>Status</b>.':
+    '标记为已提交的报告会移到主页底部的<b>已提交</b>下。要移回原处，请打开它的菜单并更改<b>状态</b>。',
+  'How do I get the newest version?': '如何获取最新版本？',
+  'When the app says that a new version is ready, tap <b>Refresh</b>. Your receipts stay as they are.':
+    '当应用提示新版本已准备好时，点按<b>更新</b>。你的收据保持不变。',
+  'Add one from inside a report, in its settings.': '可以在报告的设置中直接添加。',
+  'It is now inside each report too, and the receipt goes straight into that one.': '现在每份报告中也有此功能，收据会直接归入该报告。',
+  'Before you export, see what the trip came to and what is still missing.': '导出前，查看这次行程的合计以及还缺什么。',
+  'Receipts are read more accurately': '收据识别更准确',
+  'A newer text reader gets the amount and the date right far more often. It reads Japanese and Chinese too.':
+    '新的文字识别功能能更准确地识别金额和日期，也能识别日文和中文。',
+  'Totals no longer have to be in US dollars.': '合计不再限于美元。',
+  'Copy the email and paste it in. The merchant, date and total are filled in for you.': '复制邮件并粘贴进来，商家、日期和合计会自动填好。',
+  'Dark mode': '深色模式',
+  'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
+    '跟随你的设备设置。要自己选择浅色或深色，请打开菜单中的<b>外观</b>。',
 }

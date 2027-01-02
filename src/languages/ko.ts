@@ -797,4 +797,131 @@ export const ko: Record<Key, string> = {
     '이 기기에서 읽고 보관하며, 업로드하지 않습니다. 앱은 신호가 없어도 작동합니다.',
   "Keep a backup file, so that losing the phone doesn't lose the trip.":
     '백업 파일을 보관하세요. 휴대폰을 잃어버려도 출장 기록은 남습니다.',
+
+  // Help: src/help.ts and its screens
+  "What's new": '새로운 기능',
+  'Help and FAQ': '도움말 및 자주 묻는 질문',
+  'How to do each thing, step by step, and answers to common questions.': '각 기능의 사용 방법을 단계별로 안내하고, 자주 묻는 질문에 답합니다.',
+  'Common questions': '자주 묻는 질문',
+  "Didn't find your answer?": '답을 찾지 못하셨나요?',
+  'Show me how': '방법 보기',
+  'Scan a receipt': '영수증 스캔하기',
+  'Tap <b>Scan receipt</b> and take a photo with the whole receipt in it.':
+    '<b>영수증 스캔</b> 버튼을 탭하고 영수증 전체가 나오도록 사진을 찍으세요.',
+  'Check what it filled in. The amount and the date matter most.': '입력된 내용을 확인하세요. 금액과 날짜가 가장 중요합니다.',
+  'Tap <b>Save expense</b>. From the home screen, it goes into the report its date belongs to, or starts a new one.':
+    '<b>경비 저장</b> 버튼을 탭하세요. 홈 화면에서 추가하면 날짜에 맞는 보고서에 들어가거나 새 보고서가 만들어집니다.',
+  'For a stack of paper receipts, tap <b>Save and scan next</b> instead.':
+    '종이 영수증이 여러 장이면 대신 <b>저장하고 다음 스캔</b> 버튼을 탭하세요.',
+  'Add many receipts at once': '여러 영수증을 한 번에 추가하기',
+  'Tap <b>Add many</b> and choose all the photos and PDFs together.': '<b>여러 장 추가</b> 버튼을 탭하고 사진과 PDF를 모두 함께 선택하세요.',
+  'Open each one listed under <b>To check</b>, and compare it with its photo.':
+    '<b>확인 필요</b> 아래에 있는 영수증을 하나씩 열어 사진과 비교하세요.',
+  'From the home screen, they are sorted into reports by date. Inside a report, they all go into that one.':
+    '홈 화면에서 추가하면 날짜에 따라 보고서로 나뉩니다. 보고서 안에서 추가하면 모두 그 보고서에 들어갑니다.',
+  'In Fareleaf, tap <b>Paste an email</b> and paste it into the box.': 'Fareleaf에서 <b>이메일 붙여넣기</b> 버튼을 탭하고 상자에 붙여넣으세요.',
+  'Put Fareleaf on your phone': '휴대폰에 Fareleaf 설치하기',
+  "On Android, use the install option in Chrome's menu instead.": 'Android에서는 대신 Chrome 메뉴의 설치 옵션을 사용하세요.',
+  'Already have receipts in Safari? Tap <b>Back up now</b> there, then <b>Restore</b> that file in the new app.':
+    'Safari에 이미 영수증이 있나요? Safari에서 <b>지금 백업</b> 버튼을 탭한 다음, 새 앱에서 <b>복원</b> 버튼을 탭해 그 파일을 여세요.',
+  'Set the trip dates and meal allowance': '출장 날짜와 식비 한도 설정하기',
+  'Open the report, then the menu at the top of it.': '보고서를 연 다음 위쪽의 메뉴를 여세요.',
+  'Under <b>Trip dates</b>, enter the first and last day.': '<b>출장 날짜</b> 항목에 첫날과 마지막 날을 입력하세요.',
+  'Under <b>Daily meal allowance</b>, enter what your company pays for a day.':
+    '<b>하루 식비 한도</b> 항목에 회사가 하루에 지급하는 금액을 입력하세요.',
+  'Enter receipts in another currency': '다른 통화로 된 영수증 입력하기',
+  'Enter the amount as it is on the receipt, and check the currency beside it.':
+    '영수증에 적힌 금액을 그대로 입력하고 옆에 있는 통화를 확인하세요.',
+  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
+    '<b>환율</b> 항목에 그 통화 1단위가 내 통화로 얼마인지 입력하세요.',
+  'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
+    '카드에 청구된 금액을 알고 있다면 경비에 입력하세요. 환율 대신 그 금액이 사용됩니다.',
+  'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
+    '메뉴에서 다른 <b>기준 통화</b> 항목을 선택하기 전까지 합계는 미국 달러로 표시됩니다.',
+  'Split a hotel bill': '호텔 계산서 나누기',
+  'Open the hotel expense and check that its category is <b>Lodging</b>.': '호텔 경비를 열고 카테고리가 <b>숙박비</b>인지 확인하세요.',
+  'Tap <b>Split this bill</b>, and enter the amount, date and category of the first item, such as breakfast.':
+    '<b>이 계산서 나누기</b> 버튼을 탭하고 아침 식사 같은 첫 항목의 금액, 날짜, 카테고리를 입력하세요.',
+  'Add any other items, then tap <b>Save expense</b>.': '다른 항목도 추가한 다음 <b>경비 저장</b> 버튼을 탭하세요.',
+  "The items come off the hotel's amount, so the report's total stays the same. Each one keeps the receipt.":
+    '각 항목은 호텔 금액에서 빠지므로 보고서 합계는 그대로입니다. 영수증은 모든 항목에 남습니다.',
+  'Add mileage': '자가용 이동 추가하기',
+  'In a report, tap <b>Add expense</b>, then <b>Mileage</b>.': '보고서에서 <b>경비 추가</b> 버튼을 탭한 다음 <b>자가용 이동</b> 버튼을 탭하세요.',
+  'Enter the distance and the rate your company pays.': '거리와 회사가 지급하는 단가를 입력하세요.',
+  'Enter a title, such as where you drove, then tap <b>Save expense</b>.':
+    '운전한 목적지 같은 제목을 입력한 다음 <b>경비 저장</b> 버튼을 탭하세요.',
+  'Leave out what you pay yourself': '직접 부담하는 금액 빼기',
+  'Open the expense, then <b>More details</b>.': '경비를 연 다음 <b>추가 정보</b> 항목을 여세요.',
+  'Under <b>Personal amount (you repay)</b>, enter your part of it.': '<b>개인 부담 금액(본인이 상환)</b> 항목에 본인 부담분을 입력하세요.',
+  'Tap <b>Save expense</b>. The PDF takes your part off the total your company pays.':
+    '<b>경비 저장</b> 버튼을 탭하세요. PDF에서는 회사가 지급하는 합계에서 본인 부담분이 빠집니다.',
+  'Export a finished report': '완성된 보고서 내보내기',
+  'Open the report and tap <b>Export</b>.': '보고서를 열고 <b>내보내기</b> 버튼을 탭하세요.',
+  'Fix anything listed under <b>Before you export</b>.': '<b>내보내기 전에</b> 아래에 표시된 내용을 고치세요.',
+  'Tap <b>Export as PDF</b> for a report with every receipt in it, or <b>Export as CSV</b> for a spreadsheet.':
+    '모든 영수증이 들어 있는 보고서는 <b>PDF로 내보내기</b>, 스프레드시트용 파일은 <b>CSV로 내보내기</b> 버튼을 탭하세요.',
+  'Send the file, then tap <b>Mark as filed</b>.': '파일을 보낸 다음 <b>제출됨으로 표시</b> 버튼을 탭하세요.',
+  'To give the file another theme or language, tap <b>Change</b> before you export.':
+    '파일의 테마나 언어를 바꾸려면 내보내기 전에 <b>변경</b> 버튼을 탭하세요.',
+  'Put your name, project and logo on the PDF': 'PDF에 이름, 프로젝트, 로고 넣기',
+  'On the home screen, open the menu at the top.': '홈 화면에서 위쪽의 메뉴를 여세요.',
+  'Under <b>Profile</b>, enter your name, employee ID and cost center.': '<b>프로필</b> 항목에 이름, 사원 번호, 비용 센터를 입력하세요.',
+  'Under <b>Project numbers</b>, add the projects you charge to. Pick one for each report in its own menu.':
+    '<b>프로젝트 번호</b> 항목에 경비를 청구할 프로젝트를 추가하세요. 보고서마다 쓸 프로젝트는 그 보고서의 메뉴에서 선택하세요.',
+  'Under <b>PDF theme</b> and <b>PDF logo</b>, choose how it looks.': '<b>PDF 테마</b> 및 <b>PDF 로고</b> 항목에서 모양을 선택하세요.',
+  'Copy expenses into Oracle or another system': '경비를 Oracle 등 다른 시스템으로 복사하기',
+  'Tap <b>Copy to expense system</b>.': '<b>경비 시스템으로 복사</b> 버튼을 탭하세요.',
+  'Tap <b>Mark entered</b> to go on to the next expense.': '<b>입력됨으로 표시</b> 버튼을 탭해 다음 경비로 넘어가세요.',
+  'Keeping your receipts safe': '영수증을 안전하게 보관하기',
+  'Back up your receipts': '영수증 백업하기',
+  'On the home screen, tap <b>Back up now</b>.': '홈 화면에서 <b>지금 백업</b> 버튼을 탭하세요.',
+  'Save the file somewhere other than this device, such as iCloud Drive or Google Drive.':
+    'iCloud Drive나 Google Drive처럼 이 기기가 아닌 곳에 파일을 저장하세요.',
+  'One file holds every report and every receipt photo. Make a new one after each trip.':
+    '파일 하나에 모든 보고서와 영수증 사진이 들어갑니다. 출장이 끝날 때마다 새로 만드세요.',
+  'Move to a new phone or computer': '새 휴대폰이나 컴퓨터로 옮기기',
+  'On the old device, tap <b>Back up now</b> and save the file where both can reach it.':
+    '이전 기기에서 <b>지금 백업</b> 버튼을 탭하고 두 기기에서 모두 열 수 있는 곳에 파일을 저장하세요.',
+  'On the new one, open Fareleaf and tap <b>Restore</b>.': '새 기기에서 Fareleaf를 열고 <b>복원</b> 버튼을 탭하세요.',
+  'Choose the file, then check that your reports are there.': '파일을 선택한 다음 보고서가 있는지 확인하세요.',
+  'Reports already on the new device stay, unless the file has a copy of them.':
+    '새 기기에 이미 있는 보고서는 파일에 그 사본이 있는 경우가 아니면 그대로 남습니다.',
+  'Where are my receipts kept?': '내 영수증은 어디에 보관되나요?',
+  'Can I lose my receipts?': '영수증이 없어질 수 있나요?',
+  'Can I use it on both my phone and my computer?': '휴대폰과 컴퓨터에서 모두 쓸 수 있나요?',
+  'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
+    '네, 하지만 영수증은 기기마다 따로 보관됩니다. 옮기려면 한 기기에서 백업하고 다른 기기에서 복원하세요.',
+  'Can my company see my receipts?': '회사가 내 영수증을 볼 수 있나요?',
+  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
+    '직접 보낸 것만 볼 수 있습니다. 직접 파일을 내보내거나 공유하기 전에는 아무것도 이 기기를 떠나지 않습니다.',
+  'Does it cost anything?': '비용이 드나요?',
+  'Which receipts can it read?': '어떤 영수증을 읽을 수 있나요?',
+  'It read something wrong. What can I do?': '잘못 읽은 내용이 있어요. 어떻게 하나요?',
+  'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
+    '저장하기 전이나 나중에 고쳐 입력하세요. 영수증을 평평하게 펴고 밝은 곳에서 초점을 맞춰 찍으면 가장 잘 읽힙니다. 사진이 옆으로 누워 있으면 <b>회전</b> 버튼을 탭하세요.',
+  'Why does a total leave some expenses out?': '합계에서 일부 경비가 빠지는 이유는 무엇인가요?',
+  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
+    '아직 환율이 없는 통화로 된 경비입니다. 앱은 환율을 찾아보지 않습니다. 보고서 메뉴의 <b>환율</b> 항목에서 입력하세요.',
+  'I deleted something by mistake. Can I get it back?': '실수로 삭제했어요. 되돌릴 수 있나요?',
+  'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
+    '20초 안에 <b>실행 취소</b> 버튼을 탭하세요. 그 뒤에는 이전에 만든 백업으로만 되돌릴 수 있습니다.',
+  'Where did my report go?': '내 보고서가 어디로 갔나요?',
+  'A report marked as filed moves to the bottom of the home screen, under <b>Filed</b>. To move it back, open its menu and change its <b>Status</b>.':
+    '제출됨으로 표시한 보고서는 홈 화면 맨 아래의 <b>제출됨</b> 목록으로 이동합니다. 다시 옮기려면 그 보고서의 메뉴를 열고 <b>상태</b> 항목을 바꾸세요.',
+  'How do I get the newest version?': '최신 버전은 어떻게 받나요?',
+  'When the app says that a new version is ready, tap <b>Refresh</b>. Your receipts stay as they are.':
+    '새 버전이 준비되었다는 안내가 나오면 <b>새로고침</b> 버튼을 탭하세요. 영수증은 그대로 남습니다.',
+  'Add one from inside a report, in its settings.': '보고서 안의 설정에서 추가할 수 있습니다.',
+  'It is now inside each report too, and the receipt goes straight into that one.':
+    '이제 각 보고서 안에도 있으며, 영수증이 그 보고서에 바로 들어갑니다.',
+  'Before you export, see what the trip came to and what is still missing.': '내보내기 전에 출장 합계와 아직 빠진 내용을 확인하세요.',
+  'Receipts are read more accurately': '영수증을 더 정확하게 읽습니다',
+  'A newer text reader gets the amount and the date right far more often. It reads Japanese and Chinese too.':
+    '새로운 문자 인식 기능이 금액과 날짜를 훨씬 더 자주 정확하게 읽습니다. 일본어와 중국어도 읽습니다.',
+  'Totals no longer have to be in US dollars.': '이제 합계를 미국 달러가 아닌 통화로도 볼 수 있습니다.',
+  'Copy the email and paste it in. The merchant, date and total are filled in for you.':
+    '이메일을 복사해 붙여넣으세요. 가맹점, 날짜, 합계가 자동으로 입력됩니다.',
+  'Dark mode': '다크 모드',
+  'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
+    '기기 설정을 따릅니다. 밝게 또는 어둡게를 직접 선택하려면 메뉴에서 <b>화면 모양</b> 항목을 여세요.',
 }

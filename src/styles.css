@@ -4733,7 +4733,119 @@ body {
 }
 
 .drawer-go svg {
+  flex-shrink: 0;
   color: var(--muted);
+}
+
+/* ---- Help: its articles, the questions, and what is new ---- */
+
+.help {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-top: 8px;
+  padding-bottom: 32px;
+}
+
+.help h2 {
+  margin-bottom: 6px;
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+  color: var(--green-dark);
+}
+
+.help ul {
+  list-style: none;
+}
+
+.help p {
+  line-height: 1.5;
+}
+
+.help .drawer-go {
+  gap: 12px;
+}
+
+.help .help-news {
+  padding-inline: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.help-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  list-style: none;
+  counter-reset: step;
+}
+
+.help-steps li {
+  display: flex;
+  gap: 14px;
+  line-height: 1.5;
+  counter-increment: step;
+}
+
+.help-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--green-light);
+  color: var(--green-dark);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.help-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--green-light);
+  font-size: 0.94rem;
+}
+
+.help-item {
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+
+.help-item h3 {
+  font-size: 1rem;
+}
+
+.help-item p {
+  margin-top: 3px;
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+
+/* As tall as a finger needs, without pushing the lines around it apart. */
+.help-show {
+  min-height: 44px;
+  margin-bottom: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.94rem;
+  cursor: pointer;
+}
+
+.help-feedback {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.help-feedback h2 {
+  font-size: 1rem;
 }
 
 @media (min-width: 641px) {

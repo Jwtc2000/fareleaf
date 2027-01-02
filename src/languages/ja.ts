@@ -792,4 +792,126 @@ export const ja: Record<Key, string> = {
     '読み取りも保存もこの端末で行い、アップロードはしません。電波がなくても使えます。',
   "Keep a backup file, so that losing the phone doesn't lose the trip.":
     'バックアップファイルがあれば、スマートフォンをなくしても出張の記録は残ります。',
+
+  // Help: src/help.ts and its screens
+  "What's new": '新機能',
+  'Help and FAQ': 'ヘルプとよくある質問',
+  'How to do each thing, step by step, and answers to common questions.': 'それぞれの使い方の手順と、よくある質問への答えです。',
+  'Common questions': 'よくある質問',
+  "Didn't find your answer?": '答えが見つかりませんか？',
+  'Show me how': '使い方を見る',
+  'Scan a receipt': '領収書をスキャンする',
+  'Tap <b>Scan receipt</b> and take a photo with the whole receipt in it.': '「<b>領収書をスキャン</b>」をタップし、領収書全体が入るように撮影します。',
+  'Check what it filled in. The amount and the date matter most.': '入力された内容を確認します。特に大切なのは金額と日付です。',
+  'Tap <b>Save expense</b>. From the home screen, it goes into the report its date belongs to, or starts a new one.':
+    '「<b>経費を保存</b>」をタップします。ホーム画面から追加すると、日付に合うレポートに入るか、新しいレポートが作られます。',
+  'For a stack of paper receipts, tap <b>Save and scan next</b> instead.':
+    '紙の領収書がたくさんあるときは、代わりに「<b>保存して次をスキャン</b>」をタップします。',
+  'Add many receipts at once': 'たくさんの領収書を一度に追加する',
+  'Tap <b>Add many</b> and choose all the photos and PDFs together.': '「<b>まとめて追加</b>」をタップし、写真とPDFをまとめて選びます。',
+  'Open each one listed under <b>To check</b>, and compare it with its photo.': '「<b>要確認</b>」に表示されたものを1件ずつ開き、写真と見比べます。',
+  'From the home screen, they are sorted into reports by date. Inside a report, they all go into that one.':
+    'ホーム画面から追加すると、日付ごとにレポートへ分けられます。レポートの中から追加すると、すべてそのレポートに入ります。',
+  'In Fareleaf, tap <b>Paste an email</b> and paste it into the box.': 'Fareleafで「<b>メールを貼り付け</b>」をタップし、枠の中に貼り付けます。',
+  'Put Fareleaf on your phone': 'スマートフォンにFareleafを入れる',
+  "On Android, use the install option in Chrome's menu instead.": 'Androidでは、代わりにChromeのメニューにあるインストールの項目を使います。',
+  'Already have receipts in Safari? Tap <b>Back up now</b> there, then <b>Restore</b> that file in the new app.':
+    'Safariにすでに領収書がありますか？Safariで「<b>今すぐバックアップ</b>」をタップし、新しいアプリで「<b>復元</b>」をタップしてそのファイルを選びます。',
+  'Set the trip dates and meal allowance': '出張の日付と食事手当を設定する',
+  'Open the report, then the menu at the top of it.': 'レポートを開き、上部のメニューを開きます。',
+  'Under <b>Trip dates</b>, enter the first and last day.': '「<b>出張の日付</b>」に最初の日と最後の日を入力します。',
+  'Under <b>Daily meal allowance</b>, enter what your company pays for a day.': '「<b>1日の食事手当</b>」に、会社が1日に支給する金額を入力します。',
+  'Enter receipts in another currency': 'ほかの通貨の領収書を入力する',
+  'Enter the amount as it is on the receipt, and check the currency beside it.': '領収書に書かれたとおりの金額を入力し、横の通貨を確認します。',
+  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
+    '「<b>為替レート</b>」に、その通貨の1単位が自分の通貨でいくらになるかを入力します。',
+  'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
+    'カードに請求された金額がわかる場合は、経費に入力してください。為替レートの代わりに使われます。',
+  'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
+    'メニューで別の「<b>基準通貨</b>」を選ぶまで、合計は米ドルで表示されます。',
+  'Split a hotel bill': 'ホテルの明細を分ける',
+  'Open the hotel expense and check that its category is <b>Lodging</b>.': 'ホテルの経費を開き、カテゴリが「<b>宿泊費</b>」になっているか確認します。',
+  'Tap <b>Split this bill</b>, and enter the amount, date and category of the first item, such as breakfast.':
+    '「<b>この明細を分ける</b>」をタップし、朝食など最初の項目の金額、日付、カテゴリを入力します。',
+  'Add any other items, then tap <b>Save expense</b>.': 'ほかの項目も追加し、「<b>経費を保存</b>」をタップします。',
+  "The items come off the hotel's amount, so the report's total stays the same. Each one keeps the receipt.":
+    '各項目はホテルの金額から差し引かれるので、レポートの合計は変わりません。領収書はどの項目にも残ります。',
+  'Add mileage': '自家用車での移動を追加する',
+  'In a report, tap <b>Add expense</b>, then <b>Mileage</b>.': 'レポートで「<b>経費を追加</b>」をタップし、次に「<b>自家用車での移動</b>」をタップします。',
+  'Enter the distance and the rate your company pays.': '距離と、会社が支払う単価を入力します。',
+  'Enter a title, such as where you drove, then tap <b>Save expense</b>.': '行き先などのタイトルを入力し、「<b>経費を保存</b>」をタップします。',
+  'Leave out what you pay yourself': '自分で払う分を除く',
+  'Open the expense, then <b>More details</b>.': '経費を開き、「<b>その他の項目</b>」を開きます。',
+  'Under <b>Personal amount (you repay)</b>, enter your part of it.': '「<b>個人負担額（自分で返す分）</b>」に自分の分を入力します。',
+  'Tap <b>Save expense</b>. The PDF takes your part off the total your company pays.':
+    '「<b>経費を保存</b>」をタップします。PDFでは、会社が払う合計から自分の分が差し引かれます。',
+  'Export a finished report': '完成したレポートを書き出す',
+  'Open the report and tap <b>Export</b>.': 'レポートを開き、「<b>書き出す</b>」をタップします。',
+  'Fix anything listed under <b>Before you export</b>.': '「<b>書き出す前に</b>」に表示されたものを直します。',
+  'Tap <b>Export as PDF</b> for a report with every receipt in it, or <b>Export as CSV</b> for a spreadsheet.':
+    'すべての領収書が入ったレポートは「<b>PDFで書き出す</b>」、表計算用のファイルは「<b>CSVで書き出す</b>」をタップします。',
+  'Send the file, then tap <b>Mark as filed</b>.': 'ファイルを送ったら、「<b>提出済みにする</b>」をタップします。',
+  'To give the file another theme or language, tap <b>Change</b> before you export.':
+    'ファイルのテーマや言語を変えるには、書き出す前に「<b>変更</b>」をタップします。',
+  'Put your name, project and logo on the PDF': 'PDFに名前、プロジェクト、ロゴを入れる',
+  'On the home screen, open the menu at the top.': 'ホーム画面で、上部のメニューを開きます。',
+  'Under <b>Profile</b>, enter your name, employee ID and cost center.': '「<b>プロフィール</b>」に名前、社員番号、コストセンターを入力します。',
+  'Under <b>Project numbers</b>, add the projects you charge to. Pick one for each report in its own menu.':
+    '「<b>プロジェクト番号</b>」に、経費を計上するプロジェクトを追加します。レポートごとのプロジェクトは、そのレポートのメニューで選びます。',
+  'Under <b>PDF theme</b> and <b>PDF logo</b>, choose how it looks.': '「<b>PDFのテーマ</b>」と「<b>PDFのロゴ</b>」で見た目を選びます。',
+  'Copy expenses into Oracle or another system': '経費をOracleなどのシステムへコピーする',
+  'Tap <b>Copy to expense system</b>.': '「<b>経費システムへコピー</b>」をタップします。',
+  'Tap <b>Mark entered</b> to go on to the next expense.': '「<b>入力済みにする</b>」をタップして、次の経費へ進みます。',
+  'Keeping your receipts safe': '領収書を安全に残す',
+  'Back up your receipts': '領収書をバックアップする',
+  'On the home screen, tap <b>Back up now</b>.': 'ホーム画面で「<b>今すぐバックアップ</b>」をタップします。',
+  'Save the file somewhere other than this device, such as iCloud Drive or Google Drive.':
+    'iCloud DriveやGoogle Driveなど、このデバイス以外の場所にファイルを保存します。',
+  'One file holds every report and every receipt photo. Make a new one after each trip.':
+    '1つのファイルに、すべてのレポートと領収書の写真が入ります。出張のたびに新しく作ってください。',
+  'Move to a new phone or computer': '新しいスマートフォンやパソコンに移す',
+  'On the old device, tap <b>Back up now</b> and save the file where both can reach it.':
+    '古いデバイスで「<b>今すぐバックアップ</b>」をタップし、両方から開ける場所にファイルを保存します。',
+  'On the new one, open Fareleaf and tap <b>Restore</b>.': '新しいデバイスでFareleafを開き、「<b>復元</b>」をタップします。',
+  'Choose the file, then check that your reports are there.': 'ファイルを選び、レポートがあることを確認します。',
+  'Reports already on the new device stay, unless the file has a copy of them.':
+    '新しいデバイスにすでにあるレポートは、ファイルに同じものが入っている場合を除き、そのまま残ります。',
+  'Where are my receipts kept?': '領収書はどこに保存されますか？',
+  'Can I lose my receipts?': '領収書がなくなることはありますか？',
+  'Can I use it on both my phone and my computer?': 'スマートフォンとパソコンの両方で使えますか？',
+  'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
+    'はい。ただし、領収書はそれぞれのデバイスに別々に保存されます。移すには、一方でバックアップし、もう一方で復元してください。',
+  'Can my company see my receipts?': '会社に領収書を見られますか？',
+  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
+    '見られるのは、自分で送ったものだけです。ファイルを自分で書き出すか共有するまで、このデバイスの外には何も出ません。',
+  'Does it cost anything?': '料金はかかりますか？',
+  'Which receipts can it read?': 'どの領収書を読み取れますか？',
+  'It read something wrong. What can I do?': '読み取りが間違っていました。どうすればいいですか？',
+  'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
+    '保存する前でも後でも、入力し直せます。領収書を平らにし、明るい場所でピントを合わせて撮ると、いちばんよく読み取れます。写真が横向きなら「<b>回転</b>」をタップします。',
+  'Why does a total leave some expenses out?': '合計に入っていない経費があるのはなぜですか？',
+  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
+    '為替レートがまだない通貨の経費です。アプリはレートを調べません。レポートのメニューの「<b>為替レート</b>」で入力してください。',
+  'I deleted something by mistake. Can I get it back?': '間違えて削除しました。元に戻せますか？',
+  'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
+    '20秒以内に「<b>元に戻す</b>」をタップします。それ以降は、前に作ったバックアップからしか戻せません。',
+  'Where did my report go?': 'レポートが見当たりません。どこにありますか？',
+  'A report marked as filed moves to the bottom of the home screen, under <b>Filed</b>. To move it back, open its menu and change its <b>Status</b>.':
+    '提出済みにしたレポートは、ホーム画面の下の「<b>提出済み</b>」に移ります。元の場所に戻すには、そのレポートのメニューを開き、「<b>状態</b>」を変えます。',
+  'How do I get the newest version?': '最新のバージョンにするには？',
+  'When the app says that a new version is ready, tap <b>Refresh</b>. Your receipts stay as they are.':
+    '新しいバージョンの準備ができたと表示されたら、「<b>更新</b>」をタップします。領収書はそのまま残ります。',
+  'Add one from inside a report, in its settings.': 'レポートの中から、その設定で追加できます。',
+  'It is now inside each report too, and the receipt goes straight into that one.':
+    '各レポートの中にも付きました。領収書はそのままそのレポートに入ります。',
+  'Before you export, see what the trip came to and what is still missing.': '書き出す前に、出張の合計と、まだ足りないものを確認できます。',
+  'Receipts are read more accurately': '領収書の読み取りがより正確に',
+  'A newer text reader gets the amount and the date right far more often. It reads Japanese and Chinese too.':
+    '新しい文字認識で、金額と日付をずっと正しく読み取れるようになりました。日本語と中国語も読み取れます。',
+  'Totals no longer have to be in US dollars.': '合計を米ドル以外の通貨でも表示できます。',
+  'Copy the email and paste it in. The merchant, date and total are filled in for you.':
+    'メールをコピーして貼り付けるだけです。店名、日付、合計が自動で入力されます。',
+  'Dark mode': 'ダークモード',
+  'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
+    'デバイスの設定に合わせて切り替わります。自分で明るさを選ぶには、メニューの「<b>外観</b>」を開きます。',
 }

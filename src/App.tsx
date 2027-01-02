@@ -6,6 +6,7 @@ import ExpenseEditor, { type SavedTo } from './components/ExpenseEditor'
 import EntryScreen from './components/EntryScreen'
 import TripSummary from './components/TripSummary'
 import IncludedScreen from './components/IncludedScreen'
+import { ArticleScreen, HelpScreen, NewsScreen } from './components/HelpScreens'
 import ImportScreen from './components/ImportScreen'
 import UndoToast, { UNDO_MS, type Toast } from './components/UndoToast'
 import { prefersReducedMotion } from './hooks/usePresence'
@@ -582,9 +583,24 @@ export default function App() {
           onAddMany={() => openMany()}
           onPasteEmail={openPaste}
           onIncluded={() => go({ name: 'included' })}
+          onHelp={() => go({ name: 'help' })}
+          onNews={() => go({ name: 'news' })}
         />
       )}
       {view.name === 'included' && <IncludedScreen onBack={() => up()} />}
+      {view.name === 'help' && (
+        <HelpScreen onBack={() => up()} onOpenArticle={(articleId) => go({ name: 'article', articleId })} onNews={() => go({ name: 'news' })} />
+      )}
+      {view.name === 'news' && (
+        <NewsScreen
+          // Opened from the menu or from Help, and goes back to whichever it was.
+          onBack={() => up(viewBefore()?.name === 'reports' ? { name: 'reports' } : undefined)}
+          onOpenArticle={(articleId) => go({ name: 'article', articleId })}
+        />
+      )}
+      {view.name === 'article' && (
+        <ArticleScreen id={view.articleId} onBack={() => up(viewBefore()?.name === 'news' ? { name: 'news' } : undefined)} />
+      )}
       {view.name === 'import' && batch.state && (
         <ImportScreen
           batch={batch.state}

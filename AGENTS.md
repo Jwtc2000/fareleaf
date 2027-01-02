@@ -50,6 +50,8 @@ years. A change must not lose any of it, refuse to restore it, or quietly change
 
 11. **A change to app behaviour bumps the version** in `package.json` and `package-lock.json` and adds a
     `CHANGELOG.md` entry. MAJOR is for a breaking change to stored data or the backup format.
+    A new feature people would want to hear about also gets a line in `NEWS` in `src/help.ts`, and a
+    change to how something is done updates its article there.
 12. **Before merging a change to `src/backup.ts`, `src/db.ts` or `src/types.ts`**, restore a backup made by
     the live version into the new build (`/verify`).
 

@@ -720,4 +720,33 @@ describe('By keyboard and screen reader', () => {
     await browserBack()
     await screen.findByRole('button', { name: 'New report' })
   })
+
+  it('goes back from a how-to article to the page it was opened from', async () => {
+    vi.stubGlobal('__APP_VERSION__', '0.0.0')
+    vi.stubGlobal('__COMMIT_HASH__', 'test')
+    await renderApp()
+    const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+    const arrivesAt = (name: string) => waitFor(() => expect(screen.getByRole('heading', { level: 1, name })).toHaveFocus())
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Menu' }))
+    press('Help and FAQ')
+    await arrivesAt('Help and FAQ')
+    press('Back up your receipts')
+    await arrivesAt('Back up your receipts')
+    expect(document.title).toBe('Back up your receipts · Fareleaf')
+    press('Back')
+    await arrivesAt('Help and FAQ')
+    press('Back')
+
+    // What's new, from the menu, and an article from there.
+    fireEvent.click(await screen.findByRole('button', { name: 'Menu' }))
+    press("What's new")
+    await arrivesAt("What's new")
+    press('Show me how: Mileage')
+    await arrivesAt('Add mileage')
+    press('Back')
+    await arrivesAt("What's new")
+    press('Back')
+    await screen.findByRole('button', { name: 'New report' })
+  })
 })
