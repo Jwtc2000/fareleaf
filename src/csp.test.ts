@@ -106,7 +106,7 @@ describe('production build', () => {
     expect(csp).not.toBeNull()
     expect(directives(csp!)).toEqual({
       'default-src': ["'self'"],
-      'connect-src': ["'self'"],
+      'connect-src': ["'self'", 'https://api.frankfurter.dev'],
       'img-src': ["'self'", 'blob:', 'data:'],
       'script-src': ["'self'", "'wasm-unsafe-eval'"],
       'style-src': ["'self'"],

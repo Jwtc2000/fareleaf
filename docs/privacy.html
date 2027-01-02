@@ -251,7 +251,7 @@
   <header class="page-header">
     <p class="eyebrow">Fareleaf</p>
     <h1>Privacy Policy</h1>
-    <p class="dates">Effective 8 August 2026 · Last updated 30 December 2026</p>
+    <p class="dates">Effective 8 August 2026 · Last updated 2 January 2027</p>
     <p class="header-return"><a class="back-to-app" href="../">← Back to Fareleaf</a></p>
   </header>
 
@@ -262,6 +262,11 @@
         Your receipt images, the details read from them, and your expense reports are created
         and stored entirely on your own device. The app never sends them to the author or to
         anyone else.
+      </p>
+      <p>
+        The one thing it asks another service is exchange rates, for an expense in a foreign
+        currency. That request holds two currencies and the dates, and nothing else from your
+        report. You can turn it off. See <a href="#rates">section 6</a>.
       </p>
       <p class="muted">
         Nobody working on this project can see your receipts or reports, because they never
@@ -316,7 +321,7 @@
           <tbody>
             <tr>
               <td><code>reports</code></td>
-              <td>Report name, creation date, optional trip start/end dates, daily meal allowance and its currency, the meals left out of it on the trip's first and last day and any amounts you entered for them, project number, the currency its totals are in, and any currency exchange rates you entered by hand. Also when you last exported the report, a short code worked out from its contents that lets the app tell whether it has changed since, and when you marked it as filed.</td>
+              <td>Report name, creation date, optional trip start/end dates, daily meal allowance and its currency, the meals left out of it on the trip's first and last day and any amounts you entered for them, project number, the currency its totals are in, any currency exchange rates you entered by hand, and the exchange rates the app looked up for the dates of its expenses. Also when you last exported the report, a short code worked out from its contents that lets the app tell whether it has changed since, and when you marked it as filed.</td>
             </tr>
             <tr>
               <td><code>expenses</code></td>
@@ -339,7 +344,7 @@
       <h3>Browser local storage</h3>
       <p>Nine small values, and nothing else:</p>
       <ul>
-        <li><code>br.profile</code> — the optional details you choose to print on exported PDFs: your name, employee ID, cost center, and project numbers. Also, if you set them, the names your expense system uses for each type of expense and the way it writes dates, which the app uses when you copy expenses into it. You type these yourself; they are never verified against anything or sent anywhere. It also holds the theme you picked for those PDFs, if you picked one, and a small copy of your own logo, if you added one to print on them.</li>
+        <li><code>br.profile</code> — the optional details you choose to print on exported PDFs: your name, employee ID, cost center, and project numbers. Also, if you set them, the names your expense system uses for each type of expense and the way it writes dates, which the app uses when you copy expenses into it. You type these yourself; they are never verified against anything or sent anywhere. It also holds the theme you picked for those PDFs, if you picked one, a small copy of your own logo, if you added one to print on them, and whether you turned off looking up exchange rates.</li>
         <li><code>br.lastBackupAt</code> — when you last exported a backup, so the app can remind you.</li>
         <li><code>br.backupWarningDismissedAt</code> and <code>br.storageWarningDismissedAt</code> — when you last dismissed a reminder, so it doesn't reappear immediately.</li>
         <li><code>br.termsAccepted</code> — the date you acknowledged the Terms of Use and this policy, and which version you saw, so the app doesn't ask again until something material changes.</li>
@@ -410,8 +415,9 @@
         any purpose, including cross-context behavioral advertising — and never has.</strong>
         Your receipts and reports are never in the author's possession, so they could not be
         sold or shared. This is a consequence of how the app is built, not merely a promise: no
-        server receives what you put in the app, and it never leaves your device unless you
-        send it somewhere.
+        server receives your receipts or reports, and they never leave your device unless you
+        send them somewhere. The currencies and dates sent to look up an exchange rate
+        (<a href="#rates">section 6</a>) say nothing about who you are or what you bought.
       </p>
       <p>
         The little the author does hold is the visit information in section 6 and any email you
@@ -454,7 +460,8 @@
     </section>
 
     <section>
-      <h2 id="loading"><span class="num">6.</span>The one network interaction: loading the app</h2>
+      <h2 id="loading"><span class="num">6.</span>What goes over the network: loading the app, and exchange rates</h2>
+      <h3>Loading the app</h3>
       <p>
         The app is served from fareleaf.com, hosted by <strong>Cloudflare</strong>. Its original
         address, jwtc2000.github.io/Receipts-Express, no longer works. A page that only sends you to
@@ -487,7 +494,7 @@
         jwtc2000.github.io/fareleaf.
       </p>
       <p>
-        <strong>That host is the only third party the app contacts, and it only ever sees a request
+        <strong>That host only ever sees a request
         for the app itself — never your receipts.</strong> Most of the app works offline once it is
         installed: the screens, your stored reports, and exporting them. The text recognition and
         PDF engines are the exception. They are too large to store at install, so
@@ -496,13 +503,44 @@
         the same host, and again a request for the app's own files, not for your data. Once
         fetched, each works offline too.
       </p>
+      <h3 id="rates">Looking up exchange rates</h3>
+      <p>
+        When a report has an expense in a currency other than the one its totals are in, and you
+        entered neither a rate nor what your card was charged, the app asks
+        <a href="https://frankfurter.dev" target="_blank" rel="noopener noreferrer">Frankfurter</a>, a free public
+        service that publishes daily rates based on those of central banks, for the rate on that
+        date. It does so when you open the report or its trip summary, or when the meal allowance
+        on the home screen needs the rate. It keeps the answer with the report, so it doesn't ask
+        again for the same date and currency.
+      </p>
+      <p>
+        <strong>What is sent:</strong> the two currency codes, and the first and last date a rate
+        is needed for. Together these can suggest where and when a trip was. <strong>What is
+        never sent:</strong> a receipt, a merchant, an amount, a category, a note, a report's name,
+        or anything from your profile. As with any request, the service also sees your IP address,
+        your browser's user agent and the time.
+      </p>
+      <p>
+        Frankfurter is run independently by Line of Flight, not by the author, who receives
+        nothing from these requests. It says that it keeps no request logs, apart from a short-lived
+        error log that may hold the address behind a malformed request, and that Cloudflare stands
+        in front of it. Its rates are for information: your bank's own will differ.
+      </p>
+      <p>
+        <strong>Turning it off.</strong> In the menu on the home screen, open
+        <strong>Exchange rates</strong> and uncheck <strong>Look up exchange rates</strong>. The
+        app then asks only if you tap <strong>Look up rates</strong> in a report's own menu, and
+        you can enter every rate yourself.
+      </p>
+
+      <h3>How this is held to</h3>
       <p>
         Your browser helps hold that boundary rather than leaving it to a promise. The deployed
-        app carries a Content-Security-Policy — <code>connect-src 'self'</code> is the directive
+        app carries a Content-Security-Policy — <code>connect-src 'self' https://api.frankfurter.dev</code> is the directive
         that matters here — which restricts fetch, XMLHttpRequest, WebSocket, EventSource and
-        beacon requests to the app's own origin, and blocks form submissions to other origins.
-        That closes the routes a script would ordinarily use to send data off your device,
-        including a script smuggled in through a compromised dependency.
+        beacon requests to the app's own origin and the address for exchange rates, and blocks form submissions to other origins.
+        That narrows the routes a script would ordinarily use to send data off your device to those two addresses,
+        including for a script smuggled in through a compromised dependency.
       </p>
       <p>
         <strong>What it does not do.</strong> The policy is delivered in a <code>&lt;meta&gt;</code>
@@ -513,8 +551,8 @@
         under <code>docs/</code>, including this one, now carry one too: the build derives a
         policy per page from the same source as the app's and injects it as the page is copied,
         relaxed only as far as that page's own inline stylesheet and any inline script it
-        contains require. The restriction on where a page may send network requests is not
-        relaxed on any of them. It is a strong control, not an absolute one. An automated test
+        contains require. These pages may send network requests only to their own origin, not to the
+        address for exchange rates. It is a strong control, not an absolute one. An automated test
         asserts that the app and each of these pages ships with a policy on every build.
       </p>
     </section>

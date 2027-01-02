@@ -8,6 +8,24 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.73.0] - 2027-01-02
+
+### Added
+- Exchange rates are looked up. An expense in another currency gets the rate for its own date
+  from Frankfurter (frankfurter.dev), which is based on the rates of central banks. On a weekend
+  or holiday it is the latest one published before. The report keeps the rate, so its figures
+  don't move later and need no connection.
+- The PDF names the source and lists the rates. The CSV has the rate of each expense.
+- A rate typed for a report still counts for all of it, and a card charge still comes first.
+  Reports with typed rates keep their figures. So do filed ones, and exported ones that haven't
+  changed since.
+- Look up exchange rates can be turned off, in the home screen's menu under Exchange rates.
+
+### Changed
+- This is the first time the app asks any address but its own. A request holds two currencies
+  and dates, never a receipt, a merchant or an amount. The privacy policy, the terms and the
+  health data policy say so, and everyone is asked to accept them again.
+
 ## [1.72.0] - 2027-01-02
 
 ### Added

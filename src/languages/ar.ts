@@ -580,8 +580,6 @@ export const ar: Record<Key, string> = {
     'عملة إجماليات هذا التقرير، هنا وفي ملفي PDF و CSV. لكل عملة أساسية أسعار صرف ومبالغ مخصومة من البطاقة خاصة بها، وتبقى محفوظة إذا غيّرتها.',
   'New reports give their totals in this currency. To change a report you already have, use its own menu.':
     'تُحسب إجماليات التقارير الجديدة بهذه العملة. لتغيير تقرير موجود، استخدم قائمته.',
-  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    'وحدة واحدة من كل عملة بعملة {currency}. لا يتصل هذا التطبيق بالشبكة، فلا يمكنه معرفة السعر الحالي. يُستخدم للمبالغ بعملة {currency} هنا وفي ملفي PDF و CSV، ما عدا المصروفات التي أدخلت لها المبلغ المخصوم من بطاقتك.',
   'Excludes {currencies}: no rate set': 'لا يشمل {currencies}: لم يُحدد السعر',
   'e.g. 1.08': 'مثال: 1.08',
   'Trip dates': 'تواريخ الرحلة',
@@ -820,8 +818,6 @@ export const ar: Record<Key, string> = {
   '{n} receipt': 'إيصال واحد',
   '{n} receipts': 'إيصالان | {n} إيصالات | {n} إيصالًا | {n} إيصال',
   'Handles other currencies': 'يتعامل مع العملات الأخرى',
-  'Enter a rate, or exactly what your card was charged.':
-    'أدخل سعر صرف، أو المبلغ الذي خُصم من بطاقتك بالضبط.',
   'During the trip': 'أثناء الرحلة',
   'Meal allowance, day by day': 'بدل الوجبات يومًا بيوم',
   'See what is left each day, without the meals your company skips.':
@@ -888,8 +884,6 @@ export const ar: Record<Key, string> = {
   'Enter receipts in another currency': 'إدخال إيصالات بعملة أخرى',
   'Enter the amount as it is on the receipt, and check the currency beside it.':
     'أدخل المبلغ كما هو في الإيصال، وراجع العملة التي بجانبه.',
-  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
-    'تحت <b>أسعار الصرف</b>، أدخل قيمة الوحدة الواحدة من تلك العملة بعملتك.',
   'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
     'إذا كنت تعرف المبلغ الذي خُصم من بطاقتك، فأدخله في المصروف. يُستخدم بدلًا من سعر الصرف.',
   'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
@@ -954,16 +948,12 @@ export const ar: Record<Key, string> = {
   'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
     'نعم، لكن كل جهاز يحتفظ بإيصالاته. لنقلها، أنشئ نسخة احتياطية على أحدهما واستعدها على الآخر.',
   'Can my company see my receipts?': 'هل تستطيع شركتي رؤية إيصالاتي؟',
-  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
-    'فقط ما ترسله. لا يغادر أي شيء هذا الجهاز حتى تصدّر ملفًا أو تشاركه بنفسك.',
   'Does it cost anything?': 'هل له أي تكلفة؟',
   'Which receipts can it read?': 'ما الإيصالات التي يمكنه قراءتها؟',
   'It read something wrong. What can I do?': 'قرأ شيئًا بشكل خاطئ. ماذا أفعل؟',
   'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
     'صحّحه قبل الحفظ أو بعده. أفضل ما يُقرأ إيصال مستوٍ في إضاءة جيدة وصورة واضحة. إذا كانت الصورة مائلة على جانبها، فاضغط على <b>تدوير</b>.',
   'Why does a total leave some expenses out?': 'لماذا لا يشمل المجموع بعض المصروفات؟',
-  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
-    'لأنها بعملة ليس لها سعر صرف بعد. لا يبحث التطبيق عن الأسعار. أدخل السعر في قائمة التقرير، تحت <b>أسعار الصرف</b>.',
   'I deleted something by mistake. Can I get it back?': 'حذفت شيئًا بالخطأ. هل يمكنني استعادته؟',
   'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
     'اضغط على <b>تراجع</b> خلال 20 ثانية. بعد ذلك، لا تعيده إلا نسخة احتياطية أنشأتها من قبل.',
@@ -987,4 +977,37 @@ export const ar: Record<Key, string> = {
   'Dark mode': 'الوضع الداكن',
   'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
     'يتبع إعداد جهازك. لاختيار الفاتح أو الداكن بنفسك، افتح <b>المظهر</b> في القائمة.',
+
+  // Exchange rates that are looked up: src/rates.ts
+  'Each expense uses the rate for its date from Frankfurter (frankfurter.dev), based on central bank rates. To use one rate for the whole report, enter what 1 unit is in {currency}. An expense with a card charge uses that instead.':
+    'يُستخدم لكل مصروف سعر الصرف في تاريخه من Frankfurter (frankfurter.dev)، استنادًا إلى أسعار البنوك المركزية. لاستخدام سعر واحد للتقرير كله، أدخل قيمة الوحدة الواحدة بعملة {currency}. وإذا أدخلت للمصروف المبلغ المخصوم من البطاقة، فهو الذي يُستخدم.',
+  'Enter what 1 unit of each currency is in {currency}. An expense with a card charge uses that instead.':
+    'أدخل قيمة الوحدة الواحدة من كل عملة بعملة {currency}. وإذا أدخلت للمصروف المبلغ المخصوم من البطاقة، فهو الذي يُستخدم.',
+  'Looking up rates…': 'جارٍ البحث عن الأسعار…',
+  'Look up rates': 'البحث عن الأسعار',
+  "Couldn't get the rates. Check your connection and try again, or enter a rate.":
+    'تعذّر الحصول على الأسعار. تحقق من الاتصال وحاول مرة أخرى، أو أدخل سعرًا.',
+  'No published rate was found for every date. Enter a rate for what is missing.':
+    'لم يُعثر على سعر منشور لبعض التواريخ. أدخل السعر الناقص.',
+  'Entered by you': 'أدخلتها بنفسك',
+  'Look up exchange rates': 'البحث عن أسعار الصرف',
+  "Gets the rate for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates. Only the currencies and dates are sent, never a receipt, a merchant or an amount.":
+    'يحصل على سعر الصرف في تاريخ كل مصروف من Frankfurter (frankfurter.dev)، استنادًا إلى أسعار البنوك المركزية. لا تُرسل إلا العملات والتواريخ، ولا يُرسل أبدًا إيصال أو تاجر أو مبلغ.',
+  "Exchange rates for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates":
+    'أسعار الصرف في تاريخ كل مصروف من Frankfurter (frankfurter.dev)، استنادًا إلى أسعار البنوك المركزية',
+  '<b>New in the privacy policy:</b> the app now looks up exchange rates at Frankfurter (frankfurter.dev). It sends currencies and dates, never your receipts. You can turn this off in the menu.':
+    '<b>الجديد في سياسة الخصوصية:</b> يبحث التطبيق الآن عن أسعار الصرف في Frankfurter (frankfurter.dev). يرسل العملات والتواريخ، ولا يرسل إيصالاتك أبدًا. يمكنك إيقاف ذلك من القائمة.',
+  'The rate for each date is looked up for you. Or enter exactly what your card was charged.':
+    'يبحث التطبيق لك عن سعر كل تاريخ. أو أدخل المبلغ الذي خُصم من بطاقتك بالضبط.',
+  'Under <b>Exchange rates</b>, see the rate found for each date, or enter one of your own.':
+    'تحت <b>أسعار الصرف</b>، اطّلع على السعر الذي عُثر عليه لكل تاريخ، أو أدخل سعرًا من عندك.',
+  "Rates come from Frankfurter (frankfurter.dev), based on central bank rates. Your bank's own rate will differ a little.":
+    'تأتي الأسعار من Frankfurter (frankfurter.dev)، استنادًا إلى أسعار البنوك المركزية. وسيختلف سعر مصرفك قليلًا.',
+  'Only the ones you send. Receipts and reports stay on this device until you export or share a file yourself.':
+    'فقط ما ترسله. تبقى الإيصالات والتقارير على هذا الجهاز حتى تصدّر ملفًا أو تشاركه بنفسك.',
+  "They have no exchange rate yet. Connect to the internet and open the report, and the app looks it up. Or enter one in the report's menu, under <b>Exchange rates</b>.":
+    'ليس لها سعر صرف بعد. اتصل بالإنترنت وافتح التقرير، وسيبحث التطبيق عنه. أو أدخله في قائمة التقرير، تحت <b>أسعار الصرف</b>.',
+  'Automatic exchange rates': 'أسعار صرف تلقائية',
+  "Each expense in another currency gets the rate for its own date. You can still enter your own, or your card's charge.":
+    'يُستخدم لكل مصروف بعملة أخرى سعر الصرف في تاريخه. ولا يزال بإمكانك إدخال سعر من عندك أو المبلغ المخصوم من بطاقتك.',
 }

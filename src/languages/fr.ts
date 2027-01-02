@@ -598,8 +598,6 @@ export const fr: Record<Key, string> = {
     'La devise des totaux de ce rapport, ici et dans le PDF et le CSV. Chaque devise principale a ses propres taux de change et débits de carte, conservés si vous en changez.',
   'New reports give their totals in this currency. To change a report you already have, use its own menu.':
     'Les nouveaux rapports donnent leurs totaux dans cette devise. Pour modifier un rapport existant, utilisez son propre menu.',
-  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    "1 unité de chaque devise en {currency}. Cette app n'utilise pas le réseau et ne peut donc pas consulter le taux du jour. Sert aux montants en {currency} affichés ici et dans le PDF et le CSV, sauf pour une dépense où vous avez saisi le montant débité sur votre carte.",
   'Excludes {currencies}: no rate set': 'sans {currencies} : aucun taux défini',
   'e.g. 1.08': 'p. ex. 1.08',
   'Trip dates': 'Dates du voyage',
@@ -842,8 +840,6 @@ export const fr: Record<Key, string> = {
   '{n} receipt': '{n} reçu',
   '{n} receipts': '{n} reçus',
   'Handles other currencies': 'Gère les autres devises',
-  'Enter a rate, or exactly what your card was charged.':
-    'Saisissez un taux, ou le montant exact débité sur votre carte.',
   'During the trip': 'Pendant le voyage',
   'Meal allowance, day by day': 'Indemnité repas, jour par jour',
   'See what is left each day, without the meals your company skips.':
@@ -912,8 +908,6 @@ export const fr: Record<Key, string> = {
   'Enter receipts in another currency': 'Saisir des reçus dans une autre devise',
   'Enter the amount as it is on the receipt, and check the currency beside it.':
     "Saisissez le montant tel qu'il figure sur le reçu et vérifiez la devise à côté.",
-  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
-    'Sous <b>Taux de change</b>, saisissez ce que vaut une unité de cette devise dans la vôtre.',
   'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
     'Si vous savez combien votre carte a été débitée, saisissez-le dans la dépense. Ce montant remplace le taux.',
   'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
@@ -982,16 +976,12 @@ export const fr: Record<Key, string> = {
   'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
     "Oui, mais chacun garde ses propres reçus. Pour les transférer, faites une sauvegarde sur l'un et restaurez-la sur l'autre.",
   'Can my company see my receipts?': 'Mon entreprise peut-elle voir mes reçus ?',
-  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
-    "Seulement ceux que vous envoyez. Rien ne quitte cet appareil tant que vous n'exportez ou ne partagez pas vous-même un fichier.",
   'Does it cost anything?': 'Est-ce payant ?',
   'Which receipts can it read?': "Quels reçus l'app peut-elle lire ?",
   'It read something wrong. What can I do?': "L'app a mal lu quelque chose. Que faire ?",
   'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
     "Corrigez-le, avant d'enregistrer ou plus tard. Un reçu bien à plat, avec un bon éclairage et une photo nette, est lu le mieux. Si la photo est de côté, touchez <b>Pivoter</b>.",
   'Why does a total leave some expenses out?': 'Pourquoi un total ne compte-t-il pas certaines dépenses ?',
-  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
-    "Elles sont dans une devise qui n'a pas encore de taux de change. L'app ne recherche pas les taux. Saisissez-le dans le menu du rapport, sous <b>Taux de change</b>.",
   'I deleted something by mistake. Can I get it back?':
     "J'ai supprimé quelque chose par erreur. Puis-je le récupérer ?",
   'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
@@ -1016,4 +1006,37 @@ export const fr: Record<Key, string> = {
   'Dark mode': 'Mode sombre',
   'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
     'Il suit votre appareil. Pour choisir vous-même le mode clair ou sombre, ouvrez <b>Apparence</b> dans le menu.',
+
+  // Exchange rates that are looked up: src/rates.ts
+  'Each expense uses the rate for its date from Frankfurter (frankfurter.dev), based on central bank rates. To use one rate for the whole report, enter what 1 unit is in {currency}. An expense with a card charge uses that instead.':
+    "Chaque dépense utilise le taux de sa date fourni par Frankfurter (frankfurter.dev), d'après les taux des banques centrales. Pour un taux unique dans tout le rapport, saisissez ce que vaut 1 unité en {currency}. Si le montant débité sur la carte est saisi dans une dépense, c'est lui qui sert.",
+  'Enter what 1 unit of each currency is in {currency}. An expense with a card charge uses that instead.':
+    "Saisissez ce que vaut 1 unité de chaque devise en {currency}. Si le montant débité sur la carte est saisi dans une dépense, c'est lui qui sert.",
+  'Looking up rates…': 'Recherche des taux…',
+  'Look up rates': 'Rechercher les taux',
+  "Couldn't get the rates. Check your connection and try again, or enter a rate.":
+    "Impossible d'obtenir les taux. Vérifiez votre connexion et réessayez, ou saisissez un taux.",
+  'No published rate was found for every date. Enter a rate for what is missing.':
+    "Aucun taux publié n'a été trouvé pour certaines dates. Saisissez celui qui manque.",
+  'Entered by you': 'Saisis par vous',
+  'Look up exchange rates': 'Rechercher les taux de change',
+  "Gets the rate for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates. Only the currencies and dates are sent, never a receipt, a merchant or an amount.":
+    "Obtient le taux à la date de chaque dépense auprès de Frankfurter (frankfurter.dev), d'après les taux des banques centrales. Seules les devises et les dates sont envoyées, jamais un reçu, un commerçant ou un montant.",
+  "Exchange rates for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates":
+    "Taux de change à la date de chaque dépense, fournis par Frankfurter (frankfurter.dev) d'après les taux des banques centrales",
+  '<b>New in the privacy policy:</b> the app now looks up exchange rates at Frankfurter (frankfurter.dev). It sends currencies and dates, never your receipts. You can turn this off in the menu.':
+    "<b>Nouveau dans la politique de confidentialité :</b> l'app recherche désormais les taux de change auprès de Frankfurter (frankfurter.dev). Elle envoie des devises et des dates, jamais vos reçus. Vous pouvez désactiver cette recherche dans le menu.",
+  'The rate for each date is looked up for you. Or enter exactly what your card was charged.':
+    'Le taux de chaque date est recherché pour vous. Ou saisissez le montant exact débité sur votre carte.',
+  'Under <b>Exchange rates</b>, see the rate found for each date, or enter one of your own.':
+    'Sous <b>Taux de change</b>, consultez le taux trouvé pour chaque date, ou saisissez le vôtre.',
+  "Rates come from Frankfurter (frankfurter.dev), based on central bank rates. Your bank's own rate will differ a little.":
+    "Les taux viennent de Frankfurter (frankfurter.dev), d'après ceux des banques centrales. Celui de votre banque sera un peu différent.",
+  'Only the ones you send. Receipts and reports stay on this device until you export or share a file yourself.':
+    "Seulement ceux que vous envoyez. Les reçus et les rapports restent sur cet appareil tant que vous n'exportez ou ne partagez pas vous-même un fichier.",
+  "They have no exchange rate yet. Connect to the internet and open the report, and the app looks it up. Or enter one in the report's menu, under <b>Exchange rates</b>.":
+    "Elles n'ont pas encore de taux de change. Connectez-vous à Internet et ouvrez le rapport : l'app le recherche. Ou saisissez-le dans le menu du rapport, sous <b>Taux de change</b>.",
+  'Automatic exchange rates': 'Taux de change automatiques',
+  "Each expense in another currency gets the rate for its own date. You can still enter your own, or your card's charge.":
+    'Chaque dépense dans une autre devise utilise le taux de sa propre date. Vous pouvez toujours saisir le vôtre, ou le montant débité sur votre carte.',
 }

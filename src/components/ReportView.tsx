@@ -9,7 +9,8 @@ import {
   formatTotal,
   homeOf,
   homeTotal,
-  rateOf,
+  typedRateOf,
+  dailyRatesUsed,
   withRate,
   formatDate,
   formatShortDate,
@@ -34,6 +35,7 @@ import { billFor } from '../bill'
 import { expenseIssues, ISSUE_LABEL } from '../readiness'
 import { useModal } from '../hooks/useModal'
 import { useScreen } from '../hooks/useScreen'
+import { useDailyRates } from '../hooks/useDailyRates'
 import { usePresence, DRAWER_EXIT_MS } from '../hooks/usePresence'
 import Icon from './icons'
 import CurrencySelect from './CurrencySelect'
@@ -211,7 +213,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onScan, onA
   const totalDisplay = formatTotal(expenses, undefined, home)
   const personalTotal = formatPersonalTotal(expenses)
 
-  // ---- Conversion to the home currency (manually-entered rates; see Report Menu) ----
+  // ---- Conversion to the home currency (see rateOf) ----
 
   const foreignCurrencies = [
     ...new Set(expenses.map((e) => currencyOf(e.currency)).filter((c) => c !== home)),
@@ -222,6 +224,8 @@ export default function ReportView({ reportId, onBack, onAddExpense, onScan, onA
   const rateCurrencies =
     allowanceCurrency === home ? foreignCurrencies : [...new Set([...foreignCurrencies, allowanceCurrency])].sort()
   const converted = homeTotal(expenses, report ?? undefined)
+  const lookup = useDailyRates(report, expenses, updateReport)
+  const dailyRates = report ? dailyRatesUsed(report, expenses) : []
 
   // ---- Search ----
 
@@ -674,7 +678,9 @@ export default function ReportView({ reportId, onBack, onAddExpense, onScan, onA
                     open={menuOpenAt === 'rates'}
                   >
                     <p className="muted">
-                      {t("1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.", { currency: home })}
+                      {profile.typedRatesOnly
+                        ? t('Enter what 1 unit of each currency is in {currency}. An expense with a card charge uses that instead.', { currency: home })
+                        : t("Each expense uses the rate for its date from Frankfurter (frankfurter.dev), based on central bank rates. To use one rate for the whole report, enter what 1 unit is in {currency}. An expense with a card charge uses that instead.", { currency: home })}
                     </p>
                     <div className="usd-total-display">
                       <strong>{formatMoney(converted.total, home)}</strong>
@@ -693,10 +699,10 @@ export default function ReportView({ reportId, onBack, onAddExpense, onScan, onA
                             inputMode="decimal"
                             step="0.0001"
                             min="0"
-                            placeholder={t('e.g. 1.08')}
+                            placeholder={profile.typedRatesOnly ? t('e.g. 1.08') : t('Automatic')}
                             // The stored rate until one is typed: shown blank, it
                             // was deleted when the field was left.
-                            value={exchangeRateDrafts[currency] ?? String(rateOf(report, currency) ?? '')}
+                            value={exchangeRateDrafts[currency] ?? String(typedRateOf(report, currency) ?? '')}
                             onChange={(e) => {
                               // Read now: React may run the function below after
                               // it has put the field's old value back.
@@ -708,6 +714,26 @@ export default function ReportView({ reportId, onBack, onAddExpense, onScan, onA
                         </label>
                       ))}
                     </div>
+                    {dailyRates.length > 0 && (
+                      <ul className="daily-rates">
+                        {dailyRates.map(({ date, currency, rate }) => (
+                          <li key={date + currency}>
+                            <span>{formatShortDate(date)}</span>
+                            <bdi dir="ltr">{`1 ${currency} = ${rate} ${home}`}</bdi>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {/* Asked for by hand, so also with the setting off or the report filed. */}
+                    {lookup.needed && (
+                      <button type="button" className="btn ghost small" aria-disabled={lookup.busy} onClick={() => !lookup.busy && lookup.lookUp()}>
+                        {lookup.busy ? t('Looking up rates…') : t('Look up rates')}
+                      </button>
+                    )}
+                    <p className="muted" role="status">
+                      {!lookup.busy && lookup.problem === 'offline' && t("Couldn't get the rates. Check your connection and try again, or enter a rate.")}
+                      {!lookup.busy && lookup.problem === 'none' && t('No published rate was found for every date. Enter a rate for what is missing.')}
+                    </p>
                   </DrawerSection>
                 )}
               </DrawerGroup>
@@ -834,7 +860,9 @@ export default function ReportView({ reportId, onBack, onAddExpense, onScan, onA
               dollars showed "£14.20 + $0.00" here and nothing in dollars. */}
           {foreignCurrencies.length > 0 && (
             <button type="button" className="usd-line" onClick={() => void openMenu('rates')}>
-              {converted.missingRates.length > 0
+              {converted.missingRates.length > 0 && lookup.busy
+                ? t('Looking up rates…')
+                : converted.missingRates.length > 0
                 ? t('{home} total needs a rate for {currencies}', { home, currencies: converted.missingRates.join(', ') })
                 : t('{amount} in {currency}', { amount: formatMoney(converted.total, home), currency: home })}
             </button>

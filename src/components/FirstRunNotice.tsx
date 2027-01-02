@@ -127,6 +127,8 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
   // And someone who accepted a privacy policy that did not say the host shows
   // the author the addresses of ordinary visits.
   const knewOldPrivacy = accepted < '2026-12-30'
+  // And someone who accepted one that said the app asks no other address for anything.
+  const knewNoRates = accepted < '2027-01-02'
 
   const accept = () => {
     recordAcceptance()
@@ -161,7 +163,7 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
             ? t('Receipts Express is now Fareleaf')
             : knewOldLicense
               ? t('The terms have changed')
-              : knewOldPrivacy
+              : knewNoRates
                 ? t('The privacy policy has changed')
                 : t('Before you start')}
         </h2>
@@ -182,6 +184,14 @@ export default function FirstRunNotice({ onOpenChange }: Props) {
           <p>
             <Rich
               text="<b>New in the privacy policy:</b> it now says that the app's web host shows the author figures about visits, including IP addresses. They never include your receipts."
+              tags={{ b: (words) => <strong>{words}</strong> }}
+            />
+          </p>
+        )}
+        {knewNoRates && (
+          <p>
+            <Rich
+              text="<b>New in the privacy policy:</b> the app now looks up exchange rates at Frankfurter (frankfurter.dev). It sends currencies and dates, never your receipts. You can turn this off in the menu."
               tags={{ b: (words) => <strong>{words}</strong> }}
             />
           </p>

@@ -88,9 +88,10 @@ export const ARTICLE_GROUPS: { title: Key; articles: Article[] }[] = [
         steps: [
           'Enter the amount as it is on the receipt, and check the currency beside it.',
           OPEN_SETTINGS,
-          'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.',
+          'Under <b>Exchange rates</b>, see the rate found for each date, or enter one of your own.',
         ],
         notes: [
+          "Rates come from Frankfurter (frankfurter.dev), based on central bank rates. Your bank's own rate will differ a little.",
           'If you know what your card was charged, enter that on the expense. It is used instead of the rate.',
           'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.',
         ],
@@ -207,7 +208,7 @@ export const QUESTIONS: { question: Key; answer: Key }[] = [
   },
   {
     question: 'Can my company see my receipts?',
-    answer: 'Only the ones you send. Nothing leaves this device until you export or share a file yourself.',
+    answer: 'Only the ones you send. Receipts and reports stay on this device until you export or share a file yourself.',
   },
   { question: 'Does it cost anything?', answer: 'Every feature is free, with no account and no ads.' },
   {
@@ -223,7 +224,7 @@ export const QUESTIONS: { question: Key; answer: Key }[] = [
   {
     question: 'Why does a total leave some expenses out?',
     answer:
-      "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.",
+      "They have no exchange rate yet. Connect to the internet and open the report, and the app looks it up. Or enter one in the report's menu, under <b>Exchange rates</b>.",
   },
   {
     question: 'I deleted something by mistake. Can I get it back?',
@@ -252,6 +253,13 @@ export interface News {
 
 /** What people would want to hear about, newest first. Fixes stay in CHANGELOG.md. */
 export const NEWS: News[] = [
+  {
+    version: '1.73.0',
+    date: '2027-01-02',
+    title: 'Automatic exchange rates',
+    text: "Each expense in another currency gets the rate for its own date. You can still enter your own, or your card's charge.",
+    article: 'currencies',
+  },
   {
     version: '1.72.0',
     date: '2027-01-02',

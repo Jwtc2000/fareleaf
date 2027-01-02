@@ -34,7 +34,7 @@ describe('builds for a domain and for a path', () => {
     const headers = readFileSync(join(outDir, '_headers'), 'utf-8')
     expect(headers).toContain("frame-ancestors 'none'")
     // The service worker has no policy but this one.
-    expect(headers).toMatch(/^\/\*\n {2}Content-Security-Policy: connect-src 'self';/)
+    expect(headers).toMatch(/^\/\*\n {2}Content-Security-Policy: connect-src 'self' https:\/\/api\.frankfurter\.dev;/)
     expect(headers).toContain('Strict-Transport-Security: max-age=')
     // The license has curly quotes and the notices have dashes. Sent without a
     // character set, a browser shows stray characters in their place.

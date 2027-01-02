@@ -61,8 +61,9 @@ PDF, ready for whatever expense system your work uses. It runs in the browser on
 - **Tracks meals.** Set a daily allowance, and each day shows what is left of it. Leave out the meals your company
   skips on the first and last day. During a trip, today's figure is at the top of the home screen.
 - **Handles other countries.** It reads receipts in English, French, Spanish, German, Italian, Portuguese, Dutch,
-  Japanese and Chinese, and asks when a date such as 03/11 could mean two things. You can enter an exchange rate, or
-  exactly what your card was charged, and choose the currency your totals are in.
+  Japanese and Chinese, and asks when a date such as 03/11 could mean two things. It looks up the
+  exchange rate for each receipt's date at [Frankfurter](https://frankfurter.dev), which is based on central bank
+  rates. You can enter your own rate, or exactly what your card was charged, and choose the currency your totals are in.
 - **Adds up mileage.** Enter how far you drove and the rate your company pays per mile or kilometer. The report shows
   how the amount was worked out. It doesn't track where you are.
 - **Exports a report people can check.** The PDF opens with a summary and the total, then gives every receipt its own
@@ -83,11 +84,12 @@ A receipt can show part of a card number, and where you were and when. Some rece
 servers, and from the outside you can't tell where it went. Fareleaf has no server that takes receipts, and the code is
 here to read.
 
-- **No account, no ads, no tracking, and no analytics in the app.** Its only network use is loading and updating itself
-  from fareleaf.com. The site's host, Cloudflare, shows the author figures about those requests; the
+- **No account, no ads, no tracking, and no analytics in the app.** It uses the network to load and update itself
+  from fareleaf.com, and to look up exchange rates at Frankfurter. That request holds currencies and dates, never a
+  receipt, a merchant or an amount, and you can turn it off. The site's host, Cloudflare, shows the author figures about those requests; the
   [Privacy Policy](https://fareleaf.com/docs/privacy.html#loading) says which.
 - **The browser is told to hold it to that.** A
-  [Content-Security-Policy](./SECURITY.md) limits the app's background requests to its own address.
+  [Content-Security-Policy](./SECURITY.md) limits the app's background requests to its own address and the one for exchange rates.
   [A test](./src/csp.test.ts) fails if that policy goes missing from a build.
 - **The limits are written down.** Stored receipts are not encrypted by the app, so your device's screen lock and disk
   encryption are what protect them. [SECURITY.md](./SECURITY.md) covers this and the rest.
@@ -246,7 +248,7 @@ By design, all receipt data (images, extracted text, and report contents) stays 
 
 The same commitments are published as three pages, linked from the app under Menu → About. New users accept the first two once, before using the app:
 
-* **[Privacy Policy](https://fareleaf.com/docs/privacy.html)**: what is stored on your device, what is never collected, and the one network interaction that exists.
+* **[Privacy Policy](https://fareleaf.com/docs/privacy.html)**: what is stored on your device, what is never collected, and what goes over the network.
 * **[Terms of Use](https://fareleaf.com/docs/terms.html)**: no affiliation, licensing, as-is with no warranty, Washington governing law, and what you're responsible for.
 * **[Consumer Health Data Privacy Policy](https://fareleaf.com/docs/consumer-health-data.html)**: a separate page, because Washington's My Health My Data Act treats that link as its own requirement and a scanned pharmacy receipt is the kind of thing it contemplates.
 

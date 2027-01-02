@@ -576,8 +576,6 @@ export const hi: Record<Key, string> = {
     'इस रिपोर्ट की कुल रकम की मुद्रा, यहाँ और PDF व CSV में। हर मुख्य मुद्रा की अपनी विनिमय दरें और कार्ड से कटी रकम होती हैं, जो मुद्रा बदलने पर भी सहेजी रहती हैं।',
   'New reports give their totals in this currency. To change a report you already have, use its own menu.':
     'नई रिपोर्ट की कुल रकम इस मुद्रा में दिखती है। पहले से मौजूद रिपोर्ट को बदलने के लिए उसका अपना मेन्यू इस्तेमाल करें।',
-  "1 unit of each currency in {currency}. This app makes no network calls, so there's no live rate to look up. Used for the {currency} amounts here and in the PDF and CSV, except on an expense where you entered what your card was charged.":
-    'हर मुद्रा की 1 इकाई {currency} में। यह ऐप नेटवर्क से नहीं जुड़ता, इसलिए मौजूदा दर नहीं देख सकता। यहाँ, PDF और CSV में {currency} की रकम के लिए इस्तेमाल होती है, सिवाय उन खर्चों के जिनमें आपने कार्ड से कटी रकम भरी है।',
   'Excludes {currencies}: no rate set': '{currencies} शामिल नहीं: दर तय नहीं है',
   'e.g. 1.08': 'जैसे 1.08',
   'Trip dates': 'यात्रा की तारीखें',
@@ -815,8 +813,6 @@ export const hi: Record<Key, string> = {
   '{n} receipt': '{n} रसीद',
   '{n} receipts': '{n} रसीदें',
   'Handles other currencies': 'दूसरी मुद्राएँ भी सँभालता है',
-  'Enter a rate, or exactly what your card was charged.':
-    'विनिमय दर डालें, या ठीक वही रकम जो आपके कार्ड से कटी।',
   'During the trip': 'यात्रा के दौरान',
   'Meal allowance, day by day': 'भोजन भत्ता, हर दिन का',
   'See what is left each day, without the meals your company skips.':
@@ -884,8 +880,6 @@ export const hi: Record<Key, string> = {
   'Enter receipts in another currency': 'दूसरी मुद्रा की रसीदें डालना',
   'Enter the amount as it is on the receipt, and check the currency beside it.':
     'रकम वैसे ही डालें जैसी रसीद पर है, और उसके पास की मुद्रा जाँचें।',
-  'Under <b>Exchange rates</b>, enter what one unit of that currency is worth in yours.':
-    '<b>विनिमय दरें</b> में डालें कि उस मुद्रा की एक इकाई आपकी मुद्रा में कितने की है।',
   'If you know what your card was charged, enter that on the expense. It is used instead of the rate.':
     'अगर आपको पता है कि कार्ड से कितनी रकम कटी, तो उसे खर्च में डालें। दर की जगह वही इस्तेमाल होती है।',
   'Totals are in US dollars until you choose another <b>Home currency</b> in the menu.':
@@ -952,16 +946,12 @@ export const hi: Record<Key, string> = {
   'Yes, but each keeps its own receipts. To bring them across, back up on one and restore on the other.':
     'हाँ, पर हर डिवाइस अपनी रसीदें अलग रखता है। उन्हें ले जाने के लिए एक पर बैकअप लें और दूसरे पर रिस्टोर करें।',
   'Can my company see my receipts?': 'क्या मेरी कंपनी मेरी रसीदें देख सकती है?',
-  'Only the ones you send. Nothing leaves this device until you export or share a file yourself.':
-    'सिर्फ़ वे जो आप भेजते हैं। जब तक आप खुद फ़ाइल एक्सपोर्ट या शेयर नहीं करते, इस डिवाइस से कुछ बाहर नहीं जाता।',
   'Does it cost anything?': 'क्या इसके पैसे लगते हैं?',
   'Which receipts can it read?': 'यह कौन-सी रसीदें पढ़ सकता है?',
   'It read something wrong. What can I do?': 'इसने कुछ गलत पढ़ा। अब क्या करें?',
   'Type over it, before you save or later. A flat receipt in good light, with the photo in focus, is read best. If the photo is sideways, tap <b>Rotate</b>.':
     'उसे बदल दें, सेव करने से पहले या बाद में। सीधी रखी रसीद, अच्छी रोशनी और साफ़ फ़ोटो सबसे अच्छी पढ़ी जाती है। फ़ोटो आड़ी हो, तो <b>घुमाएँ</b> पर टैप करें।',
   'Why does a total leave some expenses out?': 'कुल में कुछ खर्च क्यों नहीं जुड़े?',
-  "They are in a currency that has no exchange rate yet. The app doesn't look rates up. Enter one in the report's menu, under <b>Exchange rates</b>.":
-    'वे ऐसी मुद्रा में हैं जिसकी विनिमय दर अभी नहीं डाली गई। ऐप दरें नहीं खोजता। रिपोर्ट के मेन्यू में <b>विनिमय दरें</b> में दर डालें।',
   'I deleted something by mistake. Can I get it back?': 'गलती से कुछ हट गया। क्या वह वापस मिल सकता है?',
   'Tap <b>Undo</b> within 20 seconds. After that, only a backup you made earlier can bring it back.':
     '20 सेकंड के अंदर <b>पहले जैसा करें</b> पर टैप करें। उसके बाद सिर्फ़ पहले लिया गया बैकअप उसे वापस ला सकता है।',
@@ -985,4 +975,37 @@ export const hi: Record<Key, string> = {
   'Dark mode': 'डार्क मोड',
   'It follows your device. To choose light or dark yourself, open <b>Appearance</b> in the menu.':
     'यह आपके डिवाइस के हिसाब से चलता है। लाइट या डार्क खुद चुनने के लिए मेन्यू में <b>दिखावट</b> खोलें।',
+
+  // Exchange rates that are looked up: src/rates.ts
+  'Each expense uses the rate for its date from Frankfurter (frankfurter.dev), based on central bank rates. To use one rate for the whole report, enter what 1 unit is in {currency}. An expense with a card charge uses that instead.':
+    'हर खर्च में उसकी तारीख की विनिमय दर इस्तेमाल होती है, जो Frankfurter (frankfurter.dev) से आती है और केंद्रीय बैंकों की दरों पर आधारित है। पूरी रिपोर्ट में एक ही दर के लिए डालें कि 1 इकाई {currency} में कितने की है। जिस खर्च में कार्ड से कटी रकम भरी है, उसमें वही इस्तेमाल होती है।',
+  'Enter what 1 unit of each currency is in {currency}. An expense with a card charge uses that instead.':
+    'डालें कि हर मुद्रा की 1 इकाई {currency} में कितने की है। जिस खर्च में कार्ड से कटी रकम भरी है, उसमें वही इस्तेमाल होती है।',
+  'Looking up rates…': 'दरें खोजी जा रही हैं…',
+  'Look up rates': 'दरें खोजें',
+  "Couldn't get the rates. Check your connection and try again, or enter a rate.":
+    'दरें नहीं मिल सकीं। कनेक्शन जाँचें और फिर कोशिश करें, या दर खुद डालें।',
+  'No published rate was found for every date. Enter a rate for what is missing.':
+    'कुछ तारीखों के लिए प्रकाशित दर नहीं मिली। जो दर नहीं है, उसे डालें।',
+  'Entered by you': 'आपकी डाली हुई',
+  'Look up exchange rates': 'विनिमय दरें खोजें',
+  "Gets the rate for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates. Only the currencies and dates are sent, never a receipt, a merchant or an amount.":
+    'हर खर्च की तारीख की दर Frankfurter (frankfurter.dev) से लेता है, जो केंद्रीय बैंकों की दरों पर आधारित है। सिर्फ़ मुद्राएँ और तारीखें भेजी जाती हैं, रसीद, विक्रेता या रकम कभी नहीं।',
+  "Exchange rates for each expense's date from Frankfurter (frankfurter.dev), based on central bank rates":
+    'हर खर्च की तारीख की विनिमय दरें Frankfurter (frankfurter.dev) से, केंद्रीय बैंकों की दरों पर आधारित',
+  '<b>New in the privacy policy:</b> the app now looks up exchange rates at Frankfurter (frankfurter.dev). It sends currencies and dates, never your receipts. You can turn this off in the menu.':
+    '<b>निजता नीति में नया:</b> अब ऐप Frankfurter (frankfurter.dev) पर विनिमय दरें खोजता है। यह मुद्राएँ और तारीखें भेजता है, आपकी रसीदें कभी नहीं। आप इसे मेन्यू में बंद कर सकते हैं।',
+  'The rate for each date is looked up for you. Or enter exactly what your card was charged.':
+    'हर तारीख की दर ऐप खुद खोजता है। या ठीक वही रकम डालें जो आपके कार्ड से कटी।',
+  'Under <b>Exchange rates</b>, see the rate found for each date, or enter one of your own.':
+    '<b>विनिमय दरें</b> में हर तारीख के लिए मिली दर देखें, या अपनी दर डालें।',
+  "Rates come from Frankfurter (frankfurter.dev), based on central bank rates. Your bank's own rate will differ a little.":
+    'दरें Frankfurter (frankfurter.dev) से आती हैं और केंद्रीय बैंकों की दरों पर आधारित हैं। आपके बैंक की दर थोड़ी अलग होगी।',
+  'Only the ones you send. Receipts and reports stay on this device until you export or share a file yourself.':
+    'सिर्फ़ वे जो आप भेजते हैं। जब तक आप खुद फ़ाइल एक्सपोर्ट या शेयर नहीं करते, रसीदें और रिपोर्ट इसी डिवाइस पर रहती हैं।',
+  "They have no exchange rate yet. Connect to the internet and open the report, and the app looks it up. Or enter one in the report's menu, under <b>Exchange rates</b>.":
+    'उनकी विनिमय दर अभी नहीं है। इंटरनेट से जुड़कर रिपोर्ट खोलें, ऐप दर खोज लेगा। या रिपोर्ट के मेन्यू में <b>विनिमय दरें</b> में दर डालें।',
+  'Automatic exchange rates': 'ऑटोमैटिक विनिमय दरें',
+  "Each expense in another currency gets the rate for its own date. You can still enter your own, or your card's charge.":
+    'दूसरी मुद्रा के हर खर्च में उसकी अपनी तारीख की दर लगती है। आप अब भी अपनी दर या कार्ड से कटी रकम डाल सकते हैं।',
 }

@@ -2,6 +2,8 @@ import { useLayoutEffect, useState } from 'react'
 import type { Expense, Report } from '../types'
 import { formatMoney, todayIso } from '../types'
 import { foodUsedShare, formatFoodShort, type FoodBalance } from '../mealAllowance'
+import { updateReport } from '../db'
+import { useDailyRates } from '../hooks/useDailyRates'
 import { mealsToday } from '../mealsToday'
 import { t } from '../i18n'
 import Icon from './icons'
@@ -20,10 +22,12 @@ interface Props {
   reports: Report[]
   expenses: Expense[]
   onOpenReport: (id: string) => void
+  /** A rate was looked up and saved with a report. */
+  onRates: () => void
 }
 
 /** What is left to spend on meals today, at the top of the home screen during a trip. */
-export default function MealsTodayCard({ reports, expenses, onOpenReport }: Props) {
+export default function MealsTodayCard({ reports, expenses, onOpenReport, onRates }: Props) {
   // Read again on coming back to the app: an installed app stays open in the
   // background overnight, and would show yesterday's figure at breakfast.
   const [today, setToday] = useState(todayIso)
@@ -35,6 +39,14 @@ export default function MealsTodayCard({ reports, expenses, onOpenReport }: Prop
   }, [])
 
   const meals = mealsToday(reports, expenses, today)
+  // Only when today's figure waits for it: the rest is looked up with the report open.
+  const waiting = meals && meals.balance.missingRates.length > 0 ? meals.report : null
+  const own = waiting ? expenses.filter((e) => e.reportId === waiting.id) : []
+  const lookup = useDailyRates(waiting, own, async (change) => {
+    if (!waiting) return
+    await updateReport(waiting.id, change)
+    onRates()
+  })
   if (!meals) return null
   const { report, balance } = meals
   return (
@@ -51,7 +63,7 @@ export default function MealsTodayCard({ reports, expenses, onOpenReport }: Prop
       </span>
       <span className="meals-today-figures">
         <strong>{formatFoodShort(balance)}</strong>
-        <span className="meals-today-detail">{detail(balance)}</span>
+        <span className="meals-today-detail">{lookup.busy ? t('Looking up rates…') : detail(balance)}</span>
       </span>
       <span className="meals-today-used" aria-hidden="true" style={{ width: `${foodUsedShare(balance) * 100}%` }} />
     </button>

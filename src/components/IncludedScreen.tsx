@@ -83,7 +83,7 @@ export default function IncludedScreen({ onBack }: { onBack: () => void }) {
               {line(tn(1, '{n} more expense to check', '{n} more expenses to check'), t('No amount'), 'look')}
             </div>
           </Item>
-          <Item title="Handles other currencies" text="Enter a rate, or exactly what your card was charged.">
+          <Item title="Handles other currencies" text="The rate for each date is looked up for you. Or enter exactly what your card was charged.">
             <div className="specimen">{line(formatMoney(42, 'EUR'), usd(46.2))}</div>
           </Item>
         </section>

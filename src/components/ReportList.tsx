@@ -811,6 +811,23 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
                   />
                 </DrawerSection>
 
+                <DrawerSection title={t('Exchange rates')} value={profile.typedRatesOnly ? t('Entered by you') : t('Automatic')}>
+                  <label className="toggle-row">
+                    <input
+                      type="checkbox"
+                      checked={!profile.typedRatesOnly}
+                      onChange={(e) => {
+                        const on = e.target.checked
+                        updateProfile(({ typedRatesOnly: _old, ...rest }) => (on ? rest : { ...rest, typedRatesOnly: true }))
+                      }}
+                    />
+                    {t('Look up exchange rates')}
+                  </label>
+                  <p className="muted">
+                    {t('Gets the rate for each expense\'s date from Frankfurter (frankfurter.dev), based on central bank rates. Only the currencies and dates are sent, never a receipt, a merchant or an amount.')}
+                  </p>
+                </DrawerSection>
+
                 <DrawerSection title={t('Language')} value={LANGUAGES[currentLanguage()]}>
                   <label className="field">
                     <LanguageSelect />
@@ -979,6 +996,7 @@ export default function ReportList({ dataVersion, initialSearch = '', onOpenRepo
             reports={summaries.map((s) => s.report)}
             expenses={allExpenses}
             onOpenReport={onOpenReport}
+            onRates={() => void refresh()}
           />
         )}
         {!query && nudging && backupCard}

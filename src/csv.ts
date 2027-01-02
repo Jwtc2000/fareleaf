@@ -69,7 +69,7 @@ function csvEscape(value: string): string {
 }
 
 /**
- * The report's rate for an expense, where its amount in the home currency was
+ * The rate for an expense, where its amount in the home currency was
  * worked out with one. Blank for an amount already in that currency, and for a
  * card charge, which replaces the rate.
  */
@@ -77,7 +77,7 @@ function csvRate(e: Expense, report: HomeFields): string {
   const home = homeOf(report)
   const currency = currencyOf(e.currency)
   if (currency === home || cardCharge(e, home) !== null || inHome(e, e.amount, report) === null) return ''
-  return String(rateOf(report, currency) ?? '')
+  return String(rateOf(report, currency, e.date) ?? '')
 }
 
 /** Plain, tabular CSV — no title or grand-total row, and the report's name on
