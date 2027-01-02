@@ -53,7 +53,10 @@ interface Props {
   onAddMany?: () => void
   /** Open the trip summary, where the report is exported. */
   onExport?: () => void
-  onEditExpense: (expenseId: string) => void
+  /** What was typed in the search to start with: the one an expense was opened from. */
+  initialSearch?: string
+  /** `search` is what was typed to find it, to come back to. */
+  onEditExpense: (expenseId: string, search: string) => void
   /** The report was deleted; `undo` puts it back. */
   onDeleted: (message: string, undo: () => Promise<void>) => void
 }
@@ -63,7 +66,7 @@ const HALF_DATE_MESSAGE = 'Finish the trip date, or clear all of it.' satisfies 
 /** A field holding something it can't read, such as a date with no day. Its value is then blank. */
 const halfTyped = (field: { current: HTMLInputElement | null }) => !!field.current?.validity.badInput
 
-export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, onExport, onEditExpense, onDeleted }: Props) {
+export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, onExport, initialSearch = '', onEditExpense, onDeleted }: Props) {
   const [report, setReport] = useState<Report | null>(null)
   // Each save replaces the whole record, so two saves started from the same
   // render (a rate and the meal allowance, both committed as the drawer
@@ -88,8 +91,10 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
   const [thumbs, setThumbs] = useState<Map<string, string>>(new Map())
   const [renaming, setRenaming] = useState(false)
   const [nameDraft, setNameDraft] = useState('')
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchOpen, setSearchOpen] = useState(initialSearch !== '')
+  const [searchQuery, setSearchQuery] = useState(initialSearch)
+  // Not on coming back to a search: the keyboard would cover what it found.
+  const [focusSearch, setFocusSearch] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   /** What the menu opens onto, when a button on the report asked for it. */
   const [menuOpenAt, setMenuOpenAt] = useState<'trip' | 'rates' | null>(null)
@@ -219,6 +224,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
 
   const toggleSearch = () => {
     if (searchOpen) setSearchQuery('')
+    setFocusSearch(!searchOpen)
     setSearchOpen((v) => !v)
   }
 
@@ -693,7 +699,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
         <div className="search-bar">
           <Icon name="search" size={16} />
           <input
-            autoFocus
+            autoFocus={focusSearch}
             type="text"
             inputMode="search"
             aria-label={t('Search expenses in this report')}
@@ -889,7 +895,7 @@ export default function ReportView({ reportId, onBack, onAddExpense, onAddMany, 
                         )}
                         <div className="expense-info">
                           <h3>
-                            <button type="button" className="expense-open" onClick={() => onEditExpense(expense.id)}>
+                            <button type="button" className="expense-open" onClick={() => onEditExpense(expense.id, searching ? searchQuery : '')}>
                               <span className="expense-open-label">
                                 {expense.title || expense.merchant || t('Untitled expense')}
                               </span>

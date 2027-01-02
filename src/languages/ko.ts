@@ -163,15 +163,15 @@ export const ko: Record<Key, string> = {
   'Processing file…': '파일 처리 중…',
   'Getting ready to read receipts. The first time can take a minute…': '영수증을 읽을 준비를 하고 있습니다. 처음에는 1분 정도 걸릴 수 있습니다…',
   'Reading receipt… {percent}%': '영수증 읽는 중… {percent}%',
-  'Details read from the PDF — review and adjust below': 'PDF에서 내용을 읽었습니다. 아래에서 확인하고 고치세요',
-  'Details extracted — review and adjust below': '내용을 읽었습니다. 아래에서 확인하고 고치세요',
+  'Details read from the PDF. Check them below.': 'PDF에서 내용을 읽었습니다. 아래에서 확인하고 고치세요',
+  'Receipt read. Check the details below.': '내용을 읽었습니다. 아래에서 확인하고 고치세요',
   'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.':
     "금액을 찾지 못했습니다. 사진이 옆으로 누워 있으면 '회전'을 탭하세요. 아니면 아래에 금액을 입력하세요.",
   'No amount found. Check that the photo is upright and in focus, or enter the amount below.':
     '금액을 찾지 못했습니다. 사진이 똑바르고 초점이 맞는지 확인하거나 아래에 금액을 입력하세요.',
   "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.":
     "영수증을 읽지 못했습니다. 사진이 옆으로 누워 있으면 '회전'을 탭하세요. 아니면 아래에 내용을 입력하세요.",
-  "Couldn't read the receipt — enter details manually": '영수증을 읽지 못했습니다. 내용을 직접 입력하세요',
+  "Couldn't read the receipt. Enter the details below.": '영수증을 읽지 못했습니다. 내용을 직접 입력하세요',
   "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
     '영수증을 읽는 기능이 아직 다운로드되지 않았습니다. 인터넷에 연결해 다시 시도하거나 아래에 내용을 입력하세요.',
   'Try again': '다시 시도',

@@ -211,14 +211,14 @@ describe('ExpenseEditor and a scan that finishes late', () => {
       return () => user.upload(pickFileInput(container), new File(['photo'], 'new.jpg', { type: 'image/jpeg' }))
     }
     await (await scan())()
-    await screen.findByText(/Details extracted/)
+    await screen.findByText(/Receipt read/)
     expect(screen.getByLabelText('Category')).toHaveValue('Lodging')
     cleanup()
 
     const upload = await scan()
     await user.selectOptions(screen.getByLabelText('Category'), 'Meals')
     await upload()
-    await screen.findByText(/Details extracted/)
+    await screen.findByText(/Receipt read/)
     expect(screen.getByLabelText('Category')).toHaveValue('Meals')
   })
 
@@ -234,7 +234,7 @@ describe('ExpenseEditor and a scan that finishes late', () => {
     expect(screen.queryByText(/Couldn't read the receipt/)).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'Try again' }))
-    await screen.findByText(/Details extracted/)
+    await screen.findByText(/Receipt read/)
     expect(screen.getByLabelText('Amount')).toHaveValue(9.5)
   })
 
@@ -269,7 +269,7 @@ describe('ExpenseEditor and a scan that finishes late', () => {
     await screen.findByAltText('Receipt, page 1')
 
     await user.upload(pickFileInput(container), new File(['photo'], 'new.jpg', { type: 'image/jpeg' }))
-    await screen.findByText(/Details extracted/)
+    await screen.findByText(/Receipt read/)
 
     expect(screen.getByLabelText('Amount')).toHaveValue(12.5)
     expect(screen.getByPlaceholderText("e.g. Joe's Diner")).toHaveValue('Cafe')
@@ -283,7 +283,7 @@ describe('ExpenseEditor and a receipt from abroad', () => {
     const user = userEvent.setup()
     const { container } = render(<ExpenseEditor reportId="report-1" onDone={vi.fn()} {...props} />)
     await user.upload(pickFileInput(container), new File(['photo'], 'receipt.jpg', { type: 'image/jpeg' }))
-    await screen.findByText(/Details extracted/)
+    await screen.findByText(/Receipt read/)
     return user
   }
   const euro = { total: 42.5, date: '2026-11-03', otherDate: '2026-03-11', isForeign: true as const, currency: 'EUR' }
@@ -402,7 +402,7 @@ describe('ExpenseEditor small fixes', () => {
     await screen.findByText(/Couldn't process that photo/)
 
     finishScan({ merchant: 'Corner Market', total: 9.5, rawText: '' })
-    await screen.findByText(/Details extracted/)
+    await screen.findByText(/Receipt read/)
     expect(screen.queryByText(/Reading receipt/)).toBeNull()
   })
 })
@@ -910,7 +910,7 @@ describe('ExpenseEditor in 1.25.0', () => {
 
     vi.mocked(extractReceipt).mockResolvedValueOnce({ rawText: '', total: 12.86 })
     await user.upload(pickFileInput(container), new File(['photo'], 'one.jpg', { type: 'image/jpeg' }))
-    await screen.findByText(/Details extracted/)
+    await screen.findByText(/Receipt read/)
     expect(screen.getByLabelText('Currency')).toHaveValue('GBP')
     expect(screen.getByText(/Couldn't tell the currency/)).toBeInTheDocument()
 
@@ -1129,13 +1129,13 @@ describe('A receipt swapped for another', () => {
   const first = { merchant: 'Harbor Grill', total: 35.75, date: '2026-07-18', time: '18:42' }
 
   // The first receipt's amount and date used to stay beside the second photo
-  // whenever the second could not be read in full, under "Details extracted".
+  // whenever the second could not be read in full, under "Receipt read".
   it("does not leave the first receipt's details beside the second photo", async () => {
     await scanOf(first, { merchant: 'City Taxi' })
     const user = userEvent.setup()
     const { container } = render(<ExpenseEditor reportId="report-1" onDone={vi.fn()} />)
     await user.upload(pickFileInput(container), photo('one.jpg'))
-    await screen.findByText(/Details extracted/)
+    await screen.findByText(/Receipt read/)
     expect(screen.getByLabelText('Amount')).toHaveValue(35.75)
 
     await user.upload(pickFileInput(container), photo('two.jpg'))
@@ -1152,7 +1152,7 @@ describe('A receipt swapped for another', () => {
     const user = userEvent.setup()
     const { container } = render(<ExpenseEditor reportId="report-1" onDone={vi.fn()} />)
     await user.upload(pickFileInput(container), photo('one.jpg'))
-    await screen.findByText(/Details extracted/)
+    await screen.findByText(/Receipt read/)
     expect(screen.getByLabelText('Currency')).toHaveValue('EUR')
     fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '30' } })
     await user.click(screen.getByRole('button', { name: /remove/i }))
@@ -1172,7 +1172,7 @@ describe('A receipt swapped for another', () => {
     await user.upload(pickFileInput(container), photo('sideways.jpg'))
     await screen.findByText(/If the photo is sideways, tap Rotate/)
     await user.click(screen.getByRole('button', { name: 'Rotate' }))
-    await screen.findByText(/Details extracted/)
+    await screen.findByText(/Receipt read/)
     expect(screen.getByLabelText('Amount')).toHaveValue(35.75)
     const original = vi.mocked(rotateImage).mock.calls[0][0]
     expect(vi.mocked(extractReceipt).mock.lastCall![0]).toEqual([await vi.mocked(rotateImage).mock.results[0].value])
@@ -1200,7 +1200,7 @@ describe('A receipt swapped for another', () => {
     await scanOf(first)
     render(<ExpenseEditor reportId="report-1" expenseId="expense-1" onDone={vi.fn()} />)
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Rotate' }))
-    await screen.findByText(/Details extracted/)
+    await screen.findByText(/Receipt read/)
     expect(screen.getByLabelText('Amount')).toHaveValue(35.75)
     expect(screen.getByLabelText('Date')).toHaveValue('2026-07-18')
   })
@@ -1221,7 +1221,7 @@ describe('A receipt swapped for another', () => {
     const { container } = render(<ExpenseEditor reportId="report-1" onDone={vi.fn()} />)
     await user.upload(pickFileInput(container), photo('blurred.jpg'))
     expect(await screen.findByText(/Couldn't read the receipt/)).toBeInTheDocument()
-    expect(screen.queryByText(/Details extracted/)).toBeNull()
+    expect(screen.queryByText(/Receipt read/)).toBeNull()
   })
 })
 

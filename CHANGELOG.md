@@ -8,6 +8,23 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.69.4] - 2027-01-02
+
+### Fixed
+- The message offering Undo no longer covers Export as PDF, or Mark as filed after an
+  export. It lay over them for 20 seconds after an expense was deleted.
+- The reminder to save a backup no longer pushes Mark as filed off the screen after an
+  export. It is back on the next screen.
+- A search in a report is still there when you come back from an expense it found.
+- "Added to …, Open" goes away once you start adding several receipts.
+
+### Changed
+- The title and category of an expense have the whole width, so a long title can be read
+  while it is checked. The items of a split bill have the same.
+- Done, after a report is filed, goes to the home screen.
+- On a wide screen the buttons under a receipt are in even rows.
+- After a scan, a shorter line says to check the details.
+
 ## [1.69.3] - 2027-01-02
 
 ### Fixed

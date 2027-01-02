@@ -153,13 +153,13 @@ export const zhHant: Record<Key, string> = {
   'Processing file…': '正在處理檔案…',
   'Getting ready to read receipts. The first time can take a minute…': '正在準備讀取收據。第一次可能需要一分鐘…',
   'Reading receipt… {percent}%': '正在讀取收據… {percent}%',
-  'Details read from the PDF — review and adjust below': '已從 PDF 讀取內容。請在下方檢查並修改',
-  'Details extracted — review and adjust below': '已辨識內容。請在下方檢查並修改',
+  'Details read from the PDF. Check them below.': '已從 PDF 讀取內容。請在下方檢查並修改',
+  'Receipt read. Check the details below.': '已辨識內容。請在下方檢查並修改',
   'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.': '找不到金額。如果照片是橫的，請點一下「旋轉」。如果不是，請在下方輸入金額。',
   'No amount found. Check that the photo is upright and in focus, or enter the amount below.': '找不到金額。請確認照片是正的而且清楚，或在下方輸入金額。',
   "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.":
     '無法讀取收據。如果照片是橫的，請點一下「旋轉」。如果不是，請在下方輸入內容。',
-  "Couldn't read the receipt — enter details manually": '無法讀取收據。請手動輸入內容',
+  "Couldn't read the receipt. Enter the details below.": '無法讀取收據。請手動輸入內容',
   "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
     '用來讀取收據的功能尚未下載。請連上網路後再試一次，或在下方輸入內容。',
   'Try again': '再試一次',

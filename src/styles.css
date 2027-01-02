@@ -1306,6 +1306,11 @@ body {
   gap: 12px;
 }
 
+/* Half of a menu is narrow for a whole date and its calendar button. */
+.drawer-row .field-grid input[type='date'] {
+  padding-inline: 8px 6px;
+}
+
 .more-details .field-grid {
   margin-top: 0;
 }
@@ -2611,6 +2616,12 @@ img.expense-thumb {
   color: var(--text);
 }
 
+/* Not over a finished report: there it pushed Mark as filed off the screen.
+   It is back on the next one. */
+#root:has(.finish) .storage-warning {
+  display: none;
+}
+
 .storage-warning-body {
   flex: 1 1 260px;
 }
@@ -2654,7 +2665,7 @@ img.expense-thumb {
 .error-toast {
   position: fixed;
   left: var(--clear-middle);
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  bottom: max(16px + env(safe-area-inset-bottom, 0px), var(--kept-clear, 0px) + 12px);
   transform: translateX(-50%);
   z-index: 60;
   display: flex;
@@ -3386,6 +3397,12 @@ body {
     flex: 1 1 58%;
   }
 
+  /* Two and two, or the last one on a line of its own where a name is long. */
+  .preview-actions .btn {
+    flex: 1 1 40%;
+    justify-content: center;
+  }
+
   /* One above the other, in the narrower column. */
   .editor-receipt .capture-buttons {
     grid-template-columns: 1fr;
@@ -3463,7 +3480,9 @@ body {
 }
 
 .bill-item .btn {
+  align-self: end;
   justify-self: start;
+  min-height: 46px;
 }
 
 .bill-left {
@@ -3861,7 +3880,8 @@ body {
 .undo-toast {
   position: fixed;
   left: var(--clear-middle);
-  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  /* Above the floating buttons, and above whatever useKeepClear measures. */
+  bottom: max(88px + env(safe-area-inset-bottom, 0px), var(--kept-clear, 0px) + 12px);
   transform: translateX(-50%);
   z-index: 55;
   display: flex;

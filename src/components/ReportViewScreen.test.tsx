@@ -67,7 +67,7 @@ describe('the report screen', () => {
   it('opens an expense from its title', async () => {
     const { props } = await renderReport()
     fireEvent.click(screen.getByRole('button', { name: 'Flight' }))
-    expect(props.onEditExpense).toHaveBeenCalledWith('s1')
+    expect(props.onEditExpense).toHaveBeenCalledWith('s1', '')
   })
 
   it('goes back when the report no longer exists', async () => {

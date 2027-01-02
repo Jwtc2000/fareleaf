@@ -161,15 +161,15 @@ export const ja: Record<Key, string> = {
   'Processing file…': 'ファイルを処理中…',
   'Getting ready to read receipts. The first time can take a minute…': '領収書を読み取る準備をしています。初回は1分ほどかかることがあります…',
   'Reading receipt… {percent}%': '領収書を読み取り中… {percent}%',
-  'Details read from the PDF — review and adjust below': 'PDFから内容を読み取りました。下で確認し、必要に応じて直してください',
-  'Details extracted — review and adjust below': '内容を読み取りました。下で確認し、必要に応じて直してください',
+  'Details read from the PDF. Check them below.': 'PDFから内容を読み取りました。下で確認し、必要に応じて直してください',
+  'Receipt read. Check the details below.': '内容を読み取りました。下で確認し、必要に応じて直してください',
   'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.':
     '金額が見つかりません。写真が横向きの場合は「回転」をタップしてください。そうでなければ、下に金額を入力してください。',
   'No amount found. Check that the photo is upright and in focus, or enter the amount below.':
     '金額が見つかりません。写真の向きとピントを確認するか、下に金額を入力してください。',
   "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.":
     '領収書を読み取れませんでした。写真が横向きの場合は「回転」をタップしてください。そうでなければ、下に内容を入力してください。',
-  "Couldn't read the receipt — enter details manually": '領収書を読み取れませんでした。内容を手で入力してください',
+  "Couldn't read the receipt. Enter the details below.": '領収書を読み取れませんでした。内容を手で入力してください',
   "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
     '領収書を読み取る機能がまだダウンロードされていません。インターネットに接続してもう一度試すか、下に内容を入力してください。',
   'Try again': 'もう一度試す',

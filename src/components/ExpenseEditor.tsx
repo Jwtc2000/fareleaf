@@ -847,7 +847,7 @@ export default function ExpenseEditor({
       if (!givenReportId && !reportTouchedRef.current && extracted.date && mayFill('date', '')) {
         setReportChoice(pickReportFor(reportsRef.current, allExpensesRef.current, extracted.date))
       }
-      // Said plainly: "Details extracted" over an empty amount, for a blurred
+      // Said plainly: "Receipt read" over an empty amount, for a blurred
       // or sideways photo, sent people looking for details that weren't there.
       const { merchant, date, time, total } = extracted
       setScanState(total !== undefined ? 'done' : merchant || date || time ? 'no-amount' : 'failed')
@@ -1517,8 +1517,8 @@ export default function ExpenseEditor({
                   readFromText === 'email'
                     ? 'Details read from the email. Check them below.'
                     : readFromText === 'pdf'
-                      ? 'Details read from the PDF — review and adjust below'
-                      : 'Details extracted — review and adjust below',
+                      ? 'Details read from the PDF. Check them below.'
+                      : 'Receipt read. Check the details below.',
                 )}
               </div>
             )}
@@ -1535,7 +1535,7 @@ export default function ExpenseEditor({
               <div className="scan-banner warn" role="status">
                 {canRotate
                   ? t("Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.")
-                  : t("Couldn't read the receipt — enter details manually")}
+                  : t("Couldn't read the receipt. Enter the details below.")}
               </div>
             )}
             {scanState === 'no-reader' && (
@@ -1778,7 +1778,7 @@ export default function ExpenseEditor({
                   />
                 </label>
               )}
-              <label className="field">
+              <label className="field span-2">
                 <span>{t('Category')}</span>
                 <select value={draft.category} onChange={(e) => set({ category: e.target.value })}>
                   {CATEGORIES.map((c) => (
@@ -1788,7 +1788,7 @@ export default function ExpenseEditor({
                   ))}
                 </select>
               </label>
-              <label className="field">
+              <label className="field span-2">
                 <span>{t('Title')}</span>
                 <input
                   ref={titleInput}
@@ -1842,6 +1842,15 @@ export default function ExpenseEditor({
                         <span>{t('Date')}</span>
                         <input type="date" value={item.date} onChange={(e) => setItem(item.key, { date: e.target.value })} />
                       </label>
+                      <label className="field span-2">
+                        <span>{t('Title')}</span>
+                        <input
+                          maxLength={MAX_FIELD_LENGTH}
+                          placeholder={draft.merchant}
+                          value={item.title}
+                          onChange={(e) => setItem(item.key, { title: e.target.value })}
+                        />
+                      </label>
                       <label className="field">
                         <span>{t('Category')}</span>
                         <select value={item.category} onChange={(e) => setItem(item.key, { category: e.target.value })}>
@@ -1851,15 +1860,6 @@ export default function ExpenseEditor({
                             </option>
                           ))}
                         </select>
-                      </label>
-                      <label className="field">
-                        <span>{t('Title')}</span>
-                        <input
-                          maxLength={MAX_FIELD_LENGTH}
-                          placeholder={draft.merchant}
-                          value={item.title}
-                          onChange={(e) => setItem(item.key, { title: e.target.value })}
-                        />
                       </label>
                       <button
                         type="button"

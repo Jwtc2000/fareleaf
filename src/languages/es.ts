@@ -190,15 +190,15 @@ export const es = {
   'Getting ready to read receipts. The first time can take a minute…':
     'Preparando la lectura de recibos. La primera vez puede tardar un minuto…',
   'Reading receipt… {percent}%': 'Leyendo el recibo… {percent}%',
-  'Details read from the PDF — review and adjust below': 'Datos leídos del PDF. Revísalos y corrígelos abajo',
-  'Details extracted — review and adjust below': 'Datos leídos. Revísalos y corrígelos abajo',
+  'Details read from the PDF. Check them below.': 'Datos leídos del PDF. Revísalos y corrígelos abajo',
+  'Receipt read. Check the details below.': 'Datos leídos. Revísalos y corrígelos abajo',
   'No amount found. If the photo is sideways, tap Rotate. Otherwise enter the amount below.':
     'No se encontró el importe. Si la foto está de lado, toca Girar. Si no, escribe el importe abajo.',
   'No amount found. Check that the photo is upright and in focus, or enter the amount below.':
     'No se encontró el importe. Comprueba que la foto esté derecha y enfocada, o escribe el importe abajo.',
   "Couldn't read the receipt. If the photo is sideways, tap Rotate. Otherwise enter the details below.":
     'No se pudo leer el recibo. Si la foto está de lado, toca Girar. Si no, escribe los datos abajo.',
-  "Couldn't read the receipt — enter details manually": 'No se pudo leer el recibo. Escribe los datos a mano',
+  "Couldn't read the receipt. Enter the details below.": 'No se pudo leer el recibo. Escribe los datos a mano',
   "The part of the app that reads receipts hasn't downloaded yet. Connect to the internet and try again, or enter the details below.":
     'La parte de la app que lee recibos aún no se ha descargado. Conéctate a internet e inténtalo de nuevo, o escribe los datos abajo.',
   'Try again': 'Intentar de nuevo',

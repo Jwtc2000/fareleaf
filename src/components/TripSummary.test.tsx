@@ -33,7 +33,7 @@ async function renderSummary({ report = SAMPLE_REPORT, expenses = SAMPLE_EXPENSE
   await db.saveReport(report)
   await db.saveExpenses(expenses)
   const { default: TripSummary } = await import('./TripSummary')
-  const props = { reportId: report.id, onBack: vi.fn(), onCopy: vi.fn(), onEditExpense: vi.fn() }
+  const props = { reportId: report.id, onBack: vi.fn(), onFinished: vi.fn(), onCopy: vi.fn(), onEditExpense: vi.fn() }
   render(<TripSummary {...props} />)
   if (expenses.length > 0) await screen.findByRole('heading', { level: 1, name: /^Trip summary/ })
   return { db, props }
@@ -176,7 +176,7 @@ describe('exporting', () => {
     expect((await db.getReport(SAMPLE_REPORT.id))?.filedAt).toEqual(expect.any(Number))
     expect(props.onBack).not.toHaveBeenCalled()
     press('Done')
-    expect(props.onBack).toHaveBeenCalled()
+    expect(props.onFinished).toHaveBeenCalled()
   })
 
   it('exports the other kind, or the same again, from the finish', async () => {
