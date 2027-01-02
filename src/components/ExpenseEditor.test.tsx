@@ -448,6 +448,8 @@ describe('ExpenseEditor submit-time validation', () => {
     const title = screen.getByPlaceholderText('e.g. Team lunch')
     expect(title).toHaveAttribute('aria-invalid', 'true')
     expect(title).toHaveAttribute('aria-describedby', alert.id)
+    // Right under it: above the first field, a phone had it off the screen.
+    expect(title.closest('label')?.nextElementSibling).toBe(alert)
     expect(saveExpenseWithImage).not.toHaveBeenCalled()
   })
 

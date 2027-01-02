@@ -60,7 +60,7 @@ describe('Back and the address bar', () => {
 
     await browserBack()
     await waitFor(() => expect(window.location.hash).toBe('#/'))
-    expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'New report' })).toBeInTheDocument()
   })
 
   it('keeps the search a result was opened from, and starts without it on a later visit', async () => {
@@ -111,7 +111,7 @@ describe('Back and the address bar', () => {
     await renderApp()
     await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
     await browserBack()
-    expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'New report' })).toBeInTheDocument()
   })
 
   // A reload (or an app update) on a report used to push home and the report
@@ -127,7 +127,7 @@ describe('Back and the address bar', () => {
 
     await browserBack()
     await waitFor(() => expect(window.location.hash).toBe('#/'))
-    expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'New report' })).toBeInTheDocument()
   })
 
   it("uses the browser's own Back for the app's back button, so Forward still works", async () => {
@@ -183,7 +183,7 @@ describe('Back over something open on the screen', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report settings' })).toBeNull())
     expect(window.location.hash).toBe(`#/report/${SAMPLE_REPORT.id}`)
     await browserBack()
-    expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'New report' })).toBeInTheDocument()
   })
 
   it('needs one Back, not two, once the menu was closed by its own button', async () => {
@@ -195,7 +195,7 @@ describe('Back over something open on the screen', () => {
       await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Report settings' })).toBeNull())
     }
     await browserBack()
-    expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'New report' })).toBeInTheDocument()
     expect(window.location.hash).toBe('#/')
   })
 
@@ -209,7 +209,7 @@ describe('Back over something open on the screen', () => {
     await browserBack()
     await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
     await browserBack()
-    expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'New report' })).toBeInTheDocument()
   })
 
   it('goes home after Delete report in its menu, with nothing of the report behind it', async () => {
@@ -218,7 +218,7 @@ describe('Back over something open on the screen', () => {
     await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
     fireEvent.click(screen.getByRole('button', { name: 'Report settings' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Delete report' }))
-    expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'New report' })).toBeInTheDocument()
     await settle()
     expect(window.location.hash).toBe('#/')
   })
@@ -403,9 +403,34 @@ describe('Adding many receipts', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
     expect(await screen.findByRole('button', { name: 'Try again (2 receipts)' })).toBeInTheDocument()
     await browserBack()
-    expect(await screen.findByRole('button', { name: /scan receipt/i })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'New report' })).toBeInTheDocument()
     expect(confirm).toHaveBeenCalledTimes(1)
     vi.doUnmock('./ocr')
+  })
+})
+
+describe('Scan receipt inside a report', () => {
+  it('opens the form in that report with the photo, and a cancelled camera leaves the report showing', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:photo')
+    URL.revokeObjectURL = vi.fn()
+    const image = await import('./image')
+    const compress = vi.spyOn(image, 'compressImage').mockImplementation(async (file) => file)
+    await renderApp()
+    fireEvent.click(await screen.findByText(SAMPLE_REPORT.name))
+    await screen.findByRole('heading', { level: 1, name: /Sample regional visit/ })
+    const opened = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
+    fireEvent.click(screen.getByRole('button', { name: 'Scan receipt' }))
+    expect(opened).toHaveBeenCalledOnce()
+    fireEvent.change(screen.getByTestId('scan-input'), { target: { files: [] } })
+    expect(window.location.hash).toBe(`#/report/${SAMPLE_REPORT.id}`)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Scan receipt' }))
+    const photo = new File(['photo'], 'photo.jpg', { type: 'image/jpeg' })
+    fireEvent.change(screen.getByTestId('scan-input'), { target: { files: [photo] } })
+    await waitFor(() => expect(window.location.hash).toBe(`#/report/${SAMPLE_REPORT.id}/new`))
+    await waitFor(() => expect(compress).toHaveBeenCalledOnce())
+    // It is filed already, so nothing asks which report.
+    expect(screen.queryByLabelText('Report')).toBeNull()
   })
 })
 
@@ -637,7 +662,7 @@ describe('A new receipt that was not saved', () => {
     await screen.findByText(/hadn't saved/)
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    await screen.findByRole('button', { name: /scan receipt/i })
+    await screen.findByRole('button', { name: 'New report' })
     const { listDrafts } = await import('./draftStore')
     await waitFor(async () => expect(await listDrafts()).toEqual([]))
     expect(screen.queryByText('Unsaved receipt')).toBeNull()
@@ -659,7 +684,7 @@ describe('By keyboard and screen reader', () => {
 
     await browserBack()
     await browserBack()
-    await screen.findByRole('button', { name: /scan receipt/i })
+    await screen.findByRole('button', { name: 'New report' })
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
     expect(document.title).toBe('Fareleaf')
   })
@@ -693,6 +718,6 @@ describe('By keyboard and screen reader', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Everything is included' }))
     await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Everything is included' })).toHaveFocus())
     await browserBack()
-    await screen.findByRole('button', { name: /scan receipt/i })
+    await screen.findByRole('button', { name: 'New report' })
   })
 })

@@ -379,7 +379,7 @@ export default function App() {
       // Often the same address, so nothing else brings the new photo into view.
       scrollToTop()
     })
-    notify({ message: t('Saved to {report}. Ready for the next receipt.', { report: savedTo.name }) })
+    notify({ message: t('Saved to {report}. Ready for the next receipt.', { report: savedTo.name }), reportId: savedTo.id })
   }
   // A receipt taken with "Save and scan next" while the save itself failed. It
   // waits for this expense to be saved, and then has the next editor.
@@ -393,20 +393,22 @@ export default function App() {
     else go(report)
   }
 
-  const startScanFromHome = () => {
-    const key = editorKey + 1
-    openCamera(key)
+  /** The report a scan was started in, or none for one from the home screen. */
+  const scanFor = useRef<string | undefined>(undefined)
+  const startScan = (reportId?: string) => {
+    scanFor.current = reportId
+    openCamera(editorKey + 1)
   }
 
   const onScanPicked = (file: File | undefined) => {
     if (!file) return
     const forKey = scanForKey.current
     setPending({ file, forKey })
-    // From the home screen, the editor opens once there is a receipt to put
-    // in it; cancelling the camera leaves the home screen as it was.
+    // From the home screen or a report, the editor opens once there is a
+    // receipt to put in it; cancelling the camera leaves the screen as it was.
     if (viewRef.current.name !== 'expense') {
       setEditorKey(forKey)
-      go({ name: 'expense' })
+      go({ name: 'expense', reportId: scanFor.current })
     }
   }
 
@@ -576,7 +578,7 @@ export default function App() {
             setResume({ forKey: editorKey + 1, id })
             go({ name: 'expense', reportId })
           }}
-          onScan={startScanFromHome}
+          onScan={() => startScan()}
           onAddMany={() => openMany()}
           onPasteEmail={openPaste}
           onIncluded={() => go({ name: 'included' })}
@@ -609,6 +611,7 @@ export default function App() {
             freshEditor()
             go({ name: 'expense', reportId: view.reportId })
           }}
+          onScan={() => startScan(view.reportId)}
           onAddMany={() => openMany(view.reportId)}
           onExport={() => go({ name: 'summary', reportId: view.reportId })}
           initialSearch={searchToRestore}

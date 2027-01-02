@@ -9,7 +9,7 @@ export interface Toast {
   message: string
   /** One action beside the message, such as Undo. */
   action?: { label: string; run: () => Promise<void> | void }
-  /** The report it offers to open. It goes once that report is showing. */
+  /** The report it is about. It has nothing left to say once that report is showing. */
   reportId?: string
   /** How long it stays, if not TOAST_MS. */
   ms?: number

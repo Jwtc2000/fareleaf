@@ -693,6 +693,16 @@ body {
   justify-content: center;
 }
 
+.empty-state .start-actions {
+  margin-top: 16px;
+}
+
+/* Above the days of a report, for what has no photo to scan. */
+.report-actions {
+  justify-content: flex-end;
+  margin: -6px 0 12px;
+}
+
 .paste-sheet ol {
   margin: 10px 0 14px;
   padding-inline-start: 1.4em;
@@ -2506,6 +2516,27 @@ img.expense-thumb {
 .field-hint {
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+.field-problem {
+  grid-column: 1 / -1;
+  /* Nearer to its field than to the next one, and clear of the screen's edges. */
+  margin-top: -6px;
+  scroll-margin: 24px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--warn);
+  color: var(--warn-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.bill-items .field-problem {
+  margin-top: 0;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--warn-text);
 }
 
 .field-hint.span-2 {
