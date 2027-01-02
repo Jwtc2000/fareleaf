@@ -220,7 +220,8 @@ describe("today's meal allowance", () => {
 
   it('says what to do when a rate is missing', async () => {
     await renderList({ reports: [trip()], expenses: [{ ...lunch(20), currency: 'EUR' }] })
-    expect(card()).toHaveTextContent("No EUR rateAdd the exchange rate in the report's menu")
+    // First it tries to look the rate up, which finds no connection.
+    await waitFor(() => expect(card()).toHaveTextContent("No EUR rateAdd the exchange rate in the report's menu"))
   })
 
   it('is not there without a trip under way, or while searching', async () => {
