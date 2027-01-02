@@ -1390,6 +1390,10 @@ body {
   margin-top: 10px;
 }
 
+.project-add + .muted {
+  margin-top: 8px;
+}
+
 .project-add input {
   flex: 1;
   min-width: 0;

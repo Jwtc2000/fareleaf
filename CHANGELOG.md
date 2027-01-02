@@ -8,6 +8,17 @@ user-facing features, and `PATCH` for fixes with no visible feature change. The
 version lives in `package.json` and is shown in the app under Menu → About. Every
 merge to `main` that changes app behavior gets a version bump and a tag.
 
+## [1.71.0] - 2027-01-02
+
+### Added
+- A project number can be added in a report's settings. The report is charged to it, and it is
+  saved for other reports. Before, it had to be added in the home screen's menu first. The
+  default project stays as it is.
+
+### Fixed
+- Report settings show the default project for a report without a number of its own, where
+  they said "Add".
+
 ## [1.70.0] - 2027-01-02
 
 ### Added

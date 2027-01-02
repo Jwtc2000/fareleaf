@@ -556,8 +556,7 @@ export const ko: Record<Key, string> = {
   'Project Number': '프로젝트 번호',
   "Which project this report is charged to — it's printed on the PDF summary page.":
     '이 보고서를 청구할 프로젝트이며 PDF 요약 페이지에 인쇄됩니다.',
-  'Save project numbers in the home screen menu to charge reports to different projects.':
-    '홈 화면 메뉴에서 프로젝트 번호를 저장하면 보고서마다 다른 프로젝트에 청구할 수 있습니다.',
+  'A number you add here is saved for your other reports too.': '여기에서 추가한 번호는 다른 보고서에서도 쓸 수 있도록 저장됩니다.',
   'Charge to': '청구 대상',
   'Status': '상태',
   'Last exported {when}.': '마지막으로 내보냄: {when}.',

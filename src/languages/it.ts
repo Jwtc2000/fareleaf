@@ -595,8 +595,7 @@ export const it: Record<Key, string> = {
   'Project Number': 'Numero di progetto',
   "Which project this report is charged to — it's printed on the PDF summary page.":
     'Il progetto a cui è addebitata questa nota spese. È stampato nella pagina di riepilogo del PDF.',
-  'Save project numbers in the home screen menu to charge reports to different projects.':
-    'Salva i numeri di progetto nel menu della schermata iniziale per addebitare le note spese a progetti diversi.',
+  'A number you add here is saved for your other reports too.': 'Un numero aggiunto qui viene salvato anche per le altre note spese.',
   'Charge to': 'Addebita a',
   'Status': 'Stato',
   'Last exported {when}.': 'Ultima esportazione: {when}.',
